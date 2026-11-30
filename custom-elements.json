@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Embed an interactive PhET simulation and save experiment checkpoints in the document.\nSee the [usage guide](USAGE.md) for authoring, preferences, and checkpoints.",
+          "description": "Embeds one PhET science or math simulation, chosen by `type`; the snippets show every ID.\nLeave out its data block (or write `null` in it, as the keplers-laws snippet does): while the author uses the\nsimulation, the widget saves the experiment there itself.\n`<type>-screens` (keplers-laws: `enabled-screens`) limits the screens learners can open to a JSON array of the IDs\nits type lists, such as `pendulum-lab-screens='[\"intro\",\"lab\"]'`; missing or without a valid ID: all. A simulation\nwithout such an attribute has a single screen.\nAn attribute described as \"<type>: …\" belongs to that simulation only; other simulations ignore it.\nPreferences apply to every screen. A missing boolean preference is off; any other missing or invalid one keeps the\nsimulation's default.\nThe frame is 420px high and at least 460px wide; an inline style such as `style=\"height: 560px\"` changes that.",
           "name": "WebWriterPhetSimulation",
           "members": [
             {
@@ -21,142 +21,6 @@
               "default": "{ simulation: {label: \"Simulation\"}, screens: {label: \"Screens\"}, preferences: {label: \"Preferences\"}, }"
             },
             {
-              "kind": "field",
-              "name": "#frame",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#frameType",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#status",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#window",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#port",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#readyTimer",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#capabilities",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#requests",
-              "privacy": "private",
-              "default": "new Map()"
-            },
-            {
-              "kind": "field",
-              "name": "#nextRequest",
-              "privacy": "private",
-              "type": {
-                "text": "number"
-              },
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "#scheduled",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "#applyRevision",
-              "privacy": "private",
-              "type": {
-                "text": "number"
-              },
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "#lastSnapshot",
-              "privacy": "private",
-              "type": {
-                "text": "null"
-              },
-              "default": "null"
-            },
-            {
-              "kind": "field",
-              "name": "#lastPreferences",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#authoredObserver",
-              "privacy": "private",
-              "default": "new MutationObserver(() => this.#scheduleApply())"
-            },
-            {
-              "kind": "field",
-              "name": "#visibilityObserver",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#visible",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "#saveDelay",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#saveTimer",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#saveRevision",
-              "privacy": "private",
-              "type": {
-                "text": "number"
-              },
-              "default": "0"
-            },
-            {
-              "kind": "field",
-              "name": "#switchingPort",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#drawerLocale",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#simulationChoices",
-              "privacy": "private"
-            },
-            {
               "kind": "method",
               "name": "offlineImports",
               "static": true,
@@ -164,212 +28,69 @@
                 {
                   "name": "element"
                 }
-              ]
+              ],
+              "description": "For an offline export: of the simulations that `sims/bundled.js` loads, keep only the selected one."
             },
             {
               "kind": "field",
-              "name": "type"
-            },
-            {
-              "kind": "field",
-              "name": "#adapter",
-              "privacy": "private",
-              "readonly": true
+              "name": "type",
+              "description": "The simulation ID from the `type` attribute, or \"keplers-laws\" when it is missing. Setting it writes the attribute.",
+              "type": {
+                "text": "string"
+              }
             },
             {
               "kind": "field",
               "name": "enabledScreens",
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "#language",
-              "privacy": "private",
+              "description": "Screen IDs that learners can open: the valid IDs of the screen attribute, or all screens when it is missing,\nempty or invalid. Empty until the simulation has loaded.",
+              "type": {
+                "text": "string[]"
+              },
               "readonly": true
             },
             {
               "kind": "field",
               "name": "optionGroups",
+              "description": "Groups of WebWriter's settings for the widget (simulation, screens, preferences), labeled in the document language.",
               "readonly": true
             },
             {
               "kind": "field",
               "name": "colorProfile",
+              "description": "\"projector\" when the `color-profile` attribute says so, otherwise \"default\".",
+              "type": {
+                "text": "\"default\" | \"projector\""
+              },
               "readonly": true
             },
             {
               "kind": "field",
               "name": "audio",
+              "description": "\"muted\" when the `audio` attribute says so, otherwise \"enabled\".",
+              "type": {
+                "text": "\"enabled\" | \"muted\""
+              },
               "readonly": true
             },
             {
               "kind": "field",
               "name": "regionAndCulture",
+              "description": "The region and culture in effect: the `region-and-culture` attribute when the loaded simulation supports\nthat value, otherwise the simulation's default. Undefined until the simulation has loaded.",
+              "type": {
+                "text": "string | undefined"
+              },
               "readonly": true
             },
             {
               "kind": "field",
               "name": "options",
+              "description": "The settings WebWriter shows for the widget, keyed by name, each naming the attribute it writes: simulation,\ncolor profile and audio, plus region and culture, enabled screens and the simulation's own preferences\nwhen the loaded simulation offers them. Disabled while the widget is not editable.",
               "readonly": true
             },
             {
               "kind": "method",
               "name": "getSimulationState",
-              "description": "Reads the live model and preferences without editing the document."
-            },
-            {
-              "kind": "method",
-              "name": "#mountSimulation",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#unmountSimulation",
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "#onFrameReady",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#closePort",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#request",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "type"
-                },
-                {
-                  "name": "value"
-                }
-              ]
-            },
-            {
-              "kind": "field",
-              "name": "#onVisibilityChange",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#canSave",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#scheduleSave",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "delay"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#saveSnapshot",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "revision"
-                },
-                {
-                  "name": "switching",
-                  "default": "false"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#flushBeforeSwitch",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#readSnapshot",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "type"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#snapshotBlock",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "type",
-                  "default": "this.type"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#writeSnapshot",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "snapshot"
-                },
-                {
-                  "name": "type"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#preferenceOptionValue",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "name"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#readPreferences",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#scheduleApply",
-              "privacy": "private"
-            },
-            {
-              "kind": "method",
-              "name": "#setStatus",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "message"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#statusText",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "message"
-                },
-                {
-                  "name": "title"
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#refreshOptions",
-              "privacy": "private"
+              "description": "Reads the live model and preferences without editing the document. Resolves to\n`{snapshot, preferences, playing}`, where `snapshot` has the checkpoint format. Rejects while the simulation\nis loading, when it does not respond, or when the type has no bundled simulation."
             },
             {
               "kind": "field",
@@ -382,7 +103,8 @@
               "name": "optionschange",
               "type": {
                 "text": "Event"
-              }
+              },
+              "description": "Bubbles when the settings WebWriter offers change, such as after the simulation loads or the language changes; WebWriter then reads `options` again."
             }
           ],
           "attributes": [
@@ -391,46 +113,1421 @@
               "type": {
                 "text": "string"
               },
-              "description": "Simulation ID from the catalog. Defaults to keplers-laws."
+              "description": "Simulation ID, such as \"pendulum-lab\"; the snippets show all. Missing: keplers-laws. An unknown ID shows a message instead."
             },
             {
-              "name": "locale"
-            },
-            {
-              "name": "contenteditable"
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "description": "Legacy alias of lang, read only when lang is missing. Write lang."
             },
             {
               "type": {
                 "text": "string"
               },
-              "description": "Simulation language. Inherits the document language when omitted.",
+              "description": "Simulation language, a BCP 47 tag such as \"de\" or \"pt-BR\". Missing: the nearest lang of the document. The closest bundled translation applies, else English.",
               "name": "lang"
             },
             {
               "type": {
-                "text": "string"
+                "text": "\"enabled\" | \"muted\""
               },
-              "description": "Set to muted to turn off simulation audio.",
+              "description": "\"muted\" turns the sound off. Missing: \"enabled\".",
               "name": "audio"
             },
             {
               "type": {
-                "text": "string"
+                "text": "\"default\" | \"projector\""
               },
-              "description": "Set to projector for the projection color profile, where available.",
+              "description": "\"projector\" uses light backgrounds, in atomic-interactions, blackbody-spectrum, charges-and-fields, coulombs-law, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, rutherford-scattering, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: \"default\".",
               "name": "color-profile"
+            },
+            {
+              "type": {
+                "text": "\"usa\" | \"africa\" | \"africaModest\" | \"asia\" | \"latinAmerica\" | \"oceania\" | \"random\""
+              },
+              "description": "Region and culture of the people shown, in area-model-algebra, area-model-multiplication, arithmetic*, balancing-act, center-and-variability, energy-skate-park, energy-skate-park-basics, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance, number-line-distance*, number-line-integers* (*: also \"random\").",
+              "name": "region-and-culture"
+            },
+            {
+              "type": {
+                "text": "(\"first-law\" | \"second-law\" | \"third-law\" | \"all-laws\")[]"
+              },
+              "description": "keplers-laws: screens learners can open.",
+              "name": "enabled-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"my-solution\")[]"
+              },
+              "description": "acid-base-solutions: screens learners can open.",
+              "name": "acid-base-solutions-screens"
+            },
+            {
+              "type": {
+                "text": "(\"single-atom\" | \"multiple-atoms\" | \"decay-rate\")[]"
+              },
+              "description": "alpha-decay: screens learners can open.",
+              "name": "alpha-decay-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"game\")[]"
+              },
+              "description": "area-builder: screens learners can open.",
+              "name": "area-builder-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"generic\" | \"variables\" | \"game\")[]"
+              },
+              "description": "area-model-algebra: screens learners can open.",
+              "name": "area-model-algebra-screens"
+            },
+            {
+              "type": {
+                "text": "(\"multiply\" | \"partition\")[]"
+              },
+              "description": "area-model-introduction: screens learners can open.",
+              "name": "area-model-introduction-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"generic\" | \"game\")[]"
+              },
+              "description": "area-model-multiplication: screens learners can open.",
+              "name": "area-model-multiplication-screens"
+            },
+            {
+              "type": {
+                "text": "(\"multiply\" | \"factor\" | \"divide\")[]"
+              },
+              "description": "arithmetic: screens learners can open.",
+              "name": "arithmetic-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"balance-lab\" | \"game\")[]"
+              },
+              "description": "balancing-act: screens learners can open.",
+              "name": "balancing-act-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"equations\" | \"game\")[]"
+              },
+              "description": "balancing-chemical-equations: screens learners can open.",
+              "name": "balancing-chemical-equations-screens"
+            },
+            {
+              "type": {
+                "text": "(\"concentration\" | \"beers-law\")[]"
+              },
+              "description": "beers-law-lab: screens learners can open.",
+              "name": "beers-law-lab-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"prisms\" | \"more-tools\")[]"
+              },
+              "description": "bending-light: screens learners can open.",
+              "name": "bending-light-screens"
+            },
+            {
+              "type": {
+                "text": "(\"single-atom\" | \"multiple-atoms\" | \"decay-rates\")[]"
+              },
+              "description": "beta-decay: screens learners can open.",
+              "name": "beta-decay-screens"
+            },
+            {
+              "type": {
+                "text": "(\"build-a-fraction\" | \"mixed-numbers\" | \"lab\")[]"
+              },
+              "description": "build-a-fraction: screens learners can open.",
+              "name": "build-a-fraction-screens"
+            },
+            {
+              "type": {
+                "text": "(\"single\" | \"multiple\" | \"playground\")[]"
+              },
+              "description": "build-a-molecule: screens learners can open.",
+              "name": "build-a-molecule-screens"
+            },
+            {
+              "type": {
+                "text": "(\"decay\" | \"chart-intro\")[]"
+              },
+              "description": "build-a-nucleus: screens learners can open.",
+              "name": "build-a-nucleus-screens"
+            },
+            {
+              "type": {
+                "text": "(\"atom\" | \"symbol\" | \"game\")[]"
+              },
+              "description": "build-an-atom: screens learners can open.",
+              "name": "build-an-atom-screens"
+            },
+            {
+              "type": {
+                "text": "(\"compare\" | \"explore\" | \"lab\" | \"shapes\" | \"applications\")[]"
+              },
+              "description": "buoyancy: screens learners can open.",
+              "name": "buoyancy-screens"
+            },
+            {
+              "type": {
+                "text": "(\"compare\" | \"explore\")[]"
+              },
+              "description": "buoyancy-basics: screens learners can open.",
+              "name": "buoyancy-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"derivative\" | \"integral\" | \"advanced\" | \"lab\")[]"
+              },
+              "description": "calculus-grapher: screens learners can open.",
+              "name": "calculus-grapher-screens"
+            },
+            {
+              "type": {
+                "text": "(\"capacitance\" | \"light-bulb\")[]"
+              },
+              "description": "capacitor-lab-basics: screens learners can open.",
+              "name": "capacitor-lab-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"median\" | \"mean-and-median\" | \"variability\")[]"
+              },
+              "description": "center-and-variability: screens learners can open.",
+              "name": "center-and-variability-screens"
+            },
+            {
+              "type": {
+                "text": "(\"ac-voltage\" | \"rlc\" | \"lab\")[]"
+              },
+              "description": "circuit-construction-kit-ac: screens learners can open.",
+              "name": "circuit-construction-kit-ac-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"lab\")[]"
+              },
+              "description": "circuit-construction-kit-dc: screens learners can open.",
+              "name": "circuit-construction-kit-dc-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"explore-1d\" | \"explore-2d\" | \"inelastic\")[]"
+              },
+              "description": "collision-lab: screens learners can open.",
+              "name": "collision-lab-screens"
+            },
+            {
+              "type": {
+                "text": "(\"single-bulb\" | \"rgb-bulbs\")[]"
+              },
+              "description": "color-vision: screens learners can open.",
+              "name": "color-vision-screens"
+            },
+            {
+              "type": {
+                "text": "(\"macro\" | \"atomic\")[]"
+              },
+              "description": "coulombs-law: screens learners can open.",
+              "name": "coulombs-law-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"compare\" | \"mystery\")[]"
+              },
+              "description": "density: screens learners can open.",
+              "name": "density-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"systems\")[]"
+              },
+              "description": "energy-forms-and-changes: screens learners can open.",
+              "name": "energy-forms-and-changes-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"measure\" | \"graphs\" | \"playground\")[]"
+              },
+              "description": "energy-skate-park: screens learners can open.",
+              "name": "energy-skate-park-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"friction\" | \"playground\")[]"
+              },
+              "description": "energy-skate-park-basics: screens learners can open.",
+              "name": "energy-skate-park-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"basics\" | \"numbers\" | \"variables\" | \"operations\" | \"solve-it\")[]"
+              },
+              "description": "equality-explorer: screens learners can open.",
+              "name": "equality-explorer-screens"
+            },
+            {
+              "type": {
+                "text": "(\"basics\" | \"lab\")[]"
+              },
+              "description": "equality-explorer-basics: screens learners can open.",
+              "name": "equality-explorer-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"basics\" | \"explore\" | \"negatives\" | \"game\")[]"
+              },
+              "description": "expression-exchange: screens learners can open.",
+              "name": "expression-exchange-screens"
+            },
+            {
+              "type": {
+                "text": "(\"bar-magnet\" | \"pickup-coil\" | \"electromagnet\" | \"transformer\" | \"generator\")[]"
+              },
+              "description": "faradays-electromagnetic-lab: screens learners can open.",
+              "name": "faradays-electromagnetic-lab-screens"
+            },
+            {
+              "type": {
+                "text": "(\"net-force\" | \"motion\" | \"friction\" | \"acceleration\")[]"
+              },
+              "description": "forces-and-motion-basics: screens learners can open.",
+              "name": "forces-and-motion-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"discrete\" | \"wave-game\" | \"wave-packet\")[]"
+              },
+              "description": "fourier-making-waves: screens learners can open.",
+              "name": "fourier-making-waves-screens"
+            },
+            {
+              "type": {
+                "text": "(\"fractions\" | \"mixed-numbers\")[]"
+              },
+              "description": "fraction-matcher: screens learners can open.",
+              "name": "fraction-matcher-screens"
+            },
+            {
+              "type": {
+                "text": "(\"equality-lab\" | \"game\")[]"
+              },
+              "description": "fractions-equality: screens learners can open.",
+              "name": "fractions-equality-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"game\" | \"lab\")[]"
+              },
+              "description": "fractions-intro: screens learners can open.",
+              "name": "fractions-intro-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"game\" | \"lab\")[]"
+              },
+              "description": "fractions-mixed-numbers: screens learners can open.",
+              "name": "fractions-mixed-numbers-screens"
+            },
+            {
+              "type": {
+                "text": "(\"patterns\" | \"numbers\" | \"equations\" | \"mystery\")[]"
+              },
+              "description": "function-builder: screens learners can open.",
+              "name": "function-builder-screens"
+            },
+            {
+              "type": {
+                "text": "(\"patterns\" | \"mystery\")[]"
+              },
+              "description": "function-builder-basics: screens learners can open.",
+              "name": "function-builder-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"ideal\" | \"explore\" | \"energy\" | \"diffusion\")[]"
+              },
+              "description": "gas-properties: screens learners can open.",
+              "name": "gas-properties-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"laws\")[]"
+              },
+              "description": "gases-intro: screens learners can open.",
+              "name": "gases-intro-screens"
+            },
+            {
+              "type": {
+                "text": "(\"gene-expression\" | \"mrna-production\" | \"multiple-cells\")[]"
+              },
+              "description": "gene-expression-essentials: screens learners can open.",
+              "name": "gene-expression-essentials-screens"
+            },
+            {
+              "type": {
+                "text": "(\"lens\" | \"mirror\")[]"
+              },
+              "description": "geometric-optics: screens learners can open.",
+              "name": "geometric-optics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"lens\" | \"mirror\")[]"
+              },
+              "description": "geometric-optics-basics: screens learners can open.",
+              "name": "geometric-optics-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"slope\" | \"slope-intercept\" | \"point-slope\" | \"line-game\")[]"
+              },
+              "description": "graphing-lines: screens learners can open.",
+              "name": "graphing-lines-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"standard-form\" | \"vertex-form\" | \"focus-and-directrix\")[]"
+              },
+              "description": "graphing-quadratics: screens learners can open.",
+              "name": "graphing-quadratics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"slope-intercept\" | \"line-game\")[]"
+              },
+              "description": "graphing-slope-intercept: screens learners can open.",
+              "name": "graphing-slope-intercept-screens"
+            },
+            {
+              "type": {
+                "text": "(\"model\" | \"to-scale\")[]"
+              },
+              "description": "gravity-and-orbits: screens learners can open.",
+              "name": "gravity-and-orbits-screens"
+            },
+            {
+              "type": {
+                "text": "(\"waves\" | \"photons\" | \"layer-model\")[]"
+              },
+              "description": "greenhouse-effect: screens learners can open.",
+              "name": "greenhouse-effect-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"systems\" | \"energy\")[]"
+              },
+              "description": "hookes-law: screens learners can open.",
+              "name": "hookes-law-screens"
+            },
+            {
+              "type": {
+                "text": "(\"isotopes\" | \"mixtures\")[]"
+              },
+              "description": "isotopes-and-atomic-mass: screens learners can open.",
+              "name": "isotopes-and-atomic-mass-screens"
+            },
+            {
+              "type": {
+                "text": "(\"bar-magnet\" | \"electromagnet\")[]"
+              },
+              "description": "magnets-and-electromagnets: screens learners can open.",
+              "name": "magnets-and-electromagnets-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"adding\" | \"game\")[]"
+              },
+              "description": "make-a-ten: screens learners can open.",
+              "name": "make-a-ten-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"vectors\" | \"energy\" | \"lab\")[]"
+              },
+              "description": "masses-and-springs: screens learners can open.",
+              "name": "masses-and-springs-screens"
+            },
+            {
+              "type": {
+                "text": "(\"stretch\" | \"bounce\" | \"lab\")[]"
+              },
+              "description": "masses-and-springs-basics: screens learners can open.",
+              "name": "masses-and-springs-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"level-out\" | \"distribute\" | \"fair-share\" | \"balance-point\")[]"
+              },
+              "description": "mean-share-and-balance: screens learners can open.",
+              "name": "mean-share-and-balance-screens"
+            },
+            {
+              "type": {
+                "text": "(\"simple-diffusion\" | \"facilitated-diffusion\" | \"active-transport\" | \"playground\")[]"
+              },
+              "description": "membrane-transport: screens learners can open.",
+              "name": "membrane-transport-screens"
+            },
+            {
+              "type": {
+                "text": "(\"spectra\" | \"energy-levels\")[]"
+              },
+              "description": "models-of-the-hydrogen-atom: screens learners can open.",
+              "name": "models-of-the-hydrogen-atom-screens"
+            },
+            {
+              "type": {
+                "text": "(\"two-atoms\" | \"three-atoms\" | \"real-molecules\")[]"
+              },
+              "description": "molecule-polarity: screens learners can open.",
+              "name": "molecule-polarity-screens"
+            },
+            {
+              "type": {
+                "text": "(\"model\" | \"real-molecules\")[]"
+              },
+              "description": "molecule-shapes: screens learners can open.",
+              "name": "molecule-shapes-screens"
+            },
+            {
+              "type": {
+                "text": "(\"model\" | \"real-molecules\")[]"
+              },
+              "description": "molecule-shapes-basics: screens learners can open.",
+              "name": "molecule-shapes-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"lab\")[]"
+              },
+              "description": "my-solar-system: screens learners can open.",
+              "name": "my-solar-system-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"lab\")[]"
+              },
+              "description": "natural-selection: screens learners can open.",
+              "name": "natural-selection-screens"
+            },
+            {
+              "type": {
+                "text": "(\"one-dimension\" | \"two-dimensions\")[]"
+              },
+              "description": "normal-modes: screens learners can open.",
+              "name": "normal-modes-screens"
+            },
+            {
+              "type": {
+                "text": "(\"compare\" | \"lab\")[]"
+              },
+              "description": "number-compare: screens learners can open.",
+              "name": "number-compare-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"generic\")[]"
+              },
+              "description": "number-line-distance: screens learners can open.",
+              "name": "number-line-distance-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"generic\")[]"
+              },
+              "description": "number-line-integers: screens learners can open.",
+              "name": "number-line-integers-screens"
+            },
+            {
+              "type": {
+                "text": "(\"chips\" | \"net-worth\" | \"operations\" | \"generic\")[]"
+              },
+              "description": "number-line-operations: screens learners can open.",
+              "name": "number-line-operations-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"ten\" | \"twenty\" | \"sum\" | \"game\")[]"
+              },
+              "description": "number-pairs: screens learners can open.",
+              "name": "number-pairs-screens"
+            },
+            {
+              "type": {
+                "text": "(\"ten\" | \"twenty\" | \"game\" | \"lab\")[]"
+              },
+              "description": "number-play: screens learners can open.",
+              "name": "number-play-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"energy\" | \"lab\")[]"
+              },
+              "description": "pendulum-lab: screens learners can open.",
+              "name": "pendulum-lab-screens"
+            },
+            {
+              "type": {
+                "text": "(\"macro\" | \"micro\" | \"my-solution\")[]"
+              },
+              "description": "ph-scale: screens learners can open.",
+              "name": "ph-scale-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"lab\")[]"
+              },
+              "description": "plinko-probability: screens learners can open.",
+              "name": "plinko-probability-screens"
+            },
+            {
+              "type": {
+                "text": "(\"variability\" | \"sources\" | \"measures\" | \"sampling\")[]"
+              },
+              "description": "projectile-data-lab: screens learners can open.",
+              "name": "projectile-data-lab-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"vectors\" | \"drag\" | \"lab\")[]"
+              },
+              "description": "projectile-motion: screens learners can open.",
+              "name": "projectile-motion-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore\" | \"predict\")[]"
+              },
+              "description": "proportion-playground: screens learners can open.",
+              "name": "proportion-playground-screens"
+            },
+            {
+              "type": {
+                "text": "(\"one-well\" | \"two-wells\" | \"many-wells\" | \"superposition\")[]"
+              },
+              "description": "quantum-bound-states: screens learners can open.",
+              "name": "quantum-bound-states-screens"
+            },
+            {
+              "type": {
+                "text": "(\"coins\" | \"photons\" | \"spin\" | \"bloch-sphere\")[]"
+              },
+              "description": "quantum-measurement: screens learners can open.",
+              "name": "quantum-measurement-screens"
+            },
+            {
+              "type": {
+                "text": "(\"discover\" | \"create\")[]"
+              },
+              "description": "ratio-and-proportion: screens learners can open.",
+              "name": "ratio-and-proportion-screens"
+            },
+            {
+              "type": {
+                "text": "(\"sandwiches\" | \"molecules\" | \"game\")[]"
+              },
+              "description": "reactants-products-and-leftovers: screens learners can open.",
+              "name": "reactants-products-and-leftovers-screens"
+            },
+            {
+              "type": {
+                "text": "(\"rutherford-atom\" | \"plum-pudding-atom\")[]"
+              },
+              "description": "rutherford-scattering: screens learners can open.",
+              "name": "rutherford-scattering-screens"
+            },
+            {
+              "type": {
+                "text": "(\"single-source\" | \"measure\" | \"two-sources\" | \"reflection\" | \"air-pressure\")[]"
+              },
+              "description": "sound-waves: screens learners can open.",
+              "name": "sound-waves-screens"
+            },
+            {
+              "type": {
+                "text": "(\"states\" | \"phase-changes\" | \"atomic-interactions\")[]"
+              },
+              "description": "states-of-matter: screens learners can open.",
+              "name": "states-of-matter-screens"
+            },
+            {
+              "type": {
+                "text": "(\"states\" | \"phase-changes\")[]"
+              },
+              "description": "states-of-matter-basics: screens learners can open.",
+              "name": "states-of-matter-basics-screens"
+            },
+            {
+              "type": {
+                "text": "(\"shopping\" | \"shopping-lab\" | \"racing-lab\")[]"
+              },
+              "description": "unit-rates: screens learners can open.",
+              "name": "unit-rates-screens"
+            },
+            {
+              "type": {
+                "text": "(\"explore-1d\" | \"explore-2d\" | \"lab\" | \"equations\")[]"
+              },
+              "description": "vector-addition: screens learners can open.",
+              "name": "vector-addition-screens"
+            },
+            {
+              "type": {
+                "text": "(\"waves\" | \"interference\" | \"slits\" | \"diffraction\")[]"
+              },
+              "description": "wave-interference: screens learners can open.",
+              "name": "wave-interference-screens"
+            },
+            {
+              "type": {
+                "text": "(\"water\" | \"sound\" | \"light\")[]"
+              },
+              "description": "waves-intro: screens learners can open.",
+              "name": "waves-intro-screens"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "acid-base-solutions: shows the solvent molecules.",
+              "name": "abs-show-solvent"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "arithmetic: turns on the game timer.",
+              "name": "arithmetic-game-timer"
+            },
+            {
+              "type": {
+                "text": "\"0\" | \"1\""
+              },
+              "description": "balancing-chemical-equations: starting coefficient of each molecule.",
+              "name": "bce-initial-coefficient"
+            },
+            {
+              "type": {
+                "text": "\"signFirst\" | \"signLast\""
+              },
+              "description": "build-an-atom: charge notation, \"signFirst\" (+2) or \"signLast\" (2+).",
+              "name": "atom-charge-notation"
+            },
+            {
+              "type": {
+                "text": "\"liters\" | \"decimetersCubed\""
+              },
+              "description": "buoyancy: volume unit.",
+              "name": "buoyancy-volume-units"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "buoyancy: \"true\" shows the percent submerged.",
+              "name": "buoyancy-percent-submerged"
+            },
+            {
+              "type": {
+                "text": "\"liters\" | \"decimetersCubed\""
+              },
+              "description": "buoyancy-basics: volume unit.",
+              "name": "buoyancy-basics-volume-units"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "buoyancy-basics: \"true\" shows the percent submerged.",
+              "name": "buoyancy-basics-percent-submerged"
+            },
+            {
+              "type": {
+                "text": "\"x\" | \"t\""
+              },
+              "description": "calculus-grapher: variable of the graphed functions.",
+              "name": "calculus-function-variable"
+            },
+            {
+              "type": {
+                "text": "\"lagrange\" | \"leibniz\""
+              },
+              "description": "calculus-grapher: derivative notation, \"lagrange\" (f′) or \"leibniz\" (df/dx, or df/dt with calculus-function-variable=\"t\"); the function is always named f.",
+              "name": "calculus-derivative-notation"
+            },
+            {
+              "type": {
+                "text": "\"noLine\" | \"dashedLine\""
+              },
+              "description": "calculus-grapher: how discontinuities are drawn.",
+              "name": "calculus-connect-discontinuities"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "calculus-grapher: shows values.",
+              "name": "calculus-show-values"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "calculus-grapher: adds the prediction tool.",
+              "name": "calculus-prediction-tool"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "calculus-grapher: \"true\" shows the checkbox for the original function.",
+              "name": "calculus-original-function-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"LINE_PLOT\" | \"DOT_PLOT\""
+              },
+              "description": "center-and-variability: plot type.",
+              "name": "variability-plot-type"
+            },
+            {
+              "type": {
+                "text": "\"5\" | \"10\" | \"15\" | \"20\" | \"25\" | \"30\""
+              },
+              "description": "center-and-variability: maximum number of kicks.",
+              "name": "variability-max-kicks"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "center-and-variability: shows outliers.",
+              "name": "variability-show-outliers"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-ac: schematic symbols.",
+              "name": "circuit-construction-kit-ac-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-ac: ammeter readout.",
+              "name": "circuit-construction-kit-ac-ammeter-readout"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-ac-virtual-lab: schematic symbols.",
+              "name": "circuit-construction-kit-ac-virtual-lab-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-ac-virtual-lab: ammeter readout.",
+              "name": "circuit-construction-kit-ac-virtual-lab-ammeter-readout"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-dc: schematic symbols.",
+              "name": "circuit-construction-kit-dc-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-dc: ammeter readout.",
+              "name": "circuit-construction-kit-dc-ammeter-readout"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-dc-virtual-lab: schematic symbols.",
+              "name": "circuit-construction-kit-dc-virtual-lab-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-dc-virtual-lab: ammeter readout.",
+              "name": "circuit-construction-kit-dc-virtual-lab-ammeter-readout"
+            },
+            {
+              "type": {
+                "text": "\"liters\" | \"decimetersCubed\""
+              },
+              "description": "density: volume unit.",
+              "name": "density-volume-units"
+            },
+            {
+              "type": {
+                "text": "\"METERS_PER_SECOND_SQUARED\" | \"NEWTONS_PER_KILOGRAM\""
+              },
+              "description": "energy-skate-park: acceleration unit, m/s² or N/kg.",
+              "name": "energy-skate-park-acceleration-units"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "energy-skate-park: shows patterns.",
+              "name": "energy-skate-park-show-patterns"
+            },
+            {
+              "type": {
+                "text": "\"METERS_PER_SECOND_SQUARED\" | \"NEWTONS_PER_KILOGRAM\""
+              },
+              "description": "energy-skate-park-basics: acceleration unit, m/s² or N/kg.",
+              "name": "energy-skate-park-basics-acceleration-units"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "energy-skate-park-basics: shows patterns.",
+              "name": "energy-skate-park-basics-show-patterns"
+            },
+            {
+              "type": {
+                "text": "\"G\" | \"T\""
+              },
+              "description": "faradays-electromagnetic-lab: magnetic field unit, gauss or tesla.",
+              "name": "faradays-electromagnetic-lab-magnetic-units"
+            },
+            {
+              "type": {
+                "text": "\"electron\" | \"conventional\""
+              },
+              "description": "faradays-electromagnetic-lab: current direction shown.",
+              "name": "faradays-electromagnetic-lab-current-flow"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "faradays-electromagnetic-lab: \"true\" offers the Earth checkbox.",
+              "name": "faradays-electromagnetic-lab-earth-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"western\" | \"eastern\""
+              },
+              "description": "faradays-electromagnetic-lab: Earth hemisphere.",
+              "name": "faradays-electromagnetic-lab-earth-hemisphere"
+            },
+            {
+              "type": {
+                "text": "\"blueRed\" | \"purpleOrange\""
+              },
+              "description": "forces-and-motion-basics: puller colors.",
+              "name": "forces-puller-colors"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "gas-properties: \"true\" turns on pressure noise.",
+              "name": "gas-properties-pressure-noise"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "gases-intro: \"true\" turns on pressure noise.",
+              "name": "gases-intro-pressure-noise"
+            },
+            {
+              "type": {
+                "text": "\"G\" | \"T\""
+              },
+              "description": "generator: magnetic field unit, gauss or tesla.",
+              "name": "generator-magnetic-units"
+            },
+            {
+              "type": {
+                "text": "\"electron\" | \"conventional\""
+              },
+              "description": "generator: current direction shown.",
+              "name": "generator-current-flow"
+            },
+            {
+              "type": {
+                "text": "\"direct\" | \"indirect\""
+              },
+              "description": "geometric-optics: focal length control.",
+              "name": "geometric-optics-focal-length-control"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "geometric-optics: \"true\" offers the 2F points checkbox.",
+              "name": "geometric-optics-2f-points-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "geometric-optics: \"true\" shows cueing arrows.",
+              "name": "geometric-optics-cueing-arrows"
+            },
+            {
+              "type": {
+                "text": "\"direct\" | \"indirect\""
+              },
+              "description": "geometric-optics-basics: focal length control.",
+              "name": "geometric-optics-basics-focal-length-control"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "geometric-optics-basics: \"true\" offers the 2F points checkbox.",
+              "name": "geometric-optics-basics-2f-points-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "geometric-optics-basics: \"true\" shows cueing arrows.",
+              "name": "geometric-optics-basics-cueing-arrows"
+            },
+            {
+              "type": {
+                "text": "\"KELVIN\" | \"CELSIUS\" | \"FAHRENHEIT\""
+              },
+              "description": "greenhouse-effect: temperature unit.",
+              "name": "greenhouse-temperature-units"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "greenhouse-effect: \"true\" shows cueing arrows.",
+              "name": "greenhouse-cueing-arrows"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "keplers-laws: shows more orbital data.",
+              "name": "more-orbital-data"
+            },
+            {
+              "type": {
+                "text": "\"G\" | \"T\""
+              },
+              "description": "magnet-and-compass: magnetic field unit, gauss or tesla.",
+              "name": "magnet-and-compass-magnetic-units"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "magnet-and-compass: \"true\" offers the Earth checkbox.",
+              "name": "magnet-and-compass-earth-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"western\" | \"eastern\""
+              },
+              "description": "magnet-and-compass: Earth hemisphere.",
+              "name": "magnet-and-compass-earth-hemisphere"
+            },
+            {
+              "type": {
+                "text": "\"G\" | \"T\""
+              },
+              "description": "magnets-and-electromagnets: magnetic field unit, gauss or tesla.",
+              "name": "magnets-and-electromagnets-magnetic-units"
+            },
+            {
+              "type": {
+                "text": "\"electron\" | \"conventional\""
+              },
+              "description": "magnets-and-electromagnets: current direction shown.",
+              "name": "magnets-and-electromagnets-current-flow"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "magnets-and-electromagnets: \"true\" offers the Earth checkbox.",
+              "name": "magnets-and-electromagnets-earth-checkbox"
+            },
+            {
+              "type": {
+                "text": "\"western\" | \"eastern\""
+              },
+              "description": "magnets-and-electromagnets: Earth hemisphere.",
+              "name": "magnets-and-electromagnets-earth-hemisphere"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "membrane-transport: \"true\" animates the lipids.",
+              "name": "membrane-animate-lipids"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "membrane-transport: \"true\" turns on glucose metabolism.",
+              "name": "membrane-glucose-metabolism"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "membrane-transport: \"true\" turns on stereo crossing sounds.",
+              "name": "membrane-stereo-crossing-sounds"
+            },
+            {
+              "type": {
+                "text": "\"positiveToNegative\" | \"negativeToPositive\""
+              },
+              "description": "molecule-polarity: dipole direction.",
+              "name": "polarity-dipole-direction"
+            },
+            {
+              "type": {
+                "text": "\"blueWhiteRed\" | \"rainbow\""
+              },
+              "description": "molecule-polarity: surface colors.",
+              "name": "polarity-surface-color"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "molecule-shapes: shows outer lone pairs.",
+              "name": "molecule-shapes-outer-lone-pairs"
+            },
+            {
+              "type": {
+                "text": "\"shown\" | \"hidden\""
+              },
+              "description": "number-compare: ones on the Lab screen.",
+              "name": "number-compare-lab-ones"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-compare: reads numbers aloud automatically.",
+              "name": "number-compare-auto-hear"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-compare: offers a second spoken language.",
+              "name": "number-compare-second-language-enabled"
             },
             {
               "type": {
                 "text": "string"
               },
-              "description": "Region and culture setting, where available.",
-              "name": "region-and-culture"
+              "description": "number-compare: second spoken language, a locale the simulation bundles, such as \"es\". Needs number-compare-second-language-enabled.",
+              "name": "number-compare-second-language"
+            },
+            {
+              "type": {
+                "text": "\"directedDistance\" | \"displacement\""
+              },
+              "description": "number-line-distance: terminology.",
+              "name": "number-line-distance-terminology"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-pairs: reads numbers aloud automatically.",
+              "name": "number-pairs-auto-hear"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-pairs: offers a second spoken language.",
+              "name": "number-pairs-second-language-enabled"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "number-pairs: second spoken language, a locale the simulation bundles, such as \"es\". Needs number-pairs-second-language-enabled.",
+              "name": "number-pairs-second-language"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "number-pairs: \"true\" uses the primary spoken language.",
+              "name": "number-pairs-primary-language"
+            },
+            {
+              "type": {
+                "text": "\"numberBond\" | \"barModel\""
+              },
+              "description": "number-pairs: number model.",
+              "name": "number-pairs-model"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-pairs: puts the sum on top.",
+              "name": "number-pairs-sum-on-top"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-play: reads numbers aloud automatically.",
+              "name": "number-play-auto-hear"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "number-play: offers a second spoken language.",
+              "name": "number-play-second-language-enabled"
+            },
+            {
+              "type": {
+                "text": "string"
+              },
+              "description": "number-play: second spoken language, a locale the simulation bundles, such as \"es\". Needs number-play-second-language-enabled.",
+              "name": "number-play-second-language"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "number-play: \"true\" uses the primary spoken language.",
+              "name": "number-play-primary-language"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "number-play: \"true\" shows the ones on the Lab screen.",
+              "name": "number-play-lab-ones"
+            },
+            {
+              "type": {
+                "text": "number"
+              },
+              "description": "number-play: seconds each quantity is shown, 0.1 to 2.",
+              "name": "number-play-quantity-time"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "ph-scale: \"true\" fills solutions automatically.",
+              "name": "ph-scale-auto-fill"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "ph-scale-basics: \"true\" fills solutions automatically.",
+              "name": "ph-scale-basics-auto-fill"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "projectile-data-lab: generates data automatically.",
+              "name": "projectile-data-lab-generate-data"
+            },
+            {
+              "type": {
+                "text": "\"speed\" | \"angle\" | \"none\""
+              },
+              "description": "projectile-data-lab: what the launch sound follows, or none.",
+              "name": "projectile-data-lab-launch-sound"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "projectile-data-lab: \"true\" plays a landing sound.",
+              "name": "projectile-data-lab-landing-sound"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "projectile-data-lab: \"true\" lets the projectile type affect its speed.",
+              "name": "projectile-data-lab-type-affects-speed"
+            },
+            {
+              "type": {
+                "text": "\"binWidth\" | \"totalBins\""
+              },
+              "description": "projectile-data-lab: histogram bins set by bin width or by number of bins.",
+              "name": "projectile-data-lab-histogram-bins"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "projectile-data-lab: shows the standard error.",
+              "name": "projectile-data-lab-show-standard-error"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "projectile-sampling-distributions: generates data automatically.",
+              "name": "projectile-sampling-distributions-generate-data"
+            },
+            {
+              "type": {
+                "text": "\"speed\" | \"angle\" | \"none\""
+              },
+              "description": "projectile-sampling-distributions: what the launch sound follows, or none.",
+              "name": "projectile-sampling-distributions-launch-sound"
+            },
+            {
+              "type": {
+                "text": "\"true\" | \"false\""
+              },
+              "description": "projectile-sampling-distributions: \"true\" plays a landing sound.",
+              "name": "projectile-sampling-distributions-landing-sound"
+            },
+            {
+              "type": {
+                "text": "\"shapeLayer\" | \"shapeUnique\""
+              },
+              "description": "quadrilateral: sound design, layered or unique per shape.",
+              "name": "quadrilateral-sound-design"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "quadrilateral: keeps the sound tracks playing.",
+              "name": "quadrilateral-loop-sound-tracks"
+            },
+            {
+              "type": {
+                "text": "\"shown\" | \"hidden\""
+              },
+              "description": "quantum-bound-states: phase checkbox.",
+              "name": "quantum-phase-checkbox"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "quantum-coin-toss: hides the classical coins at the start.",
+              "name": "quantum-coin-toss-hide-classical-coins"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "quantum-measurement: hides the classical coins at the start.",
+              "name": "quantum-measurement-hide-classical-coins"
+            },
+            {
+              "type": {
+                "text": "boolean"
+              },
+              "description": "quantum-measurement: shows the global phase.",
+              "name": "quantum-measurement-show-global-phase"
+            },
+            {
+              "type": {
+                "text": "\"signed\" | \"unsigned\""
+              },
+              "description": "vector-addition: angle convention.",
+              "name": "vector-addition-angle-convention"
+            },
+            {
+              "type": {
+                "text": "\"signed\" | \"unsigned\""
+              },
+              "description": "vector-addition-equations: angle convention.",
+              "name": "vector-addition-equations-angle-convention"
             }
           ],
           "superclass": {
             "name": "HTMLElement"
           },
+          "dataBlocks": [
+            {
+              "schema": {
+                "$schema": "https://json-schema.org/draft/2020-12/schema",
+                "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@2/schemas/checkpoint.schema.json",
+                "title": "PhET simulation checkpoint",
+                "description": "The experiment of one simulation, saved by the widget while the author uses it; learners start from it. Only the widget writes it: screen states depend on the simulation build, and a checkpoint of another build is rejected. null or an empty block means none, so the simulation starts in its initial state.",
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "required": [
+                  "schemaVersion",
+                  "build",
+                  "activeScreen",
+                  "screens"
+                ],
+                "properties": {
+                  "schemaVersion": {
+                    "const": 1,
+                    "description": "Version of the checkpoint format; the simulation rejects any other value."
+                  },
+                  "build": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]+@.+$",
+                    "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible.",
+                    "examples": [
+                      "pendulum-lab@1.1.0-dev.5-webwriter.1"
+                    ]
+                  },
+                  "activeScreen": {
+                    "type": "string",
+                    "description": "The screen that was open: one of the keys of screens, or \"home\" for the home screen of a simulation with several screens.",
+                    "examples": [
+                      "intro",
+                      "home"
+                    ]
+                  },
+                  "screens": {
+                    "type": "object",
+                    "description": "The state of every screen, keyed by screen ID (the IDs <type>-screens takes), including screens learners cannot open.",
+                    "additionalProperties": {
+                      "type": "object",
+                      "description": "The model state of one screen, such as its inputs, tools and motion, in fields specific to the simulation build."
+                    }
+                  }
+                }
+              },
+              "description": "Checkpoints the widget saves, one per simulation type the author has used, marked `data-simulation=\"<type>\"` (unmarked for keplers-laws). Never write or edit one."
+            }
+          ],
           "tagName": "webwriter-phet-simulation",
           "customElement": true
         },

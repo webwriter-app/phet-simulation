@@ -1,0 +1,33 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@2/schemas/checkpoint.schema.json",
+  "title": "PhET simulation checkpoint",
+  "description": "The experiment of one simulation, saved by the widget while the author uses it; learners start from it. Only the widget writes it: screen states depend on the simulation build, and a checkpoint of another build is rejected. null or an empty block means none, so the simulation starts in its initial state.",
+  "type": ["object", "null"],
+  "required": ["schemaVersion", "build", "activeScreen", "screens"],
+  "properties": {
+    "schemaVersion": {
+      "const": 1,
+      "description": "Version of the checkpoint format; the simulation rejects any other value."
+    },
+    "build": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+@.+$",
+      "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible.",
+      "examples": ["pendulum-lab@1.1.0-dev.5-webwriter.1"]
+    },
+    "activeScreen": {
+      "type": "string",
+      "description": "The screen that was open: one of the keys of screens, or \"home\" for the home screen of a simulation with several screens.",
+      "examples": ["intro", "home"]
+    },
+    "screens": {
+      "type": "object",
+      "description": "The state of every screen, keyed by screen ID (the IDs <type>-screens takes), including screens learners cannot open.",
+      "additionalProperties": {
+        "type": "object",
+        "description": "The model state of one screen, such as its inputs, tools and motion, in fields specific to the simulation build."
+      }
+    }
+  }
+}

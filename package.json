@@ -1,6 +1,6 @@
 {
     "name": "@webwriter/phet-simulation",
-    "version": "2.2.2",
+    "version": "2.3.0",
     "description": "Explore science and mathematics through interactive PhET simulations.",
     "repository": {
         "type": "git",
@@ -556,7 +556,8 @@
         "./editing-config.json": "./editing-config.json",
         "./localization/drawer.js": "./localization/drawer.js",
         "./localization/drawer.json": "./localization/drawer.json",
-        "./custom-elements.json": "./custom-elements.json"
+        "./custom-elements.json": "./custom-elements.json",
+        "./schemas/*": "./schemas/*"
     },
     "editingConfig": {
         "./widgets/webwriter-phet-simulation": {
