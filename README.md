@@ -1,6 +1,6 @@
 <!-- webwriter:metadata:start -->
-# PhET Simulations (`@webwriter/phet-simulation@2.2.2`)
-[License: MIT AND GPL-3.0-only AND CC-BY-NC-4.0](LICENSE) · Version 2.2.2 · `npm install @webwriter/phet-simulation`
+# PhET Simulations (`@webwriter/phet-simulation@2.3.0`)
+[License: MIT AND GPL-3.0-only AND CC-BY-NC-4.0](LICENSE) · Version 2.3.0 · `npm install @webwriter/phet-simulation`
 
 Explore science and mathematics through interactive PhET simulations.
 <!-- webwriter:metadata:end -->
