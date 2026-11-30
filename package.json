@@ -556,7 +556,8 @@
         "./editing-config.json": "./editing-config.json",
         "./localization/drawer.js": "./localization/drawer.js",
         "./localization/drawer.json": "./localization/drawer.json",
-        "./custom-elements.json": "./custom-elements.json"
+        "./custom-elements.json": "./custom-elements.json",
+        "./schemas/*": "./schemas/*"
     },
     "editingConfig": {
         "./widgets/webwriter-phet-simulation": {
