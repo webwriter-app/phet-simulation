@@ -146,7 +146,8 @@ export default function installWebWriter( sim: Sim ): void {
     const screenIds = [ 'simple-diffusion', 'facilitated-diffusion', 'active-transport', 'playground' ];
     return {
       bridge: 'webwriter-membrane-transport/v1',
-      build: 'membrane-transport@1.1.0-dev.0-webwriter.1',
+      build: 'membrane-transport@1.0.3-webwriter.1',
+      compatibleBuilds: [ 'membrane-transport@1.1.0-dev.0-webwriter.1' ],
       readPreferences: () => readFields( preferenceFields ),
       preparePreferences: input => prepareFields( preferenceFields, input ),
       screens: sim.simScreens.map( ( screen, index ) => {

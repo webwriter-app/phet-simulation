@@ -1,7 +1,6 @@
 // Friction WebWriter adapter. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import Vector2 from '../../../dot/js/Vector2.js';
-import { writableIsSettingPhetioStateProperty } from '../../../tandem/js/isSettingPhetioStateProperty.js';
 import FrictionModel from '../friction/model/FrictionModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, number, object, prepareFields, readFields, vector } from './stateFields.js';
@@ -16,6 +15,8 @@ function point( input: unknown, limit: number ) {
 
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => {
+    // Release 1.6 keeps PhET-iO's state-setting flag on the Sim. The model's friction and shearing listeners check it.
+    const settingState = ( sim as unknown as { isSettingPhetioStateProperty: { value: boolean } } ).isSettingPhetioStateProperty;
     const screen = sim.simScreens[ 0 ];
     const model = screen.model as FrictionModel;
     const fields = {
@@ -33,7 +34,8 @@ export default function installWebWriter( sim: Sim ): void {
     const atomIndex = new Map( atoms.map( ( atom, index ) => [ atom, index ] ) );
     return {
       bridge: 'webwriter-friction/v1',
-      build: 'friction@1.7.0-dev.0-webwriter.1',
+      build: 'friction@1.6.19-webwriter.1',
+      compatibleBuilds: [ 'friction@1.7.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'friction',
         screen,
@@ -93,8 +95,8 @@ export default function installWebWriter( sim: Sim ): void {
           return () => {
             screen.view.interruptSubtreeInput();
             // Suppress the live friction and shearing listeners while restoring a saved book position and temperature.
-            const previous = writableIsSettingPhetioStateProperty.value;
-            writableIsSettingPhetioStateProperty.value = true;
+            const previous = settingState.value;
+            settingState.value = true;
             try {
               model.reset();
               apply();
@@ -116,7 +118,7 @@ export default function installWebWriter( sim: Sim ): void {
               model.topBookDragBoundsProperty.notifyListenersStatic();
             }
             finally {
-              writableIsSettingPhetioStateProperty.value = previous;
+              settingState.value = previous;
             }
           };
         }

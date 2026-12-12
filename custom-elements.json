@@ -8,7 +8,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Embeds one PhET science or math simulation, chosen by `type`; the snippets show every ID.\nLeave out its data block (or write `null` in it, as the keplers-laws snippet does): while the author uses the\nsimulation, the widget saves the experiment there itself.\n`<type>-screens` (keplers-laws: `enabled-screens`) limits the screens learners can open to a JSON array of the IDs\nits type lists, such as `pendulum-lab-screens='[\"intro\",\"lab\"]'`; missing or without a valid ID: all. A simulation\nwithout such an attribute has a single screen.\nAn attribute described as \"<type>: …\" belongs to that simulation only; other simulations ignore it.\nPreferences apply to every screen. A missing boolean preference is off; any other missing or invalid one keeps the\nsimulation's default.\nThe frame is 420px high and at least 460px wide; an inline style such as `style=\"height: 560px\"` changes that.",
+          "description": "Embeds one PhET science or math simulation, chosen by `type`; the snippets show every ID.\nLeave out its data block (or write `null` in it, as the keplers-laws snippet does): while the author uses the\nsimulation, the widget saves the experiment there itself.\n`<type>-screens` (keplers-laws: `enabled-screens`) limits the screens learners can open to a JSON array of the IDs\nits type lists, such as `hookes-law-screens='[\"intro\",\"energy\"]'`; missing or without a valid ID: all. A simulation\nwithout such an attribute has a single screen.\nAn attribute described as \"<type>: …\" belongs to that simulation only; other simulations ignore it.\nPreferences apply to every screen. A missing boolean preference is off; any other missing or invalid one keeps the\nsimulation's default.\nThe frame is 420px high and at least 460px wide; an inline style such as `style=\"height: 560px\"` changes that.",
           "name": "WebWriterPhetSimulation",
           "members": [
             {
@@ -113,7 +113,7 @@
               "type": {
                 "text": "string"
               },
-              "description": "Simulation ID, such as \"pendulum-lab\"; the snippets show all. Missing: keplers-laws. An unknown ID shows a message instead."
+              "description": "Simulation ID, such as \"hookes-law\"; the snippets show all. Missing: keplers-laws. An unknown ID shows a message instead."
             },
             {
               "name": "locale",
@@ -140,14 +140,14 @@
               "type": {
                 "text": "\"default\" | \"projector\""
               },
-              "description": "\"projector\" uses light backgrounds, in atomic-interactions, blackbody-spectrum, charges-and-fields, coulombs-law, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, rutherford-scattering, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: \"default\".",
+              "description": "\"projector\" uses light backgrounds, in diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics and my-solar-system only; other simulations ignore it. Missing: \"default\".",
               "name": "color-profile"
             },
             {
               "type": {
                 "text": "\"usa\" | \"africa\" | \"africaModest\" | \"asia\" | \"latinAmerica\" | \"oceania\" | \"random\""
               },
-              "description": "Region and culture of the people shown, in area-model-algebra, area-model-multiplication, arithmetic*, balancing-act, center-and-variability, energy-skate-park, energy-skate-park-basics, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance, number-line-distance*, number-line-integers* (*: also \"random\").",
+              "description": "Region and culture of the people shown, in arithmetic*, balancing-act, center-and-variability, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance (*: also \"random\").",
               "name": "region-and-culture"
             },
             {
@@ -163,20 +163,6 @@
               },
               "description": "acid-base-solutions: screens learners can open.",
               "name": "acid-base-solutions-screens"
-            },
-            {
-              "type": {
-                "text": "(\"single-atom\" | \"multiple-atoms\" | \"decay-rate\")[]"
-              },
-              "description": "alpha-decay: screens learners can open.",
-              "name": "alpha-decay-screens"
-            },
-            {
-              "type": {
-                "text": "(\"explore\" | \"game\")[]"
-              },
-              "description": "area-builder: screens learners can open.",
-              "name": "area-builder-screens"
             },
             {
               "type": {
@@ -236,27 +222,6 @@
             },
             {
               "type": {
-                "text": "(\"single-atom\" | \"multiple-atoms\" | \"decay-rates\")[]"
-              },
-              "description": "beta-decay: screens learners can open.",
-              "name": "beta-decay-screens"
-            },
-            {
-              "type": {
-                "text": "(\"build-a-fraction\" | \"mixed-numbers\" | \"lab\")[]"
-              },
-              "description": "build-a-fraction: screens learners can open.",
-              "name": "build-a-fraction-screens"
-            },
-            {
-              "type": {
-                "text": "(\"single\" | \"multiple\" | \"playground\")[]"
-              },
-              "description": "build-a-molecule: screens learners can open.",
-              "name": "build-a-molecule-screens"
-            },
-            {
-              "type": {
                 "text": "(\"decay\" | \"chart-intro\")[]"
               },
               "description": "build-a-nucleus: screens learners can open.",
@@ -292,24 +257,10 @@
             },
             {
               "type": {
-                "text": "(\"capacitance\" | \"light-bulb\")[]"
-              },
-              "description": "capacitor-lab-basics: screens learners can open.",
-              "name": "capacitor-lab-basics-screens"
-            },
-            {
-              "type": {
                 "text": "(\"median\" | \"mean-and-median\" | \"variability\")[]"
               },
               "description": "center-and-variability: screens learners can open.",
               "name": "center-and-variability-screens"
-            },
-            {
-              "type": {
-                "text": "(\"ac-voltage\" | \"rlc\" | \"lab\")[]"
-              },
-              "description": "circuit-construction-kit-ac: screens learners can open.",
-              "name": "circuit-construction-kit-ac-screens"
             },
             {
               "type": {
@@ -320,24 +271,10 @@
             },
             {
               "type": {
-                "text": "(\"intro\" | \"explore-1d\" | \"explore-2d\" | \"inelastic\")[]"
-              },
-              "description": "collision-lab: screens learners can open.",
-              "name": "collision-lab-screens"
-            },
-            {
-              "type": {
                 "text": "(\"single-bulb\" | \"rgb-bulbs\")[]"
               },
               "description": "color-vision: screens learners can open.",
               "name": "color-vision-screens"
-            },
-            {
-              "type": {
-                "text": "(\"macro\" | \"atomic\")[]"
-              },
-              "description": "coulombs-law: screens learners can open.",
-              "name": "coulombs-law-screens"
             },
             {
               "type": {
@@ -362,13 +299,6 @@
             },
             {
               "type": {
-                "text": "(\"intro\" | \"friction\" | \"playground\")[]"
-              },
-              "description": "energy-skate-park-basics: screens learners can open.",
-              "name": "energy-skate-park-basics-screens"
-            },
-            {
-              "type": {
                 "text": "(\"basics\" | \"numbers\" | \"variables\" | \"operations\" | \"solve-it\")[]"
               },
               "description": "equality-explorer: screens learners can open.",
@@ -380,13 +310,6 @@
               },
               "description": "equality-explorer-basics: screens learners can open.",
               "name": "equality-explorer-basics-screens"
-            },
-            {
-              "type": {
-                "text": "(\"basics\" | \"explore\" | \"negatives\" | \"game\")[]"
-              },
-              "description": "expression-exchange: screens learners can open.",
-              "name": "expression-exchange-screens"
             },
             {
               "type": {
@@ -411,48 +334,6 @@
             },
             {
               "type": {
-                "text": "(\"fractions\" | \"mixed-numbers\")[]"
-              },
-              "description": "fraction-matcher: screens learners can open.",
-              "name": "fraction-matcher-screens"
-            },
-            {
-              "type": {
-                "text": "(\"equality-lab\" | \"game\")[]"
-              },
-              "description": "fractions-equality: screens learners can open.",
-              "name": "fractions-equality-screens"
-            },
-            {
-              "type": {
-                "text": "(\"intro\" | \"game\" | \"lab\")[]"
-              },
-              "description": "fractions-intro: screens learners can open.",
-              "name": "fractions-intro-screens"
-            },
-            {
-              "type": {
-                "text": "(\"intro\" | \"game\" | \"lab\")[]"
-              },
-              "description": "fractions-mixed-numbers: screens learners can open.",
-              "name": "fractions-mixed-numbers-screens"
-            },
-            {
-              "type": {
-                "text": "(\"patterns\" | \"numbers\" | \"equations\" | \"mystery\")[]"
-              },
-              "description": "function-builder: screens learners can open.",
-              "name": "function-builder-screens"
-            },
-            {
-              "type": {
-                "text": "(\"patterns\" | \"mystery\")[]"
-              },
-              "description": "function-builder-basics: screens learners can open.",
-              "name": "function-builder-basics-screens"
-            },
-            {
-              "type": {
                 "text": "(\"ideal\" | \"explore\" | \"energy\" | \"diffusion\")[]"
               },
               "description": "gas-properties: screens learners can open.",
@@ -464,13 +345,6 @@
               },
               "description": "gases-intro: screens learners can open.",
               "name": "gases-intro-screens"
-            },
-            {
-              "type": {
-                "text": "(\"gene-expression\" | \"mrna-production\" | \"multiple-cells\")[]"
-              },
-              "description": "gene-expression-essentials: screens learners can open.",
-              "name": "gene-expression-essentials-screens"
             },
             {
               "type": {
@@ -530,38 +404,10 @@
             },
             {
               "type": {
-                "text": "(\"isotopes\" | \"mixtures\")[]"
-              },
-              "description": "isotopes-and-atomic-mass: screens learners can open.",
-              "name": "isotopes-and-atomic-mass-screens"
-            },
-            {
-              "type": {
                 "text": "(\"bar-magnet\" | \"electromagnet\")[]"
               },
               "description": "magnets-and-electromagnets: screens learners can open.",
               "name": "magnets-and-electromagnets-screens"
-            },
-            {
-              "type": {
-                "text": "(\"explore\" | \"adding\" | \"game\")[]"
-              },
-              "description": "make-a-ten: screens learners can open.",
-              "name": "make-a-ten-screens"
-            },
-            {
-              "type": {
-                "text": "(\"intro\" | \"vectors\" | \"energy\" | \"lab\")[]"
-              },
-              "description": "masses-and-springs: screens learners can open.",
-              "name": "masses-and-springs-screens"
-            },
-            {
-              "type": {
-                "text": "(\"stretch\" | \"bounce\" | \"lab\")[]"
-              },
-              "description": "masses-and-springs-basics: screens learners can open.",
-              "name": "masses-and-springs-basics-screens"
             },
             {
               "type": {
@@ -621,13 +467,6 @@
             },
             {
               "type": {
-                "text": "(\"one-dimension\" | \"two-dimensions\")[]"
-              },
-              "description": "normal-modes: screens learners can open.",
-              "name": "normal-modes-screens"
-            },
-            {
-              "type": {
                 "text": "(\"compare\" | \"lab\")[]"
               },
               "description": "number-compare: screens learners can open.",
@@ -670,13 +509,6 @@
             },
             {
               "type": {
-                "text": "(\"intro\" | \"energy\" | \"lab\")[]"
-              },
-              "description": "pendulum-lab: screens learners can open.",
-              "name": "pendulum-lab-screens"
-            },
-            {
-              "type": {
                 "text": "(\"macro\" | \"micro\" | \"my-solution\")[]"
               },
               "description": "ph-scale: screens learners can open.",
@@ -684,38 +516,10 @@
             },
             {
               "type": {
-                "text": "(\"intro\" | \"lab\")[]"
-              },
-              "description": "plinko-probability: screens learners can open.",
-              "name": "plinko-probability-screens"
-            },
-            {
-              "type": {
                 "text": "(\"variability\" | \"sources\" | \"measures\" | \"sampling\")[]"
               },
               "description": "projectile-data-lab: screens learners can open.",
               "name": "projectile-data-lab-screens"
-            },
-            {
-              "type": {
-                "text": "(\"intro\" | \"vectors\" | \"drag\" | \"lab\")[]"
-              },
-              "description": "projectile-motion: screens learners can open.",
-              "name": "projectile-motion-screens"
-            },
-            {
-              "type": {
-                "text": "(\"explore\" | \"predict\")[]"
-              },
-              "description": "proportion-playground: screens learners can open.",
-              "name": "proportion-playground-screens"
-            },
-            {
-              "type": {
-                "text": "(\"one-well\" | \"two-wells\" | \"many-wells\" | \"superposition\")[]"
-              },
-              "description": "quantum-bound-states: screens learners can open.",
-              "name": "quantum-bound-states-screens"
             },
             {
               "type": {
@@ -740,31 +544,10 @@
             },
             {
               "type": {
-                "text": "(\"rutherford-atom\" | \"plum-pudding-atom\")[]"
-              },
-              "description": "rutherford-scattering: screens learners can open.",
-              "name": "rutherford-scattering-screens"
-            },
-            {
-              "type": {
                 "text": "(\"single-source\" | \"measure\" | \"two-sources\" | \"reflection\" | \"air-pressure\")[]"
               },
               "description": "sound-waves: screens learners can open.",
               "name": "sound-waves-screens"
-            },
-            {
-              "type": {
-                "text": "(\"states\" | \"phase-changes\" | \"atomic-interactions\")[]"
-              },
-              "description": "states-of-matter: screens learners can open.",
-              "name": "states-of-matter-screens"
-            },
-            {
-              "type": {
-                "text": "(\"states\" | \"phase-changes\")[]"
-              },
-              "description": "states-of-matter-basics: screens learners can open.",
-              "name": "states-of-matter-basics-screens"
             },
             {
               "type": {
@@ -779,20 +562,6 @@
               },
               "description": "vector-addition: screens learners can open.",
               "name": "vector-addition-screens"
-            },
-            {
-              "type": {
-                "text": "(\"waves\" | \"interference\" | \"slits\" | \"diffraction\")[]"
-              },
-              "description": "wave-interference: screens learners can open.",
-              "name": "wave-interference-screens"
-            },
-            {
-              "type": {
-                "text": "(\"water\" | \"sound\" | \"light\")[]"
-              },
-              "description": "waves-intro: screens learners can open.",
-              "name": "waves-intro-screens"
             },
             {
               "type": {
@@ -814,13 +583,6 @@
               },
               "description": "balancing-chemical-equations: starting coefficient of each molecule.",
               "name": "bce-initial-coefficient"
-            },
-            {
-              "type": {
-                "text": "\"signFirst\" | \"signLast\""
-              },
-              "description": "build-an-atom: charge notation, \"signFirst\" (+2) or \"signLast\" (2+).",
-              "name": "atom-charge-notation"
             },
             {
               "type": {
@@ -917,34 +679,6 @@
               "type": {
                 "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
               },
-              "description": "circuit-construction-kit-ac: schematic symbols.",
-              "name": "circuit-construction-kit-ac-schematic-standard"
-            },
-            {
-              "type": {
-                "text": "\"MAGNITUDE\" | \"SIGNED\""
-              },
-              "description": "circuit-construction-kit-ac: ammeter readout.",
-              "name": "circuit-construction-kit-ac-ammeter-readout"
-            },
-            {
-              "type": {
-                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
-              },
-              "description": "circuit-construction-kit-ac-virtual-lab: schematic symbols.",
-              "name": "circuit-construction-kit-ac-virtual-lab-schematic-standard"
-            },
-            {
-              "type": {
-                "text": "\"MAGNITUDE\" | \"SIGNED\""
-              },
-              "description": "circuit-construction-kit-ac-virtual-lab: ammeter readout.",
-              "name": "circuit-construction-kit-ac-virtual-lab-ammeter-readout"
-            },
-            {
-              "type": {
-                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
-              },
               "description": "circuit-construction-kit-dc: schematic symbols.",
               "name": "circuit-construction-kit-dc-schematic-standard"
             },
@@ -982,27 +716,6 @@
               },
               "description": "energy-skate-park: acceleration unit, m/s² or N/kg.",
               "name": "energy-skate-park-acceleration-units"
-            },
-            {
-              "type": {
-                "text": "boolean"
-              },
-              "description": "energy-skate-park: shows patterns.",
-              "name": "energy-skate-park-show-patterns"
-            },
-            {
-              "type": {
-                "text": "\"METERS_PER_SECOND_SQUARED\" | \"NEWTONS_PER_KILOGRAM\""
-              },
-              "description": "energy-skate-park-basics: acceleration unit, m/s² or N/kg.",
-              "name": "energy-skate-park-basics-acceleration-units"
-            },
-            {
-              "type": {
-                "text": "boolean"
-              },
-              "description": "energy-skate-park-basics: shows patterns.",
-              "name": "energy-skate-park-basics-show-patterns"
             },
             {
               "type": {
@@ -1433,13 +1146,6 @@
             },
             {
               "type": {
-                "text": "\"shown\" | \"hidden\""
-              },
-              "description": "quantum-bound-states: phase checkbox.",
-              "name": "quantum-phase-checkbox"
-            },
-            {
-              "type": {
                 "text": "boolean"
               },
               "description": "quantum-coin-toss: hides the classical coins at the start.",
@@ -1481,7 +1187,7 @@
             {
               "schema": {
                 "$schema": "https://json-schema.org/draft/2020-12/schema",
-                "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@2/schemas/checkpoint.schema.json",
+                "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@3/schemas/checkpoint.schema.json",
                 "title": "PhET simulation checkpoint",
                 "description": "The experiment of one simulation, saved by the widget while the author uses it; learners start from it. Only the widget writes it: screen states depend on the simulation build, and a checkpoint of another build is rejected. null or an empty block means none, so the simulation starts in its initial state.",
                 "type": [
@@ -1502,9 +1208,9 @@
                   "build": {
                     "type": "string",
                     "pattern": "^[a-z0-9-]+@.+$",
-                    "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible.",
+                    "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible; the widget shows any other checkpoint's simulation in its initial state with a note.",
                     "examples": [
-                      "pendulum-lab@1.1.0-dev.5-webwriter.1"
+                      "hookes-law@1.2.2-webwriter.1"
                     ]
                   },
                   "activeScreen": {

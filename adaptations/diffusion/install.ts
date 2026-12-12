@@ -101,7 +101,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-diffusion/v1',
-      build: 'diffusion@1.2.0-dev.0-webwriter.1',
+      build: 'diffusion@1.1.5-webwriter.1',
+      compatibleBuilds: [ 'diffusion@1.2.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'diffusion',
         screen,

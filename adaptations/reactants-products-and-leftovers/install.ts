@@ -103,7 +103,7 @@ function bindGame( screen: AnyScreen ) {
   return {
     id: 'game',
     screen,
-    isPlaying: () => model.gamePhaseProperty.value === GamePhase.PLAY && timer.isRunning,
+    isPlaying: () => model.gamePhaseProperty.value === GamePhase.PLAY && timer.isRunningProperty.value,
     read: () => {
       const challenges = model.challenges.slice( 0, model.numberOfChallengesProperty.value );
       return {
@@ -117,10 +117,11 @@ function bindGame( screen: AnyScreen ) {
           moleculesVisible: challenge.moleculesVisible,
           numbersVisible: challenge.numbersVisible
         } ) ),
-        current: model.challengeNumberProperty.value,
+        // Release 1.3 counts challenges from index 0, and -1 before the first game.
+        current: model.challengeIndexProperty.value + 1,
         score: model.scoreProperty.value,
         elapsed: timer.elapsedTimeProperty.value,
-        running: timer.isRunning && model.gamePhaseProperty.value === GamePhase.PLAY,
+        running: timer.isRunningProperty.value && model.gamePhaseProperty.value === GamePhase.PLAY,
         bestScores: bestScores.map( binding => binding.read() ),
         bestTimes: model.bestTimeProperties.map( property => property.value ),
         newBestTime: model.isNewBestTime
@@ -179,7 +180,7 @@ function bindGame( screen: AnyScreen ) {
         apply();
         model.challenges = challenges;
         model.numberOfChallengesProperty.value = challenges.length;
-        model[ '_challengeNumberProperty' ].value = current;
+        model.challengeIndexProperty.value = current - 1;
         model.scoreProperty.value = score;
         model.challengeProperty.value = challenges[ current - 1 ] ?? null;
         applyBestScores.forEach( apply => apply() );
@@ -196,7 +197,8 @@ function bindGame( screen: AnyScreen ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-reactants-products-and-leftovers/v1',
-    build: 'reactants-products-and-leftovers@1.4.0-dev.0-webwriter.1',
+    build: 'reactants-products-and-leftovers@1.3.3-webwriter.1',
+    compatibleBuilds: [ 'reactants-products-and-leftovers@1.4.0-dev.0-webwriter.1' ],
     screens: [
       bindReactionScreen( sim.simScreens[ 0 ], 'sandwiches' ),
       bindReactionScreen( sim.simScreens[ 1 ], 'molecules' ),

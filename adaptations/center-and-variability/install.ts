@@ -141,7 +141,8 @@ export default function installWebWriter( sim: Sim ): void {
   };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-center-and-variability/v1',
-    build: 'center-and-variability@1.3.0-dev.0-webwriter.1',
+    build: 'center-and-variability@1.2.3-webwriter.1',
+    compatibleBuilds: [ 'center-and-variability@1.3.0-dev.0-webwriter.1' ],
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )

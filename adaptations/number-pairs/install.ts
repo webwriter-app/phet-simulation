@@ -264,7 +264,8 @@ export default function installWebWriter( sim: Sim ): void {
   };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-number-pairs/v1',
-    build: 'number-pairs@2.1.0-dev.0-webwriter.1',
+    build: 'number-pairs@2.0.1-webwriter.1',
+    compatibleBuilds: [ 'number-pairs@2.1.0-dev.0-webwriter.1' ],
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, index ) => ( { id: ids[ index ], screen, ...( index === 4 ? gameState( screen ) : playState( screen ) ) } ) )

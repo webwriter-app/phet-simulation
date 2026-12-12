@@ -1,18 +1,19 @@
-// Balloons and Static Electricity WebWriter adapter. Distributed under GPL-3.0.
+// Balloons and Static Electricity WebWriter adapter for the port of release 1.5.21. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import type BASEModel from '../balloons-and-static-electricity/model/BASEModel.js';
-import { ShowChargesConstValues } from '../balloons-and-static-electricity/model/ShowChargesValues.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, field, object, prepareFields, readFields, vector } from './stateFields.js';
+
+// The charge settings of the release's control panel.
+const CHARGE_SETTINGS = [ 'all', 'none', 'diff' ] as const;
 
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => {
     const screen = sim.simScreens[ 0 ];
     const model = screen.model as BASEModel;
     const controls = {
-      charges: field( model.showChargesProperty, value => value,
-        input => ShowChargesConstValues.find( value => value === input ) ),
+      charges: field( model.showChargesProperty, value => value, input => CHARGE_SETTINGS.find( value => value === input ) ),
       wallVisible: boolean( model.wall.isVisibleProperty ),
       secondBalloonVisible: boolean( model.greenBalloon.isVisibleProperty )
     };
@@ -23,7 +24,9 @@ export default function installWebWriter( sim: Sim ): void {
     } ) );
     return {
       bridge: 'webwriter-balloons-and-static-electricity/v1',
-      build: 'balloons-and-static-electricity@1.6.0-dev.4-webwriter.1',
+      build: 'balloons-and-static-electricity@1.5.21-webwriter.1',
+      // Version 2 of the package used a development build with the same model state.
+      compatibleBuilds: [ 'balloons-and-static-electricity@1.6.0-dev.4-webwriter.1' ],
       screens: [ {
         id: 'balloons',
         screen,
@@ -49,6 +52,7 @@ export default function installWebWriter( sim: Sim ): void {
             throw new Error( 'Invalid static electricity charge or balloon count.' );
           }
           const saved = state.balloons.map( object );
+          // Each balloon's negative charge is the number of sweater charges it picked up, taken in order.
           let remaining = removed.length;
           const applyBalloons = balloons.map( ( fields, index ) => {
             const balloon = model.balloons[ index ];

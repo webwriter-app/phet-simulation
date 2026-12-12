@@ -112,12 +112,13 @@ function screenState( screen: AnyScreen ) {
   };
 }
 
-export default function installPHScaleState( sim: Sim, id: 'ph-scale' | 'ph-scale-basics' ): void {
+export default function installPHScaleState( sim: Sim, id: 'ph-scale' | 'ph-scale-basics', version: string, compatibleBuilds: readonly string[] = [] ): void {
   const ids = [ 'macro', 'micro', 'my-solution' ];
   const preferences = { autoFill: boolean( PHScalePreferences.autoFillEnabledProperty ) };
   installSimulationBridge( sim, () => ( {
     bridge: `webwriter-${id}/v1`,
-    build: `${id}@1.8.0-dev.0-webwriter.1`,
+    build: `${id}@${version}-webwriter.1`,
+    compatibleBuilds,
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, index ) => ( { id: ids[ index ], screen, ...screenState( screen ) } ) )

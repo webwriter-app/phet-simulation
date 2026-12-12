@@ -5,14 +5,16 @@ import FireListener from '../../../scenery/js/listeners/FireListener.js';
 import Node from '../../../scenery/js/nodes/Node.js';
 import AquaRadioButton from '../../../sun/js/AquaRadioButton.js';
 import Checkbox from '../../../sun/js/Checkbox.js';
+import checkboxState from './checkboxState.js';
 import MPPreferences from '../common/model/MPPreferences.js';
+import type { SurfaceColor } from '../common/model/SurfaceColor.js';
 import type { SurfaceType } from '../common/model/SurfaceType.js';
 import SurfaceRadioButtonGroup from '../common/view/SurfaceRadioButtonGroup.js';
 import type RealMoleculesModel from '../realmolecules/model/RealMoleculesModel.js';
 import type ThreeAtomsModel from '../threeatoms/model/ThreeAtomsModel.js';
 import type TwoAtomsModel from '../twoatoms/model/TwoAtomsModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
-import { boolean, enumeration, field, number, object, prepareFields, readFields } from './stateFields.js';
+import { boolean, enumeration, field, number, prepareFields, readFields } from './stateFields.js';
 
 function find<T extends Node>( root: Node, match: ( node: Node ) => node is T ): T | undefined {
   if ( match( root ) ) { return root; }
@@ -25,7 +27,7 @@ function find<T extends Node>( root: Node, match: ( node: Node ) => node is T ):
 function checkbox( root: Node, name: string ) {
   const control = find( root, ( node ): node is Checkbox => node instanceof Checkbox && node.tandem.name === name );
   if ( !control ) { throw new Error( `Molecule Polarity checkbox unavailable: ${name}.` ); }
-  return boolean( control.property );
+  return boolean( checkboxState( control ) );
 }
 
 function surface( root: Node ) {
@@ -70,7 +72,13 @@ function atoms( screen: AnyScreen, id: 'two-atoms' | 'three-atoms' ) {
   return {
     id,
     screen,
-    isPlaying: () => model.eFieldEnabledProperty.value && molecule.isRotatingDueToEFieldProperty.value,
+    // Release 1.3 turns the molecule while the field is on and nobody drags it, until the dipole points along the field.
+    isPlaying: () => {
+      if ( !model.eFieldEnabledProperty.value || molecule.isDraggingProperty.value ) { return false; }
+      const dipole = molecule.dipoleProperty.value;
+      const angle = dipole.angle + ( MPPreferences.dipoleDirectionProperty.value === 'negativeToPositive' ? Math.PI : 0 );
+      return dipole.magnitude > 0 && Math.abs( Math.sin( angle / 2 ) ) > 1e-9;
+    },
     read: () => readFields( fields ),
     prepare: ( input: unknown ) => {
       const apply = prepareFields( fields, input );
@@ -87,7 +95,6 @@ function realMolecules( screen: AnyScreen ) {
   const view = screen.view;
   const fields = {
     molecule: field( model.moleculeProperty, molecule => molecule.symbol, input => model.molecules.find( option => option.symbol === input ) ),
-    advanced: boolean( model.isAdvancedProperty ),
     bondDipoles: checkbox( view, 'bondDipolesCheckbox' ),
     molecularDipole: checkbox( view, 'molecularDipoleCheckbox' ),
     partialCharges: checkbox( view, 'partialChargesCheckbox' ),
@@ -98,37 +105,31 @@ function realMolecules( screen: AnyScreen ) {
   return {
     id: 'real-molecules',
     screen,
-    read: () => {
-      const rotation = model.moleculeQuaternionProperty.value;
-      return { ...readFields( fields ), rotation: [ rotation.x, rotation.y, rotation.z, rotation.w ] };
-    },
+    // Release 1.3 has no advanced mode, and its molecule viewer keeps the 3D rotation to itself.
+    read: () => readFields( fields ),
     prepare: ( input: unknown ) => {
-      const state = object( input );
-      const apply = prepareFields( fields, state );
-      const rotation = state.rotation;
-      if ( !Array.isArray( rotation ) || rotation.length !== 4 || !rotation.every( Number.isFinite ) ||
-           Math.abs( Math.hypot( ...rotation ) - 1 ) > 1e-4 ) {
-        throw new Error( 'Invalid molecule rotation.' );
-      }
-      const quaternion = model.moleculeQuaternionProperty.value.clone().set( rotation[ 0 ], rotation[ 1 ], rotation[ 2 ], rotation[ 3 ] );
+      const apply = prepareFields( fields, input );
       return () => {
         view.interruptSubtreeInput();
         apply();
-        model.moleculeQuaternionProperty.value = quaternion;
       };
     }
   };
 }
 
+// The widget keeps the surface color names of the newer simulation versions.
+const surfaceColors: Record<SurfaceColor, string> = { RWB: 'blueWhiteRed', ROYGB: 'rainbow' };
+
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => {
     const preferences = {
       dipoleDirection: enumeration( MPPreferences.dipoleDirectionProperty ),
-      surfaceColor: enumeration( MPPreferences.surfaceColorProperty )
+      surfaceColor: field( MPPreferences.surfaceColorProperty, value => surfaceColors[ value ],
+        input => ( Object.keys( surfaceColors ) as SurfaceColor[] ).find( value => surfaceColors[ value ] === input ) )
     };
     return {
       bridge: 'webwriter-molecule-polarity/v1',
-      build: 'molecule-polarity@2.1.0-dev.0-webwriter.1',
+      build: 'molecule-polarity@1.3.14-webwriter.1',
       screens: [ atoms( sim.simScreens[ 0 ], 'two-atoms' ), atoms( sim.simScreens[ 1 ], 'three-atoms' ), realMolecules( sim.simScreens[ 2 ] ) ],
       readPreferences: () => readFields( preferences ),
       preparePreferences: input => prepareFields( preferences, input )

@@ -65,7 +65,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'single-bulb', 'rgb-bulbs' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-color-vision/v1',
-    build: 'color-vision@1.4.0-dev.0-webwriter.1',
+    build: 'color-vision@1.3.4-webwriter.1',
+    compatibleBuilds: [ 'color-vision@1.4.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )
   } ) );
 }

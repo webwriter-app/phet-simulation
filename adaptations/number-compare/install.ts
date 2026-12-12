@@ -209,15 +209,16 @@ export default function install( sim: Sim ) {
       showLabOnes: field( preferences.showLabOnesProperty, value => value ? 'shown' : 'hidden',
         input => input === 'shown' ? true : input === 'hidden' ? false : undefined ),
       autoHear: boolean( preferences.autoHearEnabledProperty ),
-      secondLocaleEnabled: boolean( preferences.secondLocaleEnabledProperty ),
+      secondLocaleEnabled: boolean( preferences.showSecondLocaleProperty ),
       secondLocale: field( preferences.secondLocaleProperty, String,
-        input => preferences.secondLocaleProperty.availableRuntimeLocales.find( locale => locale === input ) )
+        input => preferences.secondLocaleProperty.validValues?.find( locale => locale === input ) )
     };
     const compareScreen = compare( sim.simScreens[ 0 ] );
     const primary = boolean( preferences.isPrimaryLocaleProperty );
     return {
       bridge: 'webwriter-number-compare/v1',
-      build: 'number-compare@1.1.0-dev.0-webwriter.1',
+      build: 'number-compare@1.0.11-webwriter.1',
+      compatibleBuilds: [ 'number-compare@1.1.0-dev.0-webwriter.1' ],
       screens: [ {
         ...compareScreen,
         read: () => ( { ...compareScreen.read(), primaryLanguage: primary.read() } ),

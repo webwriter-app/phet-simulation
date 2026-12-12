@@ -9,8 +9,12 @@ import { SystemType } from '../../../quantum-measurement/js/common/model/SystemT
 import { writableIsSettingPhetioStateProperty } from '../../../tandem/js/isSettingPhetioStateProperty.js';
 import { boolean, enumeration, field, number, object, prepareFields, readFields } from './stateFields.js';
 
+type Preferences = { classicalCoinsStartHiddenProperty: { value: boolean }; showGlobalPhaseProperty: { value: boolean } };
+
 export function quantumPreferences( includesBlochSphere: boolean ) {
-  const preferences = QuantumMeasurementPreferences.getInstance();
+  // Quantum Measurement 1.0 keeps its preferences in an object. Quantum Coin Toss creates them on first use.
+  const source = QuantumMeasurementPreferences as unknown as Preferences & { getInstance?: () => Preferences };
+  const preferences = source.getInstance ? source.getInstance() : source;
   return {
     classicalCoinsStartHidden: boolean( preferences.classicalCoinsStartHiddenProperty ),
     ...( includesBlochSphere ? { showGlobalPhase: boolean( preferences.showGlobalPhaseProperty ) } : {} )

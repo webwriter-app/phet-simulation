@@ -11,7 +11,7 @@ import type CalculusGrapherScreenView from '../common/view/CalculusGrapherScreen
 import DerivativeModel from '../derivative/model/DerivativeModel.js';
 import IntegralModel from '../integral/model/IntegralModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
-import { boolean, enumeration, field, number, object, prepareFields, readFields, vector } from './stateFields.js';
+import { boolean, enumeration, field, number, object, prepareFields, readFields } from './stateFields.js';
 
 function curveState( curve: TransformedCurve ) {
   return {
@@ -47,40 +47,36 @@ function toolFields( tool: AncillaryTool ) {
 function screenState( screen: AnyScreen ) {
   const model = screen.model as CalculusGrapherModel;
   const manipulation = model.curveManipulationProperties;
-  const manipulationTypes = manipulation.curveManipulationTypeProperty.validValues || [];
   const controls = {
     graphSet: field( model.graphSetProperty, value => model.graphSets.indexOf( value ), value =>
       typeof value === 'number' && Number.isInteger( value ) ? model.graphSets[ value ] : undefined ),
     predict: boolean( model.predictSelectedProperty ),
     grid: boolean( model.gridVisibleProperty ),
-    manipulationType: field( manipulation.curveManipulationTypeProperty, value => String( value ), value =>
-      manipulationTypes.find( item => String( item ) === value ) ),
-    manipulationWidth: number( manipulation.widthProperty ),
-    primaryHandle: vector( model.primaryCurveManipulator.positionProperty ),
-    predictHandle: vector( model.predictCurveManipulator.positionProperty )
+    manipulationMode: enumeration( manipulation.modeProperty ),
+    manipulationWidth: number( manipulation.widthProperty )
   };
   const graphs = ( screen.view as CalculusGrapherScreenView ).graphsNode;
   const graphFields = Object.fromEntries( [
-    [ 'primary', graphs.primaryGraphNode ],
-    [ 'integral', graphs.integralGraphNode ],
-    [ 'derivative', graphs.derivativeGraphNode ],
-    [ 'secondDerivative', graphs.secondDerivativeGraphNode ]
+    [ 'original', graphs.originalGraphNode ],
+    [ 'integral', graphs[ 'integralGraphNode' ] ],
+    [ 'derivative', graphs[ 'derivativeGraphNode' ] ],
+    [ 'secondDerivative', graphs[ 'secondDerivativeGraphNode' ] ]
   ].flatMap( ( [ name, node ] ) => {
     if ( !node ) { return []; }
     const graph = node as unknown as {
-      _curveLayerVisibleProperty: { value: boolean };
+      curveLayerVisibleProperty: { value: boolean };
       yZoomLevelProperty?: NumberProperty;
     };
     return [
-      [ `${name}Visible`, boolean( graph._curveLayerVisibleProperty ) ],
+      [ `${name}Visible`, boolean( graph.curveLayerVisibleProperty ) ],
       ...( graph.yZoomLevelProperty ? [ [ `${name}Zoom`, number( graph.yZoomLevelProperty, true ) ] ] : [] )
     ];
   } ) );
   const view = {
     ...graphFields,
-    showPrimaryCurve: boolean( ( graphs.primaryGraphNode as unknown as { _showPrimaryCurveProperty: { value: boolean } } )._showPrimaryCurveProperty )
+    showOriginalCurve: boolean( ( graphs.originalGraphNode as unknown as { showOriginalCurveProperty: { value: boolean } } ).showOriginalCurveProperty )
   };
-  const primary = curveState( model.primaryCurve );
+  const original = curveState( model.originalCurve );
   const prediction = curveState( model.predictCurve );
   const reference = toolFields( model.referenceLine );
   const scrubber = model instanceof DerivativeModel ? toolFields( model.tangentScrubber ) :
@@ -88,7 +84,7 @@ function screenState( screen: AnyScreen ) {
   return {
     read: () => ( {
       controls: readFields( controls ),
-      primary: primary.read(),
+      original: original.read(),
       view: readFields( view ),
       prediction: prediction.read(),
       reference: readFields( reference ),
@@ -97,7 +93,7 @@ function screenState( screen: AnyScreen ) {
     prepare: ( input: unknown ) => {
       const state = object( input );
       const applyControls = prepareFields( controls, state.controls );
-      const applyPrimary = primary.prepare( state.primary );
+      const applyOriginal = original.prepare( state.original );
       const applyView = prepareFields( view, state.view );
       const applyPrediction = prediction.prepare( state.prediction );
       const applyReference = prepareFields( reference, state.reference );
@@ -105,7 +101,7 @@ function screenState( screen: AnyScreen ) {
       return () => {
         screen.view.interruptSubtreeInput();
         applyControls();
-        applyPrimary();
+        applyOriginal();
         applyPrediction();
         applyReference();
         applyScrubber?.();
@@ -122,12 +118,12 @@ export default function installWebWriter( sim: Sim ): void {
     derivativeNotation: enumeration( CalculusGrapherPreferences.derivativeNotationProperty ),
     connectDiscontinuities: enumeration( CalculusGrapherPreferences.connectDiscontinuitiesProperty ),
     valuesVisible: boolean( CalculusGrapherPreferences.valuesVisibleProperty ),
-    predictFeature: boolean( CalculusGrapherPreferences.predictFeatureEnabledProperty ),
-    showPrimaryCurveCheckbox: boolean( CalculusGrapherPreferences.hasShowPrimaryCurveCheckboxProperty )
+    predictFeature: boolean( CalculusGrapherPreferences.predictPreferenceEnabledProperty ),
+    showPrimaryCurveCheckbox: boolean( CalculusGrapherPreferences.hasShowOriginalCurveCheckboxProperty )
   };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-calculus-grapher/v1',
-    build: 'calculus-grapher@1.2.0-dev.0-webwriter.1',
+    build: 'calculus-grapher@1.0.16-webwriter.1',
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, index ) => ( { id: ids[ index ], screen, ...screenState( screen ) } ) )

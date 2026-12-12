@@ -96,7 +96,8 @@ export default function installWebWriter( sim: Sim ): void {
     } );
     return {
       bridge: 'webwriter-number-line-integers/v1',
-      build: 'number-line-integers@1.3.0-dev.0-webwriter.1',
+      build: 'number-line-integers@1.2.10-webwriter.1',
+      compatibleBuilds: [ 'number-line-integers@1.3.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'explore', screen: explore,
         read: () => ( { ...readFields( exploreFields ), scenes: Object.fromEntries( scenes.map( ( [ key, state ] ) => [ key, state.read() ] ) ) } ),

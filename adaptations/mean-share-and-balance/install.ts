@@ -64,7 +64,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-mean-share-and-balance/v1',
-      build: 'mean-share-and-balance@1.2.0-dev.0-webwriter.1',
+      build: 'mean-share-and-balance@1.1.5-webwriter.1',
+      compatibleBuilds: [ 'mean-share-and-balance@1.2.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'level-out',
         screen: levelScreen,

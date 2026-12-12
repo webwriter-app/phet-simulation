@@ -1,15 +1,18 @@
-// Energy Forms and Changes WebWriter adapter. Distributed under GPL-3.0.
+// Energy Forms and Changes WebWriter adapter for release 1.4.22, ported to newer common code. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type Sim from '../../../joist/js/Sim.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import type Beaker from '../common/model/Beaker.js';
 import type EnergyChunkGroup from '../common/model/EnergyChunkGroup.js';
-import { EnergyTypeValues } from '../common/model/EnergyType.js';
+import EnergyType from '../common/model/EnergyType.js';
 import type TemperatureAndColorSensor from '../common/model/TemperatureAndColorSensor.js';
 import type EFACIntroModel from '../intro/model/EFACIntroModel.js';
 import type SystemsModel from '../systems/model/SystemsModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, enumeration, number, object, prepareFields, readFields, vector } from './stateFields.js';
+
+// Release 1.4.22 enumerates energy types with EnumerationDeprecated, whose values are objects named by their keys.
+const energyTypes: object[] = EnergyType.VALUES;
 
 function scalar( input: unknown, limit: number ): number {
   if ( typeof input !== 'number' || !Number.isFinite( input ) || Math.abs( input ) > limit ) {
@@ -33,7 +36,7 @@ function introState( screen: AnyScreen ) {
   const model = screen.model as EFACIntroModel;
   const containers = [ ...model.blockGroup.getArray(), ...model.beakerGroup.getArray() ];
   const surfaces = [ ...containers, model.leftBurner, model.rightBurner ].map( modelElement => modelElement?.topSurface ?? null );
-  const chunkGroup = ( model as unknown as { energyChunkGroup: EnergyChunkGroup } ).energyChunkGroup;
+  const chunkGroup: EnergyChunkGroup = model.energyChunkGroup;
   const controls = {
     energySymbols: boolean( model.energyChunksVisibleProperty ),
     linkHeaters: boolean( model.linkedHeatersProperty ),
@@ -62,7 +65,7 @@ function introState( screen: AnyScreen ) {
           ...readFields( fields ),
           support: container.supportingSurface ? surfaces.indexOf( container.supportingSurface ) : null,
           energySlices: container.slices.map( slice => slice.energyChunkList.map( chunk => [
-            chunk.energyTypeProperty.value, chunk.positionProperty.value.x, chunk.positionProperty.value.y, chunk.velocity.x, chunk.velocity.y
+            String( chunk.energyTypeProperty.value ), chunk.positionProperty.value.x, chunk.positionProperty.value.y, chunk.velocity.x, chunk.velocity.y
           ] ) )
         };
       } )
@@ -92,11 +95,12 @@ function introState( screen: AnyScreen ) {
         const slices = entry.energySlices.map( input => {
           if ( !Array.isArray( input ) || input.length > 500 ) { throw new Error( 'Invalid energy symbol count.' ); }
           return input.map( chunk => {
-            if ( !Array.isArray( chunk ) || chunk.length !== 5 || !EnergyTypeValues.includes( chunk[ 0 ] ) ) {
+            const type = Array.isArray( chunk ) && chunk.length === 5 ? energyTypes.find( value => String( value ) === chunk[ 0 ] ) : undefined;
+            if ( !type ) {
               throw new Error( 'Invalid energy symbol.' );
             }
             return {
-              type: chunk[ 0 ] as typeof EnergyTypeValues[number],
+              type,
               position: new Vector2( scalar( chunk[ 1 ], 10 ), scalar( chunk[ 2 ], 10 ) ),
               velocity: new Vector2( scalar( chunk[ 3 ], 100 ), scalar( chunk[ 4 ], 100 ) )
             };
@@ -142,9 +146,9 @@ function introState( screen: AnyScreen ) {
           } );
         } );
         model.thermometers.forEach( ( sensor, i ) => {
-          sensor.userControlledProperty!.value = true;
+          sensor.userControlledProperty.value = true;
           applyThermometers[ i ]();
-          sensor.userControlledProperty!.value = false;
+          sensor.userControlledProperty.value = false;
           sensor.step();
         } );
         applyPlayback();
@@ -156,12 +160,8 @@ function introState( screen: AnyScreen ) {
 function systemsState( screen: AnyScreen ) {
   const model = screen.model as SystemsModel;
   const carousels = [ model.energySourcesCarousel, model.energyConvertersCarousel, model.energyUsersCarousel ];
-  const generator = model.generator as unknown as { wheelRotationalVelocityProperty: { value: number } };
-  const fan = model.fan as unknown as {
-    angularVelocityProperty: { value: number };
-    internalEnergyFromEnergyChunksProperty: { value: number };
-    targetVelocityProperty: { value: number };
-  };
+  const generator = model.generator;
+  const fan = model.fan;
   const selections = {
     source: enumeration( model.energySourcesCarousel.targetElementNameProperty ),
     converter: enumeration( model.energyConvertersCarousel.targetElementNameProperty ),
@@ -228,7 +228,9 @@ function systemsState( screen: AnyScreen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-energy-forms-and-changes/v1',
-    build: 'energy-forms-and-changes@1.5.0-dev.5-webwriter.1',
+    build: 'energy-forms-and-changes@1.4.22-webwriter.1',
+    // Version 2 of the package used a development build with the same model state.
+    compatibleBuilds: [ 'energy-forms-and-changes@1.5.0-dev.5-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => i === 0 ?
       { id: 'intro', screen, ...introState( screen ) } : { id: 'systems', screen, ...systemsState( screen ) } )
   } ) );

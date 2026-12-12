@@ -231,7 +231,8 @@ function gameState( screen: AnyScreen, model: WaveGameModel ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-fourier-making-waves/v1',
-    build: 'fourier-making-waves@1.2.0-dev.0-webwriter.1',
+    build: 'fourier-making-waves@1.1.3-webwriter.1',
+    compatibleBuilds: [ 'fourier-making-waves@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const model = screen.model as DiscreteModel | WaveGameModel | WavePacketModel;
       return {

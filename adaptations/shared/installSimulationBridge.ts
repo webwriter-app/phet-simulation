@@ -1,7 +1,7 @@
 // Shared WebWriter bridge for adapted simulations. Distributed under GPL-3.0.
-import regionAndCultureProperty, { supportedRegionAndCultureValues } from '../../../joist/js/i18n/regionAndCultureProperty.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import Sim from '../../../joist/js/Sim.js';
+import { regionAndCultureProperty, supportedRegionAndCultureValues } from './joistCompat.js';
 import { object } from './stateFields.js';
 
 type ScreenAdapter = {
@@ -30,7 +30,9 @@ function installBridge( sim: Sim, adapter: Adapter ): void {
   }
   const { visualModel, audioModel, localizationModel } = sim.preferencesModel;
   const locale = localizationModel.localeProperty;
-  const locales = locale.availableRuntimeLocales;
+  // Joist lists the bundled locales here since 2024; earlier releases only as the property's valid values.
+  const { availableRuntimeLocales, validValues } = locale as { availableRuntimeLocales?: readonly string[]; validValues?: readonly string[] | null };
+  const locales: readonly string[] = availableRuntimeLocales ?? validValues ?? [ locale.value ];
   const regions = supportedRegionAndCultureValues;
   const colorProfiles = visualModel.colorProfileProperty.validValues ?? [ visualModel.colorProfileProperty.value ];
   const screenChoices = () => screens.map( ( { id, screen } ) => ( { value: id, label: screen.nameProperty.value || id } ) );

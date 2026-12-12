@@ -9,7 +9,8 @@ export default function install( sim: Sim ) {
     const preferences = quantumPreferences( false );
     return {
       bridge: 'webwriter-quantum-coin-toss/v1',
-      build: 'quantum-coin-toss@1.1.0-dev.0-webwriter.1',
+      build: 'quantum-coin-toss@1.0.2-webwriter.1',
+      compatibleBuilds: [ 'quantum-coin-toss@1.1.0-dev.0-webwriter.1' ],
       screens: [ coinsState( sim.simScreens[ 0 ] ) ],
       readPreferences: () => readFields( preferences ),
       preparePreferences: input => prepareFields( preferences, input )

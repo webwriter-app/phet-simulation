@@ -64,7 +64,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-least-squares-regression/v1',
-      build: 'least-squares-regression@1.3.0-dev.0-webwriter.1',
+      build: 'least-squares-regression@1.2.3-webwriter.1',
+      compatibleBuilds: [ 'least-squares-regression@1.3.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'regression',
         screen,

@@ -224,7 +224,8 @@ function racingCarState( car: RaceCar ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-unit-rates/v1',
-    build: 'unit-rates@1.2.0-dev.0-webwriter.1',
+    build: 'unit-rates@1.1.3-webwriter.1',
+    compatibleBuilds: [ 'unit-rates@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const controls = accordionFields( screen.view );
       if ( index === 2 ) {

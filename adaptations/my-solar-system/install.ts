@@ -132,7 +132,8 @@ function bindScreen( screen: AnyScreen ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-my-solar-system/v1',
-    build: 'my-solar-system@1.4.0-dev.0-webwriter.1',
+    build: 'my-solar-system@1.3.12-webwriter.1',
+    compatibleBuilds: [ 'my-solar-system@1.4.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( bindScreen )
   } ) );
 }

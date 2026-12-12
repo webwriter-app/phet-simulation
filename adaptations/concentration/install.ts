@@ -38,7 +38,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-concentration/v1',
-      build: 'concentration@1.9.0-dev.0-webwriter.1',
+      build: 'concentration@1.8.3-webwriter.1',
+      compatibleBuilds: [ 'concentration@1.9.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'concentration',
         screen,

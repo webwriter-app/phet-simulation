@@ -67,7 +67,8 @@ export default function installWebWriter( sim: Sim ): void {
     };
     return {
       bridge: 'webwriter-wave-on-a-string/v1',
-      build: 'wave-on-a-string@1.3.0-dev.0-webwriter.1',
+      build: 'wave-on-a-string@1.2.1-webwriter.1',
+      compatibleBuilds: [ 'wave-on-a-string@1.3.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'wave-on-a-string', screen,
         isPlaying: () => model.isPlayingProperty.value && ( !model.isStringStillProperty.value ||

@@ -262,7 +262,7 @@ function screenState( screen: AnyScreen ) {
   };
 }
 
-export default function installBuoyancyState( sim: Sim, id: string, version: string, screenIds: string[] ): void {
+export default function installBuoyancyState( sim: Sim, id: string, version: string, screenIds: string[], compatibleBuilds: readonly string[] = [] ): void {
   const preferences = {
     volumeUnits: enumeration( DensityBuoyancyCommonPreferences.volumeUnitsProperty ),
     ...( supportsPercentageSubmergedVisible ? {
@@ -272,6 +272,7 @@ export default function installBuoyancyState( sim: Sim, id: string, version: str
   installSimulationBridge( sim, () => ( {
     bridge: `webwriter-${id}/v1`,
     build: `${id}@${version}-webwriter.1`,
+    compatibleBuilds,
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, i ) => ( { id: screenIds[ i ], screen, ...screenState( screen ) } ) )

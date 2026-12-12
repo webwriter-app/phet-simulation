@@ -42,7 +42,8 @@ export default function installWebWriter( sim: Sim ): void {
     const genericState = sceneState( generic.model as AbstractNLDBaseModel, true );
     return {
       bridge: 'webwriter-number-line-distance/v1',
-      build: 'number-line-distance@1.2.0-dev.1-webwriter.1',
+      build: 'number-line-distance@1.1.9-webwriter.1',
+      compatibleBuilds: [ 'number-line-distance@1.2.0-dev.1-webwriter.1' ],
       readPreferences: () => readFields( preferences ),
       preparePreferences: input => prepareFields( preferences, input ),
       screens: [ {

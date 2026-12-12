@@ -1,6 +1,11 @@
 import "../widgets/webwriter-phet-simulation.js"
+import catalog from "../sims/catalog.js"
+import {drawerText, simulationTitle} from "../localization/drawer.js"
 
-const ids = await (await fetch("/test-simulations")).json()
+const {ids, versions} = await (await fetch("/test-simulations")).json()
+// A checkpoint of each simulation saved by version 2 of the package, and whether the current build restores it
+// exactly, restores it while the model keeps moving, or refuses it. tools/README.md describes how they were captured.
+const legacyCheckpoints = await (await fetch("/tests/legacy-checkpoints.json")).json()
 const delay = ms => new Promise(resolve => setTimeout(resolve, ms))
 
 function check(condition, message) {
@@ -16,26 +21,30 @@ function same(actual, expected, message) {
 // preferences contract. Fields here are inputs the original sim lets users edit.
 const controls = {
   "acid-base-solutions": ["my-solution", "weak"],
-  "area-builder": ["explore", "grid"],
-  "atomic-interactions": ["atomic-interactions", "forcesExpanded"],
   "balloons-and-static-electricity": ["balloons", "wallVisible"],
-  "blackbody-spectrum": ["spectrum", "graphValuesVisible"],
   "build-an-atom": ["atom", "elementName"],
   "calculus-grapher": ["derivative", "controls", "grid"],
-  "capacitor-lab-basics": ["capacitance", "controls", "plateCharges"],
   "center-and-variability": ["median", "controls", "playAreaMedian"],
-  "charges-and-fields": ["charges-and-fields", "controls", "grid"],
-  "collision-lab": ["intro", "controls", "paths"],
   "color-vision": ["single-bulb", "bulbs", "filterVisible"],
-  "curve-fitting": ["curve-fitting", "controls", "values"],
   "diffusion": ["diffusion", "controls", "centerOfMass"],
+  "energy-forms-and-changes": ["systems", "controls", "energySymbols"],
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
   "hookes-law": ["intro", "valuesVisible"],
+  "molecules-and-light": ["molecules", "emitter"],
+}
+
+async function waitFor(read) {
+  for (let attempt = 0; attempt < 125; attempt++) {
+    if (read()) return
+    await delay(40)
+  }
+  throw new Error("The widget did not reach the expected state.")
 }
 
 async function initialState(widget) {
   const status = widget.shadowRoot.querySelector("output")
-  for (let attempt = 0; attempt < 260; attempt++) {
+  // Up to 30 seconds: simulations that render with WebGL start slowly in a software renderer.
+  for (let attempt = 0; attempt < 750; attempt++) {
     if (!status.hidden) throw new Error(status.textContent)
     try {
       return await widget.getSimulationState()
@@ -51,7 +60,9 @@ async function verify(type) {
   const widget = document.createElement("webwriter-phet-simulation")
   widget.type = type
   widget.setAttribute("audio", "muted")
-  widget.lang = type === "quantum-bound-states" ? "qaa" : "de"
+  // Trig Tour checks the fallback for a language without a translation.
+  const language = type === "trig-tour" ? "qaa" : "de"
+  widget.lang = language
   const block = document.createElement("script")
   block.type = "application/json"
   block.slot = "data"
@@ -62,11 +73,11 @@ async function verify(type) {
   try {
     const {snapshot, preferences} = await initialState(widget)
     const screens = Object.keys(snapshot.screens)
-    check(snapshot.build.startsWith(type + "@"), "Unexpected build ID")
+    check(snapshot.build.startsWith(`${type}@${versions[type]}-webwriter.`), `Unexpected build ID ${snapshot.build}`)
     check(snapshot.schemaVersion === 1 && screens.length > 0, "Invalid checkpoint")
     same(preferences.enabledScreens, screens, "All screens are enabled by default")
     same(preferences.audio, "muted", "Audio preference")
-    if (type === "quantum-bound-states") same(preferences.locale, "en", "Unsupported language uses English")
+    if (language === "qaa") same(preferences.locale, "en", "Unsupported language uses English")
     const state = structuredClone(snapshot)
     const target = screens.at(-1)
     state.activeScreen = target
@@ -88,22 +99,6 @@ async function verify(type) {
       targetState.elements = [["battery", 9], ["wire", null], ["resistor", 10], ["wire", null]]
         .map(([kind, parameters], start) => ({kind, start, end: (start + 1) % 4, parameters, current: 0, history: null}))
     }
-    if (type === "charges-and-fields") {
-      targetState.charges = [
-        {origin: [0, 0], position: [-0.2, 0], sign: 1},
-        {origin: [0, 0], position: [0.2, 0], sign: -1},
-      ]
-    }
-    const detector = type === "quantum-wave-interference" && targetState.scenes.photons
-    if (detector) {
-      const bytes = new Uint8Array(32)
-      const view = new DataView(bytes.buffer)
-      const coordinates = [0.125, -0.25, -0.5, 0.75]
-      coordinates.forEach((coordinate, index) => view.setFloat64(index * 8, coordinate, true))
-      targetState.playing = false
-      detector.totalHits = 2
-      detector.hits = btoa(String.fromCharCode(...bytes))
-    }
 
     block.textContent = JSON.stringify(state)
     const applied = await widget.getSimulationState()
@@ -113,13 +108,6 @@ async function verify(type) {
     if (circuit) {
       const topology = ({kind, start, end, parameters}) => ({kind, start, end, parameters})
       same(applied.snapshot.screens[target].elements.map(topology), targetState.elements.map(topology), "Restore a closed circuit")
-    }
-    if (type === "charges-and-fields") {
-      same(applied.snapshot.screens[target].charges, targetState.charges, "Restore charge positions")
-    }
-    if (detector) {
-      const restored = applied.snapshot.screens[target].scenes.photons
-      same([restored.totalHits, restored.hits], [detector.totalHits, detector.hits], "Restore detector hits without losing precision")
     }
     same(applied.preferences, preferences, "Restoring state preserves preferences")
 
@@ -155,6 +143,37 @@ async function verify(type) {
     same(readControl(reset.snapshot), oldValue, "Removing checkpoint restores initial model control")
     same(reset.preferences.enabledScreens, screens, "Restored available screens")
     same(block.textContent, "null", "Reader must not overwrite authored state")
+
+    const legacy = legacyCheckpoints[type]
+    if (legacy) {
+      const status = widget.shadowRoot.querySelector("output")
+      block.textContent = JSON.stringify(legacy.snapshot)
+      const loaded = await widget.getSimulationState()
+      if (legacy.restores === "exact") {
+        check(status.hidden, status.textContent)
+        same({...loaded.snapshot, build: legacy.snapshot.build}, legacy.snapshot, `Restore a checkpoint of ${legacy.snapshot.build}`)
+      }
+      else if (legacy.restores === "moving") {
+        // The model moves on after the restore, so only its screens, fields and discrete choices can match exactly.
+        const fields = data => Object.entries(data.screens).map(([id, screen]) => [id, Object.keys(screen)])
+        check(status.hidden, status.textContent)
+        same([loaded.snapshot.activeScreen, readControl(loaded.snapshot), fields(loaded.snapshot)],
+          [legacy.snapshot.activeScreen, readControl(legacy.snapshot), fields(legacy.snapshot)],
+          `Restore a checkpoint of ${legacy.snapshot.build}`)
+      }
+      else {
+        // The widget keeps showing the simulation as it was and says why it ignored the checkpoint.
+        const title = simulationTitle(type, language, catalog[type])
+        await waitFor(() => !status.hidden)
+        same(status.textContent, drawerText("The saved state comes from another version of {0} and was not restored.", language)
+          .replace("{0}", title), `Note for a checkpoint of ${legacy.snapshot.build}`)
+        same([loaded.snapshot.activeScreen, readControl(loaded.snapshot)], [reset.snapshot.activeScreen, oldValue],
+          `A checkpoint of ${legacy.snapshot.build} changed the simulation`)
+        check(widget.shadowRoot.querySelector("iframe")?.isConnected, "The simulation frame disappeared")
+      }
+      block.textContent = "null"
+      await widget.getSimulationState()
+    }
   }
   finally {
     widget.remove()

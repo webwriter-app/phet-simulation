@@ -68,7 +68,8 @@ function bindScreen( screen: AnyScreen, create: boolean ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-ratio-and-proportion/v1',
-    build: 'ratio-and-proportion@1.3.0-dev.2-webwriter.1',
+    build: 'ratio-and-proportion@1.2.18-webwriter.1',
+    compatibleBuilds: [ 'ratio-and-proportion@1.3.0-dev.2-webwriter.1' ],
     screens: [ bindScreen( sim.simScreens[ 0 ], false ), bindScreen( sim.simScreens[ 1 ], true ) ]
   } ) );
 }

@@ -71,7 +71,8 @@ export default function installWebWriter( sim: Sim ): void {
   const preferences = { showSolvent: boolean( ABSPreferences.showSolventProperty ) };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-acid-base-solutions/v1',
-    build: 'acid-base-solutions@1.4.0-dev.8-webwriter.1',
+    build: 'acid-base-solutions@1.3.13-webwriter.1',
+    compatibleBuilds: [ 'acid-base-solutions@1.4.0-dev.8-webwriter.1' ],
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, index ) => ( { id: screenIds[ index ], screen, ...screenState( screen ) } ) )

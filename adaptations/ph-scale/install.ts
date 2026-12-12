@@ -3,5 +3,5 @@ import type Sim from '../../../joist/js/Sim.js';
 import installPHScaleState from './phScaleState.js';
 
 export default function installWebWriter( sim: Sim ): void {
-  installPHScaleState( sim, 'ph-scale' );
+  installPHScaleState( sim, 'ph-scale', '1.7.3', [ 'ph-scale@1.8.0-dev.0-webwriter.1' ] );
 }

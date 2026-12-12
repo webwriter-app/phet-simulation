@@ -6,6 +6,8 @@ const playbackSaveInterval = 10000
 const playbackCheckpointBudget = 64 * 1024 // characters per second
 
 const snapshotSelector = ':scope > script[type="application/json"][slot="data"]:not([src])'
+// The bridge's answer to a checkpoint from another simulation build or checkpoint schema.
+const incompatibleSnapshot = "This snapshot belongs to a different simulation build or schema."
 const simulationType = element => element.getAttribute("type") ?? defaultType
 const preferenceAttributes = ["lang", "color-profile", "audio", "region-and-culture", ...[...adapters.values()].flatMap(adapter => [
   adapter.screenAttribute, ...Object.values(adapter.preferences ?? {}).map(option => option.attribute),
@@ -57,7 +59,7 @@ function frameSource(document, simulation, locale) {
  * Leave out its data block (or write `null` in it, as the keplers-laws snippet does): while the author uses the
  * simulation, the widget saves the experiment there itself.
  * `<type>-screens` (keplers-laws: `enabled-screens`) limits the screens learners can open to a JSON array of the IDs
- * its type lists, such as `pendulum-lab-screens='["intro","lab"]'`; missing or without a valid ID: all. A simulation
+ * its type lists, such as `hookes-law-screens='["intro","energy"]'`; missing or without a valid ID: all. A simulation
  * without such an attribute has a single screen.
  * An attribute described as "<type>: …" belongs to that simulation only; other simulations ignore it.
  * Preferences apply to every screen. A missing boolean preference is off; any other missing or invalid one keeps the
@@ -66,16 +68,14 @@ function frameSource(document, simulation, locale) {
  *
  * @data {schemas/checkpoint.schema.json} - Checkpoints the widget saves, one per simulation type the author has used, marked `data-simulation="<type>"` (unmarked for keplers-laws). Never write or edit one.
  *
- * @attr {string} type - Simulation ID, such as "pendulum-lab"; the snippets show all. Missing: keplers-laws. An unknown ID shows a message instead.
+ * @attr {string} type - Simulation ID, such as "hookes-law"; the snippets show all. Missing: keplers-laws. An unknown ID shows a message instead.
  * @attr {string} lang - Simulation language, a BCP 47 tag such as "de" or "pt-BR". Missing: the nearest lang of the document. The closest bundled translation applies, else English.
  * @attr {string} locale - Legacy alias of lang, read only when lang is missing. Write lang.
  * @attr {"enabled" | "muted"} audio - "muted" turns the sound off. Missing: "enabled".
- * @attr {"default" | "projector"} color-profile - "projector" uses light backgrounds, in atomic-interactions, blackbody-spectrum, charges-and-fields, coulombs-law, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, rutherford-scattering, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: "default".
- * @attr {"usa" | "africa" | "africaModest" | "asia" | "latinAmerica" | "oceania" | "random"} region-and-culture - Region and culture of the people shown, in area-model-algebra, area-model-multiplication, arithmetic*, balancing-act, center-and-variability, energy-skate-park, energy-skate-park-basics, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance, number-line-distance*, number-line-integers* (*: also "random").
+ * @attr {"default" | "projector"} color-profile - "projector" uses light backgrounds, in diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics and my-solar-system only; other simulations ignore it. Missing: "default".
+ * @attr {"usa" | "africa" | "africaModest" | "asia" | "latinAmerica" | "oceania" | "random"} region-and-culture - Region and culture of the people shown, in arithmetic*, balancing-act, center-and-variability, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance (*: also "random").
  * @attr {("first-law" | "second-law" | "third-law" | "all-laws")[]} enabled-screens - keplers-laws: screens learners can open.
  * @attr {("intro" | "my-solution")[]} acid-base-solutions-screens - acid-base-solutions: screens learners can open.
- * @attr {("single-atom" | "multiple-atoms" | "decay-rate")[]} alpha-decay-screens - alpha-decay: screens learners can open.
- * @attr {("explore" | "game")[]} area-builder-screens - area-builder: screens learners can open.
  * @attr {("explore" | "generic" | "variables" | "game")[]} area-model-algebra-screens - area-model-algebra: screens learners can open.
  * @attr {("multiply" | "partition")[]} area-model-introduction-screens - area-model-introduction: screens learners can open.
  * @attr {("explore" | "generic" | "game")[]} area-model-multiplication-screens - area-model-multiplication: screens learners can open.
@@ -84,40 +84,24 @@ function frameSource(document, simulation, locale) {
  * @attr {("intro" | "equations" | "game")[]} balancing-chemical-equations-screens - balancing-chemical-equations: screens learners can open.
  * @attr {("concentration" | "beers-law")[]} beers-law-lab-screens - beers-law-lab: screens learners can open.
  * @attr {("intro" | "prisms" | "more-tools")[]} bending-light-screens - bending-light: screens learners can open.
- * @attr {("single-atom" | "multiple-atoms" | "decay-rates")[]} beta-decay-screens - beta-decay: screens learners can open.
- * @attr {("build-a-fraction" | "mixed-numbers" | "lab")[]} build-a-fraction-screens - build-a-fraction: screens learners can open.
- * @attr {("single" | "multiple" | "playground")[]} build-a-molecule-screens - build-a-molecule: screens learners can open.
  * @attr {("decay" | "chart-intro")[]} build-a-nucleus-screens - build-a-nucleus: screens learners can open.
  * @attr {("atom" | "symbol" | "game")[]} build-an-atom-screens - build-an-atom: screens learners can open.
  * @attr {("compare" | "explore" | "lab" | "shapes" | "applications")[]} buoyancy-screens - buoyancy: screens learners can open.
  * @attr {("compare" | "explore")[]} buoyancy-basics-screens - buoyancy-basics: screens learners can open.
  * @attr {("derivative" | "integral" | "advanced" | "lab")[]} calculus-grapher-screens - calculus-grapher: screens learners can open.
- * @attr {("capacitance" | "light-bulb")[]} capacitor-lab-basics-screens - capacitor-lab-basics: screens learners can open.
  * @attr {("median" | "mean-and-median" | "variability")[]} center-and-variability-screens - center-and-variability: screens learners can open.
- * @attr {("ac-voltage" | "rlc" | "lab")[]} circuit-construction-kit-ac-screens - circuit-construction-kit-ac: screens learners can open.
  * @attr {("intro" | "lab")[]} circuit-construction-kit-dc-screens - circuit-construction-kit-dc: screens learners can open.
- * @attr {("intro" | "explore-1d" | "explore-2d" | "inelastic")[]} collision-lab-screens - collision-lab: screens learners can open.
  * @attr {("single-bulb" | "rgb-bulbs")[]} color-vision-screens - color-vision: screens learners can open.
- * @attr {("macro" | "atomic")[]} coulombs-law-screens - coulombs-law: screens learners can open.
  * @attr {("intro" | "compare" | "mystery")[]} density-screens - density: screens learners can open.
  * @attr {("intro" | "systems")[]} energy-forms-and-changes-screens - energy-forms-and-changes: screens learners can open.
  * @attr {("intro" | "measure" | "graphs" | "playground")[]} energy-skate-park-screens - energy-skate-park: screens learners can open.
- * @attr {("intro" | "friction" | "playground")[]} energy-skate-park-basics-screens - energy-skate-park-basics: screens learners can open.
  * @attr {("basics" | "numbers" | "variables" | "operations" | "solve-it")[]} equality-explorer-screens - equality-explorer: screens learners can open.
  * @attr {("basics" | "lab")[]} equality-explorer-basics-screens - equality-explorer-basics: screens learners can open.
- * @attr {("basics" | "explore" | "negatives" | "game")[]} expression-exchange-screens - expression-exchange: screens learners can open.
  * @attr {("bar-magnet" | "pickup-coil" | "electromagnet" | "transformer" | "generator")[]} faradays-electromagnetic-lab-screens - faradays-electromagnetic-lab: screens learners can open.
  * @attr {("net-force" | "motion" | "friction" | "acceleration")[]} forces-and-motion-basics-screens - forces-and-motion-basics: screens learners can open.
  * @attr {("discrete" | "wave-game" | "wave-packet")[]} fourier-making-waves-screens - fourier-making-waves: screens learners can open.
- * @attr {("fractions" | "mixed-numbers")[]} fraction-matcher-screens - fraction-matcher: screens learners can open.
- * @attr {("equality-lab" | "game")[]} fractions-equality-screens - fractions-equality: screens learners can open.
- * @attr {("intro" | "game" | "lab")[]} fractions-intro-screens - fractions-intro: screens learners can open.
- * @attr {("intro" | "game" | "lab")[]} fractions-mixed-numbers-screens - fractions-mixed-numbers: screens learners can open.
- * @attr {("patterns" | "numbers" | "equations" | "mystery")[]} function-builder-screens - function-builder: screens learners can open.
- * @attr {("patterns" | "mystery")[]} function-builder-basics-screens - function-builder-basics: screens learners can open.
  * @attr {("ideal" | "explore" | "energy" | "diffusion")[]} gas-properties-screens - gas-properties: screens learners can open.
  * @attr {("intro" | "laws")[]} gases-intro-screens - gases-intro: screens learners can open.
- * @attr {("gene-expression" | "mrna-production" | "multiple-cells")[]} gene-expression-essentials-screens - gene-expression-essentials: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-screens - geometric-optics: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-basics-screens - geometric-optics-basics: screens learners can open.
  * @attr {("slope" | "slope-intercept" | "point-slope" | "line-game")[]} graphing-lines-screens - graphing-lines: screens learners can open.
@@ -126,11 +110,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("model" | "to-scale")[]} gravity-and-orbits-screens - gravity-and-orbits: screens learners can open.
  * @attr {("waves" | "photons" | "layer-model")[]} greenhouse-effect-screens - greenhouse-effect: screens learners can open.
  * @attr {("intro" | "systems" | "energy")[]} hookes-law-screens - hookes-law: screens learners can open.
- * @attr {("isotopes" | "mixtures")[]} isotopes-and-atomic-mass-screens - isotopes-and-atomic-mass: screens learners can open.
  * @attr {("bar-magnet" | "electromagnet")[]} magnets-and-electromagnets-screens - magnets-and-electromagnets: screens learners can open.
- * @attr {("explore" | "adding" | "game")[]} make-a-ten-screens - make-a-ten: screens learners can open.
- * @attr {("intro" | "vectors" | "energy" | "lab")[]} masses-and-springs-screens - masses-and-springs: screens learners can open.
- * @attr {("stretch" | "bounce" | "lab")[]} masses-and-springs-basics-screens - masses-and-springs-basics: screens learners can open.
  * @attr {("level-out" | "distribute" | "fair-share" | "balance-point")[]} mean-share-and-balance-screens - mean-share-and-balance: screens learners can open.
  * @attr {("simple-diffusion" | "facilitated-diffusion" | "active-transport" | "playground")[]} membrane-transport-screens - membrane-transport: screens learners can open.
  * @attr {("spectra" | "energy-levels")[]} models-of-the-hydrogen-atom-screens - models-of-the-hydrogen-atom: screens learners can open.
@@ -139,35 +119,23 @@ function frameSource(document, simulation, locale) {
  * @attr {("model" | "real-molecules")[]} molecule-shapes-basics-screens - molecule-shapes-basics: screens learners can open.
  * @attr {("intro" | "lab")[]} my-solar-system-screens - my-solar-system: screens learners can open.
  * @attr {("intro" | "lab")[]} natural-selection-screens - natural-selection: screens learners can open.
- * @attr {("one-dimension" | "two-dimensions")[]} normal-modes-screens - normal-modes: screens learners can open.
  * @attr {("compare" | "lab")[]} number-compare-screens - number-compare: screens learners can open.
  * @attr {("explore" | "generic")[]} number-line-distance-screens - number-line-distance: screens learners can open.
  * @attr {("explore" | "generic")[]} number-line-integers-screens - number-line-integers: screens learners can open.
  * @attr {("chips" | "net-worth" | "operations" | "generic")[]} number-line-operations-screens - number-line-operations: screens learners can open.
  * @attr {("intro" | "ten" | "twenty" | "sum" | "game")[]} number-pairs-screens - number-pairs: screens learners can open.
  * @attr {("ten" | "twenty" | "game" | "lab")[]} number-play-screens - number-play: screens learners can open.
- * @attr {("intro" | "energy" | "lab")[]} pendulum-lab-screens - pendulum-lab: screens learners can open.
  * @attr {("macro" | "micro" | "my-solution")[]} ph-scale-screens - ph-scale: screens learners can open.
- * @attr {("intro" | "lab")[]} plinko-probability-screens - plinko-probability: screens learners can open.
  * @attr {("variability" | "sources" | "measures" | "sampling")[]} projectile-data-lab-screens - projectile-data-lab: screens learners can open.
- * @attr {("intro" | "vectors" | "drag" | "lab")[]} projectile-motion-screens - projectile-motion: screens learners can open.
- * @attr {("explore" | "predict")[]} proportion-playground-screens - proportion-playground: screens learners can open.
- * @attr {("one-well" | "two-wells" | "many-wells" | "superposition")[]} quantum-bound-states-screens - quantum-bound-states: screens learners can open.
  * @attr {("coins" | "photons" | "spin" | "bloch-sphere")[]} quantum-measurement-screens - quantum-measurement: screens learners can open.
  * @attr {("discover" | "create")[]} ratio-and-proportion-screens - ratio-and-proportion: screens learners can open.
  * @attr {("sandwiches" | "molecules" | "game")[]} reactants-products-and-leftovers-screens - reactants-products-and-leftovers: screens learners can open.
- * @attr {("rutherford-atom" | "plum-pudding-atom")[]} rutherford-scattering-screens - rutherford-scattering: screens learners can open.
  * @attr {("single-source" | "measure" | "two-sources" | "reflection" | "air-pressure")[]} sound-waves-screens - sound-waves: screens learners can open.
- * @attr {("states" | "phase-changes" | "atomic-interactions")[]} states-of-matter-screens - states-of-matter: screens learners can open.
- * @attr {("states" | "phase-changes")[]} states-of-matter-basics-screens - states-of-matter-basics: screens learners can open.
  * @attr {("shopping" | "shopping-lab" | "racing-lab")[]} unit-rates-screens - unit-rates: screens learners can open.
  * @attr {("explore-1d" | "explore-2d" | "lab" | "equations")[]} vector-addition-screens - vector-addition: screens learners can open.
- * @attr {("waves" | "interference" | "slits" | "diffraction")[]} wave-interference-screens - wave-interference: screens learners can open.
- * @attr {("water" | "sound" | "light")[]} waves-intro-screens - waves-intro: screens learners can open.
  * @attr {boolean} abs-show-solvent - acid-base-solutions: shows the solvent molecules.
  * @attr {boolean} arithmetic-game-timer - arithmetic: turns on the game timer.
  * @attr {"0" | "1"} bce-initial-coefficient - balancing-chemical-equations: starting coefficient of each molecule.
- * @attr {"signFirst" | "signLast"} atom-charge-notation - build-an-atom: charge notation, "signFirst" (+2) or "signLast" (2+).
  * @attr {"liters" | "decimetersCubed"} buoyancy-volume-units - buoyancy: volume unit.
  * @attr {"true" | "false"} buoyancy-percent-submerged - buoyancy: "true" shows the percent submerged.
  * @attr {"liters" | "decimetersCubed"} buoyancy-basics-volume-units - buoyancy-basics: volume unit.
@@ -181,19 +149,12 @@ function frameSource(document, simulation, locale) {
  * @attr {"LINE_PLOT" | "DOT_PLOT"} variability-plot-type - center-and-variability: plot type.
  * @attr {"5" | "10" | "15" | "20" | "25" | "30"} variability-max-kicks - center-and-variability: maximum number of kicks.
  * @attr {boolean} variability-show-outliers - center-and-variability: shows outliers.
- * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-ac-schematic-standard - circuit-construction-kit-ac: schematic symbols.
- * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-ac-ammeter-readout - circuit-construction-kit-ac: ammeter readout.
- * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-ac-virtual-lab-schematic-standard - circuit-construction-kit-ac-virtual-lab: schematic symbols.
- * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-ac-virtual-lab-ammeter-readout - circuit-construction-kit-ac-virtual-lab: ammeter readout.
  * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-dc-schematic-standard - circuit-construction-kit-dc: schematic symbols.
  * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-dc-ammeter-readout - circuit-construction-kit-dc: ammeter readout.
  * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-dc-virtual-lab-schematic-standard - circuit-construction-kit-dc-virtual-lab: schematic symbols.
  * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-dc-virtual-lab-ammeter-readout - circuit-construction-kit-dc-virtual-lab: ammeter readout.
  * @attr {"liters" | "decimetersCubed"} density-volume-units - density: volume unit.
  * @attr {"METERS_PER_SECOND_SQUARED" | "NEWTONS_PER_KILOGRAM"} energy-skate-park-acceleration-units - energy-skate-park: acceleration unit, m/s² or N/kg.
- * @attr {boolean} energy-skate-park-show-patterns - energy-skate-park: shows patterns.
- * @attr {"METERS_PER_SECOND_SQUARED" | "NEWTONS_PER_KILOGRAM"} energy-skate-park-basics-acceleration-units - energy-skate-park-basics: acceleration unit, m/s² or N/kg.
- * @attr {boolean} energy-skate-park-basics-show-patterns - energy-skate-park-basics: shows patterns.
  * @attr {"G" | "T"} faradays-electromagnetic-lab-magnetic-units - faradays-electromagnetic-lab: magnetic field unit, gauss or tesla.
  * @attr {"electron" | "conventional"} faradays-electromagnetic-lab-current-flow - faradays-electromagnetic-lab: current direction shown.
  * @attr {"true" | "false"} faradays-electromagnetic-lab-earth-checkbox - faradays-electromagnetic-lab: "true" offers the Earth checkbox.
@@ -255,7 +216,6 @@ function frameSource(document, simulation, locale) {
  * @attr {"true" | "false"} projectile-sampling-distributions-landing-sound - projectile-sampling-distributions: "true" plays a landing sound.
  * @attr {"shapeLayer" | "shapeUnique"} quadrilateral-sound-design - quadrilateral: sound design, layered or unique per shape.
  * @attr {boolean} quadrilateral-loop-sound-tracks - quadrilateral: keeps the sound tracks playing.
- * @attr {"shown" | "hidden"} quantum-phase-checkbox - quantum-bound-states: phase checkbox.
  * @attr {boolean} quantum-coin-toss-hide-classical-coins - quantum-coin-toss: hides the classical coins at the start.
  * @attr {boolean} quantum-measurement-hide-classical-coins - quantum-measurement: hides the classical coins at the start.
  * @attr {boolean} quantum-measurement-show-global-phase - quantum-measurement: shows the global phase.
@@ -779,7 +739,12 @@ export class WebWriterPhetSimulation extends HTMLElement {
       if (snapshot !== this.#lastSnapshot) {
         this.#lastSnapshot = snapshot
         try {
-          changes.push(this.#request("apply", {snapshot: readJSON(snapshot)}))
+          // The simulation keeps its current state, which is its initial state when it has just loaded.
+          const title = simulationTitle(this.type, this.#language, catalog[this.type])
+          changes.push(this.#request("apply", {snapshot: readJSON(snapshot)}).catch(error => {
+            throw error.message === incompatibleSnapshot ?
+              new Error(this.#statusText("The saved state comes from another version of {0} and was not restored.", title)) : error
+          }))
         }
         catch {
           changes.push(Promise.reject(new Error(this.#statusText("The saved simulation snapshot is invalid."))))

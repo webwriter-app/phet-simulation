@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@2/schemas/checkpoint.schema.json",
+  "$id": "https://cdn.jsdelivr.net/npm/@webwriter/phet-simulation@3/schemas/checkpoint.schema.json",
   "title": "PhET simulation checkpoint",
   "description": "The experiment of one simulation, saved by the widget while the author uses it; learners start from it. Only the widget writes it: screen states depend on the simulation build, and a checkpoint of another build is rejected. null or an empty block means none, so the simulation starts in its initial state.",
   "type": ["object", "null"],
@@ -13,8 +13,8 @@
     "build": {
       "type": "string",
       "pattern": "^[a-z0-9-]+@.+$",
-      "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible.",
-      "examples": ["pendulum-lab@1.1.0-dev.5-webwriter.1"]
+      "description": "The simulation build that saved it, as \"<type>@<version>\". A simulation accepts only its own build and older builds it declares compatible; the widget shows any other checkpoint's simulation in its initial state with a note.",
+      "examples": ["hookes-law@1.2.2-webwriter.1"]
     },
     "activeScreen": {
       "type": "string",
