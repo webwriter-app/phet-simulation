@@ -1,0 +1,1197 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 60518e7..5138f40 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/functionBuilderStrings.ts b/js/FunctionBuilderStrings.ts
+similarity index 50%
+rename from js/functionBuilderStrings.ts
+rename to js/FunctionBuilderStrings.ts
+index 4df71cb..1920095 100644
+--- a/js/functionBuilderStrings.ts
++++ b/js/FunctionBuilderStrings.ts
+@@ -4,18 +4,24 @@
+  * Auto-generated from modulify, DO NOT manually modify.
+  */
+ /* eslint-disable */
+-import getStringModule from '../../chipper/js/getStringModule.js';
++import type TReadOnlyProperty from '../../axon/js/TReadOnlyProperty.js';
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
+ import functionBuilder from './functionBuilder.js';
+ 
+ type StringsType = {
+   'function-builder': {
+     'title': string;
++    'titleStringProperty': TReadOnlyProperty<string>;
+   };
+   'screen': {
+     'patterns': string;
++    'patternsStringProperty': TReadOnlyProperty<string>;
+     'numbers': string;
++    'numbersStringProperty': TReadOnlyProperty<string>;
+     'equations': string;
++    'equationsStringProperty': TReadOnlyProperty<string>;
+     'mystery': string;
++    'mysteryStringProperty': TReadOnlyProperty<string>;
+   };
+   'simplify': string;
+   'input': string;
+@@ -28,8 +34,8 @@ type StringsType = {
+   'mysteryCharacter': string;
+ };
+ 
+-const functionBuilderStrings = getStringModule( 'FUNCTION_BUILDER' ) as StringsType;
++const FunctionBuilderStrings = getStringModule( 'FUNCTION_BUILDER' ) as StringsType;
+ 
+-functionBuilder.register( 'functionBuilderStrings', functionBuilderStrings );
++functionBuilder.register( 'FunctionBuilderStrings', FunctionBuilderStrings );
+ 
+-export default functionBuilderStrings;
++export default FunctionBuilderStrings;
+diff --git a/js/common/FBSymbols.js b/js/common/FBSymbols.js
+index bd6a77a..9bb9736 100644
+--- a/js/common/FBSymbols.js
++++ b/js/common/FBSymbols.js
+@@ -8,11 +8,11 @@
+ 
+ import MathSymbols from '../../../scenery-phet/js/MathSymbols.js';
+ import functionBuilder from '../functionBuilder.js';
+-import functionBuilderStrings from '../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../FunctionBuilderStrings.js';
+ 
+ const FBSymbols = {
+-  X: functionBuilderStrings.x,
+-  Y: functionBuilderStrings.y,
++  X: FunctionBuilderStrings.x,
++  Y: FunctionBuilderStrings.y,
+   DIVIDE: MathSymbols.DIVIDE,
+   MINUS: MathSymbols.MINUS,
+   PLUS: MathSymbols.PLUS,
+diff --git a/js/common/view/EyeCloseNode.js b/js/common/view/EyeCloseNode.js
+index 404c083..02a7df5 100644
+--- a/js/common/view/EyeCloseNode.js
++++ b/js/common/view/EyeCloseNode.js
+@@ -9,7 +9,7 @@
+  */
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+-import { Path } from '../../../../scenery/js/imports.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
+ import eyeSlashSolidShape from '../../../../sherpa/js/fontawesome-5/eyeSlashSolidShape.js';
+ import functionBuilder from '../../functionBuilder.js';
+ 
+diff --git a/js/common/view/FBIconFactory.js b/js/common/view/FBIconFactory.js
+index b9fe0b8..1b13686 100644
+--- a/js/common/view/FBIconFactory.js
++++ b/js/common/view/FBIconFactory.js
+@@ -9,15 +9,15 @@
+ import ScreenIcon from '../../../../joist/js/ScreenIcon.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import { HBox } from '../../../../scenery/js/imports.js';
+-import { Image } from '../../../../scenery/js/imports.js';
+-import { Node } from '../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../scenery/js/imports.js';
+-import { Text } from '../../../../scenery/js/imports.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import Image from '../../../../scenery/js/nodes/Image.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ import butterflyBig_png from '../../../images/cards/butterflyBig_png.js';
+ import stickFigure_png from '../../../images/cards/stickFigure_png.js';
+ import functionBuilder from '../../functionBuilder.js';
+-import functionBuilderStrings from '../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../FunctionBuilderStrings.js';
+ import FBCanvasUtils from '../../patterns/model/FBCanvasUtils.js';
+ import Warhol from '../../patterns/model/functions/Warhol.js';
+ import FBColors from '../FBColors.js';
+@@ -148,7 +148,7 @@ const FBIconFactory = {
+       fill: options.functionFill
+     } );
+ 
+-    const textNode = new Text( functionBuilderStrings.mysteryCharacter, {
++    const textNode = new Text( FunctionBuilderStrings.mysteryCharacter, {
+       font: new PhetFont( { size: 80, weight: 'bold' } ),
+       fill: options.questionMarkFill,
+       maxWidth: 0.5 * functionNode.width,
+diff --git a/js/common/view/FBNumberPicker.js b/js/common/view/FBNumberPicker.js
+index 0bb179c..dab5b3e 100644
+--- a/js/common/view/FBNumberPicker.js
++++ b/js/common/view/FBNumberPicker.js
+@@ -8,7 +8,7 @@
+ 
+ import Property from '../../../../axon/js/Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import NumberPicker from '../../../../scenery-phet/js/NumberPicker.js';
++import NumberPicker from '../../../../sun/js/NumberPicker.js';
+ import functionBuilder from '../../functionBuilder.js';
+ 
+ class FBNumberPicker extends NumberPicker {
+diff --git a/js/common/view/FBScreenView.js b/js/common/view/FBScreenView.js
+index b378c56..d406fb7 100644
+--- a/js/common/view/FBScreenView.js
++++ b/js/common/view/FBScreenView.js
+@@ -9,7 +9,7 @@
+ import ScreenView from '../../../../joist/js/ScreenView.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
+-import { Node } from '../../../../scenery/js/imports.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
+ import Animation from '../../../../twixt/js/Animation.js';
+ import Easing from '../../../../twixt/js/Easing.js';
+ import functionBuilder from '../../functionBuilder.js';
+diff --git a/js/common/view/MovableNode.js b/js/common/view/MovableNode.js
+index 0cab238..a5cc8d3 100644
+--- a/js/common/view/MovableNode.js
++++ b/js/common/view/MovableNode.js
+@@ -8,7 +8,8 @@
+  */
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+-import { DragListener, Node } from '../../../../scenery/js/imports.js';
++import DragListener from '../../../../scenery/js/listeners/DragListener.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
+ import functionBuilder from '../../functionBuilder.js';
+ 
+ class MovableNode extends Node {
+diff --git a/js/common/view/OutputCardsCarousel.js b/js/common/view/OutputCardsCarousel.js
+index 2fb55ba..5a641fc 100644
+--- a/js/common/view/OutputCardsCarousel.js
++++ b/js/common/view/OutputCardsCarousel.js
+@@ -19,7 +19,10 @@ class OutputCardsCarousel extends Carousel {
+    */
+   constructor( containers, options ) {
+ 
+-    super( containers, options );
++    super( containers.map( container => ( { createNode: () => container } ) ), options );
++
++    // @private {CardContainer[]}
++    this.containers = containers;
+ 
+     // @public (read-only) {Property.<number>} of cards in the carousel
+     this.numberOfCardsProperty = new NumberProperty( getNumberOfCards( containers ), {
+@@ -49,13 +52,13 @@ class OutputCardsCarousel extends Carousel {
+    * @public
+    */
+   erase() {
+-    this.items.forEach( container => {
++    this.containers.forEach( container => {
+       container.getContents().forEach( cardNode => {
+         container.removeNode( cardNode );
+         cardNode.moveToInputCarousel();
+       } );
+     } );
+-    assert && assert( getNumberOfCards( this.items ) === 0 );
++    assert && assert( getNumberOfCards( this.containers ) === 0 );
+   }
+ }
+ 
+diff --git a/js/common/view/RationalNumberNode.js b/js/common/view/RationalNumberNode.js
+index dc2c058..c7195a8 100644
+--- a/js/common/view/RationalNumberNode.js
++++ b/js/common/view/RationalNumberNode.js
+@@ -13,9 +13,9 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import { Line } from '../../../../scenery/js/imports.js';
+-import { Node } from '../../../../scenery/js/imports.js';
+-import { Text } from '../../../../scenery/js/imports.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../functionBuilder.js';
+ import RationalNumber from '../model/RationalNumber.js';
+ 
+diff --git a/js/common/view/SceneNode.js b/js/common/view/SceneNode.js
+index f827374..9069208 100644
+--- a/js/common/view/SceneNode.js
++++ b/js/common/view/SceneNode.js
+@@ -10,7 +10,7 @@ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import ScreenView from '../../../../joist/js/ScreenView.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import EraserButton from '../../../../scenery-phet/js/buttons/EraserButton.js';
+-import { Node } from '../../../../scenery/js/imports.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
+ import Carousel from '../../../../sun/js/Carousel.js';
+ import Checkbox from '../../../../sun/js/Checkbox.js';
+ import PageControl from '../../../../sun/js/PageControl.js';
+@@ -98,19 +98,18 @@ class SceneNode extends Node {
+     const inputContainers = this.createCardContainers( scene );
+ 
+     // Input carousel, at left
+-    const inputCarousel = new Carousel( inputContainers, {
++    const inputCarousel = new Carousel( inputContainers.map( container => ( { createNode: () => container } ) ), {
+       orientation: 'vertical',
+       separatorsVisible: true,
+       itemsPerPage: options.cardsPerPage,
+       defaultPageNumber: options.cardCarouselDefaultPageNumber,
+-      buttonTouchAreaXDilation: 5,
+-      buttonTouchAreaYDilation: 15,
++      buttonOptions: { touchAreaXDilation: 5, touchAreaYDilation: 15 },
+       left: layoutBounds.left + 30,
+       top: layoutBounds.top + 50
+     } );
+ 
+     // Page control for input carousel
+-    const inputPageControl = new PageControl( inputCarousel.numberOfPages, inputCarousel.pageNumberProperty, merge( {
++    const inputPageControl = new PageControl( inputCarousel.pageNumberProperty, inputCarousel.numberOfPagesProperty, merge( {
+       orientation: 'vertical',
+       right: inputCarousel.left - PAGE_CONTROL_SPACING,
+       centerY: inputCarousel.centerY
+@@ -130,14 +129,13 @@ class SceneNode extends Node {
+       separatorsVisible: true,
+       itemsPerPage: options.cardsPerPage,
+       defaultPageNumber: options.cardCarouselDefaultPageNumber,
+-      buttonTouchAreaXDilation: 5,
+-      buttonTouchAreaYDilation: 15,
++      buttonOptions: { touchAreaXDilation: 5, touchAreaYDilation: 15 },
+       right: layoutBounds.right - ( inputCarousel.left - layoutBounds.left ),
+       bottom: inputCarousel.bottom
+     } );
+ 
+     // Page control for output carousel
+-    const outputPageControl = new PageControl( outputCarousel.numberOfPages, outputCarousel.pageNumberProperty, merge( {
++    const outputPageControl = new PageControl( outputCarousel.pageNumberProperty, outputCarousel.numberOfPagesProperty, merge( {
+       orientation: 'vertical',
+       left: outputCarousel.right + PAGE_CONTROL_SPACING,
+       centerY: outputCarousel.centerY
+@@ -166,19 +164,18 @@ class SceneNode extends Node {
+     const functionContainers = createFunctionContainers( scene.functionCreators, functionNodeConstructor );
+ 
+     // Function carousel, centered below bottom builder
+-    const functionCarousel = new Carousel( functionContainers, {
++    const functionCarousel = new Carousel( functionContainers.map( container => ( { createNode: () => container } ) ), {
+       visible: options.functionCarouselVisible,
+       orientation: 'horizontal',
+       itemsPerPage: options.functionsPerPage,
+       spacing: 12,
+-      buttonTouchAreaXDilation: 15,
+-      buttonTouchAreaYDilation: 5,
++      buttonOptions: { touchAreaXDilation: 15, touchAreaYDilation: 5 },
+       centerX: layoutBounds.centerX,
+       bottom: layoutBounds.bottom - 25
+     } );
+ 
+     // Page control for function carousel
+-    const functionPageControl = new PageControl( functionCarousel.numberOfPages, functionCarousel.pageNumberProperty, merge( {
++    const functionPageControl = new PageControl( functionCarousel.pageNumberProperty, functionCarousel.numberOfPagesProperty, merge( {
+       visible: options.functionCarouselVisible,
+       orientation: 'horizontal',
+       centerX: functionCarousel.centerX,
+@@ -190,7 +187,7 @@ class SceneNode extends Node {
+ 
+     // Link the input and output carousels, so that they display the same page number.
+     // unlink unnecessary, instances exist for lifetime of the sim.
+-    assert && assert( inputCarousel.numberOfPages === outputCarousel.numberOfPages );
++    assert && assert( inputCarousel.numberOfPagesProperty.value === outputCarousel.numberOfPagesProperty.value );
+     inputCarousel.pageNumberProperty.link( pageNumber => {
+       outputCarousel.pageNumberProperty.set( pageNumber );
+     } );
+@@ -200,7 +197,7 @@ class SceneNode extends Node {
+ 
+     // 'Hide Functions' feature ----------------------------------------------------------------------------------------
+ 
+-    const hideFunctionsCheckbox = new Checkbox( FBIconFactory.createHideFunctionsIcon(), this.hideFunctionsProperty, {
++    const hideFunctionsCheckbox = new Checkbox( this.hideFunctionsProperty, FBIconFactory.createHideFunctionsIcon(), {
+       visible: options.hideFunctionsCheckboxVisible,
+       spacing: 8,
+       left: inputCarousel.left,
+@@ -216,8 +213,8 @@ class SceneNode extends Node {
+     } );
+ 
+     const seeInsideCheckbox = new Checkbox(
+-      FBIconFactory.createSeeInsideIcon( { iconType: options.seeInsideIconType } ),
+-      this.seeInsideProperty, {
++      this.seeInsideProperty,
++      FBIconFactory.createSeeInsideIcon( { iconType: options.seeInsideIconType } ), {
+         spacing: 8,
+         left: hideFunctionsCheckbox.left,
+         top: hideFunctionsCheckbox.bottom + 25
+@@ -264,6 +261,10 @@ class SceneNode extends Node {
+     this.inputCarousel = inputCarousel;
+     this.outputCarousel = outputCarousel;
+ 
++    // @private {CardContainer[]} the containers in the input carousel, and those in the function carousel
++    this.inputContainers = inputContainers;
++    this.functionContainers = functionContainers;
++
+     // @protected needed by subtypes
+     this.drawersLayer = drawersLayer;
+     this.controlsLayer = controlsLayer;
+@@ -342,7 +343,7 @@ class SceneNode extends Node {
+ 
+     this.functionCarousel.animationEnabled = false;
+ 
+-    this.functionCarousel.items.forEach( functionContainer => {
++    this.functionContainers.forEach( functionContainer => {
+ 
+       // function container's position
+       functionContainer.carouselPosition = getCarouselPosition( this.functionCarousel, functionContainer, this.functionsDragLayer );
+@@ -363,8 +364,8 @@ class SceneNode extends Node {
+ 
+     this.inputCarousel.animationEnabled = this.outputCarousel.animationEnabled = false;
+ 
+-    const inputContainers = this.inputCarousel.items;
+-    const outputContainers = this.outputCarousel.items;
++    const inputContainers = this.inputContainers;
++    const outputContainers = this.outputCarousel.containers;
+     assert && assert( inputContainers.length === outputContainers.length );
+ 
+     for ( let i = 0; i < inputContainers.length; i++ ) {
+@@ -402,12 +403,12 @@ class SceneNode extends Node {
+    * @public
+    */
+   populateOutputCarousel() {
+-    for ( let i = 0; i < this.outputCarousel.items.length; i++ ) {
++    for ( let i = 0; i < this.outputCarousel.containers.length; i++ ) {
+ 
+-      const outputContainer = this.outputCarousel.items[ i ];
++      const outputContainer = this.outputCarousel.containers[ i ];
+       if ( outputContainer.isEmpty() ) {
+ 
+-        const inputContainer = this.inputCarousel.items[ i ];
++        const inputContainer = this.inputContainers[ i ];
+ 
+         const cardNode = inputContainer.getContents()[ 0 ];
+         inputContainer.removeNode( cardNode );
+diff --git a/js/common/view/SceneRadioButtonGroup.js b/js/common/view/SceneRadioButtonGroup.js
+index e3b6efc..3b0d4ec 100644
+--- a/js/common/view/SceneRadioButtonGroup.js
++++ b/js/common/view/SceneRadioButtonGroup.js
+@@ -22,10 +22,14 @@ class SceneRadioButtonGroup extends RectangularRadioButtonGroup {
+     options = merge( {
+       orientation: 'horizontal',
+       spacing: 20,
+-      baseColor: 'white',
+-      selectedLineWidth: 2,
+-      buttonContentXMargin: 10,
+-      buttonContentYMargin: 16
++      radioButtonOptions: {
++        baseColor: 'white',
++        xMargin: 10,
++        yMargin: 16,
++        buttonAppearanceStrategyOptions: {
++          selectedLineWidth: 2
++        }
++      }
+     }, options );
+ 
+     // touchArea optimized for spacing
+@@ -37,7 +41,7 @@ class SceneRadioButtonGroup extends RectangularRadioButtonGroup {
+       assert && assert( scene.iconNode, 'expected iconNode for scene' );
+       content.push( {
+         value: scene,
+-        node: scene.iconNode
++        createNode: () => scene.iconNode
+       } );
+     } );
+ 
+diff --git a/js/common/view/SeeInsideLayer.js b/js/common/view/SeeInsideLayer.js
+index e2bc894..58529fc 100644
+--- a/js/common/view/SeeInsideLayer.js
++++ b/js/common/view/SeeInsideLayer.js
+@@ -7,9 +7,9 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Shape } from '../../../../kite/js/imports.js';
+-import { Node } from '../../../../scenery/js/imports.js';
+-import { Path } from '../../../../scenery/js/imports.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
+ import functionBuilder from '../../functionBuilder.js';
+ import FBConstants from '../FBConstants.js';
+ 
+diff --git a/js/common/view/builder/BuilderEndNode.js b/js/common/view/builder/BuilderEndNode.js
+index cd02577..7c847e2 100644
+--- a/js/common/view/builder/BuilderEndNode.js
++++ b/js/common/view/builder/BuilderEndNode.js
+@@ -10,10 +10,10 @@
+  */
+ 
+ import Matrix3 from '../../../../../dot/js/Matrix3.js';
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ 
+ class BuilderEndNode extends Node {
+diff --git a/js/common/view/builder/BuilderNode.js b/js/common/view/builder/BuilderNode.js
+index 87e19fa..a91e090 100644
+--- a/js/common/view/builder/BuilderNode.js
++++ b/js/common/view/builder/BuilderNode.js
+@@ -12,11 +12,11 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
+-import { LinearGradient } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
++import LinearGradient from '../../../../../scenery/js/util/LinearGradient.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import MoleCardNode from '../cards/MoleCardNode.js';
+ import FunctionNode from '../functions/FunctionNode.js';
+diff --git a/js/common/view/cards/CardNode.js b/js/common/view/cards/CardNode.js
+index 9f9c228..b99e84c 100644
+--- a/js/common/view/cards/CardNode.js
++++ b/js/common/view/cards/CardNode.js
+@@ -11,8 +11,8 @@
+ import DerivedProperty from '../../../../../axon/js/DerivedProperty.js';
+ import Vector2 from '../../../../../dot/js/Vector2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import MovableNode from '../MovableNode.js';
+diff --git a/js/common/view/cards/EquationCardNode.js b/js/common/view/cards/EquationCardNode.js
+index ef742e5..6bcd9d5 100644
+--- a/js/common/view/cards/EquationCardNode.js
++++ b/js/common/view/cards/EquationCardNode.js
+@@ -8,7 +8,7 @@
+ 
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import EquationCard from '../../model/cards/EquationCard.js';
+diff --git a/js/common/view/cards/ImageCardNode.js b/js/common/view/cards/ImageCardNode.js
+index 659de17..f5c717c 100644
+--- a/js/common/view/cards/ImageCardNode.js
++++ b/js/common/view/cards/ImageCardNode.js
+@@ -7,7 +7,7 @@
+  */
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import ImageCard from '../../model/cards/ImageCard.js';
+ import CardNode from './CardNode.js';
+diff --git a/js/common/view/cards/MoleCardNode.js b/js/common/view/cards/MoleCardNode.js
+index d331976..5014364 100644
+--- a/js/common/view/cards/MoleCardNode.js
++++ b/js/common/view/cards/MoleCardNode.js
+@@ -8,7 +8,7 @@
+  */
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ 
+diff --git a/js/common/view/cards/NumberCardNode.js b/js/common/view/cards/NumberCardNode.js
+index 4381d50..60dd405 100644
+--- a/js/common/view/cards/NumberCardNode.js
++++ b/js/common/view/cards/NumberCardNode.js
+@@ -8,7 +8,7 @@
+ 
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import FBSymbols from '../../FBSymbols.js';
+diff --git a/js/common/view/containers/MovableContainer.js b/js/common/view/containers/MovableContainer.js
+index ef6e6a9..7db08fb 100644
+--- a/js/common/view/containers/MovableContainer.js
++++ b/js/common/view/containers/MovableContainer.js
+@@ -11,8 +11,8 @@ import Emitter from '../../../../../axon/js/Emitter.js';
+ import NumberProperty from '../../../../../axon/js/NumberProperty.js';
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBQueryParameters from '../../FBQueryParameters.js';
+ 
+diff --git a/js/common/view/equations/EquationPanel.js b/js/common/view/equations/EquationPanel.js
+index 16080cb..49a6f62 100644
+--- a/js/common/view/equations/EquationPanel.js
++++ b/js/common/view/equations/EquationPanel.js
+@@ -15,12 +15,12 @@
+ import Vector2 from '../../../../../dot/js/Vector2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../../scenery-phet/js/PhetFont.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import Checkbox from '../../../../../sun/js/Checkbox.js';
+ import functionBuilder from '../../../functionBuilder.js';
+-import functionBuilderStrings from '../../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../FunctionBuilderStrings.js';
+ import FBConstants from '../../FBConstants.js';
+ import FBQueryParameters from '../../FBQueryParameters.js';
+ import FBSymbols from '../../FBSymbols.js';
+@@ -55,11 +55,11 @@ class EquationPanel extends Node {
+     } );
+ 
+     // 'simplify' checkbox, at bottom center
+-    const simplifyLabel = new Text( functionBuilderStrings.simplify, {
++    const simplifyLabel = new Text( FunctionBuilderStrings.simplify, {
+       font: new PhetFont( 16 ),
+       maxWidth: 0.75 * backgroundNode.width
+     } );
+-    const simplifyCheckbox = new Checkbox( simplifyLabel, slopeInterceptProperty, {
++    const simplifyCheckbox = new Checkbox( slopeInterceptProperty, simplifyLabel, {
+       centerX: backgroundNode.centerX,
+       bottom: backgroundNode.bottom - 10
+     } );
+diff --git a/js/common/view/equations/HelpfulEquationNode.js b/js/common/view/equations/HelpfulEquationNode.js
+index 7e4d0be..54df4af 100644
+--- a/js/common/view/equations/HelpfulEquationNode.js
++++ b/js/common/view/equations/HelpfulEquationNode.js
+@@ -7,9 +7,9 @@
+  */
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Line } from '../../../../../scenery/js/imports.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Line from '../../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import FBSymbols from '../../FBSymbols.js';
+diff --git a/js/common/view/equations/SlopeInterceptEquationNode.js b/js/common/view/equations/SlopeInterceptEquationNode.js
+index 0b3b42d..ec1eb77 100644
+--- a/js/common/view/equations/SlopeInterceptEquationNode.js
++++ b/js/common/view/equations/SlopeInterceptEquationNode.js
+@@ -7,8 +7,8 @@
+  */
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import FBSymbols from '../../FBSymbols.js';
+diff --git a/js/common/view/functions/EditableMathFunctionNode.js b/js/common/view/functions/EditableMathFunctionNode.js
+index aa61395..15675cb 100644
+--- a/js/common/view/functions/EditableMathFunctionNode.js
++++ b/js/common/view/functions/EditableMathFunctionNode.js
+@@ -6,8 +6,8 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { HBox } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import HBox from '../../../../../scenery/js/layout/nodes/HBox.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import MathFunction from '../../model/functions/MathFunction.js';
+diff --git a/js/common/view/functions/FunctionBackgroundNode.js b/js/common/view/functions/FunctionBackgroundNode.js
+index ae13a1b..a223daf 100644
+--- a/js/common/view/functions/FunctionBackgroundNode.js
++++ b/js/common/view/functions/FunctionBackgroundNode.js
+@@ -11,9 +11,9 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ 
+diff --git a/js/common/view/functions/MathFunctionNode.js b/js/common/view/functions/MathFunctionNode.js
+index ff34842..d144dbf 100644
+--- a/js/common/view/functions/MathFunctionNode.js
++++ b/js/common/view/functions/MathFunctionNode.js
+@@ -7,7 +7,7 @@
+  */
+ 
+ import StringUtils from '../../../../../phetcommon/js/util/StringUtils.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import MathFunction from '../../model/functions/MathFunction.js';
+diff --git a/js/common/view/functions/MysteryFunctionNode.js b/js/common/view/functions/MysteryFunctionNode.js
+index 2b06afd..3eff66c 100644
+--- a/js/common/view/functions/MysteryFunctionNode.js
++++ b/js/common/view/functions/MysteryFunctionNode.js
+@@ -7,9 +7,9 @@
+  */
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+-import functionBuilderStrings from '../../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../FunctionBuilderStrings.js';
+ import FBConstants from '../../FBConstants.js';
+ import MathFunctionNode from './MathFunctionNode.js';
+ 
+@@ -33,7 +33,7 @@ class MysteryFunctionNode extends MathFunctionNode {
+ 
+     // Node that is displayed when the function's identity is hidden
+     assert && assert( !options.hiddenNode );
+-    options.hiddenNode = new Text( functionBuilderStrings.mysteryCharacter, {
++    options.hiddenNode = new Text( FunctionBuilderStrings.mysteryCharacter, {
+       font: FBConstants.MYSTERY_FUNCTION_FONT,
+       maxWidth: 0.35 * options.size.width,
+       maxHeight: 0.9 * options.size.height
+diff --git a/js/common/view/graph/XYGraphNode.js b/js/common/view/graph/XYGraphNode.js
+index 366433b..097613f 100644
+--- a/js/common/view/graph/XYGraphNode.js
++++ b/js/common/view/graph/XYGraphNode.js
+@@ -15,18 +15,18 @@
+  */
+ 
+ import Vector2 from '../../../../../dot/js/Vector2.js';
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+ import ModelViewTransform2 from '../../../../../phetcommon/js/view/ModelViewTransform2.js';
+ import ArrowNode from '../../../../../scenery-phet/js/ArrowNode.js';
+ import MathSymbolFont from '../../../../../scenery-phet/js/MathSymbolFont.js';
+ import PhetFont from '../../../../../scenery-phet/js/PhetFont.js';
+-import { Circle } from '../../../../../scenery/js/imports.js';
+-import { Line } from '../../../../../scenery/js/imports.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Circle from '../../../../../scenery/js/nodes/Circle.js';
++import Line from '../../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ import FBSymbols from '../../FBSymbols.js';
+diff --git a/js/common/view/table/XYTableHeading.js b/js/common/view/table/XYTableHeading.js
+index 1085106..013e5f0 100644
+--- a/js/common/view/table/XYTableHeading.js
++++ b/js/common/view/table/XYTableHeading.js
+@@ -7,12 +7,12 @@
+  */
+ 
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Line } from '../../../../../scenery/js/imports.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
+-import { Text } from '../../../../../scenery/js/imports.js';
++import Line from '../../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
++import Text from '../../../../../scenery/js/nodes/Text.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBConstants from '../../FBConstants.js';
+ 
+diff --git a/js/common/view/table/XYTableNode.js b/js/common/view/table/XYTableNode.js
+index defb670..e23358f 100644
+--- a/js/common/view/table/XYTableNode.js
++++ b/js/common/view/table/XYTableNode.js
+@@ -21,12 +21,12 @@
+ 
+ import NumberProperty from '../../../../../axon/js/NumberProperty.js';
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+-import { Shape } from '../../../../../kite/js/imports.js';
++import Shape from '../../../../../kite/js/Shape.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Path } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
+-import { VBox } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../../scenery/js/nodes/Path.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
++import VBox from '../../../../../scenery/js/layout/nodes/VBox.js';
+ import CarouselButton from '../../../../../sun/js/buttons/CarouselButton.js';
+ import Animation from '../../../../../twixt/js/Animation.js';
+ import Easing from '../../../../../twixt/js/Easing.js';
+diff --git a/js/common/view/table/XYTableRow.js b/js/common/view/table/XYTableRow.js
+index 255a22a..c8ee988 100644
+--- a/js/common/view/table/XYTableRow.js
++++ b/js/common/view/table/XYTableRow.js
+@@ -9,8 +9,8 @@
+ 
+ import Dimension2 from '../../../../../dot/js/Dimension2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Node } from '../../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
++import Node from '../../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import EquationCard from '../../model/cards/EquationCard.js';
+ import NumberCard from '../../model/cards/NumberCard.js';
+diff --git a/js/equations/EquationsScreen.js b/js/equations/EquationsScreen.js
+index 39ad498..8b9a3f6 100644
+--- a/js/equations/EquationsScreen.js
++++ b/js/equations/EquationsScreen.js
+@@ -11,7 +11,7 @@ import Screen from '../../../joist/js/Screen.js';
+ import FBColors from '../common/FBColors.js';
+ import FBIconFactory from '../common/view/FBIconFactory.js';
+ import functionBuilder from '../functionBuilder.js';
+-import functionBuilderStrings from '../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../FunctionBuilderStrings.js';
+ import EquationsModel from './model/EquationsModel.js';
+ import EquationsScreenView from './view/EquationsScreenView.js';
+ 
+@@ -23,7 +23,7 @@ class EquationsScreen extends Screen {
+   constructor( tandem ) {
+ 
+     const options = {
+-      name: functionBuilderStrings.screen.equations,
++      name: FunctionBuilderStrings.screen.equationsStringProperty,
+       backgroundColorProperty: new Property( FBColors.EQUATIONS_SCREEN_BACKGROUND ), // {Property.<Color|string>}
+       homeScreenIcon: FBIconFactory.createEquationsScreenIcon(),
+       tandem: tandem
+diff --git a/js/function-builder-main.js b/js/function-builder-main.js
+index 2527857..a13ffc5 100644
+--- a/js/function-builder-main.js
++++ b/js/function-builder-main.js
+@@ -12,7 +12,7 @@ import Tandem from '../../tandem/js/Tandem.js';
+ import FBConstants from './common/FBConstants.js';
+ import FBQueryParameters from './common/FBQueryParameters.js';
+ import EquationsScreen from './equations/EquationsScreen.js';
+-import functionBuilderStrings from './functionBuilderStrings.js';
++import FunctionBuilderStrings from './FunctionBuilderStrings.js';
+ import MysteryScreen from './mystery/MysteryScreen.js';
+ import NumbersScreen from './numbers/NumbersScreen.js';
+ import PatternsScreen from './patterns/PatternsScreen.js';
+@@ -31,7 +31,7 @@ simLauncher.launch( () => {
+     screens.push( new TestScreen() );
+   }
+ 
+-  const sim = new Sim( functionBuilderStrings[ 'function-builder' ].title, screens, {
++  const sim = new Sim( FunctionBuilderStrings[ 'function-builder' ].titleStringProperty, screens, {
+     credits: FBConstants.CREDITS
+   } );
+   sim.start();
+diff --git a/js/mystery/MysteryScreen.js b/js/mystery/MysteryScreen.js
+index d37a60c..413c1ce 100644
+--- a/js/mystery/MysteryScreen.js
++++ b/js/mystery/MysteryScreen.js
+@@ -12,7 +12,7 @@ import merge from '../../../phet-core/js/merge.js';
+ import FBColors from '../common/FBColors.js';
+ import FBIconFactory from '../common/view/FBIconFactory.js';
+ import functionBuilder from '../functionBuilder.js';
+-import functionBuilderStrings from '../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../FunctionBuilderStrings.js';
+ import MysteryModel from './model/MysteryModel.js';
+ import MysteryScreenView from './view/MysteryScreenView.js';
+ 
+@@ -25,7 +25,7 @@ class MysteryScreen extends Screen {
+   constructor( tandem, options ) {
+ 
+     options = merge( {
+-      name: functionBuilderStrings.screen.mystery,
++      name: FunctionBuilderStrings.screen.mysteryStringProperty,
+       backgroundColorProperty: new Property( FBColors.MYSTERY_SCREEN_BACKGROUND ), // {Property.<Color|string>}
+       homeScreenIcon: FBIconFactory.createMysteryScreenIcon()
+     }, options );
+diff --git a/js/mystery/view/MysterySceneNode.js b/js/mystery/view/MysterySceneNode.js
+index d923a88..fbf4c9d 100644
+--- a/js/mystery/view/MysterySceneNode.js
++++ b/js/mystery/view/MysterySceneNode.js
+@@ -11,7 +11,7 @@ import merge from '../../../../phet-core/js/merge.js';
+ import EyeToggleButton from '../../../../scenery-phet/js/buttons/EyeToggleButton.js';
+ import RefreshButton from '../../../../scenery-phet/js/buttons/RefreshButton.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import { Text } from '../../../../scenery/js/imports.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ import FBColors from '../../common/FBColors.js';
+ import FBQueryParameters from '../../common/FBQueryParameters.js';
+ import MysteryFunctionNode from '../../common/view/functions/MysteryFunctionNode.js';
+diff --git a/js/numbers/NumbersScreen.js b/js/numbers/NumbersScreen.js
+index eabb8a1..244cbb2 100644
+--- a/js/numbers/NumbersScreen.js
++++ b/js/numbers/NumbersScreen.js
+@@ -12,7 +12,7 @@ import merge from '../../../phet-core/js/merge.js';
+ import FBColors from '../common/FBColors.js';
+ import FBIconFactory from '../common/view/FBIconFactory.js';
+ import functionBuilder from '../functionBuilder.js';
+-import functionBuilderStrings from '../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../FunctionBuilderStrings.js';
+ import NumbersModel from './model/NumbersModel.js';
+ import NumbersScreenView from './view/NumbersScreenView.js';
+ 
+@@ -25,7 +25,7 @@ class NumbersScreen extends Screen {
+   constructor( tandem, options ) {
+ 
+     options = merge( {
+-      name: functionBuilderStrings.screen.numbers,
++      name: FunctionBuilderStrings.screen.numbersStringProperty,
+       backgroundColorProperty: new Property( FBColors.NUMBERS_SCREEN_BACKGROUND ), // {Property.<Color|string>}
+       homeScreenIcon: FBIconFactory.createNumbersScreenIcon()
+     }, options );
+diff --git a/js/numbers/view/NumbersSceneNode.js b/js/numbers/view/NumbersSceneNode.js
+index 82c0175..3ab56d1 100644
+--- a/js/numbers/view/NumbersSceneNode.js
++++ b/js/numbers/view/NumbersSceneNode.js
+@@ -11,7 +11,7 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import MathFunctionNode from '../../common/view/functions/MathFunctionNode.js';
+ import MathSceneNode from '../../common/view/MathSceneNode.js';
+ import functionBuilder from '../../functionBuilder.js';
+-import functionBuilderStrings from '../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../FunctionBuilderStrings.js';
+ 
+ class NumbersSceneNode extends MathSceneNode {
+ 
+@@ -31,15 +31,15 @@ class NumbersSceneNode extends MathSceneNode {
+ 
+       // options for XYTableNode
+       tableOptions: {
+-        xSymbol: functionBuilderStrings.input, // use 'Input' in place of x
+-        ySymbol: functionBuilderStrings.output, // use 'Output' in place of y
++        xSymbol: FunctionBuilderStrings.input, // use 'Input' in place of x
++        ySymbol: FunctionBuilderStrings.output, // use 'Output' in place of y
+         headingFont: new PhetFont( 18 ) // different font for 'Input' and 'Output'
+       },
+ 
+       // options for EquationPanel
+       equationOptions: {
+-        xSymbol: functionBuilderStrings.input, // use 'Input' in place of x
+-        ySymbol: functionBuilderStrings.output, // use 'Output' in place of y
++        xSymbol: FunctionBuilderStrings.input, // use 'Input' in place of x
++        ySymbol: FunctionBuilderStrings.output, // use 'Output' in place of y
+         xyFont: new PhetFont( 24 ), // different font for 'Input' and 'Output'
+         xyAsCards: true // card outlines around 'Input' and 'Output'
+       }
+diff --git a/js/patterns/PatternsScreen.js b/js/patterns/PatternsScreen.js
+index 7696ee6..72e7a72 100644
+--- a/js/patterns/PatternsScreen.js
++++ b/js/patterns/PatternsScreen.js
+@@ -12,7 +12,7 @@ import merge from '../../../phet-core/js/merge.js';
+ import FBColors from '../common/FBColors.js';
+ import FBIconFactory from '../common/view/FBIconFactory.js';
+ import functionBuilder from '../functionBuilder.js';
+-import functionBuilderStrings from '../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../FunctionBuilderStrings.js';
+ import PatternsModel from './model/PatternsModel.js';
+ import PatternsScreenView from './view/PatternsScreenView.js';
+ 
+@@ -25,7 +25,7 @@ class PatternsScreen extends Screen {
+   constructor( tandem, options ) {
+ 
+     options = merge( {
+-      name: functionBuilderStrings.screen.patterns,
++      name: FunctionBuilderStrings.screen.patternsStringProperty,
+       backgroundColorProperty: new Property( FBColors.PATTERNS_SCREEN_BACKGROUND ), // {Property.<Color|string>}
+       homeScreenIcon: FBIconFactory.createPatternsScreenIcon()
+     }, options );
+diff --git a/js/patterns/model/functions/Erase.js b/js/patterns/model/functions/Erase.js
+index 84361af..9047fcf 100644
+--- a/js/patterns/model/functions/Erase.js
++++ b/js/patterns/model/functions/Erase.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import erase_png from '../../../../mipmaps/functions/erase_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Grayscale.js b/js/patterns/model/functions/Grayscale.js
+index cae8fb0..2e8c635 100644
+--- a/js/patterns/model/functions/Grayscale.js
++++ b/js/patterns/model/functions/Grayscale.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import grayscale_png from '../../../../mipmaps/functions/grayscale_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Identity.js b/js/patterns/model/functions/Identity.js
+index 908bf89..1195b96 100644
+--- a/js/patterns/model/functions/Identity.js
++++ b/js/patterns/model/functions/Identity.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Rectangle } from '../../../../../scenery/js/imports.js';
++import Rectangle from '../../../../../scenery/js/nodes/Rectangle.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+ import functionBuilder from '../../../functionBuilder.js';
+ import FBCanvasUtils from '../FBCanvasUtils.js';
+diff --git a/js/patterns/model/functions/InvertRGB.js b/js/patterns/model/functions/InvertRGB.js
+index 2d8d8d9..ecbd54d 100644
+--- a/js/patterns/model/functions/InvertRGB.js
++++ b/js/patterns/model/functions/InvertRGB.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import invertRGB_png from '../../../../mipmaps/functions/invertRGB_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Mirror.js b/js/patterns/model/functions/Mirror.js
+index 5ae4834..16bf1b5 100644
+--- a/js/patterns/model/functions/Mirror.js
++++ b/js/patterns/model/functions/Mirror.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import mirror_png from '../../../../mipmaps/functions/mirror_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/MysteryA.js b/js/patterns/model/functions/MysteryA.js
+index 5e2c6ae..db11c92 100644
+--- a/js/patterns/model/functions/MysteryA.js
++++ b/js/patterns/model/functions/MysteryA.js
+@@ -8,7 +8,7 @@
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+ import functionBuilder from '../../../functionBuilder.js';
+-import functionBuilderStrings from '../../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../FunctionBuilderStrings.js';
+ import FBCanvasUtils from '../FBCanvasUtils.js';
+ import MysteryImageFunction from './MysteryImageFunction.js';
+ 
+@@ -18,7 +18,7 @@ class MysteryA extends MysteryImageFunction {
+    * @param {Object} [options]
+    */
+   constructor( options ) {
+-    super( functionBuilderStrings.mysteryA, merge( {
++    super( FunctionBuilderStrings.mysteryA, merge( {
+       name: 'MysteryA',
+       fill: 'rgb( 127, 225, 173 )'
+     }, options ) );
+diff --git a/js/patterns/model/functions/MysteryB.js b/js/patterns/model/functions/MysteryB.js
+index 80350b8..05881d1 100644
+--- a/js/patterns/model/functions/MysteryB.js
++++ b/js/patterns/model/functions/MysteryB.js
+@@ -8,7 +8,7 @@
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+ import functionBuilder from '../../../functionBuilder.js';
+-import functionBuilderStrings from '../../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../FunctionBuilderStrings.js';
+ import FBCanvasUtils from '../FBCanvasUtils.js';
+ import MysteryImageFunction from './MysteryImageFunction.js';
+ 
+@@ -18,7 +18,7 @@ class MysteryB extends MysteryImageFunction {
+    * @param {Object} [options]
+    */
+   constructor( options ) {
+-    super( functionBuilderStrings.mysteryB, merge( {
++    super( FunctionBuilderStrings.mysteryB, merge( {
+       name: 'MysteryB',
+       fill: 'rgb( 249, 144, 99 )'
+     }, options ) );
+diff --git a/js/patterns/model/functions/MysteryC.js b/js/patterns/model/functions/MysteryC.js
+index 5fb9626..af54bb8 100644
+--- a/js/patterns/model/functions/MysteryC.js
++++ b/js/patterns/model/functions/MysteryC.js
+@@ -8,7 +8,7 @@
+ 
+ import merge from '../../../../../phet-core/js/merge.js';
+ import functionBuilder from '../../../functionBuilder.js';
+-import functionBuilderStrings from '../../../functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../FunctionBuilderStrings.js';
+ import FBCanvasUtils from '../FBCanvasUtils.js';
+ import MysteryImageFunction from './MysteryImageFunction.js';
+ 
+@@ -18,7 +18,7 @@ class MysteryC extends MysteryImageFunction {
+    * @param {Object} [options]
+    */
+   constructor( options ) {
+-    super( functionBuilderStrings.mysteryC, merge( {
++    super( FunctionBuilderStrings.mysteryC, merge( {
+       name: 'MysteryC',
+       fill: 'rgb( 222, 186, 247 )'
+     }, options ) );
+diff --git a/js/patterns/model/functions/MysteryImageFunction.js b/js/patterns/model/functions/MysteryImageFunction.js
+index b96b34c..6ed573a 100644
+--- a/js/patterns/model/functions/MysteryImageFunction.js
++++ b/js/patterns/model/functions/MysteryImageFunction.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { RichText } from '../../../../../scenery/js/imports.js';
++import RichText from '../../../../../scenery/js/nodes/RichText.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+ import functionBuilder from '../../../functionBuilder.js';
+diff --git a/js/patterns/model/functions/Rotate180.js b/js/patterns/model/functions/Rotate180.js
+index efa8619..6e585f3 100644
+--- a/js/patterns/model/functions/Rotate180.js
++++ b/js/patterns/model/functions/Rotate180.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import rotate180_png from '../../../../mipmaps/functions/rotate180_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Rotate90.js b/js/patterns/model/functions/Rotate90.js
+index 93ac3e9..1bbc8c7 100644
+--- a/js/patterns/model/functions/Rotate90.js
++++ b/js/patterns/model/functions/Rotate90.js
+@@ -6,7 +6,7 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import rotate90_png from '../../../../mipmaps/functions/rotate90_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Shrink.js b/js/patterns/model/functions/Shrink.js
+index bc21aac..6a9c2ee 100644
+--- a/js/patterns/model/functions/Shrink.js
++++ b/js/patterns/model/functions/Shrink.js
+@@ -8,7 +8,7 @@
+ 
+ import Utils from '../../../../../dot/js/Utils.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+-import { Image } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
+ import shrink_png from '../../../../mipmaps/functions/shrink_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/patterns/model/functions/Warhol.js b/js/patterns/model/functions/Warhol.js
+index b8785be..a59c7e8 100644
+--- a/js/patterns/model/functions/Warhol.js
++++ b/js/patterns/model/functions/Warhol.js
+@@ -15,8 +15,8 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Image } from '../../../../../scenery/js/imports.js';
+-import { Color } from '../../../../../scenery/js/imports.js';
++import Image from '../../../../../scenery/js/nodes/Image.js';
++import Color from '../../../../../scenery/js/util/Color.js';
+ import warhol_png from '../../../../mipmaps/functions/warhol_png.js';
+ import FBConstants from '../../../common/FBConstants.js';
+ import ImageFunction from '../../../common/model/functions/ImageFunction.js';
+diff --git a/js/test/TestScreen.js b/js/test/TestScreen.js
+index 4797163..898b75b 100644
+--- a/js/test/TestScreen.js
++++ b/js/test/TestScreen.js
+@@ -16,7 +16,7 @@ class TestScreen extends Screen {
+   constructor() {
+ 
+     const options = {
+-      name: 'Test',
++      name: new Property( 'Test' ),
+       backgroundColorProperty: new Property( 'rgb( 255, 247, 234 )' )  // {Property.<Color|string>}
+     };
+ 
+diff --git a/js/test/view/testImageFunctions.js b/js/test/view/testImageFunctions.js
+index c4aaf27..6888e77 100644
+--- a/js/test/view/testImageFunctions.js
++++ b/js/test/view/testImageFunctions.js
+@@ -7,13 +7,13 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import { Shape } from '../../../../kite/js/imports.js';
+-import { HBox } from '../../../../scenery/js/imports.js';
+-import { Image } from '../../../../scenery/js/imports.js';
+-import { Node } from '../../../../scenery/js/imports.js';
+-import { Path } from '../../../../scenery/js/imports.js';
+-import { Rectangle } from '../../../../scenery/js/imports.js';
+-import { VBox } from '../../../../scenery/js/imports.js';
++import Shape from '../../../../kite/js/Shape.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import Image from '../../../../scenery/js/nodes/Image.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Carousel from '../../../../sun/js/Carousel.js';
+ import beaker_png from '../../../images/cards/beaker_png.js';
+ import butterfly_png from '../../../images/cards/butterfly_png.js';
+diff --git a/js/test/view/testMysteryFunctionColors.js b/js/test/view/testMysteryFunctionColors.js
+index 4e81ed4..662cc6b 100644
+--- a/js/test/view/testMysteryFunctionColors.js
++++ b/js/test/view/testMysteryFunctionColors.js
+@@ -8,15 +8,15 @@
+  */
+ 
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+-import { Shape } from '../../../../kite/js/imports.js';
++import Shape from '../../../../kite/js/Shape.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import { HBox } from '../../../../scenery/js/imports.js';
+-import { Node } from '../../../../scenery/js/imports.js';
+-import { Path } from '../../../../scenery/js/imports.js';
+-import { Text } from '../../../../scenery/js/imports.js';
+-import { VBox } from '../../../../scenery/js/imports.js';
+-import { Color } from '../../../../scenery/js/imports.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import Color from '../../../../scenery/js/util/Color.js';
+ import FBColors from '../../common/FBColors.js';
+ import functionBuilder from '../../functionBuilder.js';
+ 
+diff --git a/package.json b/package.json
+index 5650061..23ee277 100644
+--- a/package.json
++++ b/package.json
+@@ -31,11 +31,5 @@
+       "FUNCTION_BUILDER/screen.equations",
+       "FUNCTION_BUILDER/screen.mystery"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js",
+-    "globals": {
+-      "bigRat": "readonly"
+-    }
+   }
+-}
+\ No newline at end of file
++}

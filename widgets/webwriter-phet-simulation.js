@@ -90,6 +90,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("compare" | "explore")[]} buoyancy-basics-screens - buoyancy-basics: screens learners can open.
  * @attr {("derivative" | "integral" | "advanced" | "lab")[]} calculus-grapher-screens - calculus-grapher: screens learners can open.
  * @attr {("median" | "mean-and-median" | "variability")[]} center-and-variability-screens - center-and-variability: screens learners can open.
+ * @attr {("ac-voltage" | "rlc" | "lab")[]} circuit-construction-kit-ac-screens - circuit-construction-kit-ac: screens learners can open.
  * @attr {("intro" | "lab")[]} circuit-construction-kit-dc-screens - circuit-construction-kit-dc: screens learners can open.
  * @attr {("single-bulb" | "rgb-bulbs")[]} color-vision-screens - color-vision: screens learners can open.
  * @attr {("intro" | "compare" | "mystery")[]} density-screens - density: screens learners can open.
@@ -101,6 +102,8 @@ function frameSource(document, simulation, locale) {
  * @attr {("net-force" | "motion" | "friction" | "acceleration")[]} forces-and-motion-basics-screens - forces-and-motion-basics: screens learners can open.
  * @attr {("discrete" | "wave-game" | "wave-packet")[]} fourier-making-waves-screens - fourier-making-waves: screens learners can open.
  * @attr {("ideal" | "explore" | "energy" | "diffusion")[]} gas-properties-screens - gas-properties: screens learners can open.
+ * @attr {("patterns" | "numbers" | "equations" | "mystery")[]} function-builder-screens - function-builder: screens learners can open.
+ * @attr {("patterns" | "mystery")[]} function-builder-basics-screens - function-builder-basics: screens learners can open.
  * @attr {("intro" | "laws")[]} gases-intro-screens - gases-intro: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-screens - geometric-optics: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-basics-screens - geometric-optics-basics: screens learners can open.
@@ -151,6 +154,10 @@ function frameSource(document, simulation, locale) {
  * @attr {"LINE_PLOT" | "DOT_PLOT"} variability-plot-type - center-and-variability: plot type.
  * @attr {"5" | "10" | "15" | "20" | "25" | "30"} variability-max-kicks - center-and-variability: maximum number of kicks.
  * @attr {boolean} variability-show-outliers - center-and-variability: shows outliers.
+ * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-ac-schematic-standard - circuit-construction-kit-ac: schematic symbols.
+ * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-ac-ammeter-readout - circuit-construction-kit-ac: ammeter readout.
+ * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-ac-virtual-lab-schematic-standard - circuit-construction-kit-ac-virtual-lab: schematic symbols.
+ * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-ac-virtual-lab-ammeter-readout - circuit-construction-kit-ac-virtual-lab: ammeter readout.
  * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-dc-schematic-standard - circuit-construction-kit-dc: schematic symbols.
  * @attr {"MAGNITUDE" | "SIGNED"} circuit-construction-kit-dc-ammeter-readout - circuit-construction-kit-dc: ammeter readout.
  * @attr {"IEEE" | "IEC" | "BRITISH"} circuit-construction-kit-dc-virtual-lab-schematic-standard - circuit-construction-kit-dc-virtual-lab: schematic symbols.

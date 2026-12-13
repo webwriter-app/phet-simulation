@@ -264,6 +264,13 @@
             },
             {
               "type": {
+                "text": "(\"ac-voltage\" | \"rlc\" | \"lab\")[]"
+              },
+              "description": "circuit-construction-kit-ac: screens learners can open.",
+              "name": "circuit-construction-kit-ac-screens"
+            },
+            {
+              "type": {
                 "text": "(\"intro\" | \"lab\")[]"
               },
               "description": "circuit-construction-kit-dc: screens learners can open.",
@@ -338,6 +345,20 @@
               },
               "description": "gas-properties: screens learners can open.",
               "name": "gas-properties-screens"
+            },
+            {
+              "type": {
+                "text": "(\"patterns\" | \"numbers\" | \"equations\" | \"mystery\")[]"
+              },
+              "description": "function-builder: screens learners can open.",
+              "name": "function-builder-screens"
+            },
+            {
+              "type": {
+                "text": "(\"patterns\" | \"mystery\")[]"
+              },
+              "description": "function-builder-basics: screens learners can open.",
+              "name": "function-builder-basics-screens"
             },
             {
               "type": {
@@ -688,6 +709,34 @@
               },
               "description": "center-and-variability: shows outliers.",
               "name": "variability-show-outliers"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-ac: schematic symbols.",
+              "name": "circuit-construction-kit-ac-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-ac: ammeter readout.",
+              "name": "circuit-construction-kit-ac-ammeter-readout"
+            },
+            {
+              "type": {
+                "text": "\"IEEE\" | \"IEC\" | \"BRITISH\""
+              },
+              "description": "circuit-construction-kit-ac-virtual-lab: schematic symbols.",
+              "name": "circuit-construction-kit-ac-virtual-lab-schematic-standard"
+            },
+            {
+              "type": {
+                "text": "\"MAGNITUDE\" | \"SIGNED\""
+              },
+              "description": "circuit-construction-kit-ac-virtual-lab: ammeter readout.",
+              "name": "circuit-construction-kit-ac-virtual-lab-ammeter-readout"
             },
             {
               "type": {

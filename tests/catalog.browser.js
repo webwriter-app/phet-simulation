@@ -26,6 +26,8 @@ const controls = {
   "build-an-atom": ["atom", "elementName"],
   "calculus-grapher": ["derivative", "controls", "grid"],
   "center-and-variability": ["median", "controls", "playAreaMedian"],
+  "circuit-construction-kit-ac": ["lab", "controls", "showLabels"],
+  "circuit-construction-kit-ac-virtual-lab": ["lab", "controls", "showLabels"],
   "color-vision": ["single-bulb", "bulbs", "filterVisible"],
   "diffusion": ["diffusion", "controls", "centerOfMass"],
   "energy-forms-and-changes": ["systems", "controls", "energySymbols"],

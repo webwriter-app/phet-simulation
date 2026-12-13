@@ -3,7 +3,7 @@
 // Built from release 1.0.16 and modified: Adapted from PhET brand, analytics removed, WebWriter adapter added.
 import {assemble} from "./runtime.js";
 import shared0 from "./shared-d4b16b36fdee91ca.js";
-import shared1 from "./shared-3eb62213b9cd07b8.js";
+import shared1 from "./shared-8148784122b0ffa2.js";
 import shared2 from "./shared-7473fd7b68c033ce.js";
 import shared3 from "./shared-120322c680a35212.js";
 import shared4 from "./shared-87bcaaadf520a5ae.js";

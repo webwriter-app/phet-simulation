@@ -16,6 +16,8 @@ buoyancy
 buoyancy-basics
 calculus-grapher
 center-and-variability
+circuit-construction-kit-ac
+circuit-construction-kit-ac-virtual-lab
 circuit-construction-kit-dc
 circuit-construction-kit-dc-virtual-lab
 color-vision
@@ -31,6 +33,8 @@ faradays-electromagnetic-lab
 forces-and-motion-basics
 fourier-making-waves
 friction
+function-builder
+function-builder-basics
 gas-properties
 gases-intro
 generator

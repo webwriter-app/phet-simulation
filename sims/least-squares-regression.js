@@ -2,7 +2,7 @@
 // Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
 // Built from release 1.2.3 and modified: Adapted from PhET brand, analytics removed, WebWriter adapter added.
 import {assemble} from "./runtime.js";
-import shared0 from "./shared-3eb62213b9cd07b8.js";
+import shared0 from "./shared-8148784122b0ffa2.js";
 import shared1 from "./shared-3e02b14a0ec47dc8.js";
 import shared2 from "./shared-ad6ca3caf40e0a0f.js";
 import shared3 from "./shared-a418603c7b3eeec3.js";

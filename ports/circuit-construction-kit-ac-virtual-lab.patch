@@ -1,0 +1,141 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 30fd933..08a09d1 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/CircuitConstructionKitAcVirtualLabStrings.ts b/js/CircuitConstructionKitAcVirtualLabStrings.ts
+new file mode 100644
+index 0000000..8c83746
+--- /dev/null
++++ b/js/CircuitConstructionKitAcVirtualLabStrings.ts
+@@ -0,0 +1,22 @@
++// Copyright 2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++/* eslint-disable */
++import type TReadOnlyProperty from '../../axon/js/TReadOnlyProperty.js';
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import circuitConstructionKitAcVirtualLab from './circuitConstructionKitAcVirtualLab.js';
++
++type StringsType = {
++  'circuit-construction-kit-ac-virtual-lab': {
++    'title': string,
++    'titleStringProperty': TReadOnlyProperty<string>
++  }
++};
++
++const CircuitConstructionKitAcVirtualLabStrings = getStringModule( 'CIRCUIT_CONSTRUCTION_KIT_AC_VIRTUAL_LAB' ) as StringsType;
++
++circuitConstructionKitAcVirtualLab.register( 'CircuitConstructionKitAcVirtualLabStrings', CircuitConstructionKitAcVirtualLabStrings );
++
++export default CircuitConstructionKitAcVirtualLabStrings;
+diff --git a/js/circuit-construction-kit-ac-virtual-lab-main.js b/js/circuit-construction-kit-ac-virtual-lab-main.js
+index 9b7d3e3..f511104 100644
+--- a/js/circuit-construction-kit-ac-virtual-lab-main.js
++++ b/js/circuit-construction-kit-ac-virtual-lab-main.js
+@@ -7,22 +7,22 @@
+  */
+ 
+ // Image is required for making toDataURLNodeSynchronous work in the built version
+-import CCKCOptionsDialogContent from '../../circuit-construction-kit-common/js/view/CCKCOptionsDialogContent.js';
+-import Sim from '../../joist/js/Sim.js';
++import CCKCSim from '../../circuit-construction-kit-common/js/view/CCKCSim.js';
++import CCKCSimulationPreferencesContentNode from '../../circuit-construction-kit-common/js/view/CCKCSimulationPreferencesContentNode.js';
++import PreferencesModel from '../../joist/js/preferences/PreferencesModel.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import soundManager from '../../tambo/js/soundManager.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import circuitConstructionKitAcVirtualLabStrings from './circuitConstructionKitAcVirtualLabStrings.js';
++import CircuitConstructionKitAcVirtualLabStrings from './CircuitConstructionKitAcVirtualLabStrings.js';
+ import LabScreen from '../../circuit-construction-kit-ac/js/lab/LabScreen.js';
+ import '../../scenery/js/nodes/Image.js';
+ 
+-const circuitConstructionKitAcTitleString = circuitConstructionKitAcVirtualLabStrings[ 'circuit-construction-kit-ac-virtual-lab' ].title;
++const circuitConstructionKitAcTitleStringProperty = CircuitConstructionKitAcVirtualLabStrings[ 'circuit-construction-kit-ac-virtual-lab' ].titleStringProperty;
+ 
+ // constants
+ const tandem = Tandem.ROOT;
+ 
+ const simOptions = {
+-  createOptionsDialogContent: tandem => new CCKCOptionsDialogContent( tandem ),
+   credits: {
+     leadDesign: 'Amy Rouinfar',
+     softwareDevelopment: 'Sam Reid, Denzell Barnett',
+@@ -35,13 +35,24 @@ const simOptions = {
+ // launch the sim - beware that scenery Image nodes created outside of simLauncher.launch() will have zero bounds
+ // until the images are fully loaded, see https://github.com/phetsims/coulombs-law/issues/70
+ simLauncher.launch( () => {
+-  const sim = new Sim( circuitConstructionKitAcTitleString, [
++
++  // The newer common code offers the settings of the release's options dialog among the simulation's preferences.
++  const sim = new CCKCSim( circuitConstructionKitAcTitleStringProperty, [
+     new LabScreen( tandem.createTandem( 'labScreen' ), {
+       labScreenViewOptions: {
+         showNoncontactAmmeters: false
+       }
+     } )
+-  ], simOptions );
++  ], {
++    ...simOptions,
++    preferencesModel: new PreferencesModel( {
++      simulationOptions: {
++        customPreferences: [ {
++          createContent: tandem => new CCKCSimulationPreferencesContentNode( tandem )
++        } ]
++      }
++    } )
++  } );
+   sim.start();
+ 
+   // turn off common UI sounds until a sound design has been done for this sim
+diff --git a/js/circuitConstructionKitAcVirtualLabStrings.ts b/js/circuitConstructionKitAcVirtualLabStrings.ts
+deleted file mode 100644
+index d4941f0..0000000
+--- a/js/circuitConstructionKitAcVirtualLabStrings.ts
++++ /dev/null
+@@ -1,20 +0,0 @@
+-// Copyright 2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-/* eslint-disable */
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import circuitConstructionKitAcVirtualLab from './circuitConstructionKitAcVirtualLab.js';
+-
+-type StringsType = {
+-  'circuit-construction-kit-ac-virtual-lab': {
+-    'title': string
+-  }
+-};
+-
+-const circuitConstructionKitAcVirtualLabStrings = getStringModule( 'CIRCUIT_CONSTRUCTION_KIT_AC_VIRTUAL_LAB' ) as StringsType;
+-
+-circuitConstructionKitAcVirtualLab.register( 'circuitConstructionKitAcVirtualLabStrings', circuitConstructionKitAcVirtualLabStrings );
+-
+-export default circuitConstructionKitAcVirtualLabStrings;
+diff --git a/package.json b/package.json
+index 136c95f..63740d2 100644
+--- a/package.json
++++ b/package.json
+@@ -29,8 +29,5 @@
+       "adapted-from-phet"
+     ],
+     "supportsOutputJS": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

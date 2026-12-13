@@ -151,6 +151,8 @@
         "./sims/buoyancy.js": "./sims/buoyancy.js",
         "./sims/calculus-grapher.js": "./sims/calculus-grapher.js",
         "./sims/center-and-variability.js": "./sims/center-and-variability.js",
+        "./sims/circuit-construction-kit-ac-virtual-lab.js": "./sims/circuit-construction-kit-ac-virtual-lab.js",
+        "./sims/circuit-construction-kit-ac.js": "./sims/circuit-construction-kit-ac.js",
         "./sims/circuit-construction-kit-dc-virtual-lab.js": "./sims/circuit-construction-kit-dc-virtual-lab.js",
         "./sims/circuit-construction-kit-dc.js": "./sims/circuit-construction-kit-dc.js",
         "./sims/color-vision.js": "./sims/color-vision.js",
@@ -166,6 +168,8 @@
         "./sims/forces-and-motion-basics.js": "./sims/forces-and-motion-basics.js",
         "./sims/fourier-making-waves.js": "./sims/fourier-making-waves.js",
         "./sims/friction.js": "./sims/friction.js",
+        "./sims/function-builder-basics.js": "./sims/function-builder-basics.js",
+        "./sims/function-builder.js": "./sims/function-builder.js",
         "./sims/gas-properties.js": "./sims/gas-properties.js",
         "./sims/gases-intro.js": "./sims/gases-intro.js",
         "./sims/generator.js": "./sims/generator.js",
@@ -216,33 +220,34 @@
         "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
         "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
         "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
-        "./sims/shared-3eb62213b9cd07b8.js": "./sims/shared-3eb62213b9cd07b8.js",
         "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
-        "./sims/shared-425022a193a5a29c.js": "./sims/shared-425022a193a5a29c.js",
+        "./sims/shared-45c0d990584540af.js": "./sims/shared-45c0d990584540af.js",
+        "./sims/shared-46f7ef23472e8cbd.js": "./sims/shared-46f7ef23472e8cbd.js",
+        "./sims/shared-553589ce1e17452f.js": "./sims/shared-553589ce1e17452f.js",
         "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
-        "./sims/shared-6614bd17db538d6e.js": "./sims/shared-6614bd17db538d6e.js",
-        "./sims/shared-6c610fced582db01.js": "./sims/shared-6c610fced582db01.js",
         "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
         "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
+        "./sims/shared-8148784122b0ffa2.js": "./sims/shared-8148784122b0ffa2.js",
         "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
-        "./sims/shared-8f50d10593450bb2.js": "./sims/shared-8f50d10593450bb2.js",
         "./sims/shared-8ff38c5219b60e6e.js": "./sims/shared-8ff38c5219b60e6e.js",
         "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
         "./sims/shared-95be70f1972b9b56.js": "./sims/shared-95be70f1972b9b56.js",
+        "./sims/shared-9916935335a7328e.js": "./sims/shared-9916935335a7328e.js",
         "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
         "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
+        "./sims/shared-a68da0d4c511bf6c.js": "./sims/shared-a68da0d4c511bf6c.js",
         "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
         "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
-        "./sims/shared-ae705cb0c9720458.js": "./sims/shared-ae705cb0c9720458.js",
         "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
+        "./sims/shared-cf09da3ebc6760f4.js": "./sims/shared-cf09da3ebc6760f4.js",
         "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
         "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
         "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
         "./sims/shared-e3f2b79301ca7ee5.js": "./sims/shared-e3f2b79301ca7ee5.js",
+        "./sims/shared-e83e1dfaeb807566.js": "./sims/shared-e83e1dfaeb807566.js",
         "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
         "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
         "./sims/shared-fb1f227170e39bc4.js": "./sims/shared-fb1f227170e39bc4.js",
-        "./sims/shared-fc8b2711772c0740.js": "./sims/shared-fc8b2711772c0740.js",
         "./sims/sound-waves.js": "./sims/sound-waves.js",
         "./sims/states-of-matter-basics.js": "./sims/states-of-matter-basics.js",
         "./sims/states-of-matter.js": "./sims/states-of-matter.js",
@@ -265,6 +270,8 @@
         "./snippets/mean-share-and-balance.html": "./snippets/mean-share-and-balance.html",
         "./snippets/geometric-optics.html": "./snippets/geometric-optics.html",
         "./snippets/density.html": "./snippets/density.html",
+        "./snippets/circuit-construction-kit-ac.html": "./snippets/circuit-construction-kit-ac.html",
+        "./snippets/circuit-construction-kit-ac-virtual-lab.html": "./snippets/circuit-construction-kit-ac-virtual-lab.html",
         "./snippets/fourier-making-waves.html": "./snippets/fourier-making-waves.html",
         "./snippets/number-line-distance.html": "./snippets/number-line-distance.html",
         "./snippets/ratio-and-proportion.html": "./snippets/ratio-and-proportion.html",
@@ -290,11 +297,13 @@
         "./snippets/circuit-construction-kit-dc.html": "./snippets/circuit-construction-kit-dc.html",
         "./snippets/molecule-polarity.html": "./snippets/molecule-polarity.html",
         "./snippets/graphing-slope-intercept.html": "./snippets/graphing-slope-intercept.html",
+        "./snippets/function-builder-basics.html": "./snippets/function-builder-basics.html",
         "./snippets/unit-rates.html": "./snippets/unit-rates.html",
         "./snippets/states-of-matter-basics.html": "./snippets/states-of-matter-basics.html",
         "./snippets/states-of-matter.html": "./snippets/states-of-matter.html",
         "./snippets/gravity-and-orbits.html": "./snippets/gravity-and-orbits.html",
         "./snippets/atomic-interactions.html": "./snippets/atomic-interactions.html",
+        "./snippets/function-builder.html": "./snippets/function-builder.html",
         "./snippets/trig-tour.html": "./snippets/trig-tour.html",
         "./snippets/bending-light.html": "./snippets/bending-light.html",
         "./snippets/arithmetic.html": "./snippets/arithmetic.html",
@@ -563,6 +572,30 @@
                 "en-CA": "Density",
                 "en-AU": "Density",
                 "en-IN": "Density"
+            }
+        },
+        "./snippets/circuit-construction-kit-ac": {
+            "category": "Physics",
+            "label": {
+                "_": "Circuit Construction Kit: AC",
+                "en": "Circuit Construction Kit: AC",
+                "en-US": "Circuit Construction Kit: AC",
+                "en-GB": "Circuit Construction Kit: AC",
+                "en-CA": "Circuit Construction Kit: AC",
+                "en-AU": "Circuit Construction Kit: AC",
+                "en-IN": "Circuit Construction Kit: AC"
+            }
+        },
+        "./snippets/circuit-construction-kit-ac-virtual-lab": {
+            "category": "Physics",
+            "label": {
+                "_": "Circuit Construction Kit: AC - Virtual Lab",
+                "en": "Circuit Construction Kit: AC - Virtual Lab",
+                "en-US": "Circuit Construction Kit: AC - Virtual Lab",
+                "en-GB": "Circuit Construction Kit: AC - Virtual Lab",
+                "en-CA": "Circuit Construction Kit: AC - Virtual Lab",
+                "en-AU": "Circuit Construction Kit: AC - Virtual Lab",
+                "en-IN": "Circuit Construction Kit: AC - Virtual Lab"
             }
         },
         "./snippets/fourier-making-waves": {
@@ -865,6 +898,18 @@
                 "en-IN": "Graphing Slope-Intercept"
             }
         },
+        "./snippets/function-builder-basics": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Function Builder: Basics",
+                "en": "Function Builder: Basics",
+                "en-US": "Function Builder: Basics",
+                "en-GB": "Function Builder: Basics",
+                "en-CA": "Function Builder: Basics",
+                "en-AU": "Function Builder: Basics",
+                "en-IN": "Function Builder: Basics"
+            }
+        },
         "./snippets/unit-rates": {
             "category": "Math & Statistics",
             "label": {
@@ -923,6 +968,18 @@
                 "en-CA": "Atomic Interactions",
                 "en-AU": "Atomic Interactions",
                 "en-IN": "Atomic Interactions"
+            }
+        },
+        "./snippets/function-builder": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Function Builder",
+                "en": "Function Builder",
+                "en-US": "Function Builder",
+                "en-GB": "Function Builder",
+                "en-CA": "Function Builder",
+                "en-AU": "Function Builder",
+                "en-IN": "Function Builder"
             }
         },
         "./snippets/trig-tour": {

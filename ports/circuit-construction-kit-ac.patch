@@ -1,0 +1,544 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 830b25a..b4b02b9 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/CircuitConstructionKitAcStrings.ts b/js/CircuitConstructionKitAcStrings.ts
+new file mode 100644
+index 0000000..f1f40b9
+--- /dev/null
++++ b/js/CircuitConstructionKitAcStrings.ts
+@@ -0,0 +1,30 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++/* eslint-disable */
++import type TReadOnlyProperty from '../../axon/js/TReadOnlyProperty.js';
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import circuitConstructionKitAc from './circuitConstructionKitAc.js';
++
++type StringsType = {
++  'circuit-construction-kit-ac': {
++    'title': string,
++    'titleStringProperty': TReadOnlyProperty<string>
++  },
++  'screen': {
++    'ac-voltage': string,
++    'ac-voltageStringProperty': TReadOnlyProperty<string>,
++    'rlc': string,
++    'rlcStringProperty': TReadOnlyProperty<string>,
++    'lab': string,
++    'labStringProperty': TReadOnlyProperty<string>
++  }
++};
++
++const CircuitConstructionKitAcStrings = getStringModule( 'CIRCUIT_CONSTRUCTION_KIT_AC' ) as StringsType;
++
++circuitConstructionKitAc.register( 'CircuitConstructionKitAcStrings', CircuitConstructionKitAcStrings );
++
++export default CircuitConstructionKitAcStrings;
+diff --git a/js/ac-voltage/ACVoltageScreen.js b/js/ac-voltage/ACVoltageScreen.js
+index 843ea18..aab45b4 100644
+--- a/js/ac-voltage/ACVoltageScreen.js
++++ b/js/ac-voltage/ACVoltageScreen.js
+@@ -6,18 +6,18 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import Property from '../../../axon/js/Property.js';
+ import CCKCConstants from '../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CircuitConstructionKitModel from '../../../circuit-construction-kit-common/js/model/CircuitConstructionKitModel.js';
++import CCKCColors from '../../../circuit-construction-kit-common/js/view/CCKCColors.js';
+ import screenIconAcSourceImage from '../../images/screen-icon-ac-source_png.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import ScreenIcon from '../../../joist/js/ScreenIcon.js';
+-import { Image } from '../../../scenery/js/imports.js';
+-import circuitConstructionKitAcStrings from '../circuitConstructionKitAcStrings.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import CircuitConstructionKitAcStrings from '../CircuitConstructionKitAcStrings.js';
+ import circuitConstructionKitAc from '../circuitConstructionKitAc.js';
+ import ACVoltageScreenView from './view/ACVoltageScreenView.js';
+ 
+-const acVoltageString = circuitConstructionKitAcStrings.screen[ 'ac-voltage' ];
++const acVoltageStringProperty = CircuitConstructionKitAcStrings.screen[ 'ac-voltageStringProperty' ];
+ 
+ class ACVoltageScreen extends Screen {
+ 
+@@ -29,8 +29,8 @@ class ACVoltageScreen extends Screen {
+     const homeScreenIcon = new Image( screenIconAcSourceImage );
+ 
+     const options = {
+-      name: acVoltageString,
+-      backgroundColorProperty: new Property( CCKCConstants.BACKGROUND_COLOR ),
++      name: acVoltageStringProperty,
++      backgroundColorProperty: CCKCColors.screenBackgroundColorProperty,
+       homeScreenIcon: new ScreenIcon( homeScreenIcon, {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -40,7 +40,8 @@ class ACVoltageScreen extends Screen {
+     };
+ 
+     super(
+-      () => new CircuitConstructionKitModel( tandem.createTandem( 'model' ) ),
++      // The newer model asks which elements the screen offers: AC elements, no lab elements.
++      () => new CircuitConstructionKitModel( true, false, tandem.createTandem( 'model' ) ),
+       model => new ACVoltageScreenView( model, tandem.createTandem( 'view' ) ),
+       options
+     );
+diff --git a/js/ac-voltage/view/ACVoltageScreenView.js b/js/ac-voltage/view/ACVoltageScreenView.js
+index b35dfb9..937a782 100644
+--- a/js/ac-voltage/view/ACVoltageScreenView.js
++++ b/js/ac-voltage/view/ACVoltageScreenView.js
+@@ -6,6 +6,7 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
++import CCKCConstants from '../../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CCKCScreenView from '../../../../circuit-construction-kit-common/js/view/CCKCScreenView.js';
+ import CircuitElementToolFactory from '../../../../circuit-construction-kit-common/js/view/CircuitElementToolFactory.js';
+ import circuitConstructionKitAc from '../../circuitConstructionKitAc.js';
+@@ -22,31 +23,31 @@ class ACVoltageScreenView extends CCKCScreenView {
+       model.circuit,
+       model.showLabelsProperty,
+       model.viewTypeProperty,
+-      point => this.circuitLayerNode.globalToLocalPoint( point ),
+-      tandem
++      point => this.circuitNode.globalToLocalPoint( point ),
++      tandem.createTandem( 'circuitElementToolbox' ).createTandem( 'carousel' ).createTandem( 'circuitElementTools' )
+     );
+ 
+     // Tool nodes that appear on every screen. Pagination for the carousel, each page should begin with wire node,
+     // see options.itemsPerPage below
+     const circuitElementToolNodes = [
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createRightBatteryToolNode(),
+-      circuitElementToolFactory.createACVoltageToolNode(),
+-      circuitElementToolFactory.createLightBulbToolNode(),
+-      circuitElementToolFactory.createResistorToolNode(),
+-      circuitElementToolFactory.createSwitchToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode1' },
++      { createNode: tandem => circuitElementToolFactory.createRightBatteryToolNode( tandem ), tandemName: 'rightBatteryToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createACVoltageToolNode( tandem ), tandemName: 'acVoltageToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createLightBulbToolNode( tandem ), tandemName: 'lightBulbToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createResistorToolNode( tandem ), tandemName: 'resistorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createSwitchToolNode( tandem ), tandemName: 'switchToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createFuseToolNode(),
+-      circuitElementToolFactory.createDollarBillToolNode(),
+-      circuitElementToolFactory.createPaperClipToolNode(),
+-      circuitElementToolFactory.createCoinToolNode(),
+-      circuitElementToolFactory.createEraserToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode2' },
++      { createNode: tandem => circuitElementToolFactory.createFuseToolNode( tandem ), tandemName: 'fuseToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createDollarBillToolNode( tandem ), tandemName: 'dollarBillToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createPaperClipToolNode( tandem ), tandemName: 'paperClipToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createCoinToolNode( tandem ), tandemName: 'coinToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createEraserToolNode( tandem ), tandemName: 'eraserToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createPencilToolNode(),
+-      circuitElementToolFactory.createHandToolNode(),
+-      circuitElementToolFactory.createDogToolNode()
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode3' },
++      { createNode: tandem => circuitElementToolFactory.createPencilToolNode( tandem ), tandemName: 'pencilToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createHandToolNode( tandem ), tandemName: 'handToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createDogToolNode( tandem ), tandemName: 'dogToolNode' }
+     ];
+ 
+     super( model, circuitElementToolNodes, tandem, {
+@@ -54,6 +55,7 @@ class ACVoltageScreenView extends CCKCScreenView {
+       showCharts: true,
+       showTimeControls: true,
+       circuitElementToolboxOptions: {
++        carouselScale: CCKCConstants.AC_CAROUSEL_SCALE,
+         carouselOptions: {
+           itemsPerPage: 6 // NOTE: this must be kept in sync with the pagination above
+         }
+diff --git a/js/circuit-construction-kit-ac-main.ts b/js/circuit-construction-kit-ac-main.ts
+index 210b447..cdd7f1c 100644
+--- a/js/circuit-construction-kit-ac-main.ts
++++ b/js/circuit-construction-kit-ac-main.ts
+@@ -7,24 +7,24 @@
+  */
+ 
+ // Image is required for making toDataURLNodeSynchronous work in the built version
+-import CCKCOptionsDialogContent from '../../circuit-construction-kit-common/js/view/CCKCOptionsDialogContent.js';
+-import Sim from '../../joist/js/Sim.js';
++import CCKCSim from '../../circuit-construction-kit-common/js/view/CCKCSim.js';
++import CCKCSimulationPreferencesContentNode from '../../circuit-construction-kit-common/js/view/CCKCSimulationPreferencesContentNode.js';
++import PreferencesModel from '../../joist/js/preferences/PreferencesModel.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import soundManager from '../../tambo/js/soundManager.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+ import ACVoltageScreen from './ac-voltage/ACVoltageScreen.js';
+-import circuitConstructionKitAcStrings from './circuitConstructionKitAcStrings.js';
++import CircuitConstructionKitAcStrings from './CircuitConstructionKitAcStrings.js';
+ import LabScreen from './lab/LabScreen.js';
+ import RLCScreen from './rlc/RLCScreen.js';
+ import '../../scenery/js/nodes/Image.js';
+ 
+-const circuitConstructionKitAcTitleString = circuitConstructionKitAcStrings[ 'circuit-construction-kit-ac' ].title;
++const circuitConstructionKitAcTitleStringProperty = CircuitConstructionKitAcStrings[ 'circuit-construction-kit-ac' ].titleStringProperty;
+ 
+ // constants
+ const tandem = Tandem.ROOT;
+ 
+ const simOptions = {
+-  createOptionsDialogContent: ( tandem: Tandem ) => new CCKCOptionsDialogContent( tandem ),
+   credits: {
+     leadDesign: 'Amy Rouinfar',
+     softwareDevelopment: 'Sam Reid, Denzell Barnett',
+@@ -37,11 +37,22 @@ const simOptions = {
+ // launch the sim - beware that scenery Image nodes created outside of simLauncher.launch() will have zero bounds
+ // until the images are fully loaded, see https://github.com/phetsims/coulombs-law/issues/70
+ simLauncher.launch( () => {
+-  const sim = new Sim( circuitConstructionKitAcTitleString, [
++
++  // The newer common code offers the settings of the release's options dialog among the simulation's preferences.
++  const sim = new CCKCSim( circuitConstructionKitAcTitleStringProperty, [
+     new ACVoltageScreen( tandem.createTandem( 'acVoltageScreen' ) ),
+     new RLCScreen( tandem.createTandem( 'rlcScreen' ) ),
+     new LabScreen( tandem.createTandem( 'labScreen' ) )
+-  ], simOptions );
++  ], {
++    ...simOptions,
++    preferencesModel: new PreferencesModel( {
++      simulationOptions: {
++        customPreferences: [ {
++          createContent: ( tandem: Tandem ) => new CCKCSimulationPreferencesContentNode( tandem )
++        } ]
++      }
++    } )
++  } );
+   sim.start();
+ 
+   // turn off common UI sounds until a sound design has been done for this sim
+diff --git a/js/circuitConstructionKitAcStrings.ts b/js/circuitConstructionKitAcStrings.ts
+deleted file mode 100644
+index 92e6bf0..0000000
+--- a/js/circuitConstructionKitAcStrings.ts
++++ /dev/null
+@@ -1,25 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-/* eslint-disable */
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import circuitConstructionKitAc from './circuitConstructionKitAc.js';
+-
+-type StringsType = {
+-  'circuit-construction-kit-ac': {
+-    'title': string
+-  },
+-  'screen': {
+-    'ac-voltage': string,
+-    'rlc': string,
+-    'lab': string
+-  }
+-};
+-
+-const circuitConstructionKitAcStrings = getStringModule( 'CIRCUIT_CONSTRUCTION_KIT_AC' ) as StringsType;
+-
+-circuitConstructionKitAc.register( 'circuitConstructionKitAcStrings', circuitConstructionKitAcStrings );
+-
+-export default circuitConstructionKitAcStrings;
+diff --git a/js/lab/LabScreen.js b/js/lab/LabScreen.js
+index 1ddfefe..6d52e11 100644
+--- a/js/lab/LabScreen.js
++++ b/js/lab/LabScreen.js
+@@ -6,20 +6,20 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import Property from '../../../axon/js/Property.js';
+ import CCKCConstants from '../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CircuitConstructionKitModel from '../../../circuit-construction-kit-common/js/model/CircuitConstructionKitModel.js';
++import CCKCColors from '../../../circuit-construction-kit-common/js/view/CCKCColors.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import screenIconLabImage from '../../images/screen-icon-lab_png.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import ScreenIcon from '../../../joist/js/ScreenIcon.js';
+-import { Image } from '../../../scenery/js/imports.js';
+-import circuitConstructionKitAcStrings from '../circuitConstructionKitAcStrings.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import CircuitConstructionKitAcStrings from '../CircuitConstructionKitAcStrings.js';
+ import circuitConstructionKitAc from '../circuitConstructionKitAc.js';
+ import LabScreenView from './view/LabScreenView.js';
+ 
+ // constants
+-const screenLabString = circuitConstructionKitAcStrings.screen.lab;
++const screenLabStringProperty = CircuitConstructionKitAcStrings.screen.labStringProperty;
+ 
+ class LabScreen extends Screen {
+ 
+@@ -32,8 +32,8 @@ class LabScreen extends Screen {
+     const homeScreenIcon = new Image( screenIconLabImage );
+ 
+     options = merge( {
+-      name: screenLabString,
+-      backgroundColorProperty: new Property( CCKCConstants.BACKGROUND_COLOR ),
++      name: screenLabStringProperty,
++      backgroundColorProperty: CCKCColors.screenBackgroundColorProperty,
+       homeScreenIcon: new ScreenIcon( homeScreenIcon, {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -46,8 +46,12 @@ class LabScreen extends Screen {
+     }, options );
+ 
+     super(
+-      () => new CircuitConstructionKitModel( tandem.createTandem( 'model' ) ),
+-      model => new LabScreenView( model, tandem.createTandem( 'view' ), options.labScreenViewOptions ),
++      // The newer model asks which elements the screen offers, AC and lab elements here, and holds the non-contact
++      // ammeter option, which the release's view held.
++      () => new CircuitConstructionKitModel( true, true, tandem.createTandem( 'model' ), {
++        showNoncontactAmmeters: options.labScreenViewOptions.showNoncontactAmmeters
++      } ),
++      model => new LabScreenView( model, tandem.createTandem( 'view' ) ),
+       options
+     );
+   }
+diff --git a/js/lab/view/LabScreenView.js b/js/lab/view/LabScreenView.js
+index b2f9f8e..b091790 100644
+--- a/js/lab/view/LabScreenView.js
++++ b/js/lab/view/LabScreenView.js
+@@ -6,6 +6,7 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
++import CCKCConstants from '../../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CCKCScreenView from '../../../../circuit-construction-kit-common/js/view/CCKCScreenView.js';
+ import CircuitElementToolFactory from '../../../../circuit-construction-kit-common/js/view/CircuitElementToolFactory.js';
+ import merge from '../../../../phet-core/js/merge.js';
+@@ -23,45 +24,44 @@ class LabScreenView extends CCKCScreenView {
+       model.circuit,
+       model.showLabelsProperty,
+       model.viewTypeProperty,
+-      point => this.circuitLayerNode.globalToLocalPoint( point ),
+-      tandem
++      point => this.circuitNode.globalToLocalPoint( point ),
++      tandem.createTandem( 'circuitElementToolbox' ).createTandem( 'carousel' ).createTandem( 'circuitElementTools' )
+     );
+ 
+     // Tool nodes that appear on every screen. Pagination for the carousel, each page should begin with wire node
+     const circuitElementToolNodes = [
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createRightBatteryToolNode(),
+-      circuitElementToolFactory.createACVoltageToolNode(),
+-      circuitElementToolFactory.createLightBulbToolNode(),
+-      circuitElementToolFactory.createResistorToolNode(),
+-      circuitElementToolFactory.createCapacitorToolNode(),
+-      circuitElementToolFactory.createInductorToolNode(),
+-      circuitElementToolFactory.createSwitchToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode1' },
++      { createNode: tandem => circuitElementToolFactory.createRightBatteryToolNode( tandem ), tandemName: 'rightBatteryToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createACVoltageToolNode( tandem ), tandemName: 'acVoltageToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createLightBulbToolNode( tandem ), tandemName: 'lightBulbToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createResistorToolNode( tandem ), tandemName: 'resistorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createCapacitorToolNode( tandem ), tandemName: 'capacitorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createInductorToolNode( tandem ), tandemName: 'inductorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createSwitchToolNode( tandem ), tandemName: 'switchToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createFuseToolNode(),
+-      circuitElementToolFactory.createDollarBillToolNode(),
+-      circuitElementToolFactory.createPaperClipToolNode(),
+-      circuitElementToolFactory.createCoinToolNode(),
+-      circuitElementToolFactory.createEraserToolNode(),
+-      circuitElementToolFactory.createPencilToolNode(),
+-      circuitElementToolFactory.createHandToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode2' },
++      { createNode: tandem => circuitElementToolFactory.createFuseToolNode( tandem ), tandemName: 'fuseToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createDollarBillToolNode( tandem ), tandemName: 'dollarBillToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createPaperClipToolNode( tandem ), tandemName: 'paperClipToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createCoinToolNode( tandem ), tandemName: 'coinToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createEraserToolNode( tandem ), tandemName: 'eraserToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createPencilToolNode( tandem ), tandemName: 'pencilToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createHandToolNode( tandem ), tandemName: 'handToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createDogToolNode()
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode3' },
++      { createNode: tandem => circuitElementToolFactory.createDogToolNode( tandem ), tandemName: 'dogToolNode' }
+     ];
+ 
+     super( model, circuitElementToolNodes, tandem, merge( {
+-      toolboxOrientation: 'vertical', // The toolbox should be vertical
+       showCharts: true,
+       showTimeControls: true,
+       showStopwatchCheckbox: true,
+       showSeriesAmmeters: true,
+       circuitElementToolboxOptions: {
++        carouselScale: CCKCConstants.AC_CAROUSEL_SCALE,
+         carouselOptions: {
+-          itemsPerPage: 8,
+-          pageHeight: 400
++          itemsPerPage: 8
+         }
+       },
+       showPhaseShiftControl: true,
+diff --git a/js/rlc/RLCScreen.js b/js/rlc/RLCScreen.js
+index 0434323..7e53fee 100644
+--- a/js/rlc/RLCScreen.js
++++ b/js/rlc/RLCScreen.js
+@@ -6,18 +6,18 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import Property from '../../../axon/js/Property.js';
+ import CCKCConstants from '../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CircuitConstructionKitModel from '../../../circuit-construction-kit-common/js/model/CircuitConstructionKitModel.js';
++import CCKCColors from '../../../circuit-construction-kit-common/js/view/CCKCColors.js';
+ import screenIconRlcImage from '../../images/screen-icon-rlc_png.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import ScreenIcon from '../../../joist/js/ScreenIcon.js';
+-import { Image } from '../../../scenery/js/imports.js';
+-import circuitConstructionKitAcStrings from '../circuitConstructionKitAcStrings.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import CircuitConstructionKitAcStrings from '../CircuitConstructionKitAcStrings.js';
+ import circuitConstructionKitAc from '../circuitConstructionKitAc.js';
+ import RLCScreenView from './view/RLCScreenView.js';
+ 
+-const screenRLCString = circuitConstructionKitAcStrings.screen.rlc;
++const screenRLCStringProperty = CircuitConstructionKitAcStrings.screen.rlcStringProperty;
+ 
+ 
+ class RLCScreen extends Screen {
+@@ -30,8 +30,8 @@ class RLCScreen extends Screen {
+     const homeScreenIcon = new Image( screenIconRlcImage );
+ 
+     const options = {
+-      name: screenRLCString,
+-      backgroundColorProperty: new Property( CCKCConstants.BACKGROUND_COLOR ),
++      name: screenRLCStringProperty,
++      backgroundColorProperty: CCKCColors.screenBackgroundColorProperty,
+       homeScreenIcon: new ScreenIcon( homeScreenIcon, {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -41,7 +41,8 @@ class RLCScreen extends Screen {
+     };
+ 
+     super(
+-      () => new CircuitConstructionKitModel( tandem.createTandem( 'model' ) ),
++      // The newer model asks which elements the screen offers: AC elements, no lab elements.
++      () => new CircuitConstructionKitModel( true, false, tandem.createTandem( 'model' ) ),
+       model => new RLCScreenView( model, tandem.createTandem( 'view' ) ),
+       options
+     );
+diff --git a/js/rlc/view/RLCScreenView.js b/js/rlc/view/RLCScreenView.js
+index 04761a4..837d3eb 100644
+--- a/js/rlc/view/RLCScreenView.js
++++ b/js/rlc/view/RLCScreenView.js
+@@ -6,6 +6,7 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
++import CCKCConstants from '../../../../circuit-construction-kit-common/js/CCKCConstants.js';
+ import CCKCScreenView from '../../../../circuit-construction-kit-common/js/view/CCKCScreenView.js';
+ import CircuitElementToolFactory from '../../../../circuit-construction-kit-common/js/view/CircuitElementToolFactory.js';
+ import circuitConstructionKitAc from '../../circuitConstructionKitAc.js';
+@@ -21,34 +22,34 @@ class RLCScreenView extends CCKCScreenView {
+       model.circuit,
+       model.showLabelsProperty,
+       model.viewTypeProperty,
+-      point => this.circuitLayerNode.globalToLocalPoint( point ),
+-      tandem
++      point => this.circuitNode.globalToLocalPoint( point ),
++      tandem.createTandem( 'circuitElementToolbox' ).createTandem( 'carousel' ).createTandem( 'circuitElementTools' )
+     );
+ 
+     // Tool nodes that appear on every screen. Pagination for the carousel, each page should begin with wire node
+     const circuitElementToolNodes = [
+ 
+       // This page is duplicated in the Lab Screen View
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createRightBatteryToolNode(),
+-      circuitElementToolFactory.createACVoltageToolNode(),
+-      circuitElementToolFactory.createLightBulbToolNode(),
+-      circuitElementToolFactory.createResistorToolNode(),
+-      circuitElementToolFactory.createCapacitorToolNode(),
+-      circuitElementToolFactory.createInductorToolNode(),
+-      circuitElementToolFactory.createSwitchToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode1' },
++      { createNode: tandem => circuitElementToolFactory.createRightBatteryToolNode( tandem ), tandemName: 'rightBatteryToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createACVoltageToolNode( tandem ), tandemName: 'acVoltageToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createLightBulbToolNode( tandem ), tandemName: 'lightBulbToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createResistorToolNode( tandem ), tandemName: 'resistorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createCapacitorToolNode( tandem ), tandemName: 'capacitorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createInductorToolNode( tandem ), tandemName: 'inductorToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createSwitchToolNode( tandem ), tandemName: 'switchToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createFuseToolNode(),
+-      circuitElementToolFactory.createDollarBillToolNode(),
+-      circuitElementToolFactory.createPaperClipToolNode(),
+-      circuitElementToolFactory.createCoinToolNode(),
+-      circuitElementToolFactory.createEraserToolNode(),
+-      circuitElementToolFactory.createPencilToolNode(),
+-      circuitElementToolFactory.createHandToolNode(),
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode2' },
++      { createNode: tandem => circuitElementToolFactory.createFuseToolNode( tandem ), tandemName: 'fuseToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createDollarBillToolNode( tandem ), tandemName: 'dollarBillToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createPaperClipToolNode( tandem ), tandemName: 'paperClipToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createCoinToolNode( tandem ), tandemName: 'coinToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createEraserToolNode( tandem ), tandemName: 'eraserToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createPencilToolNode( tandem ), tandemName: 'pencilToolNode' },
++      { createNode: tandem => circuitElementToolFactory.createHandToolNode( tandem ), tandemName: 'handToolNode' },
+ 
+-      circuitElementToolFactory.createWireToolNode(),
+-      circuitElementToolFactory.createDogToolNode()
++      { createNode: tandem => circuitElementToolFactory.createWireToolNode( tandem ), tandemName: 'wireToolNode3' },
++      { createNode: tandem => circuitElementToolFactory.createDogToolNode( tandem ), tandemName: 'dogToolNode' }
+     ];
+ 
+     super( model, circuitElementToolNodes, tandem, {
+@@ -56,9 +57,9 @@ class RLCScreenView extends CCKCScreenView {
+       showCharts: true,
+       showTimeControls: true,
+       circuitElementToolboxOptions: {
++        carouselScale: CCKCConstants.AC_CAROUSEL_SCALE,
+         carouselOptions: {
+-          itemsPerPage: 8,
+-          pageHeight: 400
++          itemsPerPage: 8
+         }
+       },
+       showStopwatchCheckbox: true,
+diff --git a/package.json b/package.json
+index f65d0e7..d4d9364 100644
+--- a/package.json
++++ b/package.json
+@@ -15,7 +15,8 @@
+       "bamboo",
+       "circuit-construction-kit-common",
+       "twixt",
+-      "bamboo"
++      "bamboo",
++      "griddle"
+     ],
+     "runnable": true,
+     "supportedBrands": [
+@@ -34,8 +35,5 @@
+       "CIRCUIT_CONSTRUCTION_KIT_AC/screen.rlc",
+       "CIRCUIT_CONSTRUCTION_KIT_AC/screen.lab"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}
