@@ -28,6 +28,7 @@ const controls = {
   "calculus-grapher": ["derivative", "controls", "grid"],
   "capacitor-lab-basics": ["light-bulb", "controls", "electricField"],
   "center-and-variability": ["median", "controls", "playAreaMedian"],
+  "charges-and-fields": ["charges-and-fields", "controls", "grid"],
   "circuit-construction-kit-ac": ["lab", "controls", "showLabels"],
   "circuit-construction-kit-ac-virtual-lab": ["lab", "controls", "showLabels"],
   "collision-lab": ["intro", "controls", "paths"],

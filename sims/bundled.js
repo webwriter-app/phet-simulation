@@ -21,6 +21,7 @@ export default {
   "calculus-grapher": () => import("./calculus-grapher.js"),
   "capacitor-lab-basics": () => import("./capacitor-lab-basics.js"),
   "center-and-variability": () => import("./center-and-variability.js"),
+  "charges-and-fields": () => import("./charges-and-fields.js"),
   "circuit-construction-kit-ac": () => import("./circuit-construction-kit-ac.js"),
   "circuit-construction-kit-ac-virtual-lab": () => import("./circuit-construction-kit-ac-virtual-lab.js"),
   "circuit-construction-kit-dc": () => import("./circuit-construction-kit-dc.js"),

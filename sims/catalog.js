@@ -62,6 +62,7 @@ export default {
   "gravity-and-orbits": "Gravity and Orbits",
   "plinko-probability": "Plinko Probability",
   "atomic-interactions": "Atomic Interactions",
+  "charges-and-fields": "Charges and Fields",
   "function-builder": "Function Builder",
   "trig-tour": "Trig Tour",
   "bending-light": "Bending Light",

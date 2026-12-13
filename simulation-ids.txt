@@ -19,6 +19,7 @@ buoyancy-basics
 calculus-grapher
 capacitor-lab-basics
 center-and-variability
+charges-and-fields
 circuit-construction-kit-ac
 circuit-construction-kit-ac-virtual-lab
 circuit-construction-kit-dc
