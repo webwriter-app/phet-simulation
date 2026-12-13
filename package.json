@@ -182,8 +182,10 @@
         "./sims/graphing-quadratics.js": "./sims/graphing-quadratics.js",
         "./sims/graphing-slope-intercept.js": "./sims/graphing-slope-intercept.js",
         "./sims/gravity-and-orbits.js": "./sims/gravity-and-orbits.js",
+        "./sims/gravity-force-lab-basics.js": "./sims/gravity-force-lab-basics.js",
         "./sims/greenhouse-effect.js": "./sims/greenhouse-effect.js",
         "./sims/hookes-law.js": "./sims/hookes-law.js",
+        "./sims/john-travoltage.js": "./sims/john-travoltage.js",
         "./sims/keplers-laws.js": "./sims/keplers-laws.js",
         "./sims/least-squares-regression.js": "./sims/least-squares-regression.js",
         "./sims/magnet-and-compass.js": "./sims/magnet-and-compass.js",
@@ -221,35 +223,35 @@
         "./sims/shared-1fcababbc048ae37.js": "./sims/shared-1fcababbc048ae37.js",
         "./sims/shared-20291b3be5e8ed96.js": "./sims/shared-20291b3be5e8ed96.js",
         "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
+        "./sims/shared-32c4f9531360e886.js": "./sims/shared-32c4f9531360e886.js",
         "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
         "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
         "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
         "./sims/shared-45c0d990584540af.js": "./sims/shared-45c0d990584540af.js",
         "./sims/shared-46f7ef23472e8cbd.js": "./sims/shared-46f7ef23472e8cbd.js",
-        "./sims/shared-4e30635d8e3fb379.js": "./sims/shared-4e30635d8e3fb379.js",
         "./sims/shared-553589ce1e17452f.js": "./sims/shared-553589ce1e17452f.js",
         "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
         "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
         "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
+        "./sims/shared-79a9544a12a4f140.js": "./sims/shared-79a9544a12a4f140.js",
         "./sims/shared-8148784122b0ffa2.js": "./sims/shared-8148784122b0ffa2.js",
         "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
         "./sims/shared-8ff38c5219b60e6e.js": "./sims/shared-8ff38c5219b60e6e.js",
         "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
         "./sims/shared-95be70f1972b9b56.js": "./sims/shared-95be70f1972b9b56.js",
+        "./sims/shared-9691853c514176b7.js": "./sims/shared-9691853c514176b7.js",
         "./sims/shared-9916935335a7328e.js": "./sims/shared-9916935335a7328e.js",
         "./sims/shared-9be13279b93385ed.js": "./sims/shared-9be13279b93385ed.js",
         "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
         "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
+        "./sims/shared-a5723ab0228d7eba.js": "./sims/shared-a5723ab0228d7eba.js",
         "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
         "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
-        "./sims/shared-cc22bb992e6ebf14.js": "./sims/shared-cc22bb992e6ebf14.js",
         "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
         "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
         "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
         "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
-        "./sims/shared-daf2627b48e9ca46.js": "./sims/shared-daf2627b48e9ca46.js",
         "./sims/shared-e3f2b79301ca7ee5.js": "./sims/shared-e3f2b79301ca7ee5.js",
-        "./sims/shared-f45aedb127b93e0f.js": "./sims/shared-f45aedb127b93e0f.js",
         "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
         "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
         "./sims/sound-waves.js": "./sims/sound-waves.js",
@@ -260,6 +262,7 @@
         "./sims/vector-addition-equations.js": "./sims/vector-addition-equations.js",
         "./sims/vector-addition.js": "./sims/vector-addition.js",
         "./sims/wave-on-a-string.js": "./sims/wave-on-a-string.js",
+        "./sims/waves-intro.js": "./sims/waves-intro.js",
         "./snippets/center-and-variability.html": "./snippets/center-and-variability.html",
         "./snippets/build-a-nucleus.html": "./snippets/build-a-nucleus.html",
         "./snippets/keplers-laws.html": "./snippets/keplers-laws.html",
@@ -287,6 +290,8 @@
         "./snippets/number-line-integers.html": "./snippets/number-line-integers.html",
         "./snippets/vector-addition-equations.html": "./snippets/vector-addition-equations.html",
         "./snippets/vector-addition.html": "./snippets/vector-addition.html",
+        "./snippets/gravity-force-lab-basics.html": "./snippets/gravity-force-lab-basics.html",
+        "./snippets/waves-intro.html": "./snippets/waves-intro.html",
         "./snippets/diffusion.html": "./snippets/diffusion.html",
         "./snippets/gases-intro.html": "./snippets/gases-intro.html",
         "./snippets/gas-properties.html": "./snippets/gas-properties.html",
@@ -330,6 +335,7 @@
         "./snippets/acid-base-solutions.html": "./snippets/acid-base-solutions.html",
         "./snippets/friction.html": "./snippets/friction.html",
         "./snippets/forces-and-motion-basics.html": "./snippets/forces-and-motion-basics.html",
+        "./snippets/john-travoltage.html": "./snippets/john-travoltage.html",
         "./snippets/concentration.html": "./snippets/concentration.html",
         "./snippets/balloons-and-static-electricity.html": "./snippets/balloons-and-static-electricity.html",
         "./snippets/beers-law-lab.html": "./snippets/beers-law-lab.html",
@@ -735,6 +741,30 @@
                 "en-CA": "Vector Addition",
                 "en-AU": "Vector Addition",
                 "en-IN": "Vector Addition"
+            }
+        },
+        "./snippets/gravity-force-lab-basics": {
+            "category": "Physics",
+            "label": {
+                "_": "Gravity Force Lab: Basics",
+                "en": "Gravity Force Lab: Basics",
+                "en-US": "Gravity Force Lab: Basics",
+                "en-GB": "Gravity Force Lab: Basics",
+                "en-CA": "Gravity Force Lab: Basics",
+                "en-AU": "Gravity Force Lab: Basics",
+                "en-IN": "Gravity Force Lab: Basics"
+            }
+        },
+        "./snippets/waves-intro": {
+            "category": "Physics",
+            "label": {
+                "_": "Waves Intro",
+                "en": "Waves Intro",
+                "en-US": "Waves Intro",
+                "en-GB": "Waves Intro",
+                "en-CA": "Waves Intro",
+                "en-AU": "Waves Intro",
+                "en-IN": "Waves Intro"
             }
         },
         "./snippets/diffusion": {
@@ -1251,6 +1281,18 @@
                 "en-CA": "Forces and Motion: Basics",
                 "en-AU": "Forces and Motion: Basics",
                 "en-IN": "Forces and Motion: Basics"
+            }
+        },
+        "./snippets/john-travoltage": {
+            "category": "Physics",
+            "label": {
+                "_": "John Travoltage",
+                "en": "John Travoltage",
+                "en-US": "John Travoltage",
+                "en-GB": "John Travoltage",
+                "en-CA": "John Travoltage",
+                "en-AU": "John Travoltage",
+                "en-IN": "John Travoltage"
             }
         },
         "./snippets/concentration": {

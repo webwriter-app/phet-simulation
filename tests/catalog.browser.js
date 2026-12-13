@@ -34,10 +34,12 @@ const controls = {
   "energy-forms-and-changes": ["systems", "controls", "energySymbols"],
   "faradays-law": ["induction", "fieldLines"],
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
+  "gravity-force-lab-basics": ["gravity-force", "distance"],
   "hookes-law": ["intro", "valuesVisible"],
   "molecules-and-light": ["molecules", "emitter"],
   "states-of-matter": ["atomic-interactions", "forcesExpanded"],
   "states-of-matter-basics": ["phase-changes", "diagram"],
+  "waves-intro": ["water", "controls", "showGraph"],
 }
 
 async function waitFor(read) {

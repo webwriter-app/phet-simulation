@@ -1623,6 +1623,48 @@
         "utterance-queue": "388e1950fbba71718e903b9abf6e6b5aab706721"
       }
     },
+    "gravity-force-lab-basics": {
+      "version": "1.1.23",
+      "branch": "1.1",
+      "date": "2026-02-06T16:20:32-05:00",
+      "dependenciesCommit": "0dd21a0ec616227881983a7ae499951f4ba5a91f",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "gravity-force-lab": "gravity-force-lab-basics",
+          "inverse-square-law-common": "gravity-force-lab-basics"
+        },
+        "libraries": {
+          "gravity-force-lab": "gravity-force-lab",
+          "inverse-square-law-common": "inverse-square-law-common"
+        }
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "gravity-force-lab": "1c41979803e5544509f38a619fc0b063a0ba3130",
+        "gravity-force-lab-basics": "46991496a8abb53f0ba0e89015d6f6b8bc5ac40a",
+        "inverse-square-law-common": "c1fbb54c65edd8c195b7552748a9f0e4fbc3646a",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
     "greenhouse-effect": {
       "version": "1.3.9",
       "branch": "1.3",
@@ -1681,6 +1723,38 @@
         "tandem": "db5ec379bbdcce0e08c4f27c6c6e750900ee2537",
         "twixt": "8e7b76db00f358dffc7fa90e05c753f7a5a8f09c",
         "utterance-queue": "fa9a57fa4a8f440d676b800c47a66b7dd74e632b"
+      }
+    },
+    "john-travoltage": {
+      "version": "1.6.22",
+      "branch": "1.6",
+      "date": "2026-02-06T16:34:53-05:00",
+      "dependenciesCommit": "adc0b4124348b10ed04cf3cf46a3c2f1beee24d6",
+      "port": {
+        "commonCode": "vector-addition"
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "john-travoltage": "f5c6577794d037b32542ef2aab5378e7d91d4fbf",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
       }
     },
     "keplers-laws": {
@@ -2795,6 +2869,47 @@
         "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
         "utterance-queue": "0e66523e7eacf9bab1f1a9987d91d887067317a1",
         "wave-on-a-string": "dccce85ab09e78583610178c95004709990715b3"
+      }
+    },
+    "waves-intro": {
+      "version": "1.1.21",
+      "branch": "1.1",
+      "date": "2025-06-11T18:00:01-06:00",
+      "dependenciesCommit": "06226c032eb744b973a2a909f534c0e43ee9a334",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "griddle": "circuit-construction-kit-dc-virtual-lab",
+          "wave-interference": "waves-intro"
+        },
+        "libraries": {
+          "wave-interference": "wave-interference"
+        }
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "griddle": "1f540c23955c1703460f3591dffa62139a81c695",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97",
+        "wave-interference": "57acd5cb5dacf4a6cab1b9eac11732baacbeb09b",
+        "waves-intro": "65b6ca65539c0bc68977aeb159209ee415826e90"
       }
     }
   }

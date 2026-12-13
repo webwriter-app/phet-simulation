@@ -49,8 +49,10 @@ export default {
   "graphing-quadratics": () => import("./graphing-quadratics.js"),
   "graphing-slope-intercept": () => import("./graphing-slope-intercept.js"),
   "gravity-and-orbits": () => import("./gravity-and-orbits.js"),
+  "gravity-force-lab-basics": () => import("./gravity-force-lab-basics.js"),
   "greenhouse-effect": () => import("./greenhouse-effect.js"),
   "hookes-law": () => import("./hookes-law.js"),
+  "john-travoltage": () => import("./john-travoltage.js"),
   "keplers-laws": () => import("./keplers-laws.js"),
   "least-squares-regression": () => import("./least-squares-regression.js"),
   "magnet-and-compass": () => import("./magnet-and-compass.js"),
@@ -87,4 +89,5 @@ export default {
   "vector-addition": () => import("./vector-addition.js"),
   "vector-addition-equations": () => import("./vector-addition-equations.js"),
   "wave-on-a-string": () => import("./wave-on-a-string.js"),
+  "waves-intro": () => import("./waves-intro.js"),
 };

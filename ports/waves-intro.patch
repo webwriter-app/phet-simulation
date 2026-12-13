@@ -1,0 +1,150 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 830b25a..b4b02b9 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/WavesIntroStrings.js b/js/WavesIntroStrings.js
+new file mode 100644
+index 0000000..059057e
+--- /dev/null
++++ b/js/WavesIntroStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import wavesIntro from './wavesIntro.js';
++
++const WavesIntroStrings = getStringModule( 'WAVES_INTRO' );
++
++wavesIntro.register( 'WavesIntroStrings', WavesIntroStrings );
++
++export default WavesIntroStrings;
+diff --git a/js/waves-intro-main.js b/js/waves-intro-main.js
+index eefcc06..47e9abf 100644
+--- a/js/waves-intro-main.js
++++ b/js/waves-intro-main.js
+@@ -10,18 +10,18 @@ import ScreenIcon from '../../joist/js/ScreenIcon.js';
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import platform from '../../phet-core/js/platform.js';
+-import AlignGroup from '../../scenery/js/nodes/AlignGroup.js';
++import AlignGroup from '../../scenery/js/layout/constraints/AlignGroup.js';
+ import Image from '../../scenery/js/nodes/Image.js';
+ import MediumScreen from '../../wave-interference/js/common/MediumScreen.js';
+ import lightScreenIcon from '../images/light_screen_icon_png.js';
+ import soundScreenIcon from '../images/sound_screen_icon_png.js';
+ import waterScreenIcon from '../images/water_screen_icon_png.js';
+-import wavesIntroStrings from './wavesIntroStrings.js';
++import WavesIntroStrings from './WavesIntroStrings.js';
+ 
+-const lightString = wavesIntroStrings.light;
+-const soundString = wavesIntroStrings.sound;
+-const waterString = wavesIntroStrings.water;
+-const wavesIntroTitleString = wavesIntroStrings[ 'waves-intro' ].title;
++const lightStringProperty = WavesIntroStrings.lightStringProperty;
++const soundStringProperty = WavesIntroStrings.soundStringProperty;
++const waterStringProperty = WavesIntroStrings.waterStringProperty;
++const wavesIntroTitleStringProperty = WavesIntroStrings[ 'waves-intro' ].titleStringProperty;
+ 
+ const simOptions = {
+   credits: {
+@@ -52,7 +52,7 @@ simLauncher.launch( () => {
+   const screens = [
+     new MediumScreen( alignGroup, {
+       scenes: [ 'waterScene' ],
+-      name: waterString,
++      name: waterStringProperty,
+       homeScreenIcon: new ScreenIcon( new Image( waterScreenIcon ), {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -61,7 +61,7 @@ simLauncher.launch( () => {
+     } ),
+     new MediumScreen( alignGroup, {
+       scenes: [ 'soundScene' ],
+-      name: soundString,
++      name: soundStringProperty,
+       homeScreenIcon: new ScreenIcon( new Image( soundScreenIcon ), {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -71,7 +71,7 @@ simLauncher.launch( () => {
+     } ),
+     new MediumScreen( alignGroup, {
+       scenes: [ 'lightScene' ],
+-      name: lightString,
++      name: lightStringProperty,
+       homeScreenIcon: new ScreenIcon( new Image( lightScreenIcon ), {
+         maxIconWidthProportion: 1,
+         maxIconHeightProportion: 1
+@@ -80,6 +80,6 @@ simLauncher.launch( () => {
+     } )
+   ];
+ 
+-  const sim = new Sim( wavesIntroTitleString, screens, simOptions );
++  const sim = new Sim( wavesIntroTitleStringProperty, screens, simOptions );
+   sim.start();
+ } );
+\ No newline at end of file
+diff --git a/js/wavesIntroStrings.js b/js/wavesIntroStrings.js
+deleted file mode 100644
+index 8bad16a..0000000
+--- a/js/wavesIntroStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import wavesIntro from './wavesIntro.js';
+-
+-const wavesIntroStrings = getStringModule( 'WAVES_INTRO' );
+-
+-wavesIntro.register( 'wavesIntroStrings', wavesIntroStrings );
+-
+-export default wavesIntroStrings;
+diff --git a/package.json b/package.json
+index 78a4ff7..69715d0 100644
+--- a/package.json
++++ b/package.json
+@@ -19,19 +19,17 @@
+     "phetLibs": [
+       "wave-interference",
+       "twixt",
+-      "griddle",
+-      "bamboo"
++      "griddle"
+     ],
+-    "supportsSound": true,
+-    "supportsInteractiveDescriptions": true,
+     "simulation": true,
+     "screenNameKeys": [
+       "WAVES_INTRO/water",
+       "WAVES_INTRO/sound",
+       "WAVES_INTRO/light"
+-    ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_es6_eslintrc.js"
++    ],
++    "simFeatures": {
++      "supportsSound": true,
++      "supportsInteractiveDescription": true
++    }
+   }
+-}
+\ No newline at end of file
++}

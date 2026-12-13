@@ -1,0 +1,856 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 60518e7..5138f40 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/GravityForceLabBasicsStrings.js b/js/GravityForceLabBasicsStrings.js
+new file mode 100644
+index 0000000..1e300ff
+--- /dev/null
++++ b/js/GravityForceLabBasicsStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import gravityForceLabBasics from './gravityForceLabBasics.js';
++
++const GravityForceLabBasicsStrings = getStringModule( 'GRAVITY_FORCE_LAB_BASICS' );
++
++gravityForceLabBasics.register( 'GravityForceLabBasicsStrings', GravityForceLabBasicsStrings );
++
++export default GravityForceLabBasicsStrings;
+diff --git a/js/gravity-force-lab-basics-main.js b/js/gravity-force-lab-basics-main.js
+index 9d96c7d..2dfef36 100644
+--- a/js/gravity-force-lab-basics-main.js
++++ b/js/gravity-force-lab-basics-main.js
+@@ -7,24 +7,19 @@
+  */
+ 
+ import GravityForceLabKeyboardHelpContent from '../../gravity-force-lab/js/view/GravityForceLabKeyboardHelpContent.js';
+-import PreferencesConfiguration from '../../joist/js/preferences/PreferencesConfiguration.js';
+ import Screen from '../../joist/js/Screen.js';
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+ import GFLBConstants from './GFLBConstants.js';
+-import gravityForceLabBasicsStrings from './gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from './GravityForceLabBasicsStrings.js';
+ import GFLBModel from './model/GFLBModel.js';
+ import GFLBScreenView from './view/GFLBScreenView.js';
+ 
+ // constants
+ const tandem = Tandem.ROOT;
+ 
+-const gravityForceLabBasicsTitleString = gravityForceLabBasicsStrings[ 'gravity-force-lab-basics' ].title;
+-
+-const keyboardHelpNode = new GravityForceLabKeyboardHelpContent( {
+-  isBasics: true // in basics, there is no way to change the mass in smaller steps
+-} );
++const gravityForceLabBasicsTitleStringProperty = GravityForceLabBasicsStrings[ 'gravity-force-lab-basics' ].titleStringProperty;
+ 
+ const simOptions = {
+   credits: {
+@@ -36,24 +31,23 @@ const simOptions = {
+     soundDesign: 'Ashton Morris',
+     thanks: ''
+   },
+-  hasKeyboardHelpContent: true,
+-
+-  // default configuration with defaults specified by package.json
+-  preferencesConfiguration: new PreferencesConfiguration()
++  hasKeyboardHelpContent: true
+ };
+ 
+ simLauncher.launch( () => {
+ 
+   const gravityForceLabBasicsScreenTandem = tandem.createTandem( 'gravityForceLabBasicsScreen' );
+ 
+-  const sim = new Sim( gravityForceLabBasicsTitleString,
++  const sim = new Sim( gravityForceLabBasicsTitleStringProperty,
+     [ new Screen(
+       () => new GFLBModel( gravityForceLabBasicsScreenTandem.createTandem( 'model' ) ),
+       model => new GFLBScreenView( model, gravityForceLabBasicsScreenTandem.createTandem( 'view' ) ),
+       {
+         backgroundColorProperty: GFLBConstants.BACKGROUND_COLOR_PROPERTY,
+         tandem: gravityForceLabBasicsScreenTandem,
+-        keyboardHelpNode: keyboardHelpNode
++        createKeyboardHelpNode: () => new GravityForceLabKeyboardHelpContent( {
++          isBasics: true // in basics, there is no way to change the mass in smaller steps
++        } )
+       }
+     )
+     ], simOptions );
+diff --git a/js/gravityForceLabBasicsStrings.js b/js/gravityForceLabBasicsStrings.js
+deleted file mode 100644
+index bb7c985..0000000
+--- a/js/gravityForceLabBasicsStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import gravityForceLabBasics from './gravityForceLabBasics.js';
+-
+-const gravityForceLabBasicsStrings = getStringModule( 'GRAVITY_FORCE_LAB_BASICS' );
+-
+-gravityForceLabBasics.register( 'gravityForceLabBasicsStrings', gravityForceLabBasicsStrings );
+-
+-export default gravityForceLabBasicsStrings;
+diff --git a/js/view/DistanceArrowNode.js b/js/view/DistanceArrowNode.js
+index 37e6d72..06de3d3 100644
+--- a/js/view/DistanceArrowNode.js
++++ b/js/view/DistanceArrowNode.js
+@@ -8,6 +8,7 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+ import ArrowNode from '../../../scenery-phet/js/ArrowNode.js';
+@@ -16,17 +17,17 @@ import Node from '../../../scenery/js/nodes/Node.js';
+ import ReadingBlock from '../../../scenery/js/accessibility/voicing/ReadingBlock.js';
+ import Text from '../../../scenery/js/nodes/Text.js';
+ import gravityForceLabBasics from '../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../GravityForceLabBasicsStrings.js';
+ 
+-const distanceUnitsPatternString = gravityForceLabBasicsStrings.distanceUnitsPattern;
+-const distanceKilometersPatternString = gravityForceLabBasicsStrings.a11y.voicing.distanceKilometersPattern;
+-const distanceArrowReadingBlockContentString = gravityForceLabBasicsStrings.a11y.voicing.distanceArrowReadingBlockContent;
++const distanceUnitsPatternString = GravityForceLabBasicsStrings.distanceUnitsPattern;
++const distanceKilometersPatternString = GravityForceLabBasicsStrings.a11y.voicing.distanceKilometersPattern;
++const distanceArrowReadingBlockContentString = GravityForceLabBasicsStrings.a11y.voicing.distanceArrowReadingBlockContent;
+ 
+ // constants
+ const HEAD_WIDTH = 8;
+ const HEAD_HEIGHT = 8;
+ 
+-class DistanceArrowNode extends Node {
++class DistanceArrowNode extends ReadingBlock( Node ) {
+ 
+   /**
+    * @mixes {ReadingBlock}
+@@ -39,8 +40,8 @@ class DistanceArrowNode extends Node {
+ 
+     super( options );
+ 
+-    // voicing - initialize the trait
+-    this.initializeReadingBlock( {
++    // voicing
++    this.mutate( {
+       readingBlockHintResponse: distanceArrowReadingBlockContentString,
+ 
+       // the content of this ReadingBlock is generally provided with other interaction and so it should not
+@@ -70,7 +71,7 @@ class DistanceArrowNode extends Node {
+     this.addChild( labelText );
+ 
+     // DistanceArrowNode exists for life of sim and does not need disposal
+-    Property.multilink( [ model.object1.positionProperty, model.object2.positionProperty ],
++    Multilink.multilink( [ model.object1.positionProperty, model.object2.positionProperty ],
+       ( position1, position2 ) => {
+ 
+         // update the arrow node width
+@@ -81,12 +82,12 @@ class DistanceArrowNode extends Node {
+         const distanceInKm = model.separationProperty.get() / 1000; // m to km
+ 
+         // update label text and center, distance in meters so divide by 1000 to read out in km
+-        labelText.setText( StringUtils.fillIn( distanceUnitsPatternString, {
++        labelText.setString( StringUtils.fillIn( distanceUnitsPatternString, {
+           distance: distanceInKm
+         } ) );
+ 
+         // voicing - update the ReadingBlock content
+-        this.readingBlockContent = StringUtils.fillIn( distanceKilometersPatternString, {
++        this.readingBlockNameResponse = StringUtils.fillIn( distanceKilometersPatternString, {
+           distance: distanceInKm
+         } );
+ 
+@@ -95,7 +96,6 @@ class DistanceArrowNode extends Node {
+   }
+ }
+ 
+-ReadingBlock.compose( DistanceArrowNode );
+ 
+ gravityForceLabBasics.register( 'DistanceArrowNode', DistanceArrowNode );
+ export default DistanceArrowNode;
+\ No newline at end of file
+diff --git a/js/view/GFLBAlertManager.js b/js/view/GFLBAlertManager.js
+index e82cf10..fa3e69d 100644
+--- a/js/view/GFLBAlertManager.js
++++ b/js/view/GFLBAlertManager.js
+@@ -9,10 +9,10 @@
+ import GravityForceLabAlertManager from '../../../gravity-force-lab/js/view/GravityForceLabAlertManager.js';
+ import ActivationUtterance from '../../../utterance-queue/js/ActivationUtterance.js';
+ import gravityForceLabBasics from '../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../GravityForceLabBasicsStrings.js';
+ 
+-const distanceArrowVisibleString = gravityForceLabBasicsStrings.a11y.distanceArrowVisible;
+-const distanceArrowRemovedString = gravityForceLabBasicsStrings.a11y.distanceArrowRemoved;
++const distanceArrowVisibleString = GravityForceLabBasicsStrings.a11y.distanceArrowVisible;
++const distanceArrowRemovedString = GravityForceLabBasicsStrings.a11y.distanceArrowRemoved;
+ 
+ class GFLBAlertManager extends GravityForceLabAlertManager {
+ 
+@@ -45,7 +45,7 @@ class GFLBAlertManager extends GravityForceLabAlertManager {
+    */
+   alertDistanceVisible( showDistance ) {
+     this.distanceVisibleUtterance.alert = this.getDistanceVisibleAlert( showDistance );
+-    phet.joist.sim.utteranceQueue.addToBack( this.distanceVisibleUtterance );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.distanceVisibleUtterance );
+   }
+ 
+   /**
+diff --git a/js/view/GFLBCheckboxPanel.js b/js/view/GFLBCheckboxPanel.js
+index 77766e2..69b8fbf 100644
+--- a/js/view/GFLBCheckboxPanel.js
++++ b/js/view/GFLBCheckboxPanel.js
+@@ -13,7 +13,7 @@ import ISLCConstants from '../../../inverse-square-law-common/js/ISLCConstants.j
+ import ISLCPanel from '../../../inverse-square-law-common/js/view/ISLCPanel.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import Text from '../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../scenery/js/layout/nodes/VBox.js';
+ import Checkbox from '../../../sun/js/Checkbox.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+ import gravityForceLabBasics from '../gravityForceLabBasics.js';
+@@ -96,7 +96,7 @@ class GFLBCheckbox extends Checkbox {
+       } );
+     } );
+ 
+-    super( content, property, options );
++    super( property, content, options );
+   }
+ }
+ 
+diff --git a/js/view/GFLBMassControl.js b/js/view/GFLBMassControl.js
+index 5b58b18..749fc03 100644
+--- a/js/view/GFLBMassControl.js
++++ b/js/view/GFLBMassControl.js
+@@ -10,23 +10,22 @@ import Property from '../../../axon/js/Property.js';
+ import Utils from '../../../dot/js/Utils.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+-import NumberPicker from '../../../scenery-phet/js/NumberPicker.js';
++import NumberPicker from '../../../sun/js/NumberPicker.js';
+ import PhetFont from '../../../scenery-phet/js/PhetFont.js';
+ import ReadingBlock from '../../../scenery/js/accessibility/voicing/ReadingBlock.js';
+-import Voicing from '../../../scenery/js/accessibility/voicing/Voicing.js';
+-import HBox from '../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../scenery/js/layout/nodes/HBox.js';
+ import Text from '../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../scenery/js/layout/nodes/VBox.js';
+ import Color from '../../../scenery/js/util/Color.js';
+ import Panel from '../../../sun/js/Panel.js';
+-import SoundPlayer from '../../../tambo/js/SoundPlayer.js';
++import nullSoundPlayer from '../../../tambo/js/nullSoundPlayer.js';
+ import GFLBConstants from '../GFLBConstants.js';
+ import gravityForceLabBasics from '../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../GravityForceLabBasicsStrings.js';
+ 
+-const billionKgString = gravityForceLabBasicsStrings.billionKg;
+-const changeMassHintResponseString = gravityForceLabBasicsStrings.a11y.voicing.changeMassHintResponse;
+-const massControlReadingBlockPatternString = gravityForceLabBasicsStrings.a11y.voicing.massControlReadingBlockPattern;
++const billionKgString = GravityForceLabBasicsStrings.billionKg;
++const changeMassHintResponseString = GravityForceLabBasicsStrings.a11y.voicing.changeMassHintResponse;
++const massControlReadingBlockPatternString = GravityForceLabBasicsStrings.a11y.voicing.massControlReadingBlockPattern;
+ 
+ // constants
+ const MIN_PANEL_WIDTH = 150;
+@@ -80,8 +79,8 @@ class GFLBMassControl extends Panel {
+       color: options.color,
+ 
+       // sound
+-      valueChangedSoundPlayer: SoundPlayer.NO_SOUND,
+-      boundarySoundPlayer: SoundPlayer.NO_SOUND,
++      valueChangedSoundPlayer: nullSoundPlayer,
++      boundarySoundPlayer: nullSoundPlayer,
+ 
+       a11yCreateAriaValueText: () => massDescriber.getMassAndUnit( thisObjectEnum ),
+ 
+@@ -124,7 +123,7 @@ class GFLBMassControl extends Panel {
+       readingBlockHintResponse: changeMassHintResponseString
+     } );
+ 
+-    titleText.textProperty.lazyLink( () => { titleText.centerX = panelVBox.centerX; } );
++    titleText.stringProperty.lazyLink( () => { titleText.centerX = panelVBox.centerX; } );
+ 
+     super( panelVBox, {
+       fill: '#f1f1f2',
+@@ -141,7 +140,7 @@ class GFLBMassControl extends Panel {
+ 
+     // voicing - when the Property changes, update the ReadingBlock content
+     valueProperty.link( value => {
+-      panelVBox.readingBlockContent = StringUtils.fillIn( massControlReadingBlockPatternString, {
++      panelVBox.readingBlockNameResponse = StringUtils.fillIn( massControlReadingBlockPatternString, {
+         label: labelContent,
+         value: numberPicker.ariaValueText
+       } );
+@@ -155,7 +154,7 @@ gravityForceLabBasics.register( 'GFLBMassControl', GFLBMassControl );
+  * An inner class for the mass contents surrounding the NumberPicker (title, readout) that can be activated
+  * to get the current value and any other help content provided by Voicing.
+  */
+-class MassControlReadingBlock extends VBox {
++class MassControlReadingBlock extends ReadingBlock( VBox ) {
+ 
+   /**
+    * @mixes {ReadingBlock}
+@@ -170,11 +169,9 @@ class MassControlReadingBlock extends VBox {
+     }, options );
+ 
+     super( options );
+-    this.initializeReadingBlock( options );
+   }
+ }
+ 
+-ReadingBlock.compose( MassControlReadingBlock );
+ 
+ 
+ /**
+@@ -198,8 +195,6 @@ class VoicingNumberPicker extends NumberPicker {
+     }, options );
+     super( valueProperty, rangeProperty, options );
+ 
+-    this.initializeVoicing( options );
+-
+     valueProperty.link( value => {
+ 
+       // voicing - NumberPicker has aria-valuetext through AccessibleValueHandler, the "object response" for voicing
+@@ -209,6 +204,5 @@ class VoicingNumberPicker extends NumberPicker {
+   }
+ }
+ 
+-Voicing.compose( VoicingNumberPicker );
+ 
+ export default GFLBMassControl;
+\ No newline at end of file
+diff --git a/js/view/GFLBScreenView.js b/js/view/GFLBScreenView.js
+index b9dc118..b4e0433 100644
+--- a/js/view/GFLBScreenView.js
++++ b/js/view/GFLBScreenView.js
+@@ -7,17 +7,19 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+ import Bounds2 from '../../../dot/js/Bounds2.js';
+ import Range from '../../../dot/js/Range.js';
+ import Vector2 from '../../../dot/js/Vector2.js';
+-import gravityForceLabStrings from '../../../gravity-force-lab/js/gravityForceLabStrings.js';
++import GravityForceLabStrings from '../../../gravity-force-lab/js/GravityForceLabStrings.js';
+ import GravityForceLabScreenSummaryNode from '../../../gravity-force-lab/js/view/GravityForceLabScreenSummaryNode.js';
+ import MassBoundarySoundGenerator from '../../../gravity-force-lab/js/view/MassBoundarySoundGenerator.js';
+ import MassSoundGenerator from '../../../gravity-force-lab/js/view/MassSoundGenerator.js';
+ import SpherePositionsDescriptionNode from '../../../gravity-force-lab/js/view/SpherePositionsDescriptionNode.js';
+ import forceSound from '../../../gravity-force-lab/sounds/saturated-sine-loop-trimmed_wav.js';
+-import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import ISLCQueryParameters from '../../../inverse-square-law-common/js/ISLCQueryParameters.js';
+ import DefaultDirection from '../../../inverse-square-law-common/js/view/DefaultDirection.js';
+ import ISLCDragBoundsNode from '../../../inverse-square-law-common/js/view/ISLCDragBoundsNode.js';
+@@ -28,18 +30,14 @@ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+ import ModelViewTransform2 from '../../../phetcommon/js/view/ModelViewTransform2.js';
+ import ResetAllButton from '../../../scenery-phet/js/buttons/ResetAllButton.js';
+ import PDOMPeer from '../../../scenery/js/accessibility/pdom/PDOMPeer.js';
+-import HBox from '../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../scenery/js/layout/nodes/HBox.js';
+ import Node from '../../../scenery/js/nodes/Node.js';
+ import Color from '../../../scenery/js/util/Color.js';
+-import ContinuousPropertySoundGenerator from '../../../tambo/js/sound-generators/ContinuousPropertySoundGenerator.js';
++import ContinuousPropertySoundClip from '../../../tambo/js/sound-generators/ContinuousPropertySoundClip.js';
+ import soundManager from '../../../tambo/js/soundManager.js';
+-import VibrationTestEvent from '../../../tappi/js/tracking/VibrationTestEvent.js';
+-import VibrationTestEventRecorder from '../../../tappi/js/tracking/VibrationTestEventRecorder.js';
+-import VibrationTestInputListener from '../../../tappi/js/tracking/VibrationTestInputListener.js';
+-import VibrationManageriOS from '../../../tappi/js/VibrationManageriOS.js';
+ import GFLBConstants from '../GFLBConstants.js';
+ import gravityForceLabBasics from '../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../GravityForceLabBasicsStrings.js';
+ import GFLBForceDescriber from './describers/GFLBForceDescriber.js';
+ import GFLBMassDescriber from './describers/GFLBMassDescriber.js';
+ import GFLBPositionDescriber from './describers/GFLBPositionDescriber.js';
+@@ -50,40 +48,39 @@ import GFLBCheckboxPanel from './GFLBCheckboxPanel.js';
+ import GFLBMassControl from './GFLBMassControl.js';
+ import GFLBMassDescriptionNode from './GFLBMassDescriptionNode.js';
+ import GFLBMassNode from './GFLBMassNode.js';
+-import vibrationController from './vibrationController.js';
+-
+-const constantSizeString = gravityForceLabStrings.constantSize;
+-const distanceString = gravityForceLabBasicsStrings.distance;
+-const forceValuesString = inverseSquareLawCommonStrings.forceValues;
+-const mass1LabelString = gravityForceLabBasicsStrings.mass1Label;
+-const mass1String = gravityForceLabStrings.mass1;
+-const mass2LabelString = gravityForceLabBasicsStrings.mass2Label;
+-const mass2String = gravityForceLabStrings.mass2;
+-const mass1ControlLabelString = gravityForceLabBasicsStrings.mass1ControlLabel;
+-const mass2ControlLabelString = gravityForceLabBasicsStrings.mass2ControlLabel;
+-const massControlsLabelString = gravityForceLabStrings.a11y.controls.massControlsLabel;
+-const massControlsHelpTextBillionsString = gravityForceLabBasicsStrings.a11y.massControlsHelpTextBillions;
+-const massControlsHelpTextDensityBillionsString = gravityForceLabBasicsStrings.a11y.massControlsHelpTextDensityBillions;
+-const forceValuesCheckboxHelpTextString = inverseSquareLawCommonStrings.a11y.forceValuesCheckboxHelpText;
+-const constantSizeCheckboxHelpTextString = gravityForceLabStrings.a11y.controls.constantSizeCheckboxHelpText;
+-const distanceCheckboxHelpTextString = gravityForceLabBasicsStrings.a11y.distanceCheckboxHelpText;
+-const screenSummaryPlayAreaControlsString = gravityForceLabBasicsStrings.a11y.screenSummary.playAreaControls;
+-const basicsSimStateLabelString = gravityForceLabBasicsStrings.a11y.screenSummary.basicsSimStateLabel;
+-const screenSummaryPlayAreaOverviewPatternString = gravityForceLabBasicsStrings.a11y.screenSummary.playAreaOverviewPattern;
+-const screenSummarySecondaryDescriptionPatternString = gravityForceLabBasicsStrings.a11y.screenSummary.secondaryDescriptionPattern;
+-const thePlayAreaHasString = gravityForceLabBasicsStrings.a11y.screenSummary.thePlayAreaHas;
+-const inTheControlAreaString = gravityForceLabBasicsStrings.a11y.screenSummary.inTheControlArea;
+-
+-const forceValuesHintResponseString = gravityForceLabBasicsStrings.a11y.voicing.forceValuesHintResponse;
+-const distanceHintResponseString = gravityForceLabBasicsStrings.a11y.voicing.distanceHintResponse;
+-const constantSizeHintResponseString = gravityForceLabBasicsStrings.a11y.voicing.constantSizeHintResponse;
+-
+-const forceValuesShownResponseString = gravityForceLabBasicsStrings.a11y.voicing.forceValuesShownResponse;
+-const forceValuesHiddenResponseString = gravityForceLabBasicsStrings.a11y.voicing.forceValuesHiddenResponse;
+-const distanceShownResponseString = gravityForceLabBasicsStrings.a11y.voicing.distanceShownResponse;
+-const distanceHiddenResponseString = gravityForceLabBasicsStrings.a11y.voicing.distanceHiddenResponse;
+-const constantSizeSetResponseString = gravityForceLabBasicsStrings.a11y.voicing.constantSizeSetResponse;
+-const constantSizeNotSetResponseString = gravityForceLabBasicsStrings.a11y.voicing.constantSizeNotSetResponse;
++
++const constantSizeString = GravityForceLabStrings.constantSize;
++const distanceString = GravityForceLabBasicsStrings.distance;
++const forceValuesString = InverseSquareLawCommonStrings.forceValues;
++const mass1LabelString = GravityForceLabBasicsStrings.mass1Label;
++const mass1String = GravityForceLabStrings.mass1;
++const mass2LabelString = GravityForceLabBasicsStrings.mass2Label;
++const mass2String = GravityForceLabStrings.mass2;
++const mass1ControlLabelString = GravityForceLabBasicsStrings.mass1ControlLabel;
++const mass2ControlLabelString = GravityForceLabBasicsStrings.mass2ControlLabel;
++const massControlsLabelString = GravityForceLabStrings.a11y.controls.massControlsLabel;
++const massControlsHelpTextBillionsString = GravityForceLabBasicsStrings.a11y.massControlsHelpTextBillions;
++const massControlsHelpTextDensityBillionsString = GravityForceLabBasicsStrings.a11y.massControlsHelpTextDensityBillions;
++const forceValuesCheckboxHelpTextString = InverseSquareLawCommonStrings.a11y.forceValuesCheckboxHelpText;
++const constantSizeCheckboxHelpTextString = GravityForceLabStrings.a11y.controls.constantSizeCheckboxHelpText;
++const distanceCheckboxHelpTextString = GravityForceLabBasicsStrings.a11y.distanceCheckboxHelpText;
++const screenSummaryPlayAreaControlsString = GravityForceLabBasicsStrings.a11y.screenSummary.playAreaControls;
++const basicsSimStateLabelString = GravityForceLabBasicsStrings.a11y.screenSummary.basicsSimStateLabel;
++const screenSummaryPlayAreaOverviewPatternString = GravityForceLabBasicsStrings.a11y.screenSummary.playAreaOverviewPattern;
++const screenSummarySecondaryDescriptionPatternString = GravityForceLabBasicsStrings.a11y.screenSummary.secondaryDescriptionPattern;
++const thePlayAreaHasString = GravityForceLabBasicsStrings.a11y.screenSummary.thePlayAreaHas;
++const inTheControlAreaString = GravityForceLabBasicsStrings.a11y.screenSummary.inTheControlArea;
++
++const forceValuesHintResponseString = GravityForceLabBasicsStrings.a11y.voicing.forceValuesHintResponse;
++const distanceHintResponseString = GravityForceLabBasicsStrings.a11y.voicing.distanceHintResponse;
++const constantSizeHintResponseString = GravityForceLabBasicsStrings.a11y.voicing.constantSizeHintResponse;
++
++const forceValuesShownResponseString = GravityForceLabBasicsStrings.a11y.voicing.forceValuesShownResponse;
++const forceValuesHiddenResponseString = GravityForceLabBasicsStrings.a11y.voicing.forceValuesHiddenResponse;
++const distanceShownResponseString = GravityForceLabBasicsStrings.a11y.voicing.distanceShownResponse;
++const distanceHiddenResponseString = GravityForceLabBasicsStrings.a11y.voicing.distanceHiddenResponse;
++const constantSizeSetResponseString = GravityForceLabBasicsStrings.a11y.voicing.constantSizeSetResponse;
++const constantSizeNotSetResponseString = GravityForceLabBasicsStrings.a11y.voicing.constantSizeNotSetResponse;
+ 
+ // constants
+ const MASS_CONTROLS_Y_POSITION = 385;
+@@ -240,15 +237,25 @@ class GFLBScreenView extends ScreenView {
+     ) );
+ 
+     // @private - sound generation for the force sound
+-    this.forceSoundGenerator = new ContinuousPropertySoundGenerator(
+-      model.forceProperty,
++    // The release's ContinuousPropertySoundGenerator mapped the force logarithmically to a playback rate over two
++    // octaves, offset by about 2 semitones to match the original sound design. The newer ContinuousPropertySoundClip
++    // maps linearly, so it gets the release's playback rate itself, over the range that rate spans. Like the release, it
++    // stays silent while Reset All is in progress.
++    const playbackRateCenterOffset = 0.122;
++    const forcePlaybackRateProperty = new DerivedProperty( [ model.forceProperty ], force => {
++      const normalizedForce = Math.log( force / model.getMinForce() ) / Math.log( model.getMaxForce() / model.getMinForce() );
++      return Math.pow( 2, ( normalizedForce - 0.5 ) * 2 ) + playbackRateCenterOffset;
++    } );
++    const playbackRateRange = new Range( 0.5 + playbackRateCenterOffset, 2 + playbackRateCenterOffset );
++    this.forceSoundGenerator = new ContinuousPropertySoundClip(
++      forcePlaybackRateProperty,
++      playbackRateRange,
+       forceSound,
+-      new Range( model.getMinForce(), model.getMaxForce() ),
+       {
+         initialOutputLevel: 0.2,
+-        playbackRateCenterOffset: 0.122, // this is about 2 semitone, and was necessary to match original sound design
+-        resetInProgressProperty: model.resetInProgressProperty,
+-        trimSilence: false // a very precise sound file is used, so make sure it doesn't get changed
++        playbackRateRange: playbackRateRange,
++        trimSilence: false, // a very precise sound file is used, so make sure it doesn't get changed
++        stepEmitter: null // the view steps it
+       }
+     );
+     soundManager.addSoundGenerator( this.forceSoundGenerator );
+@@ -375,7 +382,7 @@ class GFLBScreenView extends ScreenView {
+ 
+     // voicing - Update the voicingObjectResponse for each mass when any Property changes that would update the object
+     // response
+-    Property.multilink( [ model.object1.positionProperty, model.object2.positionProperty, model.showDistanceProperty ], () => {
++    Multilink.multilink( [ model.object1.positionProperty, model.object2.positionProperty, model.showDistanceProperty ], () => {
+       mass1Node.voicingObjectResponse = positionDescriber.getDistanceFromOtherObjectDescription( model.object1.enum );
+       mass2Node.voicingObjectResponse = positionDescriber.getDistanceFromOtherObjectDescription( model.object2.enum );
+     } );
+@@ -397,58 +404,6 @@ class GFLBScreenView extends ScreenView {
+       );
+       this.addChild( gridNode );
+     }
+-
+-    //------------------------------------------------
+-    // vibration prototype
+-    //------------------------------------------------
+-    if ( phet.chipper.queryParameters.vibrationParadigm ) {
+-
+-      // sends messages to the containing Swift app
+-      const vibrationManager = new VibrationManageriOS();
+-
+-      // the vibration controller for this simulation
+-      vibrationController.initialize( vibrationManager, model );
+-
+-      // collection of input and simulation events that will be recorded during user interaction
+-      this.eventRecorder = new VibrationTestEventRecorder( vibrationManager );
+-
+-      // listener that watches finger/touch input and saves to the event recorder
+-      this.vibrationTestInputListener = new VibrationTestInputListener( this.eventRecorder );
+-      phet.joist.display.addInputListener( this.vibrationTestInputListener );
+-
+-      // sim specific events that we want to record
+-      model.object1.valueProperty.lazyLink( value => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( value, null, this.vibrationTestInputListener.elapsedTime, 'Mass 1 Value' ) );
+-      } );
+-
+-      model.object2.valueProperty.lazyLink( value => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( value, null, this.vibrationTestInputListener.elapsedTime, 'Mass 2 Value' ) );
+-      } );
+-
+-      model.object1.positionProperty.lazyLink( value => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( value, null, this.vibrationTestInputListener.elapsedTime, 'Moving Mass 1' ) );
+-      } );
+-
+-      model.object2.positionProperty.lazyLink( value => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( value, null, this.vibrationTestInputListener.elapsedTime, 'Moving Mass 2' ) );
+-      } );
+-
+-      model.constantRadiusProperty.lazyLink( constantRadius => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( constantRadius, null, this.vibrationTestInputListener.elapsedTime, 'Constant Radius' ) );
+-      } );
+-
+-      model.showDistanceProperty.lazyLink( showDistance => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( showDistance, null, this.vibrationTestInputListener.elapsedTime, 'Show Distance' ) );
+-      } );
+-
+-      model.showForceValuesProperty.lazyLink( showForceValues => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( showForceValues, null, this.vibrationTestInputListener.elapsedTime, 'Show Force Values' ) );
+-      } );
+-
+-      model.resetInProgressProperty.lazyLink( inProgress => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( null, null, this.vibrationTestInputListener.elapsedTime, 'Reset All' ) );
+-      } );
+-    }
+   }
+ 
+   /**
+@@ -458,10 +413,6 @@ class GFLBScreenView extends ScreenView {
+    */
+   step( dt ) {
+     this.forceSoundGenerator.step( dt );
+-
+-    if ( this.vibrationTestInputListener ) {
+-      this.vibrationTestInputListener.setElapsedTime( this.vibrationTestInputListener.elapsedTime + dt );
+-    }
+   }
+ 
+   /**
+diff --git a/js/view/describers/GFLBForceDescriber.js b/js/view/describers/GFLBForceDescriber.js
+index 2150057..491c470 100644
+--- a/js/view/describers/GFLBForceDescriber.js
++++ b/js/view/describers/GFLBForceDescriber.js
+@@ -9,13 +9,13 @@
+ import Utils from '../../../../dot/js/Utils.js';
+ import ForceDescriber from '../../../../inverse-square-law-common/js/view/describers/ForceDescriber.js';
+ import gravityForceLabBasics from '../../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../../GravityForceLabBasicsStrings.js';
+ 
+-const forceArrowsCapitalizedString = gravityForceLabBasicsStrings.a11y.forceArrowsCapitalized;
+-const forceArrowsString = gravityForceLabBasicsStrings.a11y.forceArrows;
+-const arrowsString = gravityForceLabBasicsStrings.a11y.arrows;
+-const forceArrowCapitalizedString = gravityForceLabBasicsStrings.a11y.forceArrowCapitalized;
+-const sizeOfForceString = gravityForceLabBasicsStrings.a11y.sizeOfForce;
++const forceArrowsCapitalizedString = GravityForceLabBasicsStrings.a11y.forceArrowsCapitalized;
++const forceArrowsString = GravityForceLabBasicsStrings.a11y.forceArrows;
++const arrowsString = GravityForceLabBasicsStrings.a11y.arrows;
++const forceArrowCapitalizedString = GravityForceLabBasicsStrings.a11y.forceArrowCapitalized;
++const sizeOfForceString = GravityForceLabBasicsStrings.a11y.sizeOfForce;
+ 
+ class GFLBForceDescriber extends ForceDescriber {
+ 
+diff --git a/js/view/describers/GFLBMassDescriber.js b/js/view/describers/GFLBMassDescriber.js
+index 2160d13..23dc7aa 100644
+--- a/js/view/describers/GFLBMassDescriber.js
++++ b/js/view/describers/GFLBMassDescriber.js
+@@ -9,13 +9,13 @@
+ import MassDescriber from '../../../../gravity-force-lab/js/view/describers/MassDescriber.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import GFLBConstants from '../../GFLBConstants.js';
+-import gravityForceLabBasicsStrings from '../../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../../GravityForceLabBasicsStrings.js';
+ import gravityForceLabBasics from '../../gravityForceLabBasics.js';
+ 
+ // string
+-const mass1LabelString = gravityForceLabBasicsStrings.mass1Label;
+-const mass2LabelString = gravityForceLabBasicsStrings.mass2Label;
+-const massBillionsPatternString = gravityForceLabBasicsStrings.a11y.massBillionsPattern;
++const mass1LabelString = GravityForceLabBasicsStrings.mass1Label;
++const mass2LabelString = GravityForceLabBasicsStrings.mass2Label;
++const massBillionsPatternString = GravityForceLabBasicsStrings.a11y.massBillionsPattern;
+ 
+ class GFLBMassDescriber extends MassDescriber {
+ 
+diff --git a/js/view/describers/GFLBPositionDescriber.js b/js/view/describers/GFLBPositionDescriber.js
+index 64112cc..d244056 100644
+--- a/js/view/describers/GFLBPositionDescriber.js
++++ b/js/view/describers/GFLBPositionDescriber.js
+@@ -9,11 +9,11 @@
+ import Utils from '../../../../dot/js/Utils.js';
+ import GravityForceLabPositionDescriber from '../../../../gravity-force-lab/js/view/describers/GravityForceLabPositionDescriber.js';
+ import gravityForceLabBasics from '../../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../../GravityForceLabBasicsStrings.js';
+ 
+ // strings
+-const kilometerString = gravityForceLabBasicsStrings.a11y.kilometer;
+-const kilometersString = gravityForceLabBasicsStrings.a11y.kilometers;
++const kilometerString = GravityForceLabBasicsStrings.a11y.kilometer;
++const kilometersString = GravityForceLabBasicsStrings.a11y.kilometers;
+ 
+ class GFLBPositionDescriber extends GravityForceLabPositionDescriber {
+ 
+diff --git a/js/view/describers/GFLBVoicingSummaryDescriber.js b/js/view/describers/GFLBVoicingSummaryDescriber.js
+index 2c84487..4cd84ad 100644
+--- a/js/view/describers/GFLBVoicingSummaryDescriber.js
++++ b/js/view/describers/GFLBVoicingSummaryDescriber.js
+@@ -8,25 +8,25 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
+-import gravityForceLabStrings from '../../../../gravity-force-lab/js/gravityForceLabStrings.js';
+-import inverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import GravityForceLabStrings from '../../../../gravity-force-lab/js/GravityForceLabStrings.js';
++import InverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+-import sceneryPhetStrings from '../../../../scenery-phet/js/sceneryPhetStrings.js';
++import SceneryPhetStrings from '../../../../scenery-phet/js/SceneryPhetStrings.js';
+ import gravityForceLabBasics from '../../gravityForceLabBasics.js';
+-import gravityForceLabBasicsStrings from '../../gravityForceLabBasicsStrings.js';
++import GravityForceLabBasicsStrings from '../../GravityForceLabBasicsStrings.js';
+ 
+ // constants
+-const singleScreenIntroPatternString = sceneryPhetStrings.a11y.voicing.simSection.screenSummary.singleScreenIntroPattern;
+-const overviewPatternString = gravityForceLabBasicsStrings.a11y.voicing.toolbar.overviewPattern;
+-const thereAreString = gravityForceLabBasicsStrings.a11y.voicing.toolbar.thereAre;
+-const playAreaOverviewPatternString = gravityForceLabBasicsStrings.a11y.screenSummary.playAreaOverviewPattern;
+-const playAreaControlsString = gravityForceLabBasicsStrings.a11y.screenSummary.playAreaControls;
+-const inAdditionString = gravityForceLabBasicsStrings.a11y.voicing.toolbar.inAddition;
+-const secondaryDescriptionPatternString = gravityForceLabBasicsStrings.a11y.screenSummary.secondaryDescriptionPattern;
+-const detailsPatternString = gravityForceLabBasicsStrings.a11y.voicing.toolbar.detailsPattern;
+-const basicsSimStateLabelString = gravityForceLabBasicsStrings.a11y.screenSummary.basicsSimStateLabel;
+-const summaryInteractionHintPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
+-const massString = gravityForceLabStrings.a11y.mass;
++const singleScreenIntroPatternString = SceneryPhetStrings.a11y.voicing.simSection.screenSummary.singleScreenIntroPatternStringProperty.value;
++const overviewPatternString = GravityForceLabBasicsStrings.a11y.voicing.toolbar.overviewPattern;
++const thereAreString = GravityForceLabBasicsStrings.a11y.voicing.toolbar.thereAre;
++const playAreaOverviewPatternString = GravityForceLabBasicsStrings.a11y.screenSummary.playAreaOverviewPattern;
++const playAreaControlsString = GravityForceLabBasicsStrings.a11y.screenSummary.playAreaControls;
++const inAdditionString = GravityForceLabBasicsStrings.a11y.voicing.toolbar.inAddition;
++const secondaryDescriptionPatternString = GravityForceLabBasicsStrings.a11y.screenSummary.secondaryDescriptionPattern;
++const detailsPatternString = GravityForceLabBasicsStrings.a11y.voicing.toolbar.detailsPattern;
++const basicsSimStateLabelString = GravityForceLabBasicsStrings.a11y.screenSummary.basicsSimStateLabel;
++const summaryInteractionHintPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
++const massString = GravityForceLabStrings.a11y.mass;
+ 
+ class GFLBVoicingSummaryDescriber {
+ 
+@@ -53,7 +53,7 @@ class GFLBVoicingSummaryDescriber {
+ 
+   createOverviewAlert() {
+   const simDescriptionString = StringUtils.fillIn( singleScreenIntroPatternString, {
+-      sim: gravityForceLabBasicsStrings[ 'gravity-force-lab-basics' ].title
++      sim: GravityForceLabBasicsStrings[ 'gravity-force-lab-basics' ].title
+     } );
+     const playAreaString = StringUtils.fillIn( playAreaOverviewPatternString, {
+       playArea: thereAreString
+diff --git a/js/view/vibrationController.js b/js/view/vibrationController.js
+deleted file mode 100644
+index e9b3f5b..0000000
+--- a/js/view/vibrationController.js
++++ /dev/null
+@@ -1,127 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Manages vibration for gravity-force-lab-basics.
+- *
+- * @author Jesse Greenberg
+- */
+-
+-import Property from '../../../axon/js/Property.js';
+-import LinearFunction from '../../../dot/js/LinearFunction.js';
+-import Utils from '../../../dot/js/Utils.js';
+-import VibrationPatterns from '../../../tappi/js/VibrationPatterns.js';
+-import GFLBConstants from '../GFLBConstants.js';
+-import gravityForceLabBasics from '../gravityForceLabBasics.js';
+-
+-// constants
+-// extreme values for the intensity of vibration pattern representing mass
+-const LOW_MASS_INTENSITY = 0.3;
+-const HIGH_MASS_INTENSITY = 1;
+-
+-const minMass = GFLBConstants.MASS_RANGE.min;
+-const maxMass = GFLBConstants.MASS_RANGE.max;
+-
+-class VibrationController {
+-  constructor() {}
+-
+-  /**
+-   * @public
+-   * @param vibrationManageriOS
+-   * @param model
+-   */
+-  initialize( vibrationManageriOS, model ) {
+-    const paradigmChoice = phet.chipper.queryParameters.vibrationParadigm;
+-
+-    let forceIntensityMap;
+-    let forceSharpnessMap;
+-
+-    if ( paradigmChoice === '1' ) {
+-
+-      // in this paradigm we are trying to convey the inverse square law and still have vibration
+-      // detectable for the full range of motion. So rather than map intensity/sharpness directly
+-      // to force, intensity is mapped like 1/r^2 with distance, and sharpness is mapped linearly
+-      // to the mass
+-
+-      // intensity increases exponentially with distance
+-      // using distance at max mass, so that changes can be felt clearly without requiring "constant
+-      // size" to be checked
+-      const minIntensity = 0.4;
+-      const maxIntensity = 1;
+-      forceIntensityMap = force => {
+-        const minSeparation = model.getSumRadiusWithSeparation() / 1000;
+-        const separation = ( model.object2.positionProperty.get() - model.object1.positionProperty.get() ) / 1000;
+-
+-        // an offset for the inverse square function such that the intensity is 1 when separation
+-        // is at minimum for the given sphere radii
+-        const xOffset = Math.pow( 1 / ( maxIntensity - minIntensity ), 0.5 ) - minSeparation;
+-        const intensity = 1 / Math.pow( separation + xOffset, 2 ) + minIntensity;
+-        return Utils.clamp( intensity, minIntensity, maxIntensity );
+-      };
+-
+-      // sharpness increases linearly with mass
+-      const massSharpnessMap = new LinearFunction( 2 * minMass, 2 * maxMass, 0.4, 1 );
+-      forceSharpnessMap = mass => {
+-        return massSharpnessMap( model.object1.valueProperty.value + model.object2.valueProperty.value );
+-      };
+-    }
+-
+-    let forceIntensityValue = forceIntensityMap( model.forceProperty.get() );
+-    let forceSharpnessValue = forceSharpnessMap( model.forceProperty.get() );
+-    model.forceProperty.link( force => {
+-
+-      // only change intensity of vibration while a mass is being dragged
+-      if ( model.object1.isDraggingProperty.value || model.object2.isDraggingProperty.value ) {
+-        forceIntensityValue = forceIntensityMap( force );
+-        forceSharpnessValue = forceSharpnessMap( force );
+-        vibrationManageriOS.setVibrationIntensity( forceIntensityValue );
+-        vibrationManageriOS.setVibrationSharpness( forceSharpnessValue );
+-      }
+-    } );
+-
+-    Property.multilink( [ model.object1.isDraggingProperty, model.object2.isDraggingProperty ], ( object1Dragging, object2Dragging ) => {
+-      if ( object1Dragging || object2Dragging ) {
+-        vibrationManageriOS.vibrateContinuous();
+-        vibrationManageriOS.setVibrationIntensity( forceIntensityValue );
+-        vibrationManageriOS.setVibrationSharpness( forceSharpnessValue );
+-      }
+-      else {
+-        vibrationManageriOS.stop();
+-      }
+-    } );
+-
+-    // maps the mass value to the intensity of vibration
+-    const massIntensityFunction = new LinearFunction( minMass, maxMass, LOW_MASS_INTENSITY, HIGH_MASS_INTENSITY );
+-
+-    // a single pulse per mass change, with dynamic intensity
+-    const clickingMassVibrationListener = mass => {
+-      vibrationManageriOS.vibrateContinuous( {
+-        duration: 0.030,
+-        intensity: massIntensityFunction( mass )
+-      } );
+-    };
+-
+-    model.object1.valueProperty.lazyLink( clickingMassVibrationListener );
+-    model.object2.valueProperty.lazyLink( clickingMassVibrationListener );
+-
+-    // after resetting or activating a checkbox, request the interactionSuccess pattern
+-    model.resetInProgressProperty.lazyLink( inProgress => {
+-      if ( !inProgress ) {
+-        VibrationPatterns.interactionSuccess();
+-      }
+-    } );
+-    model.showForceValuesProperty.lazyLink( showForceValues => {
+-      VibrationPatterns.interactionSuccess();
+-    } );
+-    model.showDistanceProperty.lazyLink( showDistance => {
+-      VibrationPatterns.interactionSuccess();
+-    } );
+-    model.constantRadiusProperty.lazyLink( constantRadius => {
+-      VibrationPatterns.interactionSuccess();
+-    } );
+-  }
+-}
+-
+-const vibrationController = new VibrationController();
+-
+-gravityForceLabBasics.register( 'VibrationController', VibrationController );
+-export default vibrationController;
+\ No newline at end of file
+diff --git a/package.json b/package.json
+index 0d85577..6794457 100644
+--- a/package.json
++++ b/package.json
+@@ -13,8 +13,7 @@
+     "requirejsNamespace": "GRAVITY_FORCE_LAB_BASICS",
+     "phetLibs": [
+       "inverse-square-law-common",
+-      "gravity-force-lab",
+-      "tappi"
++      "gravity-force-lab"
+     ],
+     "runnable": true,
+     "supportedBrands": [
+@@ -28,8 +27,5 @@
+       "supportsSound": true
+     },
+     "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

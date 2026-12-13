@@ -614,6 +614,13 @@
             },
             {
               "type": {
+                "text": "(\"water\" | \"sound\" | \"light\")[]"
+              },
+              "description": "waves-intro: screens learners can open.",
+              "name": "waves-intro-screens"
+            },
+            {
+              "type": {
                 "text": "boolean"
               },
               "description": "acid-base-solutions: shows the solvent molecules.",

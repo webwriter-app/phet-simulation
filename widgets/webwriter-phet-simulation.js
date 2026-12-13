@@ -140,6 +140,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("states" | "phase-changes")[]} states-of-matter-basics-screens - states-of-matter-basics: screens learners can open.
  * @attr {("shopping" | "shopping-lab" | "racing-lab")[]} unit-rates-screens - unit-rates: screens learners can open.
  * @attr {("explore-1d" | "explore-2d" | "lab" | "equations")[]} vector-addition-screens - vector-addition: screens learners can open.
+ * @attr {("water" | "sound" | "light")[]} waves-intro-screens - waves-intro: screens learners can open.
  * @attr {boolean} abs-show-solvent - acid-base-solutions: shows the solvent molecules.
  * @attr {boolean} arithmetic-game-timer - arithmetic: turns on the game timer.
  * @attr {"0" | "1"} bce-initial-coefficient - balancing-chemical-equations: starting coefficient of each molecule.

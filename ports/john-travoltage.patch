@@ -1,0 +1,882 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 60518e7..5138f40 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/JohnTravoltageStrings.js b/js/JohnTravoltageStrings.js
+new file mode 100644
+index 0000000..a2ae7da
+--- /dev/null
++++ b/js/JohnTravoltageStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import johnTravoltage from './johnTravoltage.js';
++
++const JohnTravoltageStrings = getStringModule( 'JOHN_TRAVOLTAGE' );
++
++johnTravoltage.register( 'JohnTravoltageStrings', JohnTravoltageStrings );
++
++export default JohnTravoltageStrings;
+diff --git a/js/john-travoltage-main.js b/js/john-travoltage-main.js
+index 29c4b2e..075e767 100644
+--- a/js/john-travoltage-main.js
++++ b/js/john-travoltage-main.js
+@@ -7,15 +7,13 @@
+  * @author Vasily Shakhov (Mlearner)
+  */
+ 
+-import PreferencesConfiguration from '../../joist/js/preferences/PreferencesConfiguration.js';
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import vibrationManager from '../../tappi/js/vibrationManager.js';
+ import JohnTravoltageScreen from './john-travoltage/JohnTravoltageScreen.js';
+-import johnTravoltageStrings from './johnTravoltageStrings.js';
++import JohnTravoltageStrings from './JohnTravoltageStrings.js';
+ 
+-const johnTravoltageTitleString = johnTravoltageStrings[ 'john-travoltage' ].title;
++const johnTravoltageTitleStringProperty = JohnTravoltageStrings[ 'john-travoltage' ].titleStringProperty;
+ 
+ //Workaround for #30
+ const newChild = document.createElement( 'audio' );
+@@ -40,18 +38,12 @@ const simOptions = {
+     thanks: 'Thanks to Mobile Learner Labs for working with the PhET development team ' +
+             'to convert this simulation to HTML5.'
+   },
+-  hasKeyboardHelpContent: true,
+-
+-  // include a PreferencesDialog, with defaults specified in package.json
+-  preferencesConfiguration: new PreferencesConfiguration(),
+-
+-  // protoypal vibration feedback, see https://github.com/phetsims/john-travoltage/issues/337
+-  vibrationManager: vibrationManager
++  hasKeyboardHelpContent: true
+ };
+ 
+ //Create and start the sim
+ simLauncher.launch( () => {
+-  new Sim( johnTravoltageTitleString, [
++  new Sim( johnTravoltageTitleStringProperty, [
+     new JohnTravoltageScreen( tandem.createTandem( 'johnTravoltageScreen' ) )
+   ], simOptions ).start();
+ } );
+\ No newline at end of file
+diff --git a/js/john-travoltage/AppendageRangeMaps.js b/js/john-travoltage/AppendageRangeMaps.js
+index b2ba237..12d13d8 100644
+--- a/js/john-travoltage/AppendageRangeMaps.js
++++ b/js/john-travoltage/AppendageRangeMaps.js
+@@ -9,29 +9,29 @@
+ 
+ import Range from '../../../dot/js/Range.js';
+ import johnTravoltage from '../johnTravoltage.js';
+-import johnTravoltageStrings from '../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../JohnTravoltageStrings.js';
+ 
+-const farthestFromDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.farthestFromDoorknob;
+-const veryFarFromDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.veryFarFromDoorknob;
+-const farFromDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.farFromDoorknob;
+-const notSoCloseToDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.notSoCloseToDoorknob;
+-const closeToDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.closeToDoorknob;
+-const veryCloseToDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.veryCloseToDoorknob;
+-const justAboveDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.justAboveDoorknob;
+-const atDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.atDoorknob;
+-const justBelowDoorknobString = johnTravoltageStrings.a11y.appendages.arm.positions.justBelowDoorknob;
++const farthestFromDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.farthestFromDoorknob;
++const veryFarFromDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.veryFarFromDoorknob;
++const farFromDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.farFromDoorknob;
++const notSoCloseToDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.notSoCloseToDoorknob;
++const closeToDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.closeToDoorknob;
++const veryCloseToDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.veryCloseToDoorknob;
++const justAboveDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.justAboveDoorknob;
++const atDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.atDoorknob;
++const justBelowDoorknobString = JohnTravoltageStrings.a11y.appendages.arm.positions.justBelowDoorknob;
+ 
+-const handPointingAwayString = johnTravoltageStrings.a11y.appendages.arm.positions.handPointingAway;
+-const handPointingStraightUpString = johnTravoltageStrings.a11y.appendages.arm.positions.handPointingStraightUp;
+-const handPointingAtUpperDoorString = johnTravoltageStrings.a11y.appendages.arm.positions.handPointingAtUpperDoor;
+-const handPointingAtLowerDoorString = johnTravoltageStrings.a11y.appendages.arm.positions.handPointingAtLowerDoor;
+-const handPointingStraightDownString = johnTravoltageStrings.a11y.appendages.arm.positions.handPointingStraightDown;
+-const farthestFromDoorknobLastString = johnTravoltageStrings.a11y.appendages.arm.positions.farthestFromDoorknobLast;
++const handPointingAwayString = JohnTravoltageStrings.a11y.appendages.arm.positions.handPointingAway;
++const handPointingStraightUpString = JohnTravoltageStrings.a11y.appendages.arm.positions.handPointingStraightUp;
++const handPointingAtUpperDoorString = JohnTravoltageStrings.a11y.appendages.arm.positions.handPointingAtUpperDoor;
++const handPointingAtLowerDoorString = JohnTravoltageStrings.a11y.appendages.arm.positions.handPointingAtLowerDoor;
++const handPointingStraightDownString = JohnTravoltageStrings.a11y.appendages.arm.positions.handPointingStraightDown;
++const farthestFromDoorknobLastString = JohnTravoltageStrings.a11y.appendages.arm.positions.farthestFromDoorknobLast;
+ 
+-const footOffRugPointingBackwardsString = johnTravoltageStrings.a11y.appendages.leg.positions.footOffRugPointingBackwards;
+-const footOffRugString = johnTravoltageStrings.a11y.appendages.leg.positions.footOffRug;
+-const footRubbingOnRugString = johnTravoltageStrings.a11y.appendages.leg.positions.footRubbingOnRug;
+-const footOffRugPointingForwardString = johnTravoltageStrings.a11y.appendages.leg.positions.footOffRugPointingForward;
++const footOffRugPointingBackwardsString = JohnTravoltageStrings.a11y.appendages.leg.positions.footOffRugPointingBackwards;
++const footOffRugString = JohnTravoltageStrings.a11y.appendages.leg.positions.footOffRug;
++const footRubbingOnRugString = JohnTravoltageStrings.a11y.appendages.leg.positions.footRubbingOnRug;
++const footOffRugPointingForwardString = JohnTravoltageStrings.a11y.appendages.leg.positions.footOffRugPointingForward;
+ 
+ 
+ const AppendageRangeMaps = {
+diff --git a/js/john-travoltage/JohnTravoltageScreen.js b/js/john-travoltage/JohnTravoltageScreen.js
+index 7935d80..e7d2a13 100644
+--- a/js/john-travoltage/JohnTravoltageScreen.js
++++ b/js/john-travoltage/JohnTravoltageScreen.js
+@@ -24,7 +24,7 @@ class JohnTravoltageScreen extends Screen {
+       model => new JohnTravoltageView( model, tandem.createTandem( 'view' ) ), {
+         backgroundColorProperty: new Property( '#E4D8C2' ),
+         tandem: tandem,
+-        keyboardHelpNode: new JohnTravoltageKeyboardHelpContent()
++        createKeyboardHelpNode: () => new JohnTravoltageKeyboardHelpContent()
+       }
+     );
+   }
+diff --git a/js/john-travoltage/model/Electron.js b/js/john-travoltage/model/Electron.js
+index 627c8cc..7b6c8cb 100644
+--- a/js/john-travoltage/model/Electron.js
++++ b/js/john-travoltage/model/Electron.js
+@@ -62,8 +62,7 @@ class Electron extends PhetioObject {
+     this.maxSpeed = 500;
+     this.maxForceSquared = 100000000;
+ 
+-    // @public (read-only) called when the Electron is disposed so listeners may clean themselves up
+-    this.disposeEmitter = new Emitter();
++    // the disposeEmitter of PhetioObject tells listeners when the Electron is disposed, so that they may clean themselves up
+ 
+     // @public (phet-io) the history of body positions, 'arm', 'leg' and 'body' for rendering in the correct place
+     this.history = [];
+@@ -77,7 +76,6 @@ class Electron extends PhetioObject {
+     }
+ 
+     this.disposeElectron = () => {
+-      this.disposeEmitter.emit();
+       this.positionProperty.dispose();
+     };
+   }
+@@ -141,8 +139,10 @@ class Electron extends PhetioObject {
+    * @public
+    */
+   dispose() {
+-    this.disposeElectron();
++
++    // PhetioObject fires the disposeEmitter, whose listeners still use the positionProperty
+     super.dispose();
++    this.disposeElectron();
+   }
+ 
+   /**
+diff --git a/js/john-travoltage/model/JohnTravoltageModel.js b/js/john-travoltage/model/JohnTravoltageModel.js
+index b6b1d41..c05b771 100644
+--- a/js/john-travoltage/model/JohnTravoltageModel.js
++++ b/js/john-travoltage/model/JohnTravoltageModel.js
+@@ -7,6 +7,7 @@
+  * @author Vasily Shakhov (Mlearner.com)
+  */
+ 
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import Emitter from '../../../../axon/js/Emitter.js';
+ import dotRandom from '../../../../dot/js/dotRandom.js';
+@@ -234,7 +235,7 @@ class JohnTravoltageModel {
+       if ( angle > FOOT_ON_CARPET_MIN_ANGLE &&
+            angle < FOOT_ON_CARPET_MAX_ANGLE &&
+            this.electronGroup.count < MAX_ELECTRONS &&
+-           !phet.joist.sim.isSettingPhetioStateProperty.value ) { // PhET-iO state handles creating its own electrons
++           !isSettingPhetioStateProperty.value ) { // PhET-iO state handles creating its own electrons
+ 
+         accumulatedAngle += Math.abs( angle - lastAngle );
+ 
+diff --git a/js/john-travoltage/view/AppendageNode.js b/js/john-travoltage/view/AppendageNode.js
+index 5efea65..7f10f87 100644
+--- a/js/john-travoltage/view/AppendageNode.js
++++ b/js/john-travoltage/view/AppendageNode.js
+@@ -9,7 +9,6 @@
+  * @author Justin Obara
+  */
+ 
+-import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import DynamicProperty from '../../../../axon/js/DynamicProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Range from '../../../../dot/js/Range.js';
+@@ -17,8 +16,7 @@ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import FocusHighlightPath from '../../../../scenery/js/accessibility/FocusHighlightPath.js';
+-import Voicing from '../../../../scenery/js/accessibility/voicing/Voicing.js';
++import HighlightPath from '../../../../scenery/js/accessibility/HighlightPath.js';
+ import DragListener from '../../../../scenery/js/listeners/DragListener.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+@@ -26,7 +24,7 @@ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import AccessibleSlider from '../../../../sun/js/accessibility/AccessibleSlider.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+ 
+-class AppendageNode extends Node {
++class AppendageNode extends AccessibleSlider( Node, 0 ) {
+ 
+   /**
+    * @param {Appendage} appendage the body part to display
+@@ -67,7 +65,54 @@ class AppendageNode extends Node {
+       voicingNameResponse: null
+     }, options );
+ 
+-    super( options );
++    let lastAngle = appendage.angleProperty.get();
++    let currentAngle = appendage.angleProperty.get();
++
++    const a11ySliderOptions = {
++      keyboardStep: 1,
++      shiftKeyboardStep: 1,
++      pageKeyboardStep: 2,
++      constrainValue: newValue => {
++        lastAngle = currentAngle;
++
++        currentAngle = this.a11yPositionToAngle( newValue );
++        return newValue;
++      },
++      startDrag: () => {
++
++        appendage.borderVisibleProperty.set( false );
++
++        appendage.isDraggingProperty.set( true );
++      },
++      endDrag: () => {
++
++        appendage.isDraggingProperty.set( false );
++
++        // optional callback on end of drag
++        options.onDragEnd();
++      },
++      roundToStepSize: true
++    };
++
++    // set up a bidirectional Property to handle updates to angle and slider position; it is created ahead of super()
++    // for the newer AccessibleSlider, so it maps with the function rather than with this.a11yAngleToPosition()
++    const sliderProperty = new DynamicProperty( new Property( appendage.angleProperty ), {
++      bidirectional: true,
++      map: angle => Utils.roundSymmetric( angleToPDOMValueFunction.evaluate( angle ) ),
++      inverseMap: position => angleToPDOMValueFunction.inverse( position )
++    } );
++
++    const pdomValueMin = Utils.toFixedNumber( angleToPDOMValueFunction.evaluate( appendage.angleProperty.range.min ), 0 );
++    const pdomValueMax = Utils.toFixedNumber( angleToPDOMValueFunction.evaluate( appendage.angleProperty.range.max ), 0 );
++    const sliderMin = Math.min( pdomValueMin, pdomValueMax );
++    const sliderMax = Math.max( pdomValueMin, pdomValueMax );
++    super( merge( {}, options, a11ySliderOptions, {
++      valueProperty: sliderProperty,
++      enabledRangeProperty: new Property( new Range( sliderMin, sliderMax ) )
++    } ) );
++
++    // @protected
++    this.sliderProperty = sliderProperty;
+ 
+     // @private
+     this.model = appendage;
+@@ -76,6 +121,9 @@ class AppendageNode extends Node {
+     // @private {LinearFunction}
+     this.angleToPDOMValueFunction = angleToPDOMValueFunction;
+ 
++    // set once the range map is available, since the newer AccessibleSlider creates the value text right away
++    this.createAriaValueText = ( formattedValue, sliderValue, oldSliderValue ) => this.createAppendageAriaValueText( sliderValue, oldSliderValue );
++
+     // @public (a11y) - {Object} arm region when a discharge starts
+     this.regionAtDischarge = null;
+ 
+@@ -94,9 +142,6 @@ class AppendageNode extends Node {
+ 
+     this.addChild( this.imageNode );
+ 
+-    let lastAngle = appendage.angleProperty.get();
+-    let currentAngle = appendage.angleProperty.get();
+-
+     // no need for dispose - exists for life of sim
+     let angle = 0;
+     this.imageNode.addInputListener( new DragListener( {
+@@ -177,7 +222,7 @@ class AppendageNode extends Node {
+     appendage.borderVisibleProperty.linkAttribute( this.border, 'visible' );
+ 
+     // pdom
+-    this.focusHighlight = new FocusHighlightPath( Shape.circle( 0, 0, this.imageNode.width / 2 ), {
++    this.focusHighlight = new HighlightPath( Shape.circle( 0, 0, this.imageNode.width / 2 ), {
+       tandem: tandem.createTandem( 'focusCircle' )
+     } );
+ 
+@@ -192,65 +237,18 @@ class AppendageNode extends Node {
+       }
+     } );
+ 
+-    const a11ySliderOptions = {
+-      keyboardStep: 1,
+-      shiftKeyboardStep: 1,
+-      pageKeyboardStep: 2,
+-      constrainValue: newValue => {
+-        lastAngle = currentAngle;
+-
+-        currentAngle = this.a11yPositionToAngle( newValue );
+-        return newValue;
+-      },
+-      startDrag: () => {
+-
+-        appendage.borderVisibleProperty.set( false );
+-
+-        appendage.isDraggingProperty.set( true );
+-      },
+-      endDrag: () => {
+-
+-        appendage.isDraggingProperty.set( false );
+-
+-        // optional callback on end of drag
+-        options.onDragEnd();
+-      },
+-      a11yCreateAriaValueText: ( formattedValue, sliderValue, oldSliderValue ) => this.createAriaValueText( sliderValue, oldSliderValue ),
+-      roundToStepSize: true
+-    };
+-
+-    // @protected - set up a bidirectional Property to handle updates to angle and slider position
+-    this.sliderProperty = new DynamicProperty( new Property( appendage.angleProperty ), {
+-      bidirectional: true,
+-      map: angle => this.a11yAngleToPosition( angle ),
+-      inverseMap: position => this.a11yPositionToAngle( position )
+-    } );
+-
+-    const pdomValueMin = Utils.toFixedNumber( this.angleToPDOMValueFunction( appendage.angleProperty.range.min ), 0 );
+-    const pdomValueMax = Utils.toFixedNumber( this.angleToPDOMValueFunction( appendage.angleProperty.range.max ), 0 );
+-    const sliderMin = Math.min( pdomValueMin, pdomValueMax );
+-    const sliderMax = Math.max( pdomValueMin, pdomValueMax );
+-    this.initializeAccessibleSlider(
+-      this.sliderProperty,
+-      new Property( new Range( sliderMin, sliderMax ) ),
+-      new BooleanProperty( true ), // always enabled
+-      a11ySliderOptions
+-    );
+ 
+     // update the center of the focus highlight when
+     appendage.angleProperty.link( angle => {
+       this.focusHighlight.center = this.imageNode.center;
+     } );
+ 
+-    // voicing
+-    this.initializeVoicing( options );
+-
+     this.sliderProperty.link( ( value, previousValue ) => {
+ 
+       // the Voicing object response is the same as the aria-valuetext, but we calculate it directly here rather than
+       // using the ariaValuetext getter of AccessibleValueHandler to avoid a dependency on listener order on the
+       // sliderProperty which is used to generate the aria-valuetext itself.
+-      this.voicingObjectResponse = this.createAriaValueText( value, previousValue );
++      this.voicingObjectResponse = this.createAppendageAriaValueText( value, previousValue );
+     } );
+   }
+ 
+@@ -290,7 +288,7 @@ class AppendageNode extends Node {
+    * @returns {string}
+    * @private
+    */
+-  createAriaValueText( position, previousPosition ) {
++  createAppendageAriaValueText( position, previousPosition ) {
+     return this.getTextFromPosition( position, previousPosition );
+   }
+ 
+@@ -300,7 +298,7 @@ class AppendageNode extends Node {
+    * @public
+    */
+   a11yAngleToPosition( angle ) {
+-    return Utils.roundSymmetric( this.angleToPDOMValueFunction( angle ) );
++    return Utils.roundSymmetric( this.angleToPDOMValueFunction.evaluate( angle ) );
+   }
+ 
+   /**
+@@ -321,7 +319,7 @@ class AppendageNode extends Node {
+    */
+   resetAriaValueText() {
+     const sliderValue = this.a11yAngleToPosition( this.model.angleProperty.get() );
+-    this.ariaValueText = this.createAriaValueText( sliderValue, sliderValue );
++    this.ariaValueText = this.createAppendageAriaValueText( sliderValue, sliderValue );
+   }
+ 
+   /**
+@@ -428,7 +426,5 @@ class AppendageNode extends Node {
+ 
+ johnTravoltage.register( 'AppendageNode', AppendageNode );
+ 
+-AccessibleSlider.mixInto( AppendageNode );
+-Voicing.compose( AppendageNode );
+ 
+ export default AppendageNode;
+\ No newline at end of file
+diff --git a/js/john-travoltage/view/ArmNode.js b/js/john-travoltage/view/ArmNode.js
+index d9d199e..316bdd6 100644
+--- a/js/john-travoltage/view/ArmNode.js
++++ b/js/john-travoltage/view/ArmNode.js
+@@ -9,13 +9,13 @@ import merge from '../../../../phet-core/js/merge.js';
+ import Utterance from '../../../../utterance-queue/js/Utterance.js';
+ import armImage from '../../../images/arm_png.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+-import johnTravoltageStrings from '../../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../../JohnTravoltageStrings.js';
+ import AppendageRangeMaps from '../AppendageRangeMaps.js';
+ import AppendageNode from './AppendageNode.js';
+ 
+ // constants
+-const handInteractionHintString = johnTravoltageStrings.a11y.voicing.handInteractionHint;
+-const appendageArmLabelString = johnTravoltageStrings.a11y.appendages.arm.label;
++const handInteractionHintString = JohnTravoltageStrings.a11y.voicing.handInteractionHint;
++const appendageArmLabelString = JohnTravoltageStrings.a11y.appendages.arm.label;
+ 
+ class ArmNode extends AppendageNode {
+ 
+diff --git a/js/john-travoltage/view/ElectronLayerNode.js b/js/john-travoltage/view/ElectronLayerNode.js
+index ce1ee55..0924e20 100644
+--- a/js/john-travoltage/view/ElectronLayerNode.js
++++ b/js/john-travoltage/view/ElectronLayerNode.js
+@@ -15,11 +15,11 @@ import Voicing from '../../../../scenery/js/accessibility/voicing/Voicing.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Utterance from '../../../../utterance-queue/js/Utterance.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+-import johnTravoltageStrings from '../../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../../JohnTravoltageStrings.js';
+ import ElectronNode from './ElectronNode.js';
+ 
+-const electronsTotalDescriptionPatternString = johnTravoltageStrings.a11y.electrons.totalDescriptionPattern;
+-const electronsTotalAfterDischargePatternString = johnTravoltageStrings.a11y.electrons.totalAfterDischargePattern;
++const electronsTotalDescriptionPatternString = JohnTravoltageStrings.a11y.electrons.totalDescriptionPattern;
++const electronsTotalAfterDischargePatternString = JohnTravoltageStrings.a11y.electrons.totalAfterDischargePattern;
+ 
+ const QUALITATIVE_DESCRIPTION_MAP = new Map();
+ QUALITATIVE_DESCRIPTION_MAP.set( new Range( 0, 0 ), 'No' );
+@@ -31,7 +31,7 @@ QUALITATIVE_DESCRIPTION_MAP.set( new Range( 54, 76 ), 'A large amount of' );
+ QUALITATIVE_DESCRIPTION_MAP.set( new Range( 77, 99 ), 'A huge amount of' );
+ QUALITATIVE_DESCRIPTION_MAP.set( new Range( 100, Number.POSITIVE_INFINITY ), 'Max amount of' );
+ 
+-class ElectronLayerNode extends Node {
++class ElectronLayerNode extends Voicing( Node ) {
+ 
+   /**
+    * @param {JohnTravoltageModel} model
+@@ -43,8 +43,6 @@ class ElectronLayerNode extends Node {
+ 
+     super();
+ 
+-    this.initializeVoicing();
+-
+     // Add larger delay time is used so that the assistive technology can finish speaking updates
+     // from the aria-valuetext of the AppendageNode. Note that if the delay is too long, there is too much silence
+     // between the change in charges and the alert.
+@@ -98,7 +96,7 @@ class ElectronLayerNode extends Node {
+       }
+ 
+       electronUtterance.alert = alertString;
+-      phet.joist.sim.utteranceQueue.addToBack( electronUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( electronUtterance );
+ 
+       // for haptic feedback, experimental
+       model.utteranceAddedEmitter.emit( alertString );
+@@ -150,7 +148,6 @@ class ElectronLayerNode extends Node {
+   }
+ }
+ 
+-Voicing.compose( ElectronLayerNode );
+ 
+ johnTravoltage.register( 'ElectronLayerNode', ElectronLayerNode );
+ 
+diff --git a/js/john-travoltage/view/JohnTravoltageKeyboardHelpContent.js b/js/john-travoltage/view/JohnTravoltageKeyboardHelpContent.js
+index ee423d4..5244899 100644
+--- a/js/john-travoltage/view/JohnTravoltageKeyboardHelpContent.js
++++ b/js/john-travoltage/view/JohnTravoltageKeyboardHelpContent.js
+@@ -6,39 +6,40 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
+-import GeneralKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/GeneralKeyboardHelpSection.js';
++import BasicActionsKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
+ import KeyboardHelpIconFactory from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
+ import KeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
++import KeyboardHelpSectionRow from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
+ import TwoColumnKeyboardHelpContent from '../../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+-import johnTravoltageStrings from '../../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../../JohnTravoltageStrings.js';
+ 
+-const handOrFootString = johnTravoltageStrings.handOrFoot;
+-const moveFootString = johnTravoltageStrings.moveFoot;
+-const moveHandString = johnTravoltageStrings.moveHand;
++const handOrFootString = JohnTravoltageStrings.handOrFoot;
++const moveFootString = JohnTravoltageStrings.moveFoot;
++const moveHandString = JohnTravoltageStrings.moveHand;
+ 
+-const moveFootDescriptionString = johnTravoltageStrings.a11y.keyboardHelpDialog.moveFootDescription;
+-const moveHandDescriptionString = johnTravoltageStrings.a11y.keyboardHelpDialog.moveHandDescription;
++const moveFootDescriptionString = JohnTravoltageStrings.a11y.keyboardHelpDialog.moveFootDescription;
++const moveHandDescriptionString = JohnTravoltageStrings.a11y.keyboardHelpDialog.moveHandDescription;
+ 
+ class JohnTravoltageKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+   constructor() {
+ 
+     // help sections specific to john-travoltage, moving the arm and leg
+     const appendageHelpSection = new KeyboardHelpSection( handOrFootString, [
+-      KeyboardHelpSection.labelWithIcon(
++      KeyboardHelpSectionRow.labelWithIcon(
+         moveFootString,
+         KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(),
+-        moveFootDescriptionString
++        { labelInnerContent: moveFootDescriptionString }
+       ),
+-      KeyboardHelpSection.labelWithIcon(
++      KeyboardHelpSectionRow.labelWithIcon(
+         moveHandString,
+         KeyboardHelpIconFactory.upDownArrowKeysRowIcon(),
+-        moveHandDescriptionString
++        { labelInnerContent: moveHandDescriptionString }
+       )
+     ] );
+ 
+     // section for general content to interacti with common components
+-    const generalNavigationHelpSection = new GeneralKeyboardHelpSection();
++    const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection();
+ 
+     super( [ appendageHelpSection ], [ generalNavigationHelpSection ] );
+   }
+diff --git a/js/john-travoltage/view/JohnTravoltageView.js b/js/john-travoltage/view/JohnTravoltageView.js
+index 9c884ac..03ffd61 100644
+--- a/js/john-travoltage/view/JohnTravoltageView.js
++++ b/js/john-travoltage/view/JohnTravoltageView.js
+@@ -18,7 +18,7 @@ import Shape from '../../../../kite/js/Shape.js';
+ import platform from '../../../../phet-core/js/platform.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
+-import sceneryPhetStrings from '../../../../scenery-phet/js/sceneryPhetStrings.js';
++import SceneryPhetStrings from '../../../../scenery-phet/js/SceneryPhetStrings.js';
+ import PDOMPeer from '../../../../scenery/js/accessibility/pdom/PDOMPeer.js';
+ import Circle from '../../../../scenery/js/nodes/Circle.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+@@ -28,10 +28,6 @@ import PitchedPopGenerator from '../../../../tambo/js/sound-generators/PitchedPo
+ import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
+ import SoundLevelEnum from '../../../../tambo/js/SoundLevelEnum.js';
+ import soundManager from '../../../../tambo/js/soundManager.js';
+-import VibrationTestEvent from '../../../../tappi/js/tracking/VibrationTestEvent.js';
+-import VibrationTestEventRecorder from '../../../../tappi/js/tracking/VibrationTestEventRecorder.js';
+-import VibrationTestInputListener from '../../../../tappi/js/tracking/VibrationTestInputListener.js';
+-import VibrationManageriOS from '../../../../tappi/js/VibrationManageriOS.js';
+ 
+ 
+ import chargesInBodySound from '../../../sounds/charges-in-body_mp3.js';
+@@ -39,7 +35,7 @@ import electricDischargeSound from '../../../sounds/electric-discharge_mp3.js';
+ import gazouchSound from '../../../sounds/gazouch_mp3.js';
+ import ouchSound from '../../../sounds/ouch_mp3.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+-import johnTravoltageStrings from '../../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../../JohnTravoltageStrings.js';
+ import AppendageRangeMaps from '../AppendageRangeMaps.js';
+ import JohnTravoltageQueryParameters from '../JohnTravoltageQueryParameters.js';
+ import JohnTravoltageModel from '../model/JohnTravoltageModel.js';
+@@ -52,19 +48,18 @@ import ElectronLayerNode from './ElectronLayerNode.js';
+ import FootDragSoundGenerator from './FootDragSoundGenerator.js';
+ import LegNode from './LegNode.js';
+ import SparkNode from './SparkNode.js';
+-import vibrationController from './vibrationController.js';
+-
+-const screenSummaryBodyDescriptionPatternString = johnTravoltageStrings.a11y.screenSummary.bodyDescriptionPattern;
+-const electronsSingleDescriptionString = johnTravoltageStrings.a11y.electrons.singleDescription;
+-const electronsMultipleDescriptionPatternString = johnTravoltageStrings.a11y.electrons.multipleDescriptionPattern;
+-const descriptionWithChargePatternString = johnTravoltageStrings.a11y.screenSummary.descriptionWithChargePattern;
+-const voicingContentHintString = johnTravoltageStrings.a11y.voicing.contentHint;
+-const voicingDetailedContentHintString = johnTravoltageStrings.a11y.voicing.detailedContentHint;
+-const previousDischargePatternString = johnTravoltageStrings.a11y.voicing.previousDischargePattern;
+-const screenSummaryWithPreviousDischargePatternString = johnTravoltageStrings.a11y.voicing.screenSummaryWithPreviousDischargePattern;
+-const screenSummarySingleScreenIntroPatternString = sceneryPhetStrings.a11y.voicing.simSection.screenSummary.singleScreenIntroPattern;
+-const overviewPatternString = johnTravoltageStrings.a11y.voicing.overviewPattern;
+-const voicingChargedContentHintString = johnTravoltageStrings.a11y.voicing.chargedContentHint;
++
++const screenSummaryBodyDescriptionPatternString = JohnTravoltageStrings.a11y.screenSummary.bodyDescriptionPattern;
++const electronsSingleDescriptionString = JohnTravoltageStrings.a11y.electrons.singleDescription;
++const electronsMultipleDescriptionPatternString = JohnTravoltageStrings.a11y.electrons.multipleDescriptionPattern;
++const descriptionWithChargePatternString = JohnTravoltageStrings.a11y.screenSummary.descriptionWithChargePattern;
++const voicingContentHintString = JohnTravoltageStrings.a11y.voicing.contentHint;
++const voicingDetailedContentHintString = JohnTravoltageStrings.a11y.voicing.detailedContentHint;
++const previousDischargePatternString = JohnTravoltageStrings.a11y.voicing.previousDischargePattern;
++const screenSummaryWithPreviousDischargePatternString = JohnTravoltageStrings.a11y.voicing.screenSummaryWithPreviousDischargePattern;
++const screenSummarySingleScreenIntroPatternString = SceneryPhetStrings.a11y.voicing.simSection.screenSummary.singleScreenIntroPatternStringProperty.value;
++const overviewPatternString = JohnTravoltageStrings.a11y.voicing.overviewPattern;
++const voicingChargedContentHintString = JohnTravoltageStrings.a11y.voicing.chargedContentHint;
+ 
+ // constants
+ const OUCH_EXCLAMATION_DELAY = 0.5; // in seconds
+@@ -351,62 +346,6 @@ class JohnTravoltageView extends ScreenView {
+     this.pdomControlAreaNode.pdomOrder = [
+       resetAllButton
+     ];
+-
+-    // code related to vibration prototype work - hidden behind a query param while we understand more about what
+-    // we want for this feature.
+-    const vibrationParam = phet.chipper.queryParameters.vibrationParadigm;
+-    if ( vibrationParam !== null ) {
+-
+-      // @private {number} - time (in seconds) that the simulation has been running
+-      this.elapsedTime = 0;
+-
+-      // sends messages to the containing Swift app
+-      const vibrationManager = new VibrationManageriOS();
+-
+-      // controls simulation specific vibrations and uses vibrationManager to send messages
+-      vibrationController.initialize( model, this, vibrationManager );
+-
+-      // collection of input and simulation events that will be recorded during user interaction
+-      this.eventRecorder = new VibrationTestEventRecorder( vibrationManager );
+-
+-      // listener that watches finger/touch input and saves to the event recorder
+-      const vibrationTestInputListener = new VibrationTestInputListener( this.eventRecorder );
+-      phet.joist.display.addInputListener( vibrationTestInputListener );
+-
+-      // sim specific events that we want to capture
+-      model.arm.angleProperty.lazyLink( angle => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( angle, null, this.elapsedTime, 'Moving Arm' ) );
+-      } );
+-      model.leg.angleProperty.lazyLink( angle => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( angle, null, this.elapsedTime, 'Moving Leg' ) );
+-      } );
+-      model.electronGroup.elementCreatedEmitter.addListener( () => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( null, null, this.elapsedTime, 'Added charge' ) );
+-      } );
+-      model.dischargeStartedEmitter.addListener( () => {
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( null, null, this.elapsedTime, 'Discharged electrons' ) );
+-      } );
+-      model.arm.isDraggingProperty.lazyLink( isDragging => {
+-        const eventString = isDragging ? 'Arm drag start' : 'Arm drag end';
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( null, null, this.elapsedTime, eventString ) );
+-      } );
+-      model.leg.isDraggingProperty.lazyLink( isDragging => {
+-        const eventString = isDragging ? 'Leg drag start' : 'Leg drag end';
+-        this.eventRecorder.addTestEvent( new VibrationTestEvent( null, null, this.elapsedTime, eventString ) );
+-      } );
+-
+-      model.stepEmitter.addListener( dt => {
+-        this.elapsedTime += dt;
+-        vibrationTestInputListener.setElapsedTime( this.elapsedTime );
+-      } );
+-
+-      // let user know that simulation is loaded, and let them know to begin reading through the PDOM
+-      phet.joist.sim.isConstructionCompleteProperty.link( complete => {
+-        if ( complete ) {
+-          phet.joist.sim.utteranceQueue.addToBack( 'Simulation loaded. Start reading to play.' );
+-        }
+-      } );
+-    }
+   }
+ 
+   /**
+diff --git a/js/john-travoltage/view/LegNode.js b/js/john-travoltage/view/LegNode.js
+index ddcef14..188385b 100644
+--- a/js/john-travoltage/view/LegNode.js
++++ b/js/john-travoltage/view/LegNode.js
+@@ -10,15 +10,15 @@ import voicingUtteranceQueue from '../../../../scenery/js/accessibility/voicing/
+ import Utterance from '../../../../utterance-queue/js/Utterance.js';
+ import legImage from '../../../images/leg_png.js';
+ import johnTravoltage from '../../johnTravoltage.js';
+-import johnTravoltageStrings from '../../johnTravoltageStrings.js';
++import JohnTravoltageStrings from '../../JohnTravoltageStrings.js';
+ import AppendageRangeMaps from '../AppendageRangeMaps.js';
+ import JohnTravoltageModel from '../model/JohnTravoltageModel.js';
+ import AppendageNode from './AppendageNode.js';
+ 
+ // constants
+-const appendageLegLabelString = johnTravoltageStrings.a11y.appendages.leg.label;
+-const footInteractionHintString = johnTravoltageStrings.a11y.voicing.footInteractionHint;
+-const johnFullyChargedString = johnTravoltageStrings.a11y.voicing.johnFullyCharged;
++const appendageLegLabelString = JohnTravoltageStrings.a11y.appendages.leg.label;
++const footInteractionHintString = JohnTravoltageStrings.a11y.voicing.footInteractionHint;
++const johnFullyChargedString = JohnTravoltageStrings.a11y.voicing.johnFullyCharged;
+ 
+ const ALERTS_FOR_MAX_CHARGE = 2;
+ 
+diff --git a/js/john-travoltage/view/vibrationController.js b/js/john-travoltage/view/vibrationController.js
+deleted file mode 100644
+index a26734b..0000000
+--- a/js/john-travoltage/view/vibrationController.js
++++ /dev/null
+@@ -1,127 +0,0 @@
+-// Copyright 2019-2021, University of Colorado Boulder
+-
+-/**
+- * Controls vibration in john-travoltage through use of tappi's vibrationManager. There are three paradigms
+- * for design that are being explored, all are implemented in this file.
+- *
+- * Singleton class as one instance controls all vibration in the simulation.
+- *
+- * 1) Objects - Haptic feedback is used to indicate to a user where objects are in the scene.
+- * 2) Manipulation - Haptic feedback is used to indicate successful interaction, while also indicating differences in
+- *                    the objects.
+- * 3) Interaction Changes - Vibration conveys state changes in the sim while the user is interacting with it.
+- * 4) Result - Vibration conveys state of the simulation after interaction.
+- *
+- * Each implemented below, selected by query parameter.
+- *
+- * @author Jesse Greenberg
+- */
+-
+-import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import stepTimer from '../../../../axon/js/Timer.js';
+-import johnTravoltage from '../../johnTravoltage.js';
+-
+-// constants
+-// vibration pattern during electron discharge, on/off intervals in seconds
+-const CHARGES_LEAVING_PATTERN = [ 0.100, 0.070, 0.050, 0.050 ];
+-
+-class VibrationController {
+-  constructor() {}
+-
+-  /**
+-   * @public
+-   * @param {JohnTravoltageModel} model
+-   * @param {JohnTravoltageView} view
+-   * @param {VibrationManageriOS} vibrationManager
+-   */
+-  initialize( model, view, vibrationManager ) {
+-
+-    // vibration selection can either be one of the general ones in initialize-globals, or
+-    // a sim specific one for john-travoltage
+-    const paradigmChoice = phet.chipper.queryParameters.vibrationParadigm;
+-
+-    // A sim specific design - different from the other classified paradigms.
+-    if ( paradigmChoice === '1' ) {
+-      const runningDischargePatternProperty = new BooleanProperty( false );
+-
+-      // counts of charges, to determine the correct vibration pattern
+-      let currentCharge = 0;
+-      let previousCharge = 0;
+-
+-      let vibratingFromChargePickup = false;
+-      let timeSpentVibrationFromChargePickup = 0;
+-
+-      // amount of time to vibrate per electron charge pickup
+-      const vibrationTimePerCharge = 0.075;
+-
+-      // vibrate every time we pickup a charge from the body - but if we pick up lots of charges
+-      // rapidly, we restart the timer and vibrate for at least as long as vibrationTimePerCharge,
+-      // the result is continuous vibration for as long as charges are entering the body
+-      model.stepEmitter.addListener( dt => {
+-        currentCharge = model.electronGroup.count;
+-
+-        if ( vibratingFromChargePickup ) {
+-          timeSpentVibrationFromChargePickup += dt;
+-
+-          // we have vibrated for long eough for the charges that have been picked up
+-          if ( timeSpentVibrationFromChargePickup > vibrationTimePerCharge ) {
+-
+-            // this stop will put a hold on both
+-            vibrationManager.stop();
+-            vibratingFromChargePickup = false;
+-          }
+-        }
+-
+-        if ( currentCharge > previousCharge ) {
+-
+-          // we have picked up a new charge, start vibrating right away or
+-          // continue to vibrate without resetting timer
+-          timeSpentVibrationFromChargePickup = 0;
+-
+-          if ( !vibratingFromChargePickup ) {
+-            vibratingFromChargePickup = true;
+-            vibrationManager.vibrateContinuous();
+-          }
+-        }
+-
+-        previousCharge = currentCharge;
+-      } );
+-
+-      model.dischargeStartedEmitter.addListener( () => {
+-        vibrationManager.vibrateContinuous( {
+-          pattern: CHARGES_LEAVING_PATTERN
+-        } );
+-
+-        runningDischargePatternProperty.set( true );
+-      } );
+-      model.dischargeEndedEmitter.addListener( () => {
+-        vibrationManager.stop();
+-        runningDischargePatternProperty.set( false );
+-      } );
+-
+-      model.resetEmitter.addListener( () => {
+-
+-        // stop vibration if we lost charges (such as from reset all, since
+-        // the dischargeEndedEmitter will have its own vibration)
+-        vibrationManager.stop();
+-
+-        // request three quick transient vibrations upon reset - if we like this we should
+-        // consider a way to queue these requests with timing rather than using a timeout
+-        const resetVibrationInterval = 150; // ms
+-        vibrationManager.vibrateTransient();
+-        stepTimer.setTimeout( () => {
+-          vibrationManager.vibrateTransient();
+-
+-          stepTimer.setTimeout( () => {
+-            vibrationManager.vibrateTransient();
+-          }, resetVibrationInterval );
+-        }, resetVibrationInterval );
+-      } );
+-    }
+-  }
+-}
+-
+-// create and register the singleton instance
+-const vibrationController = new VibrationController();
+-johnTravoltage.register( 'vibrationController', vibrationController );
+-export default vibrationController;
+\ No newline at end of file
+diff --git a/js/johnTravoltageStrings.js b/js/johnTravoltageStrings.js
+deleted file mode 100644
+index 2608208..0000000
+--- a/js/johnTravoltageStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import johnTravoltage from './johnTravoltage.js';
+-
+-const johnTravoltageStrings = getStringModule( 'JOHN_TRAVOLTAGE' );
+-
+-johnTravoltage.register( 'johnTravoltageStrings', johnTravoltageStrings );
+-
+-export default johnTravoltageStrings;
+diff --git a/package.json b/package.json
+index 4f53d95..57bd852 100644
+--- a/package.json
++++ b/package.json
+@@ -11,10 +11,6 @@
+   },
+   "phet": {
+     "requirejsNamespace": "JOHN_TRAVOLTAGE",
+-    "phetLibs": [
+-      "griddle",
+-      "tappi"
+-    ],
+     "runnable": true,
+     "supportedBrands": [
+       "phet",
+@@ -33,8 +29,5 @@
+       "supportsInteractiveHighlights": true
+     },
+     "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

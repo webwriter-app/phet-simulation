@@ -1,0 +1,620 @@
+diff --git a/js/InverseSquareLawCommonStrings.js b/js/InverseSquareLawCommonStrings.js
+new file mode 100644
+index 0000000..f15d74e
+--- /dev/null
++++ b/js/InverseSquareLawCommonStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import inverseSquareLawCommon from './inverseSquareLawCommon.js';
++
++const InverseSquareLawCommonStrings = getStringModule( 'INVERSE_SQUARE_LAW_COMMON' );
++
++inverseSquareLawCommon.register( 'InverseSquareLawCommonStrings', InverseSquareLawCommonStrings );
++
++export default InverseSquareLawCommonStrings;
+diff --git a/js/inverseSquareLawCommonStrings.js b/js/inverseSquareLawCommonStrings.js
+deleted file mode 100644
+index b204b9e..0000000
+--- a/js/inverseSquareLawCommonStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import inverseSquareLawCommon from './inverseSquareLawCommon.js';
+-
+-const inverseSquareLawCommonStrings = getStringModule( 'INVERSE_SQUARE_LAW_COMMON' );
+-
+-inverseSquareLawCommon.register( 'inverseSquareLawCommonStrings', inverseSquareLawCommonStrings );
+-
+-export default inverseSquareLawCommonStrings;
+diff --git a/js/model/ForceValuesDisplayEnum.js b/js/model/ForceValuesDisplayEnum.js
+index e079ea0..fd7c9d1 100644
+--- a/js/model/ForceValuesDisplayEnum.js
++++ b/js/model/ForceValuesDisplayEnum.js
+@@ -5,10 +5,10 @@
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+ 
+-const ForceValuesDisplayEnum = Enumeration.byKeys( [
++const ForceValuesDisplayEnum = EnumerationDeprecated.byKeys( [
+   'DECIMAL', 'SCIENTIFIC', 'HIDDEN'
+ ] );
+ inverseSquareLawCommon.register( 'ForceValuesDisplayEnum', ForceValuesDisplayEnum );
+diff --git a/js/model/ISLCModel.js b/js/model/ISLCModel.js
+index b65d686..02c0155 100644
+--- a/js/model/ISLCModel.js
++++ b/js/model/ISLCModel.js
+@@ -6,6 +6,7 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import BooleanProperty from '../../../axon/js/BooleanProperty.js';
+ import DerivedProperty from '../../../axon/js/DerivedProperty.js';
+ import Emitter from '../../../axon/js/Emitter.js';
+@@ -105,7 +106,7 @@ class ISLCModel {
+ 
+     // pdom - necessary to reset the enabledRangeProperty to prevent object overlap, disposal not necessary
+     // We need to update the available range for each object when the either's radius or position changes.
+-    Property.multilink( [ object1.positionProperty, object2.positionProperty ], () => {
++    Multilink.multilink( [ object1.positionProperty, object2.positionProperty ], () => {
+       updateRange( object1 );
+       updateRange( object2 );
+     } );
+diff --git a/js/view/DefaultDirection.js b/js/view/DefaultDirection.js
+index 0faedbb..f94fdaa 100644
+--- a/js/view/DefaultDirection.js
++++ b/js/view/DefaultDirection.js
+@@ -5,10 +5,10 @@
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+ 
+-const DefaultDirection = Enumeration.byKeys( [
++const DefaultDirection = EnumerationDeprecated.byKeys( [
+   'LEFT',
+   'RIGHT'
+ ] );
+diff --git a/js/view/ISLCAlertManager.js b/js/view/ISLCAlertManager.js
+index 5c52c90..b128a67 100644
+--- a/js/view/ISLCAlertManager.js
++++ b/js/view/ISLCAlertManager.js
+@@ -11,10 +11,10 @@
+ 
+ import ActivationUtterance from '../../../utterance-queue/js/ActivationUtterance.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+-import inverseSquareLawCommonStrings from '../inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../InverseSquareLawCommonStrings.js';
+ 
+ // constants
+-const forceValuesHiddenString = inverseSquareLawCommonStrings.a11y.forceValuesHidden;
++const forceValuesHiddenString = InverseSquareLawCommonStrings.a11y.forceValuesHidden;
+ 
+ class ISLCAlertManager {
+ 
+@@ -40,7 +40,7 @@ class ISLCAlertManager {
+    */
+   alertShowForceValues( showForceValues ) {
+     this.showForceValuesUtterance.alert = this.getShowForceValuesAlert( showForceValues );
+-    phet.joist.sim.utteranceQueue.addToBack( this.showForceValuesUtterance );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.showForceValuesUtterance );
+   }
+ 
+   /**
+diff --git a/js/view/ISLCDragBoundsNode.js b/js/view/ISLCDragBoundsNode.js
+index d97a3b3..26d335b 100644
+--- a/js/view/ISLCDragBoundsNode.js
++++ b/js/view/ISLCDragBoundsNode.js
+@@ -7,6 +7,7 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import Line from '../../../scenery/js/nodes/Line.js';
+@@ -56,7 +57,7 @@ class ISLCDragBoundsNode extends Node {
+       model.object2.radiusProperty
+     ];
+ 
+-    Property.multilink( objectProperties, () => {
++    Multilink.multilink( objectProperties, () => {
+       object1MinX = modelViewTransform.modelToViewX( model.getObjectMinPosition( model.object1 ) );
+       object1MinLine.x1 = object1MinX;
+       object1MinLine.x2 = object1MinX;
+diff --git a/js/view/ISLCForceArrowNode.js b/js/view/ISLCForceArrowNode.js
+index 9becfbb..356cef0 100644
+--- a/js/view/ISLCForceArrowNode.js
++++ b/js/view/ISLCForceArrowNode.js
+@@ -20,18 +20,18 @@ import Rectangle from '../../../scenery/js/nodes/Rectangle.js';
+ import RichText from '../../../scenery/js/nodes/RichText.js';
+ import ISLCConstants from '../ISLCConstants.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+-import inverseSquareLawCommonStrings from '../inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../InverseSquareLawCommonStrings.js';
+ import DefaultDirection from './DefaultDirection.js';
+ import ReadingBlock from '../../../scenery/js/accessibility/voicing/ReadingBlock.js';
+ 
+-const forceOnObjectByOtherObjectPatternString = inverseSquareLawCommonStrings.forceOnObjectByOtherObjectPattern;
+-const forceOnObjectByOtherObjectWithUnitsPatternString = inverseSquareLawCommonStrings.forceOnObjectByOtherObjectWithUnitsPattern;
++const forceOnObjectByOtherObjectPatternString = InverseSquareLawCommonStrings.forceOnObjectByOtherObjectPattern;
++const forceOnObjectByOtherObjectWithUnitsPatternString = InverseSquareLawCommonStrings.forceOnObjectByOtherObjectWithUnitsPattern;
+ 
+ // constants
+ const ARROW_LENGTH = 8; // empirically determined
+ const TEXT_OFFSET = 10; // empirically determined to make sure text does not go out of bounds
+ 
+-class ISLCForceArrowNode extends Node {
++class ISLCForceArrowNode extends ReadingBlock( Node ) {
+ 
+   /**
+    * @param {Range} arrowForceRange - the range in force magnitude
+@@ -81,9 +81,6 @@ class ISLCForceArrowNode extends Node {
+ 
+     super( options );
+ 
+-    // voicing - initialize the trait
+-    this.initializeReadingBlock();
+-
+     // @private
+     this.layoutBounds = layoutBounds;
+     this.defaultDirection = options.defaultDirection;
+@@ -117,7 +114,7 @@ class ISLCForceArrowNode extends Node {
+      */
+     this.getLinearMappingToArrowWidth = forceValue => {
+       const linearFunction = forceValue < forceThreshold ? minTwoForceToArrowWidthFunction : mainForceToArrowWidthFunction;
+-      return linearFunction( forceValue );
++      return linearFunction.evaluate( forceValue );
+     };
+ 
+     // @public (read-only) - for layout, the label for the arrow
+@@ -262,7 +259,6 @@ class ISLCForceArrowNode extends Node {
+   }
+ }
+ 
+-ReadingBlock.compose( ISLCForceArrowNode );
+ 
+ inverseSquareLawCommon.register( 'ISLCForceArrowNode', ISLCForceArrowNode );
+ 
+diff --git a/js/view/ISLCObjectEnum.js b/js/view/ISLCObjectEnum.js
+index c92ed94..c77de4e 100644
+--- a/js/view/ISLCObjectEnum.js
++++ b/js/view/ISLCObjectEnum.js
+@@ -6,10 +6,10 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+ 
+-const ISLCObjectEnum = Enumeration.byKeys( [
++const ISLCObjectEnum = EnumerationDeprecated.byKeys( [
+   'OBJECT_ONE',
+   'OBJECT_TWO'
+ ], {
+diff --git a/js/view/ISLCObjectNode.js b/js/view/ISLCObjectNode.js
+index 73e04fd..6c941a4 100644
+--- a/js/view/ISLCObjectNode.js
++++ b/js/view/ISLCObjectNode.js
+@@ -11,13 +11,11 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
+-import BooleanProperty from '../../../axon/js/BooleanProperty.js';
+ import Range from '../../../dot/js/Range.js';
+ import Utils from '../../../dot/js/Utils.js';
+ import Shape from '../../../kite/js/Shape.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import PhetFont from '../../../scenery-phet/js/PhetFont.js';
+-import Voicing from '../../../scenery/js/accessibility/voicing/Voicing.js';
+ import DragListener from '../../../scenery/js/listeners/DragListener.js';
+ import Circle from '../../../scenery/js/nodes/Circle.js';
+ import Node from '../../../scenery/js/nodes/Node.js';
+@@ -26,7 +24,7 @@ import RichText from '../../../scenery/js/nodes/RichText.js';
+ import Color from '../../../scenery/js/util/Color.js';
+ import AccessibleSlider from '../../../sun/js/accessibility/AccessibleSlider.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+-import ResponsePatterns from '../../../utterance-queue/js/ResponsePatterns.js';
++import ResponsePatternCollection from '../../../utterance-queue/js/ResponsePatternCollection.js';
+ import Utterance from '../../../utterance-queue/js/Utterance.js';
+ import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
+ import ISLCConstants from '../ISLCConstants.js';
+@@ -44,7 +42,7 @@ const ZERO_FILL = new Color( 'gray' );
+ const LABEL_MAX_WIDTH = 50; // empirically determined through testing with long strings
+ const LABEL_CENTER_X = 0;
+ 
+-class ISLCObjectNode extends Node {
++class ISLCObjectNode extends AccessibleSlider( Node, 0 ) {
+ 
+   /**
+    * @param {ISLCModel} model - the simulation model
+@@ -125,7 +123,11 @@ class ISLCObjectNode extends Node {
+ 
+     super( {
+       containerTagName: 'div',
+-      tandem: config.tandem
++      tandem: config.tandem,
++
++      // the newer AccessibleSlider takes its Properties as options; the others are set below
++      valueProperty: object.positionProperty,
++      enabledRangeProperty: object.enabledRangeProperty
+     } );
+ 
+     this.accessibleName = PositionDescriber.getObjectLabelPositionText( config.label );
+@@ -307,7 +309,7 @@ class ISLCObjectNode extends Node {
+       keyboardStep: config.stepSize,
+       shiftKeyboardStep: config.snapToNearest,
+       pageKeyboardStep: config.stepSize * 2,
+-      a11yMapPDOMValue: value => Utils.toFixedNumber( value, 1 ),
++      mapPDOMValue: value => Utils.toFixedNumber( value, 1 ),
+       constrainValue: value => {
+         const numberOfDecimalPlaces = Utils.numberOfDecimalPlaces( config.snapToNearest );
+         return Utils.toFixedNumber( value, numberOfDecimalPlaces );
+@@ -323,33 +325,28 @@ class ISLCObjectNode extends Node {
+         // voicing
+         this.voicingSpeakDragResponse( object, object.positionProperty.value, oldPosition );
+       },
+-      a11yCreateContextResponseAlert: () => {
++      createContextResponseAlert: () => {
+         const newPosition = object.positionProperty.get();
+         const positionChanged = newPosition !== oldPosition;
+         return positionChanged ? forceDescriber.getVectorChangeText( object, false ) : forceDescriber.getPositionUnchangedAlertText( object );
+       },
+-      a11yCreateAriaValueText: positionDescriber.getPositionAriaValueTextCreator( this.enum ),
++      createAriaValueText: positionDescriber.getPositionAriaValueTextCreator( this.enum ),
+ 
+       // This object's PDOM description also depends on the position of the other object, so include it here.
+-      a11yDependencies: config.additionalA11yDependencies.concat( object === model.object1 ?
++      descriptionDependencies: config.additionalA11yDependencies.concat( object === model.object1 ?
+         [ model.object2.positionProperty ] : [ model.object1.positionProperty ] )
+     };
+ 
+     // pdom - initialize the accessible slider, which makes this Node act like an accessible range input
+-    this.initializeAccessibleSlider(
+-      object.positionProperty,
+-      object.enabledRangeProperty,
+-      new BooleanProperty( true ), // always enabled
+-      accessibleSliderOptions
+-    );
++    this.mutate( accessibleSliderOptions );
+ 
+     // voicing
+-    this.initializeVoicing( {
++    this.mutate( {
+       voicingNameResponse: this.accessibleName,
+ 
+       // for the objects, it was requested that "Object" response come before "name" responses for all
+       // forms of input
+-      voicingResponsePatterns: new ResponsePatterns( {
++      voicingResponsePatternCollection: new ResponsePatternCollection( {
+         nameObjectHint: '{{OBJECT}}, {{NAME}}, {{HINT}}',
+         nameObject: '{{OBJECT}}, {{NAME}}'
+       } )
+@@ -419,7 +416,7 @@ class ISLCObjectNode extends Node {
+     this.pullerNode.setPull( this.model.forceProperty.get(), this.objectCircle.width / 2 );
+ 
+     // voicing - update the ReadingBlock content for the arrow
+-    this.arrowNode.readingBlockContent = this.forceDescriber.getForceVectorsReadingBlockContent( this.objectLabel, this.otherObjectLabel );
++    this.arrowNode.readingBlockNameResponse = this.forceDescriber.getForceVectorsReadingBlockContent( this.objectLabel, this.otherObjectLabel );
+   }
+ 
+   /**
+@@ -487,8 +484,6 @@ const getUpdatedFill = forceValue => {
+ inverseSquareLawCommon.register( 'ISLCObjectNode', ISLCObjectNode );
+ 
+ // mix in accessibility features, this Node behaves like a range input
+-AccessibleSlider.mixInto( ISLCObjectNode );
+ 
+-Voicing.compose( ISLCObjectNode );
+ 
+ export default ISLCObjectNode;
+\ No newline at end of file
+diff --git a/js/view/ISLCPullerNode.js b/js/view/ISLCPullerNode.js
+index 1036072..5ead23d 100644
+--- a/js/view/ISLCPullerNode.js
++++ b/js/view/ISLCPullerNode.js
+@@ -128,7 +128,7 @@ class ISLCPullerNode extends Node {
+       }
+ 
+       // from the force value, get an index for the visible image
+-      let index = Utils.roundSymmetric( forceToImage( force ) );
++      let index = Utils.roundSymmetric( forceToImage.evaluate( force ) );
+ 
+       if ( force !== 0 && index === zeroForceIndex ) {
+         index += ( force > 0 ) ? 1 : -1;
+@@ -140,8 +140,8 @@ class ISLCPullerNode extends Node {
+       pullerGroupNode.x = -offsetX;
+ 
+       // scale the shadow and place it under the visible image
+-      shadowNode.radius = forceToShadowWidth( force ) / 2;
+-      shadowNode.right = images[ index ].right - offsetX + Utils.roundSymmetric( indexToShadowOffset( index ) );
++      shadowNode.radius = forceToShadowWidth.evaluate( force ) / 2;
++      shadowNode.right = images[ index ].right - offsetX + Utils.roundSymmetric( indexToShadowOffset.evaluate( index ) );
+       shadowNode.centerY = images[ index ].bottom;
+ 
+       // configure pointer area
+diff --git a/js/view/describers/ForceDescriber.js b/js/view/describers/ForceDescriber.js
+index daa9d28..26c6385 100644
+--- a/js/view/describers/ForceDescriber.js
++++ b/js/view/describers/ForceDescriber.js
+@@ -12,60 +12,60 @@ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import ScientificNotationNode from '../../../../scenery-phet/js/ScientificNotationNode.js';
+ import inverseSquareLawCommon from '../../inverseSquareLawCommon.js';
+-import inverseSquareLawCommonStrings from '../../inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../InverseSquareLawCommonStrings.js';
+ import ForceValuesDisplayEnum from '../../model/ForceValuesDisplayEnum.js';
+ import ISLCDescriber from './ISLCDescriber.js';
+ 
+-const unitsNewtonsString = inverseSquareLawCommonStrings.units.newtons;
+-const forceVectorArrowsString = inverseSquareLawCommonStrings.a11y.screenSummary.forceVectorArrows;
+-const summaryVectorSizePatternString = inverseSquareLawCommonStrings.a11y.screenSummary.summaryVectorSizePattern;
+-const summaryVectorSizeValueUnitsPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.summaryVectorSizeValueUnitsPattern;
+-const forceVectorMagnitudeUnitsPatternString = inverseSquareLawCommonStrings.a11y.sphere.forceVectorMagnitudeUnitsPattern;
+-const forceAndVectorPatternString = inverseSquareLawCommonStrings.a11y.sphere.forceAndVectorPattern;
+-const forceVectorSizePatternString = inverseSquareLawCommonStrings.a11y.sphere.forceVectorSizePattern;
+-const robotPullSummaryPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.robotPullSummaryPattern;
+-const robotPushSummaryPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.robotPushSummaryPattern;
+-const vectorsString = inverseSquareLawCommonStrings.a11y.alerts.vectors;
+-const vectorsSizeClausePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorsSizeClausePattern;
+-const forcesValueUnitsClausePatternString = inverseSquareLawCommonStrings.a11y.alerts.forcesValueUnitsClausePattern;
+-const forceMagnitudeString = inverseSquareLawCommonStrings.a11y.sphere.forceMagnitude;
+-const forceVectorCapitalizedString = inverseSquareLawCommonStrings.a11y.sphere.forceVectorCapitalized;
+-const forceVectorsSizePatternString = inverseSquareLawCommonStrings.a11y.sphere.forceVectorsSizePattern;
+-
+-const valuesInUnitsPatternString = inverseSquareLawCommonStrings.a11y.valuesInUnitsPattern;
+-const forcesInScientificNotationString = inverseSquareLawCommonStrings.a11y.forcesInScientificNotation;
+-
+-const vectorChangePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorChangePattern;
+-const vectorsCapitalizedString = inverseSquareLawCommonStrings.a11y.alerts.vectorsCapitalized;
+-const vectorChangeForcesNowValuePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorChangeForcesNowValuePattern;
+-const vectorChangeSentencePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorChangeSentencePattern;
+-const vectorChangeClausePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorChangeClausePattern;
+-const vectorChangeForcesNowClausePatternString = inverseSquareLawCommonStrings.a11y.alerts.vectorChangeForcesNowClausePattern;
+-const vectorForceClausePatternString = inverseSquareLawCommonStrings.a11y.vectorForceClausePattern;
+-const regionForceClausePatternString = inverseSquareLawCommonStrings.a11y.regionForceClausePattern;
+-
+-const tinyString = inverseSquareLawCommonStrings.a11y.qualitative.tiny;
+-const verySmallString = inverseSquareLawCommonStrings.a11y.qualitative.verySmall;
+-const smallString = inverseSquareLawCommonStrings.a11y.qualitative.small;
+-const mediumSizeString = inverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
+-const largeString = inverseSquareLawCommonStrings.a11y.qualitative.large;
+-const veryLargeString = inverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
+-const hugeString = inverseSquareLawCommonStrings.a11y.qualitative.huge;
+-
+-const getBiggerString = inverseSquareLawCommonStrings.a11y.qualitative.getBigger;
+-const getSmallerString = inverseSquareLawCommonStrings.a11y.qualitative.getSmaller;
+-
+-const veryHardString = inverseSquareLawCommonStrings.a11y.pullerEffort.veryHard;
+-const hardString = inverseSquareLawCommonStrings.a11y.pullerEffort.hard;
+-const moderatelyString = inverseSquareLawCommonStrings.a11y.pullerEffort.moderately;
+-const gentlyString = inverseSquareLawCommonStrings.a11y.pullerEffort.gently;
+-const lighlyString = inverseSquareLawCommonStrings.a11y.pullerEffort.lightly;
+-const aLittleString = inverseSquareLawCommonStrings.a11y.pullerEffort.aLittle;
+-const aTinyBitString = inverseSquareLawCommonStrings.a11y.pullerEffort.aTinyBit;
+-
+-const forceEqualsPatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.forceEqualsPattern;
+-const forceArrowSizePatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.forceArrowSizePattern;
+-const forceOnObjectsPatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.forceOnObjectsPattern;
++const unitsNewtonsString = InverseSquareLawCommonStrings.units.newtons;
++const forceVectorArrowsString = InverseSquareLawCommonStrings.a11y.screenSummary.forceVectorArrows;
++const summaryVectorSizePatternString = InverseSquareLawCommonStrings.a11y.screenSummary.summaryVectorSizePattern;
++const summaryVectorSizeValueUnitsPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.summaryVectorSizeValueUnitsPattern;
++const forceVectorMagnitudeUnitsPatternString = InverseSquareLawCommonStrings.a11y.sphere.forceVectorMagnitudeUnitsPattern;
++const forceAndVectorPatternString = InverseSquareLawCommonStrings.a11y.sphere.forceAndVectorPattern;
++const forceVectorSizePatternString = InverseSquareLawCommonStrings.a11y.sphere.forceVectorSizePattern;
++const robotPullSummaryPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.robotPullSummaryPattern;
++const robotPushSummaryPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.robotPushSummaryPattern;
++const vectorsString = InverseSquareLawCommonStrings.a11y.alerts.vectors;
++const vectorsSizeClausePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorsSizeClausePattern;
++const forcesValueUnitsClausePatternString = InverseSquareLawCommonStrings.a11y.alerts.forcesValueUnitsClausePattern;
++const forceMagnitudeString = InverseSquareLawCommonStrings.a11y.sphere.forceMagnitude;
++const forceVectorCapitalizedString = InverseSquareLawCommonStrings.a11y.sphere.forceVectorCapitalized;
++const forceVectorsSizePatternString = InverseSquareLawCommonStrings.a11y.sphere.forceVectorsSizePattern;
++
++const valuesInUnitsPatternString = InverseSquareLawCommonStrings.a11y.valuesInUnitsPattern;
++const forcesInScientificNotationString = InverseSquareLawCommonStrings.a11y.forcesInScientificNotation;
++
++const vectorChangePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorChangePattern;
++const vectorsCapitalizedString = InverseSquareLawCommonStrings.a11y.alerts.vectorsCapitalized;
++const vectorChangeForcesNowValuePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorChangeForcesNowValuePattern;
++const vectorChangeSentencePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorChangeSentencePattern;
++const vectorChangeClausePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorChangeClausePattern;
++const vectorChangeForcesNowClausePatternString = InverseSquareLawCommonStrings.a11y.alerts.vectorChangeForcesNowClausePattern;
++const vectorForceClausePatternString = InverseSquareLawCommonStrings.a11y.vectorForceClausePattern;
++const regionForceClausePatternString = InverseSquareLawCommonStrings.a11y.regionForceClausePattern;
++
++const tinyString = InverseSquareLawCommonStrings.a11y.qualitative.tiny;
++const verySmallString = InverseSquareLawCommonStrings.a11y.qualitative.verySmall;
++const smallString = InverseSquareLawCommonStrings.a11y.qualitative.small;
++const mediumSizeString = InverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
++const largeString = InverseSquareLawCommonStrings.a11y.qualitative.large;
++const veryLargeString = InverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
++const hugeString = InverseSquareLawCommonStrings.a11y.qualitative.huge;
++
++const getBiggerString = InverseSquareLawCommonStrings.a11y.qualitative.getBigger;
++const getSmallerString = InverseSquareLawCommonStrings.a11y.qualitative.getSmaller;
++
++const veryHardString = InverseSquareLawCommonStrings.a11y.pullerEffort.veryHard;
++const hardString = InverseSquareLawCommonStrings.a11y.pullerEffort.hard;
++const moderatelyString = InverseSquareLawCommonStrings.a11y.pullerEffort.moderately;
++const gentlyString = InverseSquareLawCommonStrings.a11y.pullerEffort.gently;
++const lighlyString = InverseSquareLawCommonStrings.a11y.pullerEffort.lightly;
++const aLittleString = InverseSquareLawCommonStrings.a11y.pullerEffort.aLittle;
++const aTinyBitString = InverseSquareLawCommonStrings.a11y.pullerEffort.aTinyBit;
++
++const forceEqualsPatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.forceEqualsPattern;
++const forceArrowSizePatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.forceArrowSizePattern;
++const forceOnObjectsPatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.forceOnObjectsPattern;
+ 
+ const SIZE_STRINGS = [
+   tinyString,
+@@ -88,9 +88,9 @@ const PULL_EFFORT_STINGS = [
+ const CHANGE_DIRECTIONS = [ getSmallerString, null, getBiggerString ];
+ 
+ // scientific notation
+-const scientificNotationPatternString = inverseSquareLawCommonStrings.a11y.scientificNotationPattern;
+-const negativeValuePatternString = inverseSquareLawCommonStrings.a11y.negativeValuePattern;
+-const valuePatternString = inverseSquareLawCommonStrings.a11y.valuePattern;
++const scientificNotationPatternString = InverseSquareLawCommonStrings.a11y.scientificNotationPattern;
++const negativeValuePatternString = InverseSquareLawCommonStrings.a11y.negativeValuePattern;
++const valuePatternString = InverseSquareLawCommonStrings.a11y.valuePattern;
+ 
+ class ForceDescriber extends ISLCDescriber {
+ 
+diff --git a/js/view/describers/PositionDescriber.js b/js/view/describers/PositionDescriber.js
+index cc2d29c..c8abee7 100644
+--- a/js/view/describers/PositionDescriber.js
++++ b/js/view/describers/PositionDescriber.js
+@@ -8,70 +8,71 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import StringProperty from '../../../../axon/js/StringProperty.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import inverseSquareLawCommon from '../../inverseSquareLawCommon.js';
+-import inverseSquareLawCommonStrings from '../../inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../InverseSquareLawCommonStrings.js';
+ import ISLCObjectEnum from '../ISLCObjectEnum.js';
+ import ISLCDescriber from './ISLCDescriber.js';
+ 
+-const unitsMetersString = inverseSquareLawCommonStrings.units.meters;
+-const unitsMeterString = inverseSquareLawCommonStrings.units.meter;
+-
+-const objectLabelPositionPatternString = inverseSquareLawCommonStrings.a11y.sphere.objectLabelPositionPattern;
+-const distanceAndValueSummaryPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.distanceAndValueSummaryPattern;
+-const qualitativeDistanceEachOtherPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.qualitativeDistanceEachOtherPattern;
+-const centersExactlyPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.centersExactlyPattern;
+-const quantitativeAndQualitativePatternString = inverseSquareLawCommonStrings.a11y.screenSummary.quantitativeAndQualitativePattern;
+-const centersOfObjectsDistancePatternString = inverseSquareLawCommonStrings.a11y.screenSummary.centersOfObjectsDistancePattern;
+-
+-const positionDistanceFromOtherObjectPatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.positionDistanceFromOtherObjectPattern;
+-const positionProgressOrLandmarkClauseString = inverseSquareLawCommonStrings.a11y.positionProgressOrLandmarkClause;
+-const distanceAndUnitsPatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.distanceAndUnitsPattern;
+-const centersApartPatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.centersApartPattern;
+-const quantitativeDistancePatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.quantitativeDistancePattern;
+-const distanceFromOtherObjectPatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.distanceFromOtherObjectPattern;
+-const distanceFromOtherObjectSentencePatternString = inverseSquareLawCommonStrings.a11y.position.valuetext.distanceFromOtherObjectSentencePattern;
+-
+-const farthestFromString = inverseSquareLawCommonStrings.a11y.qualitative.farthestFrom;
+-const extremelyFarFromString = inverseSquareLawCommonStrings.a11y.qualitative.extremelyFarFrom;
+-const veryFarFromString = inverseSquareLawCommonStrings.a11y.qualitative.veryFarFrom;
+-const farFromString = inverseSquareLawCommonStrings.a11y.qualitative.farFrom;
+-const notSoCloseToString = inverseSquareLawCommonStrings.a11y.qualitative.notSoCloseTo;
+-const closeToString = inverseSquareLawCommonStrings.a11y.qualitative.closeTo;
+-const veryCloseToString = inverseSquareLawCommonStrings.a11y.qualitative.veryCloseTo;
+-const extremelyCloseToString = inverseSquareLawCommonStrings.a11y.qualitative.extremelyCloseTo;
+-const closestToString = inverseSquareLawCommonStrings.a11y.qualitative.closestTo;
+-
+-const farthestFromCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.farthestFromCapitalized;
+-const extremelyFarFromCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.extremelyFarFromCapitalized;
+-const veryFarFromCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.veryFarFromCapitalized;
+-const farFromCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.farFromCapitalized;
+-const notSoCloseToCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.notSoCloseToCapitalized;
+-const closeToCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.closeToCapitalized;
+-const veryCloseToCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.veryCloseToCapitalized;
+-const extremelyCloseToCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.extremelyCloseToCapitalized;
+-const closestToCapitalizedString = inverseSquareLawCommonStrings.a11y.qualitative.closestToCapitalized;
+-
+-const closerString = inverseSquareLawCommonStrings.a11y.qualitative.closer;
+-const fartherAwayString = inverseSquareLawCommonStrings.a11y.qualitative.fartherAway;
+-
+-const distanceApartPatternString = inverseSquareLawCommonStrings.a11y.sphere.distanceApartPattern;
+-const spherePositionHelpTextString = inverseSquareLawCommonStrings.a11y.sphere.positionHelpText;
++const unitsMetersString = InverseSquareLawCommonStrings.units.meters;
++const unitsMeterString = InverseSquareLawCommonStrings.units.meter;
++
++const objectLabelPositionPatternString = InverseSquareLawCommonStrings.a11y.sphere.objectLabelPositionPattern;
++const distanceAndValueSummaryPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.distanceAndValueSummaryPattern;
++const qualitativeDistanceEachOtherPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.qualitativeDistanceEachOtherPattern;
++const centersExactlyPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.centersExactlyPattern;
++const quantitativeAndQualitativePatternString = InverseSquareLawCommonStrings.a11y.screenSummary.quantitativeAndQualitativePattern;
++const centersOfObjectsDistancePatternString = InverseSquareLawCommonStrings.a11y.screenSummary.centersOfObjectsDistancePattern;
++
++const positionDistanceFromOtherObjectPatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.positionDistanceFromOtherObjectPattern;
++const positionProgressOrLandmarkClauseString = InverseSquareLawCommonStrings.a11y.positionProgressOrLandmarkClause;
++const distanceAndUnitsPatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.distanceAndUnitsPattern;
++const centersApartPatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.centersApartPattern;
++const quantitativeDistancePatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.quantitativeDistancePattern;
++const distanceFromOtherObjectPatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.distanceFromOtherObjectPattern;
++const distanceFromOtherObjectSentencePatternString = InverseSquareLawCommonStrings.a11y.position.valuetext.distanceFromOtherObjectSentencePattern;
++
++const farthestFromString = InverseSquareLawCommonStrings.a11y.qualitative.farthestFrom;
++const extremelyFarFromString = InverseSquareLawCommonStrings.a11y.qualitative.extremelyFarFrom;
++const veryFarFromString = InverseSquareLawCommonStrings.a11y.qualitative.veryFarFrom;
++const farFromString = InverseSquareLawCommonStrings.a11y.qualitative.farFrom;
++const notSoCloseToString = InverseSquareLawCommonStrings.a11y.qualitative.notSoCloseTo;
++const closeToString = InverseSquareLawCommonStrings.a11y.qualitative.closeTo;
++const veryCloseToString = InverseSquareLawCommonStrings.a11y.qualitative.veryCloseTo;
++const extremelyCloseToString = InverseSquareLawCommonStrings.a11y.qualitative.extremelyCloseTo;
++const closestToString = InverseSquareLawCommonStrings.a11y.qualitative.closestTo;
++
++const farthestFromCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.farthestFromCapitalized;
++const extremelyFarFromCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.extremelyFarFromCapitalized;
++const veryFarFromCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.veryFarFromCapitalized;
++const farFromCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.farFromCapitalized;
++const notSoCloseToCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.notSoCloseToCapitalized;
++const closeToCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.closeToCapitalized;
++const veryCloseToCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.veryCloseToCapitalized;
++const extremelyCloseToCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.extremelyCloseToCapitalized;
++const closestToCapitalizedString = InverseSquareLawCommonStrings.a11y.qualitative.closestToCapitalized;
++
++const closerString = InverseSquareLawCommonStrings.a11y.qualitative.closer;
++const fartherAwayString = InverseSquareLawCommonStrings.a11y.qualitative.fartherAway;
++
++const distanceApartPatternString = InverseSquareLawCommonStrings.a11y.sphere.distanceApartPattern;
++const spherePositionHelpTextString = InverseSquareLawCommonStrings.a11y.sphere.positionHelpText;
+ 
+ // track landmarks
+-const leftSideOfTrackString = inverseSquareLawCommonStrings.a11y.position.landmarks.leftSideOfTrack;
+-const rightSideOfTrackString = inverseSquareLawCommonStrings.a11y.position.landmarks.rightSideOfTrack;
+-const lastStopRightString = inverseSquareLawCommonStrings.a11y.position.landmarks.lastStopRight;
+-const lastStopLeftString = inverseSquareLawCommonStrings.a11y.position.landmarks.lastStopLeft;
++const leftSideOfTrackString = InverseSquareLawCommonStrings.a11y.position.landmarks.leftSideOfTrack;
++const rightSideOfTrackString = InverseSquareLawCommonStrings.a11y.position.landmarks.rightSideOfTrack;
++const lastStopRightString = InverseSquareLawCommonStrings.a11y.position.landmarks.lastStopRight;
++const lastStopLeftString = InverseSquareLawCommonStrings.a11y.position.landmarks.lastStopLeft;
+ 
+-const voicingLevelsMassQuantitativePatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.massQuantitativePattern;
+-const voicingLevelsMassQualitativePatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.massQualitativePattern;
++const voicingLevelsMassQuantitativePatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.massQuantitativePattern;
++const voicingLevelsMassQualitativePatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.massQualitativePattern;
+ 
+-const voicingLevelsMassQuantitativeWithoutLabelPatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.massQuantitativeWithoutLabelPattern;
+-const voicingLevelsMassQualitativeWithoutLabelPatternString = inverseSquareLawCommonStrings.a11y.voicing.levels.massQualitativeWithoutLabelPattern;
++const voicingLevelsMassQuantitativeWithoutLabelPatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.massQuantitativeWithoutLabelPattern;
++const voicingLevelsMassQualitativeWithoutLabelPatternString = InverseSquareLawCommonStrings.a11y.voicing.levels.massQualitativeWithoutLabelPattern;
+ 
+ const RELATIVE_DISTANCE_STRINGS = [
+   farthestFromString,
+@@ -149,7 +150,7 @@ class PositionDescriber extends ISLCDescriber {
+     // see https://github.com/phetsims/gravity-force-lab-basics/issues/88
+     this.useQuantitativeDistance = true;
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ this.object1.positionProperty, this.object2.positionProperty ],
+       ( x1, x2 ) => {
+ 
