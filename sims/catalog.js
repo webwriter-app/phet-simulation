@@ -46,6 +46,7 @@ export default {
   "area-model-decimals": "Area Model Decimals",
   "area-model-multiplication": "Area Model Multiplication",
   "area-model-introduction": "Area Model Introduction",
+  "capacitor-lab-basics": "Capacitor Lab: Basics",
   "circuit-construction-kit-dc-virtual-lab": "Circuit Construction Kit: DC - Virtual Lab",
   "circuit-construction-kit-dc": "Circuit Construction Kit: DC",
   "pendulum-lab": "Pendulum Lab",

@@ -19,6 +19,7 @@ export default {
   "buoyancy": () => import("./buoyancy.js"),
   "buoyancy-basics": () => import("./buoyancy-basics.js"),
   "calculus-grapher": () => import("./calculus-grapher.js"),
+  "capacitor-lab-basics": () => import("./capacitor-lab-basics.js"),
   "center-and-variability": () => import("./center-and-variability.js"),
   "circuit-construction-kit-ac": () => import("./circuit-construction-kit-ac.js"),
   "circuit-construction-kit-ac-virtual-lab": () => import("./circuit-construction-kit-ac-virtual-lab.js"),

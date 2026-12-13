@@ -26,6 +26,7 @@ const controls = {
   "blackbody-spectrum": ["spectrum", "graphValuesVisible"],
   "build-an-atom": ["atom", "elementName"],
   "calculus-grapher": ["derivative", "controls", "grid"],
+  "capacitor-lab-basics": ["light-bulb", "controls", "electricField"],
   "center-and-variability": ["median", "controls", "playAreaMedian"],
   "circuit-construction-kit-ac": ["lab", "controls", "showLabels"],
   "circuit-construction-kit-ac-virtual-lab": ["lab", "controls", "showLabels"],
