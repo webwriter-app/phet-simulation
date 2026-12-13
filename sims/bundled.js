@@ -35,6 +35,7 @@ export default {
   "diffusion": () => import("./diffusion.js"),
   "energy-forms-and-changes": () => import("./energy-forms-and-changes.js"),
   "energy-skate-park": () => import("./energy-skate-park.js"),
+  "energy-skate-park-basics": () => import("./energy-skate-park-basics.js"),
   "equality-explorer": () => import("./equality-explorer.js"),
   "equality-explorer-basics": () => import("./equality-explorer-basics.js"),
   "equality-explorer-two-variables": () => import("./equality-explorer-two-variables.js"),

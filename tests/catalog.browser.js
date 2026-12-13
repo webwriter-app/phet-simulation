@@ -36,6 +36,7 @@ const controls = {
   "curve-fitting": ["curve-fitting", "controls", "values"],
   "diffusion": ["diffusion", "controls", "centerOfMass"],
   "energy-forms-and-changes": ["systems", "controls", "energySymbols"],
+  "energy-skate-park-basics": ["playground", "controls", "grid"],
   "faradays-law": ["induction", "fieldLines"],
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
   "gravity-force-lab-basics": ["gravity-force", "distance"],

@@ -73,6 +73,7 @@ export default {
   "molecule-shapes": "Molecule Shapes",
   "molecule-shapes-basics": "Molecule Shapes: Basics",
   "reactants-products-and-leftovers": "Reactants, Products and Leftovers",
+  "energy-skate-park-basics": "Energy Skate Park: Basics",
   "faradays-law": "Faraday's Law",
   "ph-scale-basics": "pH Scale: Basics",
   "wave-on-a-string": "Wave on a String",
