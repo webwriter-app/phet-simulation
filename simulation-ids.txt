@@ -10,6 +10,7 @@ balancing-chemical-equations
 balloons-and-static-electricity
 beers-law-lab
 bending-light
+blackbody-spectrum
 build-a-molecule
 build-a-nucleus
 build-an-atom
@@ -56,6 +57,7 @@ keplers-laws
 least-squares-regression
 magnet-and-compass
 magnets-and-electromagnets
+make-a-ten
 mean-share-and-balance
 membrane-transport
 models-of-the-hydrogen-atom
@@ -74,8 +76,11 @@ number-play
 ohms-law
 ph-scale
 ph-scale-basics
+plinko-probability
 projectile-data-lab
+projectile-motion
 projectile-sampling-distributions
+proportion-playground
 quadrilateral
 quantum-coin-toss
 quantum-measurement

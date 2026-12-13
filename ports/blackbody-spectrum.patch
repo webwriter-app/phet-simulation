@@ -1,0 +1,1155 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 53%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index c33c457..348d37c 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2002-2014, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require('../chipper/js/grunt/Gruntfile.js');
++module.exports = require('../chipper/js/grunt/commonjs/gruntMain.js');
+diff --git a/js/BlackbodyConstants.js b/js/BlackbodyConstants.js
+index 7abe138..bb9aa4e 100644
+--- a/js/BlackbodyConstants.js
++++ b/js/BlackbodyConstants.js
+@@ -6,13 +6,9 @@
+  *
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import blackbodySpectrum from './blackbodySpectrum.js';
++import PhetFont from '../../scenery-phet/js/PhetFont.js';
++import Tandem from '../../tandem/js/Tandem.js';
+ 
+   const BlackbodyConstants = {
+ 
+@@ -38,8 +34,8 @@ define( require => {
+ 
+     LABEL_FONT: new PhetFont( 22 ),
+ 
+-    GLOBALS_TANDEM: Tandem.rootTandem.createTandem( 'globals' ) // A static tandem that all globals can be created under.
++    GLOBALS_TANDEM: Tandem.ROOT.createTandem( 'globals' ) // A static tandem that all globals can be created under.
+   };
+ 
+-  return blackbodySpectrum.register( 'BlackbodyConstants', BlackbodyConstants );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodyConstants', BlackbodyConstants );
++export default BlackbodyConstants;
+diff --git a/js/BlackbodySpectrumStrings.js b/js/BlackbodySpectrumStrings.js
+new file mode 100644
+index 0000000..1a5100f
+--- /dev/null
++++ b/js/BlackbodySpectrumStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of blackbody-spectrum, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import blackbodySpectrum from './blackbodySpectrum.js';
++
++const BlackbodySpectrumStrings = getStringModule( 'BLACKBODY_SPECTRUM' );
++
++blackbodySpectrum.register( 'BlackbodySpectrumStrings', BlackbodySpectrumStrings );
++
++export default BlackbodySpectrumStrings;
+diff --git a/js/blackbody-spectrum-main.js b/js/blackbody-spectrum-main.js
+index 5994f92..56a5e49 100644
+--- a/js/blackbody-spectrum-main.js
++++ b/js/blackbody-spectrum-main.js
+@@ -6,19 +6,14 @@
+  * @author Martin Veillette (Berea College)
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const BlackbodySpectrumScreen = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/BlackbodySpectrumScreen' );
+-  const GlobalOptionsNode = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/GlobalOptionsNode' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import BlackbodySpectrumScreen from './blackbody-spectrum/BlackbodySpectrumScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import BlackbodySpectrumStrings from './BlackbodySpectrumStrings.js';
+ 
+   // strings
+-  const blackbodySpectrumTitleString = require( 'string!BLACKBODY_SPECTRUM/blackbody-spectrum.title' );
++  const blackbodySpectrumTitleStringProperty = BlackbodySpectrumStrings[ 'blackbody-spectrum' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -28,14 +23,12 @@ define( require => {
+       qualityAssurance: 'Steele Dalton, Liam Mulhall, Jacob Romero, Ethan Ward, Kathryn Woessner',
+       graphicArts: '',
+       thanks: ''
+-    },
+-    optionsNode: new GlobalOptionsNode( BlackbodyConstants.GLOBALS_TANDEM.createTandem( 'options' ) )
++    }
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( blackbodySpectrumTitleString, [
+-      new BlackbodySpectrumScreen( Tandem.rootTandem.createTandem( 'blackbodySpectrumScreen' ) )
++  simLauncher.launch( () => {
++    const sim = new Sim( blackbodySpectrumTitleStringProperty, [
++      new BlackbodySpectrumScreen( Tandem.ROOT.createTandem( 'blackbodySpectrumScreen' ) )
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/blackbody-spectrum/BlackbodySpectrumScreen.js b/js/blackbody-spectrum/BlackbodySpectrumScreen.js
+index 8c7be48..5bd94df 100644
+--- a/js/blackbody-spectrum/BlackbodySpectrumScreen.js
++++ b/js/blackbody-spectrum/BlackbodySpectrumScreen.js
+@@ -5,15 +5,11 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const BlackbodySpectrumModel = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/model/BlackbodySpectrumModel' );
+-  const BlackbodySpectrumScreenView = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/BlackbodySpectrumScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import blackbodyColorProfile from './view/blackbodyColorProfile.js';
++import blackbodySpectrum from '../blackbodySpectrum.js';
++import BlackbodySpectrumModel from './model/BlackbodySpectrumModel.js';
++import BlackbodySpectrumScreenView from './view/BlackbodySpectrumScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
+ 
+   class BlackbodySpectrumScreen extends Screen {
+ 
+@@ -30,5 +26,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodySpectrumScreen', BlackbodySpectrumScreen );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodySpectrumScreen', BlackbodySpectrumScreen );
++export default BlackbodySpectrumScreen;
+diff --git a/js/blackbody-spectrum/model/BlackbodyBodyModel.js b/js/blackbody-spectrum/model/BlackbodyBodyModel.js
+index d340a52..54e5f61 100644
+--- a/js/blackbody-spectrum/model/BlackbodyBodyModel.js
++++ b/js/blackbody-spectrum/model/BlackbodyBodyModel.js
+@@ -7,16 +7,12 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Color = require( 'SCENERY/util/Color' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
+-  const Range = require( 'DOT/Range' );
+-  const Util = require( 'DOT/Util' );
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Color from '../../../../scenery/js/util/Color.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Range from '../../../../dot/js/Range.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // constants
+   // colors used for glowing star and circles
+@@ -223,5 +219,5 @@ define( require => {
+ 
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodyBodyModel', BlackbodyBodyModel );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodyBodyModel', BlackbodyBodyModel );
++export default BlackbodyBodyModel;
+diff --git a/js/blackbody-spectrum/model/BlackbodySpectrumModel.js b/js/blackbody-spectrum/model/BlackbodySpectrumModel.js
+index 4ffd220..0d99878 100644
+--- a/js/blackbody-spectrum/model/BlackbodySpectrumModel.js
++++ b/js/blackbody-spectrum/model/BlackbodySpectrumModel.js
+@@ -8,15 +8,11 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const BlackbodyBodyModel = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/model/BlackbodyBodyModel' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const ObservableArray = require( 'AXON/ObservableArray' );
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import BlackbodyBodyModel from './BlackbodyBodyModel.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ 
+   class BlackbodySpectrumModel {
+ 
+@@ -54,7 +50,7 @@ define( require => {
+       this.savedBodiesGroupTandem = tandem.createGroupTandem( 'savedBlackbodyBodyModel' );
+ 
+       // @public {ObservableArray.<BlackbodyBodyModel>} a property for the user's saved blackbodies
+-      this.savedBodies = new ObservableArray();
++      this.savedBodies = createObservableArray();
+ 
+       // @public {number} max wavelength in nanometers
+       this.wavelengthMax = 3000;
+@@ -98,5 +94,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodySpectrumModel', BlackbodySpectrumModel );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodySpectrumModel', BlackbodySpectrumModel );
++export default BlackbodySpectrumModel;
+diff --git a/js/blackbody-spectrum/view/BGRAndStarDisplay.js b/js/blackbody-spectrum/view/BGRAndStarDisplay.js
+index 21825dd..011b1e7 100644
+--- a/js/blackbody-spectrum/view/BGRAndStarDisplay.js
++++ b/js/blackbody-spectrum/view/BGRAndStarDisplay.js
+@@ -8,24 +8,21 @@
+  * This file was created with content from BlackbodySpectrumScreenView during the phet-io instrumentation process. See
+  * git history in BlackbodySpectrumScreenView for the original authors.
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Circle = require( 'SCENERY/nodes/Circle' );
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const StarShape = require( 'SCENERY_PHET/StarShape' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
++import Circle from '../../../../scenery/js/nodes/Circle.js';
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import StarShape from '../../../../scenery-phet/js/StarShape.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // strings
+-  const bString = require( 'string!BLACKBODY_SPECTRUM/b' );
+-  const gString = require( 'string!BLACKBODY_SPECTRUM/g' );
+-  const rString = require( 'string!BLACKBODY_SPECTRUM/r' );
++  const bString = BlackbodySpectrumStrings.b;
++  const gString = BlackbodySpectrumStrings.g;
++  const rString = BlackbodySpectrumStrings.r;
+ 
+   // constants
+   const CIRCLE_LABEL_COLOR = blackbodyColorProfile.titlesTextProperty;
+@@ -44,7 +41,7 @@ define( require => {
+     constructor( mainBody, options ) {
+ 
+       options = _.extend( {
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       super( options );
+@@ -111,5 +108,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'BGRAndStarDisplay', BGRAndStarDisplay );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BGRAndStarDisplay', BGRAndStarDisplay );
++export default BGRAndStarDisplay;
+diff --git a/js/blackbody-spectrum/view/BlackbodySpectrumControlPanel.js b/js/blackbody-spectrum/view/BlackbodySpectrumControlPanel.js
+index 06157c5..9fbdb78 100644
+--- a/js/blackbody-spectrum/view/BlackbodySpectrumControlPanel.js
++++ b/js/blackbody-spectrum/view/BlackbodySpectrumControlPanel.js
+@@ -6,35 +6,33 @@
+  * @author Arnab Purkayastha
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Checkbox = require( 'SUN/Checkbox' );
+-  const EraserButton = require( 'SCENERY_PHET/buttons/EraserButton' );
+-  const FontAwesomeNode = require( 'SUN/FontAwesomeNode' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const HSeparator = require( 'SUN/HSeparator' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Panel = require( 'SUN/Panel' );
+-  const PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  const RectangularPushButton = require( 'SUN/buttons/RectangularPushButton' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const ScientificNotationNode = require( 'SCENERY_PHET/ScientificNotationNode' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Checkbox from '../../../../sun/js/Checkbox.js';
++import EraserButton from '../../../../scenery-phet/js/buttons/EraserButton.js';
++import cameraSolidShape from '../../../../sherpa/js/fontawesome-5/cameraSolidShape.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import ScientificNotationNode from '../../../../scenery-phet/js/ScientificNotationNode.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // strings
+-  const graphValuesString = require( 'string!BLACKBODY_SPECTRUM/graphValues' );
+-  const intensityUnitsLabelString = require( 'string!BLACKBODY_SPECTRUM/intensityUnitsLabel' );
+-  const intensityString = require( 'string!BLACKBODY_SPECTRUM/intensity' );
+-  const labelsString = require( 'string!BLACKBODY_SPECTRUM/labels' );
++  const graphValuesString = BlackbodySpectrumStrings.graphValues;
++  const intensityUnitsLabelString = BlackbodySpectrumStrings.intensityUnitsLabel;
++  const intensityString = BlackbodySpectrumStrings.intensity;
++  const labelsString = BlackbodySpectrumStrings.labels;
+ 
+   // constants
+   const DISPLAY_FONT = new PhetFont( 18 );
+@@ -73,7 +71,7 @@ define( require => {
+         maxWidth: CHECKBOX_DEFAULT_WIDTH,
+ 
+         // phet-io
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       // create the text nodes
+@@ -84,7 +82,7 @@ define( require => {
+ 
+       // Save button
+       const saveButton = new RectangularPushButton( {
+-        content: new FontAwesomeNode( 'camera', { maxWidth: BUTTON_ICON_WIDTH } ),
++        content: new Path( cameraSolidShape, { fill: '#000', pickable: false, maxWidth: BUTTON_ICON_WIDTH } ),
+         maxWidth: BUTTON_ICON_WIDTH,
+         baseColor: PhetColorScheme.BUTTON_YELLOW,
+         touchAreaXDilation: BUTTON_TOUCH_DILATION,
+@@ -117,13 +115,13 @@ define( require => {
+         checkboxColorBackground: CONTROL_PANEL_FILL,
+         checkboxColor: CHECKBOX_COLOR
+       };
+-      const valuesCheckbox = new Checkbox( valuesCheckboxText, model.graphValuesVisibleProperty,
++      const valuesCheckbox = new Checkbox( model.graphValuesVisibleProperty, valuesCheckboxText,
+         _.assign( checkboxOptions, { tandem: options.tandem.createTandem( 'graphValuesCheckbox' ) } )
+       );
+-      const intensityCheckbox = new Checkbox( intensityCheckboxText, model.intensityVisibleProperty,
++      const intensityCheckbox = new Checkbox( model.intensityVisibleProperty, intensityCheckboxText,
+         _.assign( checkboxOptions, { tandem: options.tandem.createTandem( 'intensityCheckbox' ) } )
+       );
+-      const labelsCheckbox = new Checkbox( labelsCheckboxText, model.labelsVisibleProperty,
++      const labelsCheckbox = new Checkbox( model.labelsVisibleProperty, labelsCheckboxText,
+         _.assign( checkboxOptions, { tandem: options.tandem.createTandem( 'labelsCheckbox' ) } )
+       );
+ 
+@@ -154,7 +152,7 @@ define( require => {
+         if ( notationObject.exponent !== '0' ) {
+           formattedString += ` \u00D7 10<sup>${notationObject.exponent}</sup>`;
+         }
+-        intensityText.text = StringUtils.fillIn( intensityUnitsLabelString, { intensity: formattedString } );
++        intensityText.string = StringUtils.fillIn( intensityUnitsLabelString, { intensity: formattedString } );
+ 
+         // Updates positions and sizes
+         const textWidth = CHECKBOX_DEFAULT_WIDTH > intensityText.width + 20 ?
+@@ -198,7 +196,7 @@ define( require => {
+         children: [
+           checkboxPanel,
+           intensityDisplay,
+-          new HSeparator( CHECKBOX_DEFAULT_WIDTH, { stroke: SEPARATOR_COLOR } ),
++          new Line( 0, 0, CHECKBOX_DEFAULT_WIDTH, 0, { stroke: SEPARATOR_COLOR } ),
+           buttons
+         ],
+         align: 'center',
+@@ -214,7 +212,7 @@ define( require => {
+         if ( !intensityVisible ) {
+           content.setChildren( [
+             checkboxPanel,
+-            new HSeparator( CHECKBOX_DEFAULT_WIDTH, { stroke: SEPARATOR_COLOR } ),
++            new Line( 0, 0, CHECKBOX_DEFAULT_WIDTH, 0, { stroke: SEPARATOR_COLOR } ),
+             buttons
+           ] );
+         }
+@@ -222,7 +220,7 @@ define( require => {
+           content.setChildren( [
+             checkboxPanel,
+             intensityDisplay,
+-            new HSeparator( CHECKBOX_DEFAULT_WIDTH, { stroke: SEPARATOR_COLOR } ),
++            new Line( 0, 0, CHECKBOX_DEFAULT_WIDTH, 0, { stroke: SEPARATOR_COLOR } ),
+             buttons
+           ] );
+         }
+@@ -231,5 +229,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodySpectrumControlPanel', BlackbodySpectrumControlPanel );
+-} );
++  blackbodySpectrum.register( 'BlackbodySpectrumControlPanel', BlackbodySpectrumControlPanel );
++export default BlackbodySpectrumControlPanel;
+diff --git a/js/blackbody-spectrum/view/BlackbodySpectrumScreenView.js b/js/blackbody-spectrum/view/BlackbodySpectrumScreenView.js
+index bb8383e..8a4bb78 100644
+--- a/js/blackbody-spectrum/view/BlackbodySpectrumScreenView.js
++++ b/js/blackbody-spectrum/view/BlackbodySpectrumScreenView.js
+@@ -8,28 +8,25 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BGRAndStarDisplay = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/BGRAndStarDisplay' );
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const BlackbodySpectrumControlPanel = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/BlackbodySpectrumControlPanel' );
+-  const BlackbodySpectrumThermometer = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/BlackbodySpectrumThermometer' );
+-  const GraphDrawingNode = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/GraphDrawingNode' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const SavedGraphInformationPanel = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/SavedGraphInformationPanel' );
+-  const ScreenView = require( 'JOIST/ScreenView' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
++import BGRAndStarDisplay from './BGRAndStarDisplay.js';
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import BlackbodySpectrumControlPanel from './BlackbodySpectrumControlPanel.js';
++import BlackbodySpectrumThermometer from './BlackbodySpectrumThermometer.js';
++import GraphDrawingNode from './GraphDrawingNode.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import SavedGraphInformationPanel from './SavedGraphInformationPanel.js';
++import ScreenView from '../../../../joist/js/ScreenView.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // strings
+-  const blackbodyTemperatureString = require( 'string!BLACKBODY_SPECTRUM/blackbodyTemperature' );
+-  const kelvinUnitsString = require( 'string!BLACKBODY_SPECTRUM/kelvinUnits' );
++  const blackbodyTemperatureString = BlackbodySpectrumStrings.blackbodyTemperature;
++  const kelvinUnitsString = BlackbodySpectrumStrings.kelvinUnits;
+ 
+   // constants
+   const TEMPERATURE_FONT = new PhetFont( { size: 22, weight: 'bold' } );
+@@ -75,7 +72,7 @@ define( require => {
+ 
+       // Links the current temperature to the temperature text above the thermometer
+       model.mainBody.temperatureProperty.link( temperature => {
+-        temperatureText.text = Util.toFixed( temperature, 0 ) + ' ' + kelvinUnitsString;
++        temperatureText.string = Util.toFixed( temperature, 0 ) + ' ' + kelvinUnitsString;
+         temperatureText.centerX = thermometerLabel.centerX; // In case the size of the temperature text changes
+       } );
+ 
+@@ -128,5 +125,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodySpectrumScreenView', BlackbodySpectrumScreenView );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodySpectrumScreenView', BlackbodySpectrumScreenView );
++export default BlackbodySpectrumScreenView;
+diff --git a/js/blackbody-spectrum/view/BlackbodySpectrumThermometer.js b/js/blackbody-spectrum/view/BlackbodySpectrumThermometer.js
+index 2273c7a..5ae413a 100644
+--- a/js/blackbody-spectrum/view/BlackbodySpectrumThermometer.js
++++ b/js/blackbody-spectrum/view/BlackbodySpectrumThermometer.js
+@@ -6,30 +6,27 @@
+  * @author Martin Veillette (Berea College)
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Shape = require( 'KITE/Shape' );
+-  const SimpleDragHandler = require( 'SCENERY/input/SimpleDragHandler' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const ThermometerNode = require( 'SCENERY_PHET/ThermometerNode' );
+-  const TriangleSliderThumb = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/TriangleSliderThumb' );
+-  const Util = require( 'DOT/Util' );
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Shape from '../../../../kite/js/Shape.js';
++import SimpleDragHandler from '../../../../scenery/js/input/SimpleDragHandler.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import ThermometerNode from '../../../../scenery-phet/js/ThermometerNode.js';
++import TriangleSliderThumb from './TriangleSliderThumb.js';
++import Util from '../../../../dot/js/Utils.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // string
+-  const earthString = require( 'string!BLACKBODY_SPECTRUM/earth' );
+-  const lightBulbString = require( 'string!BLACKBODY_SPECTRUM/lightBulb' );
+-  const siriusAString = require( 'string!BLACKBODY_SPECTRUM/siriusA' );
+-  const sunString = require( 'string!BLACKBODY_SPECTRUM/sun' );
++  const earthString = BlackbodySpectrumStrings.earth;
++  const lightBulbString = BlackbodySpectrumStrings.lightBulb;
++  const siriusAString = BlackbodySpectrumStrings.siriusA;
++  const sunString = BlackbodySpectrumStrings.sun;
+ 
+   // constants
+   const TICK_MARKS = [
+@@ -67,10 +64,10 @@ define( require => {
+         zeroLevel: 'bulbTop',
+         thumbSize: 25,
+ 
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+-      super( options.minTemperature, options.maxTemperature, temperatureProperty, options );
++      super( temperatureProperty, options.minTemperature, options.maxTemperature, options );
+ 
+       // labeled tick marks
+       const tickContainer = new Node( {
+@@ -185,5 +182,5 @@ define( require => {
+     get thermometerCenterXFromRight() { return this._thermometerCenterXFromRight; }
+   }
+ 
+-  return blackbodySpectrum.register( 'BlackbodySpectrumThermometer', BlackbodySpectrumThermometer );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'BlackbodySpectrumThermometer', BlackbodySpectrumThermometer );
++export default BlackbodySpectrumThermometer;
+diff --git a/js/blackbody-spectrum/view/GenericCurveShape.js b/js/blackbody-spectrum/view/GenericCurveShape.js
+index cbe0ee5..e857141 100644
+--- a/js/blackbody-spectrum/view/GenericCurveShape.js
++++ b/js/blackbody-spectrum/view/GenericCurveShape.js
+@@ -6,12 +6,8 @@
+  *
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Shape = require( 'KITE/Shape' );
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Shape from '../../../../kite/js/Shape.js';
+ 
+   class GenericCurveShape extends Shape {
+ 
+@@ -27,5 +23,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'GenericCurveShape', GenericCurveShape );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'GenericCurveShape', GenericCurveShape );
++export default GenericCurveShape;
+diff --git a/js/blackbody-spectrum/view/GraphDrawingNode.js b/js/blackbody-spectrum/view/GraphDrawingNode.js
+index f570ba4..7778c67 100644
+--- a/js/blackbody-spectrum/view/GraphDrawingNode.js
++++ b/js/blackbody-spectrum/view/GraphDrawingNode.js
+@@ -8,24 +8,20 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const ColorConstants = require( 'SUN/ColorConstants' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const GraphValuesPointNode = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/GraphValuesPointNode' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  const Shape = require( 'KITE/Shape' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Vector2 = require( 'DOT/Vector2' );
+-  const WavelengthSpectrumNode = require( 'SCENERY_PHET/WavelengthSpectrumNode' );
+-  const ZoomableAxesView = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/ZoomableAxesView' );
+-  const ZoomButton = require( 'SCENERY_PHET/buttons/ZoomButton' );
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import ColorConstants from '../../../../sun/js/ColorConstants.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import GraphValuesPointNode from './GraphValuesPointNode.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import WavelengthSpectrumNode from '../../../../scenery-phet/js/WavelengthSpectrumNode.js';
++import ZoomableAxesView from './ZoomableAxesView.js';
++import ZoomButton from '../../../../scenery-phet/js/buttons/ZoomButton.js';
+ 
+   // constants
+   const GRAPH_NUMBER_POINTS = 300; // number of points blackbody curve is evaluated at
+@@ -53,7 +49,7 @@ define( require => {
+           lineJoin: 'round',
+           lineCap: 'round'
+         },
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       super();
+@@ -317,7 +313,7 @@ define( require => {
+   function createZoomButton( type, listener, tandem ) {
+     return new ZoomButton( {
+       in: type,
+-      radius: ZOOM_BUTTON_ICON_RADIUS,
++      magnifyingGlassOptions: { glassRadius: ZOOM_BUTTON_ICON_RADIUS },
+       touchAreaXDilation: 5,
+       touchAreaYDilation: 5,
+       baseColor: ColorConstants.LIGHT_BLUE,
+@@ -326,5 +322,5 @@ define( require => {
+     } );
+   }
+ 
+-  return blackbodySpectrum.register( 'GraphDrawingNode', GraphDrawingNode );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'GraphDrawingNode', GraphDrawingNode );
++export default GraphDrawingNode;
+diff --git a/js/blackbody-spectrum/view/GraphValuesPointNode.js b/js/blackbody-spectrum/view/GraphValuesPointNode.js
+index 438a4cc..9fd027e 100644
+--- a/js/blackbody-spectrum/view/GraphValuesPointNode.js
++++ b/js/blackbody-spectrum/view/GraphValuesPointNode.js
+@@ -6,28 +6,24 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Circle = require( 'SCENERY/nodes/Circle' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Range = require( 'DOT/Range' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const ScientificNotationNode = require( 'SCENERY_PHET/ScientificNotationNode' );
+-  const Shape = require( 'KITE/Shape' );
+-  const SimpleDragHandler = require( 'SCENERY/input/SimpleDragHandler' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
++import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Circle from '../../../../scenery/js/nodes/Circle.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../../dot/js/Range.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import ScientificNotationNode from '../../../../scenery-phet/js/ScientificNotationNode.js';
++import Shape from '../../../../kite/js/Shape.js';
++import SimpleDragHandler from '../../../../scenery/js/input/SimpleDragHandler.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   class GraphValuesPointNode extends Node {
+ 
+@@ -65,7 +61,7 @@ define( require => {
+         },
+         labelOffset: 5,
+         cursor: 'ew-resize',
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       super( options );
+@@ -184,7 +180,7 @@ define( require => {
+       this.cueingArrows.visible = this.arrowsVisible && this.graphPointCircle.visible;
+ 
+       // Updates value labels' text
+-      this.wavelengthValueText.text = Util.toFixed( this.wavelengthProperty.value / 1000.0, 3 ); // nm to microns
++      this.wavelengthValueText.string = Util.toFixed( this.wavelengthProperty.value / 1000.0, 3 ); // nm to microns
+ 
+       // Spectral Power Density is given special case for scientific notation
+       const spectralPowerDensityValue = spectralPowerDensityOfPoint * 1e33; // multiplier is to match y axis
+@@ -198,10 +194,10 @@ define( require => {
+           // Using unicode Thin Space and Hair Space to reduce distance between numbers and "X" in notation
+           formattedString += `\u2009\u00D7\u200A10<sup>${notationObject.exponent}</sup>`;
+         }
+-        this.spectralPowerDensityValueText.text = formattedString;
++        this.spectralPowerDensityValueText.string = formattedString;
+       }
+       else {
+-        this.spectralPowerDensityValueText.text = Util.toFixed( spectralPowerDensityValue, 2 );
++        this.spectralPowerDensityValueText.string = Util.toFixed( spectralPowerDensityValue, 2 );
+       }
+ 
+       // Updates value labels' positioning
+@@ -264,5 +260,5 @@ define( require => {
+ 
+   }
+ 
+-  return blackbodySpectrum.register( 'GraphValuesPointNode', GraphValuesPointNode );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'GraphValuesPointNode', GraphValuesPointNode );
++export default GraphValuesPointNode;
+diff --git a/js/blackbody-spectrum/view/SavedGraphInformationPanel.js b/js/blackbody-spectrum/view/SavedGraphInformationPanel.js
+index 40f203e..ae2e52b 100644
+--- a/js/blackbody-spectrum/view/SavedGraphInformationPanel.js
++++ b/js/blackbody-spectrum/view/SavedGraphInformationPanel.js
+@@ -5,25 +5,22 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const GenericCurveShape = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/GenericCurveShape' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import GenericCurveShape from './GenericCurveShape.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // strings
+-  const kelvinUnitsString = require( 'string!BLACKBODY_SPECTRUM/kelvinUnits' );
++  const kelvinUnitsString = BlackbodySpectrumStrings.kelvinUnits;
+ 
+   class SavedGraphInformationPanel extends Panel {
+ 
+@@ -49,7 +46,7 @@ define( require => {
+         },
+ 
+         // phet-io
+-        tandem: Tandem.required,
++        tandem: Tandem.REQUIRED,
+         phetioDocumentation: 'panel that contains saved blackbody temperatures'
+       }, options );
+ 
+@@ -118,7 +115,7 @@ define( require => {
+ 
+       // Link's the main body's temperature to the primaryTemperatureLabel
+       mainBody.temperatureProperty.link( temperature => {
+-        primaryTemperatureLabel.text = formatTemperature( temperature );
++        primaryTemperatureLabel.string = formatTemperature( temperature );
+       } );
+ 
+       // Links the saved bodies to the saved temperature boxes' visibility and text
+@@ -127,12 +124,12 @@ define( require => {
+         this.visible = numberOfSavedBodies > 0;
+         secondarySavedTemperatureBox.visible = numberOfSavedBodies > 1;
+         if ( numberOfSavedBodies > 0 ) {
+-          primarySavedTemperatureLabel.text = formatTemperature(
++          primarySavedTemperatureLabel.string = formatTemperature(
+             savedBodies.get( numberOfSavedBodies - 1 ).temperatureProperty.value
+           );
+ 
+           // text is set, but this label isn't necessarily visible
+-          secondarySavedTemperatureLabel.text = formatTemperature(
++          secondarySavedTemperatureLabel.string = formatTemperature(
+             savedBodies.get( 0 ).temperatureProperty.value
+           );
+         }
+@@ -142,5 +139,5 @@ define( require => {
+     }
+   }
+ 
+-  return blackbodySpectrum.register( 'SavedGraphInformationPanel', SavedGraphInformationPanel );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'SavedGraphInformationPanel', SavedGraphInformationPanel );
++export default SavedGraphInformationPanel;
+diff --git a/js/blackbody-spectrum/view/TriangleSliderThumb.js b/js/blackbody-spectrum/view/TriangleSliderThumb.js
+index 52aaa7c..3516847 100644
+--- a/js/blackbody-spectrum/view/TriangleSliderThumb.js
++++ b/js/blackbody-spectrum/view/TriangleSliderThumb.js
+@@ -6,19 +6,15 @@
+  *
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const ButtonListener = require( 'SCENERY/input/ButtonListener' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const Shape = require( 'KITE/Shape' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import ButtonListener from '../../../../scenery/js/input/ButtonListener.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
+ 
+   class TriangleSliderThumb extends Path {
+ 
+@@ -40,7 +36,7 @@ define( require => {
+           lineDash: [ 3, 3 ]
+         },
+         cursor: 'pointer',
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       // Draw the thumb shape starting at the bottom corner, moving up to the top left
+@@ -100,5 +96,5 @@ define( require => {
+ 
+   }
+ 
+-  return blackbodySpectrum.register( 'TriangleSliderThumb', TriangleSliderThumb );
+-} );
++  blackbodySpectrum.register( 'TriangleSliderThumb', TriangleSliderThumb );
++export default TriangleSliderThumb;
+diff --git a/js/blackbody-spectrum/view/ZoomableAxesView.js b/js/blackbody-spectrum/view/ZoomableAxesView.js
+index 98fa35b..987396d 100644
+--- a/js/blackbody-spectrum/view/ZoomableAxesView.js
++++ b/js/blackbody-spectrum/view/ZoomableAxesView.js
+@@ -9,37 +9,34 @@
+  * @author Saurabh Totey
+  * @author Arnab Purkayastha
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const blackbodyColorProfile = require( 'BLACKBODY_SPECTRUM/blackbody-spectrum/view/blackbodyColorProfile' );
+-  const BlackbodyConstants = require( 'BLACKBODY_SPECTRUM/BlackbodyConstants' );
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Range = require( 'DOT/Range' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const ScientificNotationNode = require( 'SCENERY_PHET/ScientificNotationNode' );
+-  const Shape = require( 'KITE/Shape' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
++import blackbodyColorProfile from './blackbodyColorProfile.js';
++import BlackbodyConstants from '../../BlackbodyConstants.js';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../../dot/js/Range.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import ScientificNotationNode from '../../../../scenery-phet/js/ScientificNotationNode.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import BlackbodySpectrumStrings from '../../BlackbodySpectrumStrings.js';
+ 
+   // from nm to m to the fifth power (1e45) and Mega/micron (1e-12)
+   const SPECTRAL_POWER_DENSITY_CONVERSION_FACTOR = 1e33;
+   const ELECTROMAGNETIC_SPECTRUM_LABEL_CUTOFF = 20;
+ 
+   // strings
+-  const wavelengthLabelString = require( 'string!BLACKBODY_SPECTRUM/wavelengthLabel' );
+-  const subtitleLabelString = require( 'string!BLACKBODY_SPECTRUM/subtitleLabel' );
+-  const spectralPowerDensityLabelString = require( 'string!BLACKBODY_SPECTRUM/spectralPowerDensityLabel' );
+-  const xRayString = require( 'string!BLACKBODY_SPECTRUM/xRay' );
+-  const ultravioletString = require( 'string!BLACKBODY_SPECTRUM/ultraviolet' );
+-  const visibleString = require( 'string!BLACKBODY_SPECTRUM/visible' );
+-  const infraredString = require( 'string!BLACKBODY_SPECTRUM/infrared' );
++  const wavelengthLabelString = BlackbodySpectrumStrings.wavelengthLabel;
++  const subtitleLabelString = BlackbodySpectrumStrings.subtitleLabel;
++  const spectralPowerDensityLabelString = BlackbodySpectrumStrings.spectralPowerDensityLabel;
++  const xRayString = BlackbodySpectrumStrings.xRay;
++  const ultravioletString = BlackbodySpectrumStrings.ultraviolet;
++  const visibleString = BlackbodySpectrumStrings.visible;
++  const infraredString = BlackbodySpectrumStrings.infrared;
+ 
+   // Max wavelengths for each region of the electromagnetic spectrum in nm, type Object
+   const ELECTROMAGNETIC_SPECTRUM_LABEL_VALUES = {
+@@ -101,7 +98,7 @@ define( require => {
+           font: new PhetFont( 14 ),
+           fill: blackbodyColorProfile.titlesTextProperty
+         },
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       // Call to node superconstructor: no options passed in
+@@ -418,7 +415,7 @@ define( require => {
+      * @public
+      */
+     update() {
+-      this.horizontalTickLabelMax.text = this.model.wavelengthMax / 1000; // Conversion from nm to microns
++      this.horizontalTickLabelMax.string = this.model.wavelengthMax / 1000; // Conversion from nm to microns
+       if ( this.verticalZoomProperty.value < 0.01 ) {
+         const notationObject = ScientificNotationNode.toScientificNotation( this.verticalZoomProperty.value, {
+           mantissaDecimalPlaces: 0
+@@ -427,10 +424,10 @@ define( require => {
+         if ( notationObject.exponent !== '0' ) {
+           formattedString += `\u2009\u00D7\u200A10<sup>${notationObject.exponent}</sup>`;
+         }
+-        this.verticalTickLabelMax.text = formattedString;
++        this.verticalTickLabelMax.string = formattedString;
+       }
+       else {
+-        this.verticalTickLabelMax.text = this.truncateNum( this.verticalZoomProperty.value, 2, 2 );
++        this.verticalTickLabelMax.string = this.truncateNum( this.verticalZoomProperty.value, 2, 2 );
+       }
+ 
+       this.verticalTickLabelMax.right = this.axesPath.left;
+@@ -452,5 +449,5 @@ define( require => {
+ 
+   }
+ 
+-  return blackbodySpectrum.register( 'ZoomableAxesView', ZoomableAxesView );
+-} );
+\ No newline at end of file
++  blackbodySpectrum.register( 'ZoomableAxesView', ZoomableAxesView );
++export default ZoomableAxesView;
+diff --git a/js/blackbody-spectrum/view/blackbodyColorProfile.js b/js/blackbody-spectrum/view/blackbodyColorProfile.js
+index 405924c..d859aa9 100644
+--- a/js/blackbody-spectrum/view/blackbodyColorProfile.js
++++ b/js/blackbody-spectrum/view/blackbodyColorProfile.js
+@@ -8,69 +8,64 @@
+  * @author Arnab Purkayastha
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+-define( require => {
+-  'use strict';
++import blackbodySpectrum from '../../blackbodySpectrum.js';
++import Color from '../../../../scenery/js/util/Color.js';
++import ProfileColorProperty from '../../../../scenery/js/util/ProfileColorProperty.js';
+ 
+-  // modules
+-  const blackbodySpectrum = require( 'BLACKBODY_SPECTRUM/blackbodySpectrum' );
+-  const Color = require( 'SCENERY/util/Color' );
+-  const ColorProfile = require( 'SCENERY_PHET/ColorProfile' );
+-
+-  const blackbodyColorProfile = new ColorProfile( [ 'default', 'projector' ], {
+-    background: {
++  const blackbodyColorProfile = {
++    backgroundProperty: new ProfileColorProperty( blackbodySpectrum, 'background', {
+       default: 'black',
+       projector: 'white'
+-    },
+-    panelStroke: {
++    } ),
++    panelStrokeProperty: new ProfileColorProperty( blackbodySpectrum, 'panelStroke', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    panelText: {
++    } ),
++    panelTextProperty: new ProfileColorProperty( blackbodySpectrum, 'panelText', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    graphAxesStroke: {
++    } ),
++    graphAxesStrokeProperty: new ProfileColorProperty( blackbodySpectrum, 'graphAxesStroke', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    graphValuesDashedLine: {
++    } ),
++    graphValuesDashedLineProperty: new ProfileColorProperty( blackbodySpectrum, 'graphValuesDashedLine', {
+       default: 'yellow',
+       projector: 'deeppink'
+-    },
+-    graphValuesLabels: {
++    } ),
++    graphValuesLabelsProperty: new ProfileColorProperty( blackbodySpectrum, 'graphValuesLabels', {
+       default: 'yellow',
+       projector: 'deeppink'
+-    },
+-    graphValuesPoint: {
++    } ),
++    graphValuesPointProperty: new ProfileColorProperty( blackbodySpectrum, 'graphValuesPoint', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    titlesText: {
++    } ),
++    titlesTextProperty: new ProfileColorProperty( blackbodySpectrum, 'titlesText', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    thermometerTubeStroke: {
++    } ),
++    thermometerTubeStrokeProperty: new ProfileColorProperty( blackbodySpectrum, 'thermometerTubeStroke', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    thermometerTrack: {
++    } ),
++    thermometerTrackProperty: new ProfileColorProperty( blackbodySpectrum, 'thermometerTrack', {
+       default: 'black',
+       projector: 'white'
+-    },
+-    temperatureText: {
++    } ),
++    temperatureTextProperty: new ProfileColorProperty( blackbodySpectrum, 'temperatureText', {
+       default: Color.YELLOW,
+       projector: Color.BLUE
+-    },
+-    triangleStroke: {
++    } ),
++    triangleStrokeProperty: new ProfileColorProperty( blackbodySpectrum, 'triangleStroke', {
+       default: 'white',
+       projector: 'black'
+-    },
+-    starStroke: {
++    } ),
++    starStrokeProperty: new ProfileColorProperty( blackbodySpectrum, 'starStroke', {
+       default: 'rgba( 0, 0, 0, 0 )',
+       projector: 'black'
+-    }
+-  } );
+-
+-  return blackbodySpectrum.register( 'blackbodyColorProfile', blackbodyColorProfile );
+-} );
++    } )
++  };
+ 
++  blackbodySpectrum.register( 'blackbodyColorProfile', blackbodyColorProfile );
++export default blackbodyColorProfile;
+diff --git a/js/blackbodySpectrum.js b/js/blackbodySpectrum.js
+index c13f98a..613f51a 100644
+--- a/js/blackbodySpectrum.js
++++ b/js/blackbodySpectrum.js
+@@ -3,11 +3,6 @@
+ /**
+  * Creates the namespace for this simulation.
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'blackbodySpectrum' );
+-} );
++export default new Namespace( 'blackbodySpectrum' );
+diff --git a/package.json b/package.json
+index 06025a9..7e8212a 100644
+--- a/package.json
++++ b/package.json
+@@ -18,9 +18,12 @@
+       "phet",
+       "adapted-from-phet",
+       "phet-io"
+-    ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
++    ],
++    "simFeatures": {
++      "colorProfiles": [
++        "default",
++        "projector"
++      ]
++    }
+   }
+-}
+\ No newline at end of file
++}

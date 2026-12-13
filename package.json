@@ -144,6 +144,7 @@
         "./sims/balloons-and-static-electricity.js": "./sims/balloons-and-static-electricity.js",
         "./sims/beers-law-lab.js": "./sims/beers-law-lab.js",
         "./sims/bending-light.js": "./sims/bending-light.js",
+        "./sims/blackbody-spectrum.js": "./sims/blackbody-spectrum.js",
         "./sims/build-a-molecule.js": "./sims/build-a-molecule.js",
         "./sims/build-a-nucleus.js": "./sims/build-a-nucleus.js",
         "./sims/build-an-atom.js": "./sims/build-an-atom.js",
@@ -191,6 +192,7 @@
         "./sims/least-squares-regression.js": "./sims/least-squares-regression.js",
         "./sims/magnet-and-compass.js": "./sims/magnet-and-compass.js",
         "./sims/magnets-and-electromagnets.js": "./sims/magnets-and-electromagnets.js",
+        "./sims/make-a-ten.js": "./sims/make-a-ten.js",
         "./sims/mean-share-and-balance.js": "./sims/mean-share-and-balance.js",
         "./sims/membrane-transport.js": "./sims/membrane-transport.js",
         "./sims/models-of-the-hydrogen-atom.js": "./sims/models-of-the-hydrogen-atom.js",
@@ -209,8 +211,11 @@
         "./sims/ohms-law.js": "./sims/ohms-law.js",
         "./sims/ph-scale-basics.js": "./sims/ph-scale-basics.js",
         "./sims/ph-scale.js": "./sims/ph-scale.js",
+        "./sims/plinko-probability.js": "./sims/plinko-probability.js",
         "./sims/projectile-data-lab.js": "./sims/projectile-data-lab.js",
+        "./sims/projectile-motion.js": "./sims/projectile-motion.js",
         "./sims/projectile-sampling-distributions.js": "./sims/projectile-sampling-distributions.js",
+        "./sims/proportion-playground.js": "./sims/proportion-playground.js",
         "./sims/quadrilateral.js": "./sims/quadrilateral.js",
         "./sims/quantum-coin-toss.js": "./sims/quantum-coin-toss.js",
         "./sims/quantum-measurement.js": "./sims/quantum-measurement.js",
@@ -218,45 +223,14 @@
         "./sims/reactants-products-and-leftovers.js": "./sims/reactants-products-and-leftovers.js",
         "./sims/resistance-in-a-wire.js": "./sims/resistance-in-a-wire.js",
         "./sims/runtime.js": "./sims/runtime.js",
-        "./sims/shared-0065579c2f504969.js": "./sims/shared-0065579c2f504969.js",
         "./sims/shared-02727191668b611a.js": "./sims/shared-02727191668b611a.js",
-        "./sims/shared-05955d619d0ac152.js": "./sims/shared-05955d619d0ac152.js",
         "./sims/shared-09d92f1493451d14.js": "./sims/shared-09d92f1493451d14.js",
-        "./sims/shared-120322c680a35212.js": "./sims/shared-120322c680a35212.js",
-        "./sims/shared-140ce653d17f08b2.js": "./sims/shared-140ce653d17f08b2.js",
-        "./sims/shared-1fcababbc048ae37.js": "./sims/shared-1fcababbc048ae37.js",
-        "./sims/shared-20291b3be5e8ed96.js": "./sims/shared-20291b3be5e8ed96.js",
-        "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
-        "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
-        "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
-        "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
         "./sims/shared-45c0d990584540af.js": "./sims/shared-45c0d990584540af.js",
-        "./sims/shared-46f7ef23472e8cbd.js": "./sims/shared-46f7ef23472e8cbd.js",
-        "./sims/shared-553589ce1e17452f.js": "./sims/shared-553589ce1e17452f.js",
-        "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
-        "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
-        "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
-        "./sims/shared-8148784122b0ffa2.js": "./sims/shared-8148784122b0ffa2.js",
-        "./sims/shared-815c97bd6076d54f.js": "./sims/shared-815c97bd6076d54f.js",
-        "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
-        "./sims/shared-89f3c799f3e17b7c.js": "./sims/shared-89f3c799f3e17b7c.js",
         "./sims/shared-8ff38c5219b60e6e.js": "./sims/shared-8ff38c5219b60e6e.js",
-        "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
         "./sims/shared-95be70f1972b9b56.js": "./sims/shared-95be70f1972b9b56.js",
         "./sims/shared-9916935335a7328e.js": "./sims/shared-9916935335a7328e.js",
         "./sims/shared-9be13279b93385ed.js": "./sims/shared-9be13279b93385ed.js",
-        "./sims/shared-a1856a3cb1a31206.js": "./sims/shared-a1856a3cb1a31206.js",
-        "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
-        "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
-        "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
-        "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
-        "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
-        "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
-        "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
-        "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
         "./sims/shared-e3f2b79301ca7ee5.js": "./sims/shared-e3f2b79301ca7ee5.js",
-        "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
-        "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
         "./sims/sound-waves.js": "./sims/sound-waves.js",
         "./sims/states-of-matter-basics.js": "./sims/states-of-matter-basics.js",
         "./sims/states-of-matter.js": "./sims/states-of-matter.js",
@@ -299,6 +273,7 @@
         "./snippets/diffusion.html": "./snippets/diffusion.html",
         "./snippets/gases-intro.html": "./snippets/gases-intro.html",
         "./snippets/gas-properties.html": "./snippets/gas-properties.html",
+        "./snippets/blackbody-spectrum.html": "./snippets/blackbody-spectrum.html",
         "./snippets/energy-forms-and-changes.html": "./snippets/energy-forms-and-changes.html",
         "./snippets/graphing-quadratics.html": "./snippets/graphing-quadratics.html",
         "./snippets/equality-explorer-two-variables.html": "./snippets/equality-explorer-two-variables.html",
@@ -310,13 +285,17 @@
         "./snippets/area-model-introduction.html": "./snippets/area-model-introduction.html",
         "./snippets/circuit-construction-kit-dc-virtual-lab.html": "./snippets/circuit-construction-kit-dc-virtual-lab.html",
         "./snippets/circuit-construction-kit-dc.html": "./snippets/circuit-construction-kit-dc.html",
+        "./snippets/projectile-motion.html": "./snippets/projectile-motion.html",
         "./snippets/molecule-polarity.html": "./snippets/molecule-polarity.html",
         "./snippets/graphing-slope-intercept.html": "./snippets/graphing-slope-intercept.html",
         "./snippets/function-builder-basics.html": "./snippets/function-builder-basics.html",
+        "./snippets/proportion-playground.html": "./snippets/proportion-playground.html",
         "./snippets/unit-rates.html": "./snippets/unit-rates.html",
+        "./snippets/make-a-ten.html": "./snippets/make-a-ten.html",
         "./snippets/states-of-matter-basics.html": "./snippets/states-of-matter-basics.html",
         "./snippets/states-of-matter.html": "./snippets/states-of-matter.html",
         "./snippets/gravity-and-orbits.html": "./snippets/gravity-and-orbits.html",
+        "./snippets/plinko-probability.html": "./snippets/plinko-probability.html",
         "./snippets/atomic-interactions.html": "./snippets/atomic-interactions.html",
         "./snippets/function-builder.html": "./snippets/function-builder.html",
         "./snippets/trig-tour.html": "./snippets/trig-tour.html",
@@ -390,6 +369,38 @@
         "./localization/drawer.json": "./localization/drawer.json",
         "./custom-elements.json": "./custom-elements.json",
         "./schemas/*": "./schemas/*",
+        "./sims/shared-0065579c2f504969.js": "./sims/shared-0065579c2f504969.js",
+        "./sims/shared-120322c680a35212.js": "./sims/shared-120322c680a35212.js",
+        "./sims/shared-1fcababbc048ae37.js": "./sims/shared-1fcababbc048ae37.js",
+        "./sims/shared-20291b3be5e8ed96.js": "./sims/shared-20291b3be5e8ed96.js",
+        "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
+        "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
+        "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
+        "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
+        "./sims/shared-46f7ef23472e8cbd.js": "./sims/shared-46f7ef23472e8cbd.js",
+        "./sims/shared-553589ce1e17452f.js": "./sims/shared-553589ce1e17452f.js",
+        "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
+        "./sims/shared-66c7bd344086ccd1.js": "./sims/shared-66c7bd344086ccd1.js",
+        "./sims/shared-69c39deeafd7be55.js": "./sims/shared-69c39deeafd7be55.js",
+        "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
+        "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
+        "./sims/shared-8148784122b0ffa2.js": "./sims/shared-8148784122b0ffa2.js",
+        "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
+        "./sims/shared-914b5fbeff40687d.js": "./sims/shared-914b5fbeff40687d.js",
+        "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
+        "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
+        "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
+        "./sims/shared-a761fb5b1630d8d3.js": "./sims/shared-a761fb5b1630d8d3.js",
+        "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
+        "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
+        "./sims/shared-c2ebe3927bda4b3b.js": "./sims/shared-c2ebe3927bda4b3b.js",
+        "./sims/shared-c6014430cd2483eb.js": "./sims/shared-c6014430cd2483eb.js",
+        "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
+        "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
+        "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
+        "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
+        "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
+        "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
         "./simulation-ids.txt": "./simulation-ids.txt"
     },
     "editingConfig": {
@@ -821,6 +832,18 @@
                 "en-IN": "Gas Properties"
             }
         },
+        "./snippets/blackbody-spectrum": {
+            "category": "Physics",
+            "label": {
+                "_": "Blackbody Spectrum",
+                "en": "Blackbody Spectrum",
+                "en-US": "Blackbody Spectrum",
+                "en-GB": "Blackbody Spectrum",
+                "en-CA": "Blackbody Spectrum",
+                "en-AU": "Blackbody Spectrum",
+                "en-IN": "Blackbody Spectrum"
+            }
+        },
         "./snippets/energy-forms-and-changes": {
             "category": "Physics",
             "label": {
@@ -953,6 +976,18 @@
                 "en-IN": "Circuit Construction Kit: DC"
             }
         },
+        "./snippets/projectile-motion": {
+            "category": "Physics",
+            "label": {
+                "_": "Projectile Motion",
+                "en": "Projectile Motion",
+                "en-US": "Projectile Motion",
+                "en-GB": "Projectile Motion",
+                "en-CA": "Projectile Motion",
+                "en-AU": "Projectile Motion",
+                "en-IN": "Projectile Motion"
+            }
+        },
         "./snippets/molecule-polarity": {
             "category": "Chemistry",
             "label": {
@@ -989,6 +1024,18 @@
                 "en-IN": "Function Builder: Basics"
             }
         },
+        "./snippets/proportion-playground": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Proportion Playground",
+                "en": "Proportion Playground",
+                "en-US": "Proportion Playground",
+                "en-GB": "Proportion Playground",
+                "en-CA": "Proportion Playground",
+                "en-AU": "Proportion Playground",
+                "en-IN": "Proportion Playground"
+            }
+        },
         "./snippets/unit-rates": {
             "category": "Math & Statistics",
             "label": {
@@ -999,6 +1046,18 @@
                 "en-CA": "Unit Rates",
                 "en-AU": "Unit Rates",
                 "en-IN": "Unit Rates"
+            }
+        },
+        "./snippets/make-a-ten": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Make a Ten",
+                "en": "Make a Ten",
+                "en-US": "Make a Ten",
+                "en-GB": "Make a Ten",
+                "en-CA": "Make a Ten",
+                "en-AU": "Make a Ten",
+                "en-IN": "Make a Ten"
             }
         },
         "./snippets/states-of-matter-basics": {
@@ -1035,6 +1094,18 @@
                 "en-CA": "Gravity and Orbits",
                 "en-AU": "Gravity and Orbits",
                 "en-IN": "Gravity and Orbits"
+            }
+        },
+        "./snippets/plinko-probability": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Plinko Probability",
+                "en": "Plinko Probability",
+                "en-US": "Plinko Probability",
+                "en-GB": "Plinko Probability",
+                "en-CA": "Plinko Probability",
+                "en-AU": "Plinko Probability",
+                "en-IN": "Plinko Probability"
             }
         },
         "./snippets/atomic-interactions": {
