@@ -64,6 +64,7 @@ export default {
   "atomic-interactions": "Atomic Interactions",
   "charges-and-fields": "Charges and Fields",
   "function-builder": "Function Builder",
+  "isotopes-and-atomic-mass": "Isotopes and Atomic Mass",
   "trig-tour": "Trig Tour",
   "bending-light": "Bending Light",
   "arithmetic": "Arithmetic",

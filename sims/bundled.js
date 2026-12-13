@@ -58,6 +58,7 @@ export default {
   "gravity-force-lab-basics": () => import("./gravity-force-lab-basics.js"),
   "greenhouse-effect": () => import("./greenhouse-effect.js"),
   "hookes-law": () => import("./hookes-law.js"),
+  "isotopes-and-atomic-mass": () => import("./isotopes-and-atomic-mass.js"),
   "john-travoltage": () => import("./john-travoltage.js"),
   "keplers-laws": () => import("./keplers-laws.js"),
   "least-squares-regression": () => import("./least-squares-regression.js"),

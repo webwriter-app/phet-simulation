@@ -41,6 +41,7 @@ const controls = {
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
   "gravity-force-lab-basics": ["gravity-force", "distance"],
   "hookes-law": ["intro", "valuesVisible"],
+  "isotopes-and-atomic-mass": ["isotopes", "symbolExpanded"],
   "make-a-ten": ["explore", "hideSum"],
   "masses-and-springs": ["lab", "naturalLength"],
   "masses-and-springs-basics": ["stretch", "rulerVisible"],
