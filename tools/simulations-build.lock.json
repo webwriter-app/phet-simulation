@@ -2569,6 +2569,41 @@
         "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
       }
     },
+    "pendulum-lab": {
+      "version": "1.0.33",
+      "branch": "1.0",
+      "date": "2025-06-11T15:59:59-06:00",
+      "dependenciesCommit": "4c22e41f89f61c18341703f74a84a24c6b1605e9",
+      "port": {
+        "commonCode": "vector-addition",
+        "modulify": [
+          "pendulum-lab"
+        ]
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "pendulum-lab": "19b7de207b310d5ac26a4fa1ec91d415aefb46fc",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
     "ph-scale": {
       "version": "1.7.3",
       "branch": "1.7",

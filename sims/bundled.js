@@ -78,6 +78,7 @@ export default {
   "number-pairs": () => import("./number-pairs.js"),
   "number-play": () => import("./number-play.js"),
   "ohms-law": () => import("./ohms-law.js"),
+  "pendulum-lab": () => import("./pendulum-lab.js"),
   "ph-scale": () => import("./ph-scale.js"),
   "ph-scale-basics": () => import("./ph-scale-basics.js"),
   "plinko-probability": () => import("./plinko-probability.js"),

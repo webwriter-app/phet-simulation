@@ -76,6 +76,7 @@ number-line-operations
 number-pairs
 number-play
 ohms-law
+pendulum-lab
 ph-scale
 ph-scale-basics
 plinko-probability

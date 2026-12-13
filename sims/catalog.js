@@ -47,6 +47,7 @@ export default {
   "area-model-introduction": "Area Model Introduction",
   "circuit-construction-kit-dc-virtual-lab": "Circuit Construction Kit: DC - Virtual Lab",
   "circuit-construction-kit-dc": "Circuit Construction Kit: DC",
+  "pendulum-lab": "Pendulum Lab",
   "projectile-motion": "Projectile Motion",
   "molecule-polarity": "Molecule Polarity",
   "graphing-slope-intercept": "Graphing Slope-Intercept",

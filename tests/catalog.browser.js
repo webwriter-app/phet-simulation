@@ -42,6 +42,7 @@ const controls = {
   "masses-and-springs": ["lab", "naturalLength"],
   "masses-and-springs-basics": ["stretch", "rulerVisible"],
   "molecules-and-light": ["molecules", "emitter"],
+  "pendulum-lab": ["lab", "controls", "velocityVisible"],
   "plinko-probability": ["lab", "showTheoretical"],
   "projectile-motion": ["intro", "airResistance"],
   "proportion-playground": ["explore", "scenes", "necklace", "both"],
