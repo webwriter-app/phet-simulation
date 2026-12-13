@@ -72,7 +72,7 @@ function frameSource(document, simulation, locale) {
  * @attr {string} lang - Simulation language, a BCP 47 tag such as "de" or "pt-BR". Missing: the nearest lang of the document. The closest bundled translation applies, else English.
  * @attr {string} locale - Legacy alias of lang, read only when lang is missing. Write lang.
  * @attr {"enabled" | "muted"} audio - "muted" turns the sound off. Missing: "enabled".
- * @attr {"default" | "projector"} color-profile - "projector" uses light backgrounds, in diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics and my-solar-system only; other simulations ignore it. Missing: "default".
+ * @attr {"default" | "projector"} color-profile - "projector" uses light backgrounds, in atomic-interactions, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: "default".
  * @attr {"usa" | "africa" | "africaModest" | "asia" | "latinAmerica" | "oceania" | "random"} region-and-culture - Region and culture of the people shown, in arithmetic*, balancing-act, center-and-variability, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance (*: also "random").
  * @attr {("first-law" | "second-law" | "third-law" | "all-laws")[]} enabled-screens - keplers-laws: screens learners can open.
  * @attr {("intro" | "my-solution")[]} acid-base-solutions-screens - acid-base-solutions: screens learners can open.
@@ -131,6 +131,8 @@ function frameSource(document, simulation, locale) {
  * @attr {("discover" | "create")[]} ratio-and-proportion-screens - ratio-and-proportion: screens learners can open.
  * @attr {("sandwiches" | "molecules" | "game")[]} reactants-products-and-leftovers-screens - reactants-products-and-leftovers: screens learners can open.
  * @attr {("single-source" | "measure" | "two-sources" | "reflection" | "air-pressure")[]} sound-waves-screens - sound-waves: screens learners can open.
+ * @attr {("states" | "phase-changes" | "atomic-interactions")[]} states-of-matter-screens - states-of-matter: screens learners can open.
+ * @attr {("states" | "phase-changes")[]} states-of-matter-basics-screens - states-of-matter-basics: screens learners can open.
  * @attr {("shopping" | "shopping-lab" | "racing-lab")[]} unit-rates-screens - unit-rates: screens learners can open.
  * @attr {("explore-1d" | "explore-2d" | "lab" | "equations")[]} vector-addition-screens - vector-addition: screens learners can open.
  * @attr {boolean} abs-show-solvent - acid-base-solutions: shows the solvent molecules.

@@ -21,6 +21,7 @@ function same(actual, expected, message) {
 // preferences contract. Fields here are inputs the original sim lets users edit.
 const controls = {
   "acid-base-solutions": ["my-solution", "weak"],
+  "atomic-interactions": ["atomic-interactions", "forcesExpanded"],
   "balloons-and-static-electricity": ["balloons", "wallVisible"],
   "build-an-atom": ["atom", "elementName"],
   "calculus-grapher": ["derivative", "controls", "grid"],
@@ -31,6 +32,8 @@ const controls = {
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
   "hookes-law": ["intro", "valuesVisible"],
   "molecules-and-light": ["molecules", "emitter"],
+  "states-of-matter": ["atomic-interactions", "forcesExpanded"],
+  "states-of-matter-basics": ["phase-changes", "diagram"],
 }
 
 async function waitFor(read) {

@@ -41,7 +41,7 @@ const npmCache = join( buildDir, 'npm-cache' );
 const sources = createSources( resolve( process.env.PHET_SOURCE_CACHE || join( buildDir, 'sources' ) ) );
 mkdirSync( join( buildDir, 'logs' ), { recursive: true } );
 
-// A build is reused while its release pin, its port patch, its adapter, the shared adapter files that the adapter
+// A build is reused while its release pin, its port patches, its adapter, the shared adapter files that the adapter
 // imports and the per-release build steps are unchanged.
 const sharedDir = join( packageRoot, 'adaptations/shared' );
 const buildSteps = readFileSync( join( packageRoot, 'tools/build-release.mjs' ), 'utf8' );
@@ -56,6 +56,9 @@ function inputKey( name ) {
   if ( pin.port ) {
     hash.update( portSteps ).update( JSON.stringify( lock.commonCode[ pin.port.commonCode ] ) )
       .update( readFileSync( join( packageRoot, 'ports', `${name}.patch` ) ) );
+    for ( const patch of Object.values( pin.port.libraries ?? {} ) ) {
+      hash.update( readFileSync( join( packageRoot, 'ports', `${patch}.patch` ) ) );
+    }
   }
   const adapterDir = join( packageRoot, 'adaptations', name );
   const pending = [ ...wiredShared ];

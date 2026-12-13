@@ -138,6 +138,7 @@
         "./sims/area-model-introduction.js": "./sims/area-model-introduction.js",
         "./sims/area-model-multiplication.js": "./sims/area-model-multiplication.js",
         "./sims/arithmetic.js": "./sims/arithmetic.js",
+        "./sims/atomic-interactions.js": "./sims/atomic-interactions.js",
         "./sims/balancing-act.js": "./sims/balancing-act.js",
         "./sims/balancing-chemical-equations.js": "./sims/balancing-chemical-equations.js",
         "./sims/balloons-and-static-electricity.js": "./sims/balloons-and-static-electricity.js",
@@ -213,13 +214,14 @@
         "./sims/shared-1fcababbc048ae37.js": "./sims/shared-1fcababbc048ae37.js",
         "./sims/shared-20291b3be5e8ed96.js": "./sims/shared-20291b3be5e8ed96.js",
         "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
-        "./sims/shared-2e18d5aef7f84f11.js": "./sims/shared-2e18d5aef7f84f11.js",
         "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
         "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
         "./sims/shared-3eb62213b9cd07b8.js": "./sims/shared-3eb62213b9cd07b8.js",
         "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
+        "./sims/shared-425022a193a5a29c.js": "./sims/shared-425022a193a5a29c.js",
         "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
         "./sims/shared-6614bd17db538d6e.js": "./sims/shared-6614bd17db538d6e.js",
+        "./sims/shared-6c610fced582db01.js": "./sims/shared-6c610fced582db01.js",
         "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
         "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
         "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
@@ -235,14 +237,15 @@
         "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
         "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
         "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
-        "./sims/shared-d57527838fc7a98f.js": "./sims/shared-d57527838fc7a98f.js",
         "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
-        "./sims/shared-d65f2133d5a21ecb.js": "./sims/shared-d65f2133d5a21ecb.js",
         "./sims/shared-e3f2b79301ca7ee5.js": "./sims/shared-e3f2b79301ca7ee5.js",
-        "./sims/shared-f478a105655a0568.js": "./sims/shared-f478a105655a0568.js",
         "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
         "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
+        "./sims/shared-fb1f227170e39bc4.js": "./sims/shared-fb1f227170e39bc4.js",
+        "./sims/shared-fc8b2711772c0740.js": "./sims/shared-fc8b2711772c0740.js",
         "./sims/sound-waves.js": "./sims/sound-waves.js",
+        "./sims/states-of-matter-basics.js": "./sims/states-of-matter-basics.js",
+        "./sims/states-of-matter.js": "./sims/states-of-matter.js",
         "./sims/trig-tour.js": "./sims/trig-tour.js",
         "./sims/unit-rates.js": "./sims/unit-rates.js",
         "./sims/vector-addition-equations.js": "./sims/vector-addition-equations.js",
@@ -288,7 +291,10 @@
         "./snippets/molecule-polarity.html": "./snippets/molecule-polarity.html",
         "./snippets/graphing-slope-intercept.html": "./snippets/graphing-slope-intercept.html",
         "./snippets/unit-rates.html": "./snippets/unit-rates.html",
+        "./snippets/states-of-matter-basics.html": "./snippets/states-of-matter-basics.html",
+        "./snippets/states-of-matter.html": "./snippets/states-of-matter.html",
         "./snippets/gravity-and-orbits.html": "./snippets/gravity-and-orbits.html",
+        "./snippets/atomic-interactions.html": "./snippets/atomic-interactions.html",
         "./snippets/trig-tour.html": "./snippets/trig-tour.html",
         "./snippets/bending-light.html": "./snippets/bending-light.html",
         "./snippets/arithmetic.html": "./snippets/arithmetic.html",
@@ -871,6 +877,30 @@
                 "en-IN": "Unit Rates"
             }
         },
+        "./snippets/states-of-matter-basics": {
+            "category": "Chemistry",
+            "label": {
+                "_": "States of Matter: Basics",
+                "en": "States of Matter: Basics",
+                "en-US": "States of Matter: Basics",
+                "en-GB": "States of Matter: Basics",
+                "en-CA": "States of Matter: Basics",
+                "en-AU": "States of Matter: Basics",
+                "en-IN": "States of Matter: Basics"
+            }
+        },
+        "./snippets/states-of-matter": {
+            "category": "Chemistry",
+            "label": {
+                "_": "States of Matter",
+                "en": "States of Matter",
+                "en-US": "States of Matter",
+                "en-GB": "States of Matter",
+                "en-CA": "States of Matter",
+                "en-AU": "States of Matter",
+                "en-IN": "States of Matter"
+            }
+        },
         "./snippets/gravity-and-orbits": {
             "category": "Earth & Space",
             "label": {
@@ -881,6 +911,18 @@
                 "en-CA": "Gravity and Orbits",
                 "en-AU": "Gravity and Orbits",
                 "en-IN": "Gravity and Orbits"
+            }
+        },
+        "./snippets/atomic-interactions": {
+            "category": "Chemistry",
+            "label": {
+                "_": "Atomic Interactions",
+                "en": "Atomic Interactions",
+                "en-US": "Atomic Interactions",
+                "en-GB": "Atomic Interactions",
+                "en-CA": "Atomic Interactions",
+                "en-AU": "Atomic Interactions",
+                "en-IN": "Atomic Interactions"
             }
         },
         "./snippets/trig-tour": {

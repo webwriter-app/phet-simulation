@@ -11,8 +11,9 @@ const execFileAsync = promisify( execFile );
 
 /**
  * Checks a ported simulation's pin: the release record pins the simulation's commit, the target common code matches
- * the record of the release it comes from, and every other repository is the target's or an extra repository that
- * another pinned release uses.
+ * the record of the release it comes from, and every other repository is the target's or an extra repository that a
+ * pinned release uses (the simulation's own release included). A library patch applies to one commit of its
+ * repository, so every port that uses it must pin that commit.
  */
 export function checkPort( name, pin, record, lock, targetRecord ) {
   const target = lock.commonCode[ pin.port.commonCode ];
@@ -29,7 +30,10 @@ export function checkPort( name, pin, record, lock, targetRecord ) {
   }
   for ( const [ repo, sha ] of Object.entries( pin.dependencies ) ) {
     const extra = pin.port.extra?.[ repo ];
-    const expected = repo === name ? sha : extra ? lock.sources[ extra ]?.dependencies[ repo ] : target.dependencies[ repo ];
+    const expected = repo === name ? sha :
+                     extra === name ? record[ repo ]?.sha :
+                     extra ? lock.sources[ extra ]?.dependencies[ repo ] :
+                     target.dependencies[ repo ];
     if ( expected !== sha ) {
       throw new Error( `The port of ${name} pins ${repo} ${sha}, ${extra ?? pin.port.commonCode} ${expected}.` );
     }
@@ -37,6 +41,19 @@ export function checkPort( name, pin, record, lock, targetRecord ) {
   for ( const repo of Object.keys( target.dependencies ) ) {
     if ( !( repo in pin.dependencies ) ) {
       throw new Error( `The port of ${name} leaves out ${repo} of ${pin.port.commonCode}.` );
+    }
+  }
+  for ( const [ repo, patch ] of Object.entries( pin.port.libraries ?? {} ) ) {
+    if ( !pin.port.extra?.[ repo ] ) {
+      throw new Error( `The port of ${name} patches ${repo}, which is not one of its extra repositories.` );
+    }
+    const base = lock.sources[ patch ]?.port && patch === repo ? lock.sources[ patch ].dependencies[ repo ] : pin.dependencies[ repo ];
+    for ( const [ other, otherPin ] of Object.entries( lock.sources ) ) {
+      for ( const [ otherRepo, otherPatch ] of Object.entries( otherPin.port?.libraries ?? {} ) ) {
+        if ( otherPatch === patch && ( otherRepo !== repo || otherPin.dependencies[ repo ] !== base ) ) {
+          throw new Error( `ports/${patch}.patch applies to ${repo} ${base}, but ${other} pins ${otherRepo} ${otherPin.dependencies[ otherRepo ]}.` );
+        }
+      }
     }
   }
 }
@@ -74,10 +91,18 @@ export function rewriteMediaLocks( sourceDir ) {
   return count;
 }
 
-/** Applies the port's patch, ports/<name>.patch, to the release's sources in `sourceDir`, then the media step. */
+/**
+ * Applies the port's patch, ports/<name>.patch, to the release's sources in `sourceDir`, and the patches that the
+ * lock entry's `port.libraries` names to the simulation libraries next to it, each followed by the media step.
+ */
 export async function applyPort( name, sourceDir, log ) {
-  const patch = join( packageRoot, 'ports', `${name}.patch` );
-  appendFileSync( log, `\n$ git apply ${patch}  (in ${sourceDir})\n` );
-  await execFileAsync( 'git', [ 'apply', '--whitespace=nowarn', patch ], { cwd: sourceDir, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } } );
-  appendFileSync( log, `Pointed ${rewriteMediaLocks( sourceDir )} media modules at asyncLoader.\n` );
+  const lock = JSON.parse( readFileSync( join( packageRoot, 'tools/simulations-build.lock.json' ), 'utf8' ) );
+  const patches = [ [ sourceDir, name ], ...Object.entries( lock.sources[ name ].port.libraries ?? {} )
+    .map( ( [ repo, patch ] ) => [ join( dirname( sourceDir ), repo ), patch ] ) ];
+  for ( const [ directory, patchName ] of patches ) {
+    const patch = join( packageRoot, 'ports', `${patchName}.patch` );
+    appendFileSync( log, `\n$ git apply ${patch}  (in ${directory})\n` );
+    await execFileAsync( 'git', [ 'apply', '--whitespace=nowarn', patch ], { cwd: directory, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } } );
+    appendFileSync( log, `Pointed ${rewriteMediaLocks( directory )} media modules at asyncLoader.\n` );
+  }
 }

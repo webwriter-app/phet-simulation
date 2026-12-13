@@ -217,6 +217,47 @@
         "vegas": "c2c73d2ce9b305fc2f61d8b129848d1ee6d678c2"
       }
     },
+    "atomic-interactions": {
+      "version": "1.2.19",
+      "branch": "1.2",
+      "date": "2025-06-10T10:55:45-06:00",
+      "dependenciesCommit": "19ec7d729681b3898540177d9a2b1bdeb1d5d666",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "nitroglycerin": "beers-law-lab",
+          "states-of-matter": "states-of-matter"
+        },
+        "libraries": {
+          "states-of-matter": "states-of-matter"
+        }
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "atomic-interactions": "2881135469391fbf0f05e24cf14d999988e05694",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "nitroglycerin": "10252a4a2cd368478358aa2e37fb23c2219a53fd",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "states-of-matter": "325144c0600d5c65f5cf6c6f27246f302ae8438b",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
     "balancing-act": {
       "version": "1.3.5",
       "branch": "1.3",
@@ -2241,6 +2282,83 @@
         "tandem": "681e14c5d8634f445eef1f38b8979cad3d82a626",
         "twixt": "01565e031c08e72c685d2887875dd866daa99cda",
         "utterance-queue": "bab67ea6941f7862db5037d6f6e189a53c3401d1"
+      }
+    },
+    "states-of-matter": {
+      "version": "1.2.21",
+      "branch": "1.2",
+      "date": "2025-06-11T17:21:10-06:00",
+      "dependenciesCommit": "60dd18e11f611ec75449e052434ae2be466a69e2",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "nitroglycerin": "beers-law-lab"
+        }
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "nitroglycerin": "10252a4a2cd368478358aa2e37fb23c2219a53fd",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "states-of-matter": "325144c0600d5c65f5cf6c6f27246f302ae8438b",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
+    "states-of-matter-basics": {
+      "version": "1.2.21",
+      "branch": "1.2",
+      "date": "2025-06-11T17:25:45-06:00",
+      "dependenciesCommit": "74a326cdadcab8222aa9e2e648343536b79f1a13",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "nitroglycerin": "beers-law-lab",
+          "states-of-matter": "states-of-matter"
+        },
+        "libraries": {
+          "states-of-matter": "states-of-matter"
+        }
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "nitroglycerin": "10252a4a2cd368478358aa2e37fb23c2219a53fd",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "states-of-matter": "325144c0600d5c65f5cf6c6f27246f302ae8438b",
+        "states-of-matter-basics": "4b7d595f1f84b4d4f86f60b42d3a5690a0011766",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
       }
     },
     "trig-tour": {

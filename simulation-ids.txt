@@ -4,6 +4,7 @@ area-model-decimals
 area-model-introduction
 area-model-multiplication
 arithmetic
+atomic-interactions
 balancing-act
 balancing-chemical-equations
 balloons-and-static-electricity
@@ -70,6 +71,8 @@ quantum-measurement
 ratio-and-proportion
 reactants-products-and-leftovers
 sound-waves
+states-of-matter
+states-of-matter-basics
 trig-tour
 unit-rates
 vector-addition
