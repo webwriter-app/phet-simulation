@@ -166,6 +166,13 @@
             },
             {
               "type": {
+                "text": "(\"explore\" | \"game\")[]"
+              },
+              "description": "area-builder: screens learners can open.",
+              "name": "area-builder-screens"
+            },
+            {
+              "type": {
                 "text": "(\"explore\" | \"generic\" | \"variables\" | \"game\")[]"
               },
               "description": "area-model-algebra: screens learners can open.",
@@ -219,6 +226,13 @@
               },
               "description": "bending-light: screens learners can open.",
               "name": "bending-light-screens"
+            },
+            {
+              "type": {
+                "text": "(\"build-a-fraction\" | \"mixed-numbers\" | \"lab\")[]"
+              },
+              "description": "build-a-fraction: screens learners can open.",
+              "name": "build-a-fraction-screens"
             },
             {
               "type": {
@@ -334,6 +348,13 @@
             },
             {
               "type": {
+                "text": "(\"basics\" | \"explore\" | \"negatives\" | \"game\")[]"
+              },
+              "description": "expression-exchange: screens learners can open.",
+              "name": "expression-exchange-screens"
+            },
+            {
+              "type": {
                 "text": "(\"bar-magnet\" | \"pickup-coil\" | \"electromagnet\" | \"transformer\" | \"generator\")[]"
               },
               "description": "faradays-electromagnetic-lab: screens learners can open.",
@@ -362,6 +383,34 @@
             },
             {
               "type": {
+                "text": "(\"fractions\" | \"mixed-numbers\")[]"
+              },
+              "description": "fraction-matcher: screens learners can open.",
+              "name": "fraction-matcher-screens"
+            },
+            {
+              "type": {
+                "text": "(\"equality-lab\" | \"game\")[]"
+              },
+              "description": "fractions-equality: screens learners can open.",
+              "name": "fractions-equality-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"game\" | \"lab\")[]"
+              },
+              "description": "fractions-intro: screens learners can open.",
+              "name": "fractions-intro-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"game\" | \"lab\")[]"
+              },
+              "description": "fractions-mixed-numbers: screens learners can open.",
+              "name": "fractions-mixed-numbers-screens"
+            },
+            {
+              "type": {
                 "text": "(\"patterns\" | \"numbers\" | \"equations\" | \"mystery\")[]"
               },
               "description": "function-builder: screens learners can open.",
@@ -380,6 +429,13 @@
               },
               "description": "gases-intro: screens learners can open.",
               "name": "gases-intro-screens"
+            },
+            {
+              "type": {
+                "text": "(\"gene-expression\" | \"mrna-production\" | \"multiple-cells\")[]"
+              },
+              "description": "gene-expression-essentials: screens learners can open.",
+              "name": "gene-expression-essentials-screens"
             },
             {
               "type": {
@@ -502,6 +558,13 @@
             },
             {
               "type": {
+                "text": "(\"one-dimension\" | \"two-dimensions\")[]"
+              },
+              "description": "normal-modes: screens learners can open.",
+              "name": "normal-modes-screens"
+            },
+            {
+              "type": {
                 "text": "(\"compare\" | \"lab\")[]"
               },
               "description": "number-compare: screens learners can open.",
@@ -611,6 +674,13 @@
               },
               "description": "vector-addition: screens learners can open.",
               "name": "vector-addition-screens"
+            },
+            {
+              "type": {
+                "text": "(\"waves\" | \"interference\" | \"slits\" | \"diffraction\")[]"
+              },
+              "description": "wave-interference: screens learners can open.",
+              "name": "wave-interference-screens"
             },
             {
               "type": {

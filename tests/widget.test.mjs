@@ -1,7 +1,7 @@
 import assert from "node:assert/strict"
 import {spawn} from "node:child_process"
 import {existsSync} from "node:fs"
-import {mkdtemp, readFile, rm} from "node:fs/promises"
+import {mkdtemp, readdir, readFile, rm} from "node:fs/promises"
 import {createServer} from "node:http"
 import {tmpdir} from "node:os"
 import {join} from "node:path"
@@ -174,6 +174,15 @@ if (!process.env.PHET_TEST_ARTIFACT_DIR) {
     const names = Object.keys(catalog).sort()
     assert.deepEqual(Object.keys(bundled).sort(), names)
     assert.deepEqual(Object.keys(lock.sources).sort(), names)
+    assert.deepEqual(Object.keys(await json("tests/legacy-checkpoints.json")).sort(), names)
+    assert.deepEqual((await readdir(new URL("snippets/", packageURL))).filter(file => file.endsWith(".html")).sort(),
+      names.map(id => id + ".html").sort())
+    for (const config of [manifest.editingConfig, await json("editing-config.json")]) {
+      assert.deepEqual(Object.keys(config).filter(key => key.startsWith("./snippets/")).sort(),
+        names.map(id => "./snippets/" + id))
+    }
+    assert.deepEqual(Object.keys(manifest.exports).filter(key => key.startsWith("./snippets/")).sort(),
+      names.map(id => "./snippets/" + id + ".html").sort())
     assert.equal(await readFile(new URL("simulation-ids.txt", packageURL), "utf8"), names.join("\n") + "\n")
     assert.equal(manifest.exports["./simulation-ids.txt"], "./simulation-ids.txt")
     const {default: titles} = await import(new URL("sims/catalog.js", packageURL))

@@ -1,4 +1,5 @@
 acid-base-solutions
+area-builder
 area-model-algebra
 area-model-decimals
 area-model-introduction
@@ -11,6 +12,7 @@ balloons-and-static-electricity
 beers-law-lab
 bending-light
 blackbody-spectrum
+build-a-fraction
 build-a-molecule
 build-a-nucleus
 build-an-atom
@@ -37,15 +39,21 @@ energy-skate-park-basics
 equality-explorer
 equality-explorer-basics
 equality-explorer-two-variables
+expression-exchange
 faradays-electromagnetic-lab
 faradays-law
 forces-and-motion-basics
 fourier-making-waves
+fraction-matcher
+fractions-equality
+fractions-intro
+fractions-mixed-numbers
 friction
 function-builder
 function-builder-basics
 gas-properties
 gases-intro
+gene-expression-essentials
 generator
 geometric-optics
 geometric-optics-basics
@@ -76,6 +84,8 @@ molecule-shapes-basics
 molecules-and-light
 my-solar-system
 natural-selection
+neuron
+normal-modes
 number-compare
 number-line-distance
 number-line-integers
@@ -102,8 +112,10 @@ sound-waves
 states-of-matter
 states-of-matter-basics
 trig-tour
+under-pressure
 unit-rates
 vector-addition
 vector-addition-equations
+wave-interference
 wave-on-a-string
 waves-intro

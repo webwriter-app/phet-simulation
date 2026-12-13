@@ -1,0 +1,257 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index f04d6dc..a9b89ce 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2018, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/BuildAFractionStrings.js b/js/BuildAFractionStrings.js
+new file mode 100644
+index 0000000..13170ee
+--- /dev/null
++++ b/js/BuildAFractionStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import buildAFraction from './buildAFraction.js';
++
++const BuildAFractionStrings = getStringModule( 'BUILD_A_FRACTION' );
++
++buildAFraction.register( 'BuildAFractionStrings', BuildAFractionStrings );
++
++export default BuildAFractionStrings;
+diff --git a/js/build-a-fraction-main.js b/js/build-a-fraction-main.js
+index c6cc56e..6ffb69b 100644
+--- a/js/build-a-fraction-main.js
++++ b/js/build-a-fraction-main.js
+@@ -5,18 +5,15 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BuildAFractionScreen = require( 'BUILD_A_FRACTION/view/BuildAFractionScreen' );
+-  const LabScreen = require( 'BUILD_A_FRACTION/view/LabScreen' );
+-  const MixedNumbersScreen = require( 'BUILD_A_FRACTION/view/MixedNumbersScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
++import BuildAFractionScreen from './view/BuildAFractionScreen.js';
++import LabScreen from './view/LabScreen.js';
++import MixedNumbersScreen from './view/MixedNumbersScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import BuildAFractionStrings from './BuildAFractionStrings.js';
+ 
+   // strings
+-  const buildAFractionTitleString = require( 'string!BUILD_A_FRACTION/build-a-fraction.title' );
++  const buildAFractionTitleStringProperty = BuildAFractionStrings[ 'build-a-fraction' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -29,12 +26,11 @@ define( require => {
+     }
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( buildAFractionTitleString, [
++  simLauncher.launch( () => {
++    const sim = new Sim( buildAFractionTitleStringProperty, [
+       new BuildAFractionScreen(),
+       new MixedNumbersScreen(),
+       new LabScreen()
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+diff --git a/js/buildAFraction.js b/js/buildAFraction.js
+index 1915c0c..6696690 100644
+--- a/js/buildAFraction.js
++++ b/js/buildAFraction.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'buildAFraction' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'buildAFraction' );
+diff --git a/js/view/BuildAFractionScreen.js b/js/view/BuildAFractionScreen.js
+index c7df174..7162370 100644
+--- a/js/view/BuildAFractionScreen.js
++++ b/js/view/BuildAFractionScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const buildAFraction = require( 'BUILD_A_FRACTION/buildAFraction' );
+-  const BuildingGameModel = require( 'FRACTIONS_COMMON/game/model/BuildingGameModel' );
+-  const BuildingGameScreenView = require( 'FRACTIONS_COMMON/game/view/BuildingGameScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const Screen = require( 'JOIST/Screen' );
++import buildAFraction from '../buildAFraction.js';
++import BuildingGameModel from '../../../fractions-common/js/game/model/BuildingGameModel.js';
++import BuildingGameScreenView from '../../../fractions-common/js/game/view/BuildingGameScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import Screen from '../../../joist/js/Screen.js';
++import BuildAFractionStrings from '../BuildAFractionStrings.js';
+ 
+   // strings
+-  const screenBuildAFractionString = require( 'string!BUILD_A_FRACTION/screen.buildAFraction' );
+ 
+   class BuildAFractionScreen extends Screen {
+     constructor() {
+@@ -24,13 +20,13 @@ define( require => {
+         () => new BuildingGameModel( false ),
+         model => new BuildingGameScreenView( model ),
+         {
+-          name: screenBuildAFractionString,
++          name: BuildAFractionStrings.screen.buildAFractionStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingGameScreenView.createUnmixedScreenIcon()
+         }
+       );
+     }
+   }
+-  
+-  return buildAFraction.register( 'BuildAFractionScreen', BuildAFractionScreen );
+-} );
++
++  buildAFraction.register( 'BuildAFractionScreen', BuildAFractionScreen );
++export default BuildAFractionScreen;
+diff --git a/js/view/LabScreen.js b/js/view/LabScreen.js
+index ce55fdd..248213a 100644
+--- a/js/view/LabScreen.js
++++ b/js/view/LabScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const buildAFraction = require( 'BUILD_A_FRACTION/buildAFraction' );
+-  const BuildingLabModel = require( 'FRACTIONS_COMMON/lab/model/BuildingLabModel' );
+-  const BuildingLabScreenView = require( 'FRACTIONS_COMMON/lab/view/BuildingLabScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const Screen = require( 'JOIST/Screen' );
++import buildAFraction from '../buildAFraction.js';
++import BuildingLabModel from '../../../fractions-common/js/lab/model/BuildingLabModel.js';
++import BuildingLabScreenView from '../../../fractions-common/js/lab/view/BuildingLabScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import Screen from '../../../joist/js/Screen.js';
++import BuildAFractionStrings from '../BuildAFractionStrings.js';
+ 
+   // strings
+-  const screenLabString = require( 'string!BUILD_A_FRACTION/screen.lab' );
+ 
+   class LabScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingLabModel( true ),
+         model => new BuildingLabScreenView( model ),
+         {
+-          name: screenLabString,
++          name: BuildAFractionStrings.screen.labStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingLabScreenView.createMixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return buildAFraction.register( 'LabScreen', LabScreen );
+-} );
++  buildAFraction.register( 'LabScreen', LabScreen );
++export default LabScreen;
+diff --git a/js/view/MixedNumbersScreen.js b/js/view/MixedNumbersScreen.js
+index 37ea315..c15038c 100644
+--- a/js/view/MixedNumbersScreen.js
++++ b/js/view/MixedNumbersScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const buildAFraction = require( 'BUILD_A_FRACTION/buildAFraction' );
+-  const BuildingGameModel = require( 'FRACTIONS_COMMON/game/model/BuildingGameModel' );
+-  const BuildingGameScreenView = require( 'FRACTIONS_COMMON/game/view/BuildingGameScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const Screen = require( 'JOIST/Screen' );
++import buildAFraction from '../buildAFraction.js';
++import BuildingGameModel from '../../../fractions-common/js/game/model/BuildingGameModel.js';
++import BuildingGameScreenView from '../../../fractions-common/js/game/view/BuildingGameScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import Screen from '../../../joist/js/Screen.js';
++import BuildAFractionStrings from '../BuildAFractionStrings.js';
+ 
+   // strings
+-  const screenMixedNumbersString = require( 'string!BUILD_A_FRACTION/screen.mixedNumbers' );
+ 
+   class MixedNumbersScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingGameModel( true ),
+         model => new BuildingGameScreenView( model ),
+         {
+-          name: screenMixedNumbersString,
++          name: BuildAFractionStrings.screen.mixedNumbersStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingGameScreenView.createMixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return buildAFraction.register( 'MixedNumbersScreen', MixedNumbersScreen );
+-} );
++  buildAFraction.register( 'MixedNumbersScreen', MixedNumbersScreen );
++export default MixedNumbersScreen;
+diff --git a/package.json b/package.json
+index 7fef602..c08042a 100644
+--- a/package.json
++++ b/package.json
+@@ -15,8 +15,7 @@
+     "phetLibs": [
+       "fractions-common",
+       "twixt",
+-      "vegas",
+-      "vibe"
++      "vegas"
+     ],
+     "runnable": true,
+     "supportedBrands": [
+@@ -33,4 +32,4 @@
+   "eslintConfig": {
+     "extends": "../chipper/eslint/.eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

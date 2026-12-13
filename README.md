@@ -13,16 +13,17 @@ Simulations by [PhET Interactive Simulations](https://phet.colorado.edu/), Unive
 The package has three parts under different licences:
 
 - **The widget code** (`widgets/`, `localization/`, `schemas/`, `snippets/`, `tools/` and `tests/`): MIT, see [LICENSE](LICENSE).
-- **The adapted simulation sources and the adapters** (`adaptations/` and `ports/`, compiled into `sims/`): GPLv3, see [LICENSES/GPL-3.0-only.txt](LICENSES/GPL-3.0-only.txt) and `sims/LICENSE-<id>`. PhET publishes the sources of Energy Skate Park and Graphing Quadratics under MIT instead, and so their `sims/LICENSE-<id>` holds that licence. Energy Forms and Changes 1.4.22 names GPL-3.0 in its `package.json` but ships an MIT licence file, which its `sims/LICENSE-<id>` holds. PhET's framework libraries in every build (Joist, Scenery, Sun and the other common code) are MIT as well.
+- **The adapted simulation sources and the adapters** (`adaptations/` and `ports/`, compiled into `sims/`): GPLv3, see [LICENSES/GPL-3.0-only.txt](LICENSES/GPL-3.0-only.txt) and `sims/LICENSE-<id>`. The sources for Energy Skate Park, Fraction Matcher, Fractions: Equality and Graphing Quadratics carry the MIT licence. Energy Forms and Changes 1.4.22 and Wave Interference 2.0.20 each name GPL-3.0 in their `package.json` and ship an MIT licence file. The package preserves each release's licence file under `sims/LICENSE-<id>`. PhET's framework libraries in every build (Joist, Scenery, Sun and the other common code) are MIT as well.
 - **PhET's simulations and media** (`sims/`): CC BY 4.0, see [LICENSES/CC-BY-4.0.txt](LICENSES/CC-BY-4.0.txt). Media and libraries by third parties keep the licences that each simulation's HTML lists.
 
-Every simulation in the table below: Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://phet.colorado.edu). The table gives the PhET release each build is made from; the version links to its release branch. Each simulation module (`sims/<id>.js`) repeats the attribution with its release. PhET released these versions under CC BY 4.0 and its later releases under CC BY-NC 4.0, so the package stays at these versions. The thirty-five simulations marked † are ported to newer PhET common code; see [Ported simulations](#ported-simulations).
+Every simulation in the table below: Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://phet.colorado.edu). The table gives the PhET release each build is made from; the version links to its release branch. Each simulation module (`sims/<id>.js`) repeats the attribution with its release. PhET released these versions under CC BY 4.0 and its later releases under CC BY-NC 4.0, so the package stays at these versions. The 47 simulations marked † are ported to newer PhET common code; see [Ported simulations](#ported-simulations).
 
 The builds are modified. They carry the **Adapted from PhET** brand instead of PhET's, with no PhET logo. PhET's Google Analytics script and Joist's update check are removed, and the build rejects any output that still contains an analytics or usage-statistics URL, so the simulations report nothing to PhET or Google. A WebWriter adapter reads and restores each simulation's state, and a fullscreen button is added where the release supports it. PhET hasn't reviewed or endorsed these adaptations. [tools/README.md](tools/README.md) describes the build, and [tools/simulations-build.lock.json](tools/simulations-build.lock.json) pins the source of every release.
 
 | Simulation | ID | PhET release | Released |
 |---|---|---|---|
 | Acid-Base Solutions | `acid-base-solutions` | [1.3.13](https://github.com/phetsims/acid-base-solutions/tree/1.3) | 2026-02-06 |
+| Area Builder | `area-builder` | [1.1.36](https://github.com/phetsims/area-builder/tree/1.1) † | 2025-06-10 |
 | Area Model Algebra | `area-model-algebra` | [1.3.7](https://github.com/phetsims/area-model-algebra/tree/1.3) | 2026-02-06 |
 | Area Model Decimals | `area-model-decimals` | [1.3.6](https://github.com/phetsims/area-model-decimals/tree/1.3) | 2026-02-06 |
 | Area Model Introduction | `area-model-introduction` | [1.3.6](https://github.com/phetsims/area-model-introduction/tree/1.3) | 2026-02-06 |
@@ -35,6 +36,7 @@ The builds are modified. They carry the **Adapted from PhET** brand instead of P
 | Beer's Law Lab | `beers-law-lab` | [1.8.4](https://github.com/phetsims/beers-law-lab/tree/1.8) | 2026-02-06 |
 | Bending Light | `bending-light` | [1.2.3](https://github.com/phetsims/bending-light/tree/1.2) | 2026-02-06 |
 | Blackbody Spectrum | `blackbody-spectrum` | [1.0.24](https://github.com/phetsims/blackbody-spectrum/tree/1.0) † | 2025-06-10 |
+| Build a Fraction | `build-a-fraction` | [1.0.29](https://github.com/phetsims/build-a-fraction/tree/1.0) † | 2025-06-10 |
 | Build a Molecule | `build-a-molecule` | [1.0.23](https://github.com/phetsims/build-a-molecule/tree/1.0) † | 2025-06-10 |
 | Build a Nucleus | `build-a-nucleus` | [1.1.8](https://github.com/phetsims/build-a-nucleus/tree/1.1) | 2026-02-06 |
 | Build an Atom | `build-an-atom` | [1.8.4](https://github.com/phetsims/build-an-atom/tree/1.8) | 2026-02-06 |
@@ -61,15 +63,21 @@ The builds are modified. They carry the **Adapted from PhET** brand instead of P
 | Equality Explorer | `equality-explorer` | [1.2.3](https://github.com/phetsims/equality-explorer/tree/1.2) | 2026-02-06 |
 | Equality Explorer: Basics | `equality-explorer-basics` | [1.2.3](https://github.com/phetsims/equality-explorer-basics/tree/1.2) | 2026-02-06 |
 | Equality Explorer: Two Variables | `equality-explorer-two-variables` | [1.2.3](https://github.com/phetsims/equality-explorer-two-variables/tree/1.2) | 2026-02-06 |
+| Expression Exchange | `expression-exchange` | [1.1.31](https://github.com/phetsims/expression-exchange/tree/1.1) † | 2025-06-10 |
 | Faraday's Electromagnetic Lab | `faradays-electromagnetic-lab` | [1.0.5](https://github.com/phetsims/faradays-electromagnetic-lab/tree/1.0) | 2026-02-06 |
 | Faraday's Law | `faradays-law` | [1.4.22](https://github.com/phetsims/faradays-law/tree/1.4) † | 2025-06-10 |
 | Forces and Motion: Basics | `forces-and-motion-basics` | [2.6.2](https://github.com/phetsims/forces-and-motion-basics/tree/2.6) | 2026-02-06 |
 | Fourier: Making Waves | `fourier-making-waves` | [1.1.3](https://github.com/phetsims/fourier-making-waves/tree/1.1) | 2026-02-06 |
+| Fraction Matcher | `fraction-matcher` | [1.2.19](https://github.com/phetsims/fraction-matcher/tree/1.2) † | 2025-06-10 |
+| Fractions: Equality | `fractions-equality` | [1.1.20](https://github.com/phetsims/fractions-equality/tree/1.1) † | 2025-06-10 |
+| Fractions: Intro | `fractions-intro` | [1.0.31](https://github.com/phetsims/fractions-intro/tree/1.0) † | 2025-06-10 |
+| Fractions: Mixed Numbers | `fractions-mixed-numbers` | [1.0.31](https://github.com/phetsims/fractions-mixed-numbers/tree/1.0) † | 2025-06-10 |
 | Friction | `friction` | [1.6.19](https://github.com/phetsims/friction/tree/1.6) | 2026-02-06 |
 | Function Builder | `function-builder` | [1.2.16](https://github.com/phetsims/function-builder/tree/1.2) † | 2025-06-10 |
 | Function Builder: Basics | `function-builder-basics` | [1.2.17](https://github.com/phetsims/function-builder-basics/tree/1.2) † | 2026-02-06 |
 | Gas Properties | `gas-properties` | [1.1.6](https://github.com/phetsims/gas-properties/tree/1.1) | 2026-02-16 |
 | Gases Intro | `gases-intro` | [1.1.5](https://github.com/phetsims/gases-intro/tree/1.1) | 2026-02-06 |
+| Gene Expression Essentials | `gene-expression-essentials` | [1.0.34](https://github.com/phetsims/gene-expression-essentials/tree/1.0) † | 2025-06-10 |
 | Generator | `generator` | [1.0.5](https://github.com/phetsims/generator/tree/1.0) | 2026-02-06 |
 | Geometric Optics | `geometric-optics` | [1.3.14](https://github.com/phetsims/geometric-optics/tree/1.3) | 2026-02-06 |
 | Geometric Optics: Basics | `geometric-optics-basics` | [1.3.14](https://github.com/phetsims/geometric-optics-basics/tree/1.3) | 2026-02-06 |
@@ -100,6 +108,8 @@ The builds are modified. They carry the **Adapted from PhET** brand instead of P
 | Molecules and Light | `molecules-and-light` | [1.5.30](https://github.com/phetsims/molecules-and-light/tree/1.5) † | 2025-11-04 |
 | My Solar System | `my-solar-system` | [1.3.12](https://github.com/phetsims/my-solar-system/tree/1.3) | 2026-02-06 |
 | Natural Selection | `natural-selection` | [1.5.13](https://github.com/phetsims/natural-selection/tree/1.5) | 2026-02-06 |
+| Neuron | `neuron` | [1.1.34](https://github.com/phetsims/neuron/tree/1.1) † | 2025-06-11 |
+| Normal Modes | `normal-modes` | [1.0.15](https://github.com/phetsims/normal-modes/tree/1.0) † | 2025-06-11 |
 | Number Compare | `number-compare` | [1.0.11](https://github.com/phetsims/number-compare/tree/1.0) | 2026-02-06 |
 | Number Line: Distance | `number-line-distance` | [1.1.9](https://github.com/phetsims/number-line-distance/tree/1.1) | 2026-02-06 |
 | Number Line: Integers | `number-line-integers` | [1.2.10](https://github.com/phetsims/number-line-integers/tree/1.2) | 2026-02-06 |
@@ -126,9 +136,11 @@ The builds are modified. They carry the **Adapted from PhET** brand instead of P
 | States of Matter | `states-of-matter` | [1.2.21](https://github.com/phetsims/states-of-matter/tree/1.2) † | 2025-06-11 |
 | States of Matter: Basics | `states-of-matter-basics` | [1.2.21](https://github.com/phetsims/states-of-matter-basics/tree/1.2) † | 2025-06-11 |
 | Trig Tour | `trig-tour` | [1.1.5](https://github.com/phetsims/trig-tour/tree/1.1) | 2026-02-06 |
+| Under Pressure | `under-pressure` | [1.1.34](https://github.com/phetsims/under-pressure/tree/1.1) † | 2025-06-11 |
 | Unit Rates | `unit-rates` | [1.1.3](https://github.com/phetsims/unit-rates/tree/1.1) | 2026-02-06 |
 | Vector Addition | `vector-addition` | [1.2.1](https://github.com/phetsims/vector-addition/tree/1.2) | 2026-02-06 |
 | Vector Addition: Equations | `vector-addition-equations` | [1.2.1](https://github.com/phetsims/vector-addition-equations/tree/1.2) | 2026-02-06 |
+| Wave Interference | `wave-interference` | [2.0.20](https://github.com/phetsims/wave-interference/tree/2.0) † | 2025-06-11 |
 | Wave on a String | `wave-on-a-string` | [1.2.1](https://github.com/phetsims/wave-on-a-string/tree/1.2) | 2026-02-06 |
 | Waves Intro | `waves-intro` | [1.1.21](https://github.com/phetsims/waves-intro/tree/1.1) † | 2025-06-11 |
 
@@ -136,7 +148,11 @@ The builds are modified. They carry the **Adapted from PhET** brand instead of P
 
 ### Ported simulations
 
-The CC BY 4.0 releases of the simulations marked † run on PhET common code that is too old for the WebWriter bridge. Their builds combine the release's own sources with newer common code: the repositories PhET publishes under MIT (Joist, Scenery, Sun, Axon, Tambo and the others) at the commits of the Vector Addition 1.2.1 release of 6 February 2026, before the licence change. Molarity, Molecules and Light and the States of Matter simulations also use PhET's Nitroglycerin library (MIT) at the commit Beer's Law Lab 1.8.4 pins. Build a Molecule uses it too, together with PhET's Mobius and Vegas libraries (MIT) at the commits Density 1.2.8 and Number Pairs 2.0.1 pin, and Make a Ten uses Vegas at that commit as well; `ports/mobius.patch` points Mobius's imports of Scenery's former index module at the modules themselves. Collision Lab, Masses and Springs, Masses and Springs: Basics and Waves Intro use PhET's Griddle library (MIT) at the commit Circuit Construction Kit: DC - Virtual Lab 1.4.3 pins. Gravity Force Lab: Basics also uses the Gravity Force Lab and Inverse Square Law Common repositories, Gravity Force Lab and Coulomb's Law the Inverse Square Law Common repository, and Waves Intro the Wave Interference repository, at the commits their releases pin; `ports/gravity-force-lab-for-basics.patch`, `ports/inverse-square-law-common.patch`, `ports/inverse-square-law-common-for-gravity-force-lab.patch`, `ports/inverse-square-law-common-for-coulombs-law.patch` and `ports/wave-interference.patch` port the modules these simulations use. Isotopes and Atomic Mass and Rutherford Scattering use PhET's Shred library (MIT), each at the commit its release pins; `ports/shred.patch` and `ports/shred-for-rutherford-scattering.patch` port the modules they use. Blackbody Spectrum, Capacitor Lab: Basics, Charges and Fields, Coulomb's Law, Curve Fitting, Energy Skate Park: Basics, Gravity Force Lab, Isotopes and Atomic Mass, Make a Ten, Masses and Springs, Masses and Springs: Basics, Molarity, Ohm's Law, Pendulum Lab, Plinko Probability, Projectile Motion, Proportion Playground, Resistance in a Wire and Rutherford Scattering are older still: their releases consist of RequireJS modules, which their ports turn into ES modules, as PhET did for its later releases. The builds of Capacitor Lab: Basics, Charges and Fields, Coulomb's Law, Energy Skate Park: Basics, Gravity Force Lab, Isotopes and Atomic Mass, Make a Ten, Masses and Springs, Masses and Springs: Basics, Molarity, Ohm's Law, Pendulum Lab, Plinko Probability, Projectile Motion, Proportion Playground and Rutherford Scattering then generate the modules for their images and sounds with Chipper's `modulify` step, as PhET's own builds of newer releases do. The Circuit Construction Kit: AC simulations use the common code of the Circuit Construction Kit: DC 1.4.3 release of the same day instead, including its circuit model and views from the Circuit Construction Kit Common repository (CC BY 4.0 at that commit), in place of the older commit of that repository their releases pin. The lock records this common code under `commonCode`.
+The CC BY 4.0 releases of the simulations marked † run on PhET common code that is too old for the WebWriter bridge. Their builds combine the release's own sources with newer common code: the repositories PhET publishes under MIT (Joist, Scenery, Sun, Axon, Tambo and the others) at the commits of the Vector Addition 1.2.1 release of 6 February 2026, before the licence change. Molarity, Molecules and Light and the States of Matter simulations also use PhET's Nitroglycerin library (MIT) at the commit Beer's Law Lab 1.8.4 pins. Build a Molecule uses it too, together with PhET's Mobius and Vegas libraries (MIT) at the commits Density 1.2.8 and Number Pairs 2.0.1 pin, and Make a Ten uses Vegas at that commit as well; `ports/mobius.patch` points Mobius's imports of Scenery's former index module at the modules themselves. Collision Lab, Masses and Springs, Masses and Springs: Basics and Waves Intro use PhET's Griddle library (MIT) at the commit Circuit Construction Kit: DC - Virtual Lab 1.4.3 pins. Gravity Force Lab: Basics also uses the Gravity Force Lab and Inverse Square Law Common repositories, Gravity Force Lab and Coulomb's Law the Inverse Square Law Common repository, and Waves Intro the Wave Interference repository, at the commits their releases pin; `ports/gravity-force-lab-for-basics.patch`, `ports/inverse-square-law-common.patch`, `ports/inverse-square-law-common-for-gravity-force-lab.patch`, `ports/inverse-square-law-common-for-coulombs-law.patch` and `ports/wave-interference-for-waves-intro.patch` port the modules these simulations use. Isotopes and Atomic Mass and Rutherford Scattering use PhET's Shred library (MIT), each at the commit its release pins; `ports/shred.patch` and `ports/shred-for-rutherford-scattering.patch` port the modules they use. Blackbody Spectrum, Capacitor Lab: Basics, Charges and Fields, Coulomb's Law, Curve Fitting, Energy Skate Park: Basics, Gravity Force Lab, Isotopes and Atomic Mass, Make a Ten, Masses and Springs, Masses and Springs: Basics, Molarity, Ohm's Law, Pendulum Lab, Plinko Probability, Projectile Motion, Proportion Playground, Resistance in a Wire and Rutherford Scattering are older still: their releases consist of RequireJS modules, which their ports turn into ES modules, as PhET did for its later releases. The builds of Capacitor Lab: Basics, Charges and Fields, Coulomb's Law, Energy Skate Park: Basics, Gravity Force Lab, Isotopes and Atomic Mass, Make a Ten, Masses and Springs, Masses and Springs: Basics, Molarity, Ohm's Law, Pendulum Lab, Plinko Probability, Projectile Motion, Proportion Playground and Rutherford Scattering then generate the modules for their images and sounds with Chipper's `modulify` step, as PhET's own builds of newer releases do. The Circuit Construction Kit: AC simulations use the common code of the Circuit Construction Kit: DC 1.4.3 release of the same day instead, including its circuit model and views from the Circuit Construction Kit Common repository (CC BY 4.0 at that commit), in place of the older commit of that repository their releases pin. The lock records this common code under `commonCode`.
+
+Wave Interference 2.0.20 uses the shared wave model, views and three sound samples from the CC BY release of Waves Intro 1.1.21. Its diffraction, interference and slits screens come from Wave Interference itself. Under Pressure 1.1.34 uses the Fluid Pressure and Flow sources pinned by that release. Wave Interference, Gene Expression Essentials and Neuron use Griddle from Circuit Construction Kit: DC - Virtual Lab 1.4.3.
+
+Area Builder, Expression Exchange and the five fraction simulations use Vegas from Number Pairs 2.0.1. Build a Fraction, Fractions: Intro and Fractions: Mixed Numbers share the Fractions Common sources pinned by Fractions: Mixed Numbers 1.0.31. Fraction Matcher and Fractions: Equality use the matching game from the Fractions Common version pinned by Fractions: Equality 1.1.20.
 
 Atomic Interactions and States of Matter: Basics consist mostly of code from the States of Matter repository. Both are built with that repository at the commit of the States of Matter 1.2.21 release and the same port, `ports/states-of-matter.patch`. States of Matter: Basics 1.2.21 pins a commit with the same code. Atomic Interactions 1.2.19 pins an older commit from 2021, whose code the States of Matter release updates in five files.
 
@@ -167,21 +183,13 @@ Some simulations offer less than in version 2, because their CC BY 4.0 release p
 
 Version 2 saved checkpoints under development build IDs such as `friction@1.7.0-dev.0-webwriter.1`. Version 3 adapters accept such a checkpoint only where it restores correctly in the release build; the round-trip test applies one version 2 checkpoint per simulation from `tests/legacy-checkpoints.json`.
 
-- **Restored** (83): Acid-Base Solutions, Area Model Algebra, Area Model Decimals, Area Model Introduction, Area Model Multiplication, Arithmetic, Atomic Interactions, Balancing Act, Balancing Chemical Equations, Beer's Law Lab, Blackbody Spectrum, Build a Molecule, Build a Nucleus, Buoyancy, Capacitor Lab: Basics, Center and Variability, Charges and Fields, Collision Lab, Color Vision, Concentration, Coulomb's Law, Curve Fitting, Diffusion, Energy Forms and Changes, Energy Skate Park: Basics, Equality Explorer, Equality Explorer: Basics, Equality Explorer: Two Variables, Faraday's Electromagnetic Lab, Faraday's Law, Fourier: Making Waves, Friction, Function Builder, Function Builder: Basics, Gas Properties, Gases Intro, Generator, Graphing Lines, Graphing Quadratics, Graphing Slope-Intercept, Gravity and Orbits, Gravity Force Lab, Gravity Force Lab: Basics, Hooke's Law, Isotopes and Atomic Mass, John Travoltage, Kepler's Laws, Least-Squares Regression, Magnet and Compass, Magnets and Electromagnets, Make a Ten, Masses and Springs, Masses and Springs: Basics, Mean: Share and Balance, Membrane Transport, Molarity, Molecules and Light, My Solar System, Number Compare, Number Line: Distance, Number Line: Integers, Number Line: Operations, Number Pairs, Number Play, Ohm's Law, Pendulum Lab, pH Scale, pH Scale: Basics, Plinko Probability, Projectile Motion, Proportion Playground, Quadrilateral, Quantum Coin Toss, Quantum Measurement, Ratio and Proportion, Reactants, Products and Leftovers, Resistance in a Wire, Rutherford Scattering, States of Matter, Trig Tour, Unit Rates, Vector Addition, Vector Addition: Equations.
-- **Restored, then the simulation moves on** (22): Balloons and Static Electricity, Bending Light, Buoyancy: Basics, Circuit Construction Kit: AC, Circuit Construction Kit: AC - Virtual Lab, Circuit Construction Kit: DC, Circuit Construction Kit: DC - Virtual Lab, Density, Forces and Motion: Basics, Geometric Optics, Geometric Optics: Basics, Greenhouse Effect, Models of the Hydrogen Atom, Molecule Shapes, Molecule Shapes: Basics, Natural Selection, Projectile Data Lab, Projectile Sampling Distributions, Sound Waves, States of Matter: Basics, Wave on a String, Waves Intro. The model keeps running, so values such as time differ a moment after the restore.
+- **Restored** (90): Acid-Base Solutions, Area Builder, Area Model Algebra, Area Model Decimals, Area Model Introduction, Area Model Multiplication, Arithmetic, Atomic Interactions, Balancing Act, Balancing Chemical Equations, Beer's Law Lab, Blackbody Spectrum, Build a Fraction, Build a Molecule, Build a Nucleus, Buoyancy, Capacitor Lab: Basics, Center and Variability, Charges and Fields, Collision Lab, Color Vision, Concentration, Coulomb's Law, Curve Fitting, Diffusion, Energy Forms and Changes, Energy Skate Park: Basics, Equality Explorer, Equality Explorer: Basics, Equality Explorer: Two Variables, Expression Exchange, Faraday's Electromagnetic Lab, Faraday's Law, Fourier: Making Waves, Fraction Matcher, Fractions: Equality, Fractions: Intro, Fractions: Mixed Numbers, Friction, Function Builder, Function Builder: Basics, Gas Properties, Gases Intro, Generator, Graphing Lines, Graphing Quadratics, Graphing Slope-Intercept, Gravity and Orbits, Gravity Force Lab, Gravity Force Lab: Basics, Hooke's Law, Isotopes and Atomic Mass, John Travoltage, Kepler's Laws, Least-Squares Regression, Magnet and Compass, Magnets and Electromagnets, Make a Ten, Masses and Springs, Masses and Springs: Basics, Mean: Share and Balance, Membrane Transport, Molarity, Molecules and Light, My Solar System, Number Compare, Number Line: Distance, Number Line: Integers, Number Line: Operations, Number Pairs, Number Play, Ohm's Law, Pendulum Lab, pH Scale, pH Scale: Basics, Projectile Motion, Proportion Playground, Quadrilateral, Quantum Coin Toss, Quantum Measurement, Ratio and Proportion, Reactants, Products and Leftovers, Resistance in a Wire, Rutherford Scattering, States of Matter, Trig Tour, Under Pressure, Unit Rates, Vector Addition, Vector Addition: Equations.
+- **Restored, then the simulation moves on** (27): Balloons and Static Electricity, Bending Light, Buoyancy: Basics, Circuit Construction Kit: AC, Circuit Construction Kit: AC - Virtual Lab, Circuit Construction Kit: DC, Circuit Construction Kit: DC - Virtual Lab, Density, Forces and Motion: Basics, Gene Expression Essentials, Geometric Optics, Geometric Optics: Basics, Greenhouse Effect, Models of the Hydrogen Atom, Molecule Shapes, Molecule Shapes: Basics, Natural Selection, Neuron, Normal Modes, Plinko Probability, Projectile Data Lab, Projectile Sampling Distributions, Sound Waves, States of Matter: Basics, Wave Interference, Wave on a String, Waves Intro. The model keeps running, so values such as time differ a moment after the restore.
 - **Not restored** (4): Build an Atom, Calculus Grapher, Energy Skate Park, Molecule Polarity. These releases model the saved state differently. The widget shows the simulation in its initial state with the note "The saved state comes from another version of …" and doesn't report an error.
 
 Kepler's Laws also accepts checkpoints saved with its 1.2.11 release build, as version 2 did.
 
-### Simulations no longer included
-
-Version 3 drops 16 simulations of version 2:
-
-- **No CC BY 4.0 release** (4): PhET never released these, so its only versions are development code under CC BY-NC 4.0. Alpha Decay (`alpha-decay`), Beta Decay (`beta-decay`), Quantum Bound States (`quantum-bound-states`), Quantum Wave Interference (`quantum-wave-interference`).
-- **Not compatible yet** (1): its last CC BY 4.0 release, given in parentheses, runs on an older version of PhET's Joist framework than the shared bridge supports. Normal Modes (`normal-modes`, 1.0.15).
-- **Not compatible yet** (11): their last CC BY 4.0 release, given in parentheses, predates PhET's move to TypeScript and ES modules and is not ported to newer common code yet. Area Builder (`area-builder`, 1.1.36), Build a Fraction (`build-a-fraction`, 1.0.29), Expression Exchange (`expression-exchange`, 1.1.31), Fraction Matcher (`fraction-matcher`, 1.2.19), Fractions: Equality (`fractions-equality`, 1.1.20), Fractions: Intro (`fractions-intro`, 1.0.31), Fractions: Mixed Numbers (`fractions-mixed-numbers`, 1.0.31), Gene Expression Essentials (`gene-expression-essentials`, 1.0.34), Neuron (`neuron`, 1.1.34), Under Pressure (`under-pressure`, 1.1.34), Wave Interference (`wave-interference`, 2.0.20).
-
-A widget that still uses one of these IDs shows no simulation, only the request to choose one from the Simulation setting.
+If a document uses an unavailable simulation ID, the widget asks the author to choose a simulation.
 <!-- webwriter:manual:end -->
 
 <!-- webwriter:reference:start -->
@@ -218,6 +226,7 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 | `region-and-culture` | `"usa" \| "africa" \| "africaModest" \| "asia" \| "latinAmerica" \| "oceania" \| "random"` | Region and culture of the people shown, in arithmetic*, balancing-act, center-and-variability, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance (*: also "random"). | - |
 | `enabled-screens` | `("first-law" \| "second-law" \| "third-law" \| "all-laws")[]` | keplers-laws: screens learners can open. | - |
 | `acid-base-solutions-screens` | `("intro" \| "my-solution")[]` | acid-base-solutions: screens learners can open. | - |
+| `area-builder-screens` | `("explore" \| "game")[]` | area-builder: screens learners can open. | - |
 | `area-model-algebra-screens` | `("explore" \| "generic" \| "variables" \| "game")[]` | area-model-algebra: screens learners can open. | - |
 | `area-model-introduction-screens` | `("multiply" \| "partition")[]` | area-model-introduction: screens learners can open. | - |
 | `area-model-multiplication-screens` | `("explore" \| "generic" \| "game")[]` | area-model-multiplication: screens learners can open. | - |
@@ -226,6 +235,7 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 | `balancing-chemical-equations-screens` | `("intro" \| "equations" \| "game")[]` | balancing-chemical-equations: screens learners can open. | - |
 | `beers-law-lab-screens` | `("concentration" \| "beers-law")[]` | beers-law-lab: screens learners can open. | - |
 | `bending-light-screens` | `("intro" \| "prisms" \| "more-tools")[]` | bending-light: screens learners can open. | - |
+| `build-a-fraction-screens` | `("build-a-fraction" \| "mixed-numbers" \| "lab")[]` | build-a-fraction: screens learners can open. | - |
 | `build-a-molecule-screens` | `("single" \| "multiple" \| "playground")[]` | build-a-molecule: screens learners can open. | - |
 | `build-a-nucleus-screens` | `("decay" \| "chart-intro")[]` | build-a-nucleus: screens learners can open. | - |
 | `build-an-atom-screens` | `("atom" \| "symbol" \| "game")[]` | build-an-atom: screens learners can open. | - |
@@ -242,13 +252,19 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 | `energy-skate-park-screens` | `("intro" \| "measure" \| "graphs" \| "playground")[]` | energy-skate-park: screens learners can open. | - |
 | `equality-explorer-screens` | `("basics" \| "numbers" \| "variables" \| "operations" \| "solve-it")[]` | equality-explorer: screens learners can open. | - |
 | `equality-explorer-basics-screens` | `("basics" \| "lab")[]` | equality-explorer-basics: screens learners can open. | - |
+| `expression-exchange-screens` | `("basics" \| "explore" \| "negatives" \| "game")[]` | expression-exchange: screens learners can open. | - |
 | `faradays-electromagnetic-lab-screens` | `("bar-magnet" \| "pickup-coil" \| "electromagnet" \| "transformer" \| "generator")[]` | faradays-electromagnetic-lab: screens learners can open. | - |
 | `forces-and-motion-basics-screens` | `("net-force" \| "motion" \| "friction" \| "acceleration")[]` | forces-and-motion-basics: screens learners can open. | - |
 | `fourier-making-waves-screens` | `("discrete" \| "wave-game" \| "wave-packet")[]` | fourier-making-waves: screens learners can open. | - |
 | `gas-properties-screens` | `("ideal" \| "explore" \| "energy" \| "diffusion")[]` | gas-properties: screens learners can open. | - |
+| `fraction-matcher-screens` | `("fractions" \| "mixed-numbers")[]` | fraction-matcher: screens learners can open. | - |
+| `fractions-equality-screens` | `("equality-lab" \| "game")[]` | fractions-equality: screens learners can open. | - |
+| `fractions-intro-screens` | `("intro" \| "game" \| "lab")[]` | fractions-intro: screens learners can open. | - |
+| `fractions-mixed-numbers-screens` | `("intro" \| "game" \| "lab")[]` | fractions-mixed-numbers: screens learners can open. | - |
 | `function-builder-screens` | `("patterns" \| "numbers" \| "equations" \| "mystery")[]` | function-builder: screens learners can open. | - |
 | `function-builder-basics-screens` | `("patterns" \| "mystery")[]` | function-builder-basics: screens learners can open. | - |
 | `gases-intro-screens` | `("intro" \| "laws")[]` | gases-intro: screens learners can open. | - |
+| `gene-expression-essentials-screens` | `("gene-expression" \| "mrna-production" \| "multiple-cells")[]` | gene-expression-essentials: screens learners can open. | - |
 | `geometric-optics-screens` | `("lens" \| "mirror")[]` | geometric-optics: screens learners can open. | - |
 | `geometric-optics-basics-screens` | `("lens" \| "mirror")[]` | geometric-optics-basics: screens learners can open. | - |
 | `graphing-lines-screens` | `("slope" \| "slope-intercept" \| "point-slope" \| "line-game")[]` | graphing-lines: screens learners can open. | - |
@@ -266,6 +282,7 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 | `molecule-shapes-basics-screens` | `("model" \| "real-molecules")[]` | molecule-shapes-basics: screens learners can open. | - |
 | `my-solar-system-screens` | `("intro" \| "lab")[]` | my-solar-system: screens learners can open. | - |
 | `natural-selection-screens` | `("intro" \| "lab")[]` | natural-selection: screens learners can open. | - |
+| `normal-modes-screens` | `("one-dimension" \| "two-dimensions")[]` | normal-modes: screens learners can open. | - |
 | `number-compare-screens` | `("compare" \| "lab")[]` | number-compare: screens learners can open. | - |
 | `number-line-distance-screens` | `("explore" \| "generic")[]` | number-line-distance: screens learners can open. | - |
 | `number-line-integers-screens` | `("explore" \| "generic")[]` | number-line-integers: screens learners can open. | - |
@@ -282,6 +299,7 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 | `states-of-matter-basics-screens` | `("states" \| "phase-changes")[]` | states-of-matter-basics: screens learners can open. | - |
 | `unit-rates-screens` | `("shopping" \| "shopping-lab" \| "racing-lab")[]` | unit-rates: screens learners can open. | - |
 | `vector-addition-screens` | `("explore-1d" \| "explore-2d" \| "lab" \| "equations")[]` | vector-addition: screens learners can open. | - |
+| `wave-interference-screens` | `("waves" \| "interference" \| "slits" \| "diffraction")[]` | wave-interference: screens learners can open. | - |
 | `waves-intro-screens` | `("water" \| "sound" \| "light")[]` | waves-intro: screens learners can open. | - |
 | `abs-show-solvent` | `boolean` | acid-base-solutions: shows the solvent molecules. | - |
 | `arithmetic-game-timer` | `boolean` | arithmetic: turns on the game timer. | - |
@@ -597,6 +615,15 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Normal Modes: <code>&lt;webwriter-phet-simulation type="normal-modes"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="normal-modes"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Fourier: Making Waves: <code>&lt;webwriter-phet-simulation type="fourier-making-waves"&gt;</code></summary>
 
 ```html
@@ -777,6 +804,51 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Wave Interference: <code>&lt;webwriter-phet-simulation type="wave-interference"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="wave-interference"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Fractions: Mixed Numbers: <code>&lt;webwriter-phet-simulation type="fractions-mixed-numbers"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="fractions-mixed-numbers"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Fractions: Intro: <code>&lt;webwriter-phet-simulation type="fractions-intro"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="fractions-intro"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Build a Fraction: <code>&lt;webwriter-phet-simulation type="build-a-fraction"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="build-a-fraction"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Fractions: Equality: <code>&lt;webwriter-phet-simulation type="fractions-equality"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="fractions-equality"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Coulomb's Law: <code>&lt;webwriter-phet-simulation type="coulombs-law"&gt;</code></summary>
 
 ```html
@@ -867,6 +939,15 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Gene Expression Essentials: <code>&lt;webwriter-phet-simulation type="gene-expression-essentials"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="gene-expression-essentials"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Capacitor Lab: Basics: <code>&lt;webwriter-phet-simulation type="capacitor-lab-basics"&gt;</code></summary>
 
 ```html
@@ -916,6 +997,15 @@ Markup from the package's snippets: the most complete example of each widget var
 
 ```html
 <webwriter-phet-simulation type="molecule-polarity"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Expression Exchange: <code>&lt;webwriter-phet-simulation type="expression-exchange"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="expression-exchange"></webwriter-phet-simulation>
 ```
 
 </details>
@@ -1047,6 +1137,15 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Neuron: <code>&lt;webwriter-phet-simulation type="neuron"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="neuron"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Trig Tour: <code>&lt;webwriter-phet-simulation type="trig-tour"&gt;</code></summary>
 
 ```html
@@ -1155,6 +1254,15 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Area Builder: <code>&lt;webwriter-phet-simulation type="area-builder"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="area-builder"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Wave on a String: <code>&lt;webwriter-phet-simulation type="wave-on-a-string"&gt;</code></summary>
 
 ```html
@@ -1200,6 +1308,15 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 <details>
+<summary>Fraction Matcher: <code>&lt;webwriter-phet-simulation type="fraction-matcher"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="fraction-matcher"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
 <summary>Balancing Act: <code>&lt;webwriter-phet-simulation type="balancing-act"&gt;</code></summary>
 
 ```html
@@ -1213,6 +1330,15 @@ Markup from the package's snippets: the most complete example of each widget var
 
 ```html
 <webwriter-phet-simulation type="acid-base-solutions"></webwriter-phet-simulation>
+```
+
+</details>
+
+<details>
+<summary>Under Pressure: <code>&lt;webwriter-phet-simulation type="under-pressure"&gt;</code></summary>
+
+```html
+<webwriter-phet-simulation type="under-pressure"></webwriter-phet-simulation>
 ```
 
 </details>
@@ -1434,7 +1560,7 @@ Markup from the package's snippets: the most complete example of each widget var
 </details>
 
 ## Snippets
-Examples and templates that WebWriter inserts as they are: Center and Variability (`@webwriter/phet-simulation/snippets/center-and-variability.html`), Build a Nucleus (`@webwriter/phet-simulation/snippets/build-a-nucleus.html`), Kepler's Laws (`@webwriter/phet-simulation/snippets/keplers-laws.html`), Sound Waves (`@webwriter/phet-simulation/snippets/sound-waves.html`), Quadrilateral (`@webwriter/phet-simulation/snippets/quadrilateral.html`), My Solar System (`@webwriter/phet-simulation/snippets/my-solar-system.html`), Calculus Grapher (`@webwriter/phet-simulation/snippets/calculus-grapher.html`), Number Compare (`@webwriter/phet-simulation/snippets/number-compare.html`), Number Play (`@webwriter/phet-simulation/snippets/number-play.html`), Greenhouse Effect (`@webwriter/phet-simulation/snippets/greenhouse-effect.html`), Geometric Optics: Basics (`@webwriter/phet-simulation/snippets/geometric-optics-basics.html`), Mean: Share and Balance (`@webwriter/phet-simulation/snippets/mean-share-and-balance.html`), Geometric Optics (`@webwriter/phet-simulation/snippets/geometric-optics.html`), Density (`@webwriter/phet-simulation/snippets/density.html`), Circuit Construction Kit: AC (`@webwriter/phet-simulation/snippets/circuit-construction-kit-ac.html`), Circuit Construction Kit: AC - Virtual Lab (`@webwriter/phet-simulation/snippets/circuit-construction-kit-ac-virtual-lab.html`), Fourier: Making Waves (`@webwriter/phet-simulation/snippets/fourier-making-waves.html`), Number Line: Distance (`@webwriter/phet-simulation/snippets/number-line-distance.html`), Ratio and Proportion (`@webwriter/phet-simulation/snippets/ratio-and-proportion.html`), Collision Lab (`@webwriter/phet-simulation/snippets/collision-lab.html`), Number Line: Operations (`@webwriter/phet-simulation/snippets/number-line-operations.html`), Energy Skate Park (`@webwriter/phet-simulation/snippets/energy-skate-park.html`), Build a Molecule (`@webwriter/phet-simulation/snippets/build-a-molecule.html`), Natural Selection (`@webwriter/phet-simulation/snippets/natural-selection.html`), Number Line: Integers (`@webwriter/phet-simulation/snippets/number-line-integers.html`), Vector Addition: Equations (`@webwriter/phet-simulation/snippets/vector-addition-equations.html`), Vector Addition (`@webwriter/phet-simulation/snippets/vector-addition.html`), Curve Fitting (`@webwriter/phet-simulation/snippets/curve-fitting.html`), Gravity Force Lab: Basics (`@webwriter/phet-simulation/snippets/gravity-force-lab-basics.html`), Waves Intro (`@webwriter/phet-simulation/snippets/waves-intro.html`), Diffusion (`@webwriter/phet-simulation/snippets/diffusion.html`), Gases Intro (`@webwriter/phet-simulation/snippets/gases-intro.html`), Gas Properties (`@webwriter/phet-simulation/snippets/gas-properties.html`), Blackbody Spectrum (`@webwriter/phet-simulation/snippets/blackbody-spectrum.html`), Masses and Springs: Basics (`@webwriter/phet-simulation/snippets/masses-and-springs-basics.html`), Energy Forms and Changes (`@webwriter/phet-simulation/snippets/energy-forms-and-changes.html`), Coulomb's Law (`@webwriter/phet-simulation/snippets/coulombs-law.html`), Graphing Quadratics (`@webwriter/phet-simulation/snippets/graphing-quadratics.html`), Masses and Springs (`@webwriter/phet-simulation/snippets/masses-and-springs.html`), Equality Explorer: Two Variables (`@webwriter/phet-simulation/snippets/equality-explorer-two-variables.html`), Equality Explorer: Basics (`@webwriter/phet-simulation/snippets/equality-explorer-basics.html`), Equality Explorer (`@webwriter/phet-simulation/snippets/equality-explorer.html`), Area Model Algebra (`@webwriter/phet-simulation/snippets/area-model-algebra.html`), Area Model Decimals (`@webwriter/phet-simulation/snippets/area-model-decimals.html`), Area Model Multiplication (`@webwriter/phet-simulation/snippets/area-model-multiplication.html`), Area Model Introduction (`@webwriter/phet-simulation/snippets/area-model-introduction.html`), Capacitor Lab: Basics (`@webwriter/phet-simulation/snippets/capacitor-lab-basics.html`), Circuit Construction Kit: DC - Virtual Lab (`@webwriter/phet-simulation/snippets/circuit-construction-kit-dc-virtual-lab.html`), Circuit Construction Kit: DC (`@webwriter/phet-simulation/snippets/circuit-construction-kit-dc.html`), Pendulum Lab (`@webwriter/phet-simulation/snippets/pendulum-lab.html`), Projectile Motion (`@webwriter/phet-simulation/snippets/projectile-motion.html`), Molecule Polarity (`@webwriter/phet-simulation/snippets/molecule-polarity.html`), Graphing Slope-Intercept (`@webwriter/phet-simulation/snippets/graphing-slope-intercept.html`), Function Builder: Basics (`@webwriter/phet-simulation/snippets/function-builder-basics.html`), Proportion Playground (`@webwriter/phet-simulation/snippets/proportion-playground.html`), Unit Rates (`@webwriter/phet-simulation/snippets/unit-rates.html`), Make a Ten (`@webwriter/phet-simulation/snippets/make-a-ten.html`), States of Matter: Basics (`@webwriter/phet-simulation/snippets/states-of-matter-basics.html`), States of Matter (`@webwriter/phet-simulation/snippets/states-of-matter.html`), Gravity and Orbits (`@webwriter/phet-simulation/snippets/gravity-and-orbits.html`), Plinko Probability (`@webwriter/phet-simulation/snippets/plinko-probability.html`), Atomic Interactions (`@webwriter/phet-simulation/snippets/atomic-interactions.html`), Charges and Fields (`@webwriter/phet-simulation/snippets/charges-and-fields.html`), Rutherford Scattering (`@webwriter/phet-simulation/snippets/rutherford-scattering.html`), Function Builder (`@webwriter/phet-simulation/snippets/function-builder.html`), Isotopes and Atomic Mass (`@webwriter/phet-simulation/snippets/isotopes-and-atomic-mass.html`), Trig Tour (`@webwriter/phet-simulation/snippets/trig-tour.html`), Bending Light (`@webwriter/phet-simulation/snippets/bending-light.html`), Arithmetic (`@webwriter/phet-simulation/snippets/arithmetic.html`), Hooke's Law (`@webwriter/phet-simulation/snippets/hookes-law.html`), Molecules and Light (`@webwriter/phet-simulation/snippets/molecules-and-light.html`), Least-Squares Regression (`@webwriter/phet-simulation/snippets/least-squares-regression.html`), Molecule Shapes (`@webwriter/phet-simulation/snippets/molecule-shapes.html`), Molecule Shapes: Basics (`@webwriter/phet-simulation/snippets/molecule-shapes-basics.html`), Reactants, Products and Leftovers (`@webwriter/phet-simulation/snippets/reactants-products-and-leftovers.html`), Energy Skate Park: Basics (`@webwriter/phet-simulation/snippets/energy-skate-park-basics.html`), Faraday's Law (`@webwriter/phet-simulation/snippets/faradays-law.html`), pH Scale: Basics (`@webwriter/phet-simulation/snippets/ph-scale-basics.html`), Wave on a String (`@webwriter/phet-simulation/snippets/wave-on-a-string.html`), Color Vision (`@webwriter/phet-simulation/snippets/color-vision.html`), pH Scale (`@webwriter/phet-simulation/snippets/ph-scale.html`), Balancing Chemical Equations (`@webwriter/phet-simulation/snippets/balancing-chemical-equations.html`), Graphing Lines (`@webwriter/phet-simulation/snippets/graphing-lines.html`), Balancing Act (`@webwriter/phet-simulation/snippets/balancing-act.html`), Acid-Base Solutions (`@webwriter/phet-simulation/snippets/acid-base-solutions.html`), Friction (`@webwriter/phet-simulation/snippets/friction.html`), Forces and Motion: Basics (`@webwriter/phet-simulation/snippets/forces-and-motion-basics.html`), John Travoltage (`@webwriter/phet-simulation/snippets/john-travoltage.html`), Concentration (`@webwriter/phet-simulation/snippets/concentration.html`), Gravity Force Lab (`@webwriter/phet-simulation/snippets/gravity-force-lab.html`), Balloons and Static Electricity (`@webwriter/phet-simulation/snippets/balloons-and-static-electricity.html`), Beer's Law Lab (`@webwriter/phet-simulation/snippets/beers-law-lab.html`), Molarity (`@webwriter/phet-simulation/snippets/molarity.html`), Ohm's Law (`@webwriter/phet-simulation/snippets/ohms-law.html`), Resistance in a Wire (`@webwriter/phet-simulation/snippets/resistance-in-a-wire.html`), Build an Atom (`@webwriter/phet-simulation/snippets/build-an-atom.html`), Buoyancy (`@webwriter/phet-simulation/snippets/buoyancy.html`), Buoyancy: Basics (`@webwriter/phet-simulation/snippets/buoyancy-basics.html`), Faraday's Electromagnetic Lab (`@webwriter/phet-simulation/snippets/faradays-electromagnetic-lab.html`), Generator (`@webwriter/phet-simulation/snippets/generator.html`), Magnet and Compass (`@webwriter/phet-simulation/snippets/magnet-and-compass.html`), Magnets and Electromagnets (`@webwriter/phet-simulation/snippets/magnets-and-electromagnets.html`), Membrane Transport (`@webwriter/phet-simulation/snippets/membrane-transport.html`), Models of the Hydrogen Atom (`@webwriter/phet-simulation/snippets/models-of-the-hydrogen-atom.html`), Number Pairs (`@webwriter/phet-simulation/snippets/number-pairs.html`), Projectile Data Lab (`@webwriter/phet-simulation/snippets/projectile-data-lab.html`), Projectile Sampling Distributions (`@webwriter/phet-simulation/snippets/projectile-sampling-distributions.html`), Quantum Coin Toss (`@webwriter/phet-simulation/snippets/quantum-coin-toss.html`), Quantum Measurement (`@webwriter/phet-simulation/snippets/quantum-measurement.html`).
+Examples and templates that WebWriter inserts as they are: Center and Variability (`@webwriter/phet-simulation/snippets/center-and-variability.html`), Build a Nucleus (`@webwriter/phet-simulation/snippets/build-a-nucleus.html`), Kepler's Laws (`@webwriter/phet-simulation/snippets/keplers-laws.html`), Sound Waves (`@webwriter/phet-simulation/snippets/sound-waves.html`), Quadrilateral (`@webwriter/phet-simulation/snippets/quadrilateral.html`), My Solar System (`@webwriter/phet-simulation/snippets/my-solar-system.html`), Calculus Grapher (`@webwriter/phet-simulation/snippets/calculus-grapher.html`), Number Compare (`@webwriter/phet-simulation/snippets/number-compare.html`), Number Play (`@webwriter/phet-simulation/snippets/number-play.html`), Greenhouse Effect (`@webwriter/phet-simulation/snippets/greenhouse-effect.html`), Geometric Optics: Basics (`@webwriter/phet-simulation/snippets/geometric-optics-basics.html`), Mean: Share and Balance (`@webwriter/phet-simulation/snippets/mean-share-and-balance.html`), Geometric Optics (`@webwriter/phet-simulation/snippets/geometric-optics.html`), Density (`@webwriter/phet-simulation/snippets/density.html`), Circuit Construction Kit: AC (`@webwriter/phet-simulation/snippets/circuit-construction-kit-ac.html`), Circuit Construction Kit: AC - Virtual Lab (`@webwriter/phet-simulation/snippets/circuit-construction-kit-ac-virtual-lab.html`), Normal Modes (`@webwriter/phet-simulation/snippets/normal-modes.html`), Fourier: Making Waves (`@webwriter/phet-simulation/snippets/fourier-making-waves.html`), Number Line: Distance (`@webwriter/phet-simulation/snippets/number-line-distance.html`), Ratio and Proportion (`@webwriter/phet-simulation/snippets/ratio-and-proportion.html`), Collision Lab (`@webwriter/phet-simulation/snippets/collision-lab.html`), Number Line: Operations (`@webwriter/phet-simulation/snippets/number-line-operations.html`), Energy Skate Park (`@webwriter/phet-simulation/snippets/energy-skate-park.html`), Build a Molecule (`@webwriter/phet-simulation/snippets/build-a-molecule.html`), Natural Selection (`@webwriter/phet-simulation/snippets/natural-selection.html`), Number Line: Integers (`@webwriter/phet-simulation/snippets/number-line-integers.html`), Vector Addition: Equations (`@webwriter/phet-simulation/snippets/vector-addition-equations.html`), Vector Addition (`@webwriter/phet-simulation/snippets/vector-addition.html`), Curve Fitting (`@webwriter/phet-simulation/snippets/curve-fitting.html`), Gravity Force Lab: Basics (`@webwriter/phet-simulation/snippets/gravity-force-lab-basics.html`), Waves Intro (`@webwriter/phet-simulation/snippets/waves-intro.html`), Diffusion (`@webwriter/phet-simulation/snippets/diffusion.html`), Gases Intro (`@webwriter/phet-simulation/snippets/gases-intro.html`), Gas Properties (`@webwriter/phet-simulation/snippets/gas-properties.html`), Blackbody Spectrum (`@webwriter/phet-simulation/snippets/blackbody-spectrum.html`), Masses and Springs: Basics (`@webwriter/phet-simulation/snippets/masses-and-springs-basics.html`), Energy Forms and Changes (`@webwriter/phet-simulation/snippets/energy-forms-and-changes.html`), Wave Interference (`@webwriter/phet-simulation/snippets/wave-interference.html`), Fractions: Mixed Numbers (`@webwriter/phet-simulation/snippets/fractions-mixed-numbers.html`), Fractions: Intro (`@webwriter/phet-simulation/snippets/fractions-intro.html`), Build a Fraction (`@webwriter/phet-simulation/snippets/build-a-fraction.html`), Fractions: Equality (`@webwriter/phet-simulation/snippets/fractions-equality.html`), Coulomb's Law (`@webwriter/phet-simulation/snippets/coulombs-law.html`), Graphing Quadratics (`@webwriter/phet-simulation/snippets/graphing-quadratics.html`), Masses and Springs (`@webwriter/phet-simulation/snippets/masses-and-springs.html`), Equality Explorer: Two Variables (`@webwriter/phet-simulation/snippets/equality-explorer-two-variables.html`), Equality Explorer: Basics (`@webwriter/phet-simulation/snippets/equality-explorer-basics.html`), Equality Explorer (`@webwriter/phet-simulation/snippets/equality-explorer.html`), Area Model Algebra (`@webwriter/phet-simulation/snippets/area-model-algebra.html`), Area Model Decimals (`@webwriter/phet-simulation/snippets/area-model-decimals.html`), Area Model Multiplication (`@webwriter/phet-simulation/snippets/area-model-multiplication.html`), Area Model Introduction (`@webwriter/phet-simulation/snippets/area-model-introduction.html`), Gene Expression Essentials (`@webwriter/phet-simulation/snippets/gene-expression-essentials.html`), Capacitor Lab: Basics (`@webwriter/phet-simulation/snippets/capacitor-lab-basics.html`), Circuit Construction Kit: DC - Virtual Lab (`@webwriter/phet-simulation/snippets/circuit-construction-kit-dc-virtual-lab.html`), Circuit Construction Kit: DC (`@webwriter/phet-simulation/snippets/circuit-construction-kit-dc.html`), Pendulum Lab (`@webwriter/phet-simulation/snippets/pendulum-lab.html`), Projectile Motion (`@webwriter/phet-simulation/snippets/projectile-motion.html`), Molecule Polarity (`@webwriter/phet-simulation/snippets/molecule-polarity.html`), Expression Exchange (`@webwriter/phet-simulation/snippets/expression-exchange.html`), Graphing Slope-Intercept (`@webwriter/phet-simulation/snippets/graphing-slope-intercept.html`), Function Builder: Basics (`@webwriter/phet-simulation/snippets/function-builder-basics.html`), Proportion Playground (`@webwriter/phet-simulation/snippets/proportion-playground.html`), Unit Rates (`@webwriter/phet-simulation/snippets/unit-rates.html`), Make a Ten (`@webwriter/phet-simulation/snippets/make-a-ten.html`), States of Matter: Basics (`@webwriter/phet-simulation/snippets/states-of-matter-basics.html`), States of Matter (`@webwriter/phet-simulation/snippets/states-of-matter.html`), Gravity and Orbits (`@webwriter/phet-simulation/snippets/gravity-and-orbits.html`), Plinko Probability (`@webwriter/phet-simulation/snippets/plinko-probability.html`), Atomic Interactions (`@webwriter/phet-simulation/snippets/atomic-interactions.html`), Charges and Fields (`@webwriter/phet-simulation/snippets/charges-and-fields.html`), Rutherford Scattering (`@webwriter/phet-simulation/snippets/rutherford-scattering.html`), Function Builder (`@webwriter/phet-simulation/snippets/function-builder.html`), Isotopes and Atomic Mass (`@webwriter/phet-simulation/snippets/isotopes-and-atomic-mass.html`), Neuron (`@webwriter/phet-simulation/snippets/neuron.html`), Trig Tour (`@webwriter/phet-simulation/snippets/trig-tour.html`), Bending Light (`@webwriter/phet-simulation/snippets/bending-light.html`), Arithmetic (`@webwriter/phet-simulation/snippets/arithmetic.html`), Hooke's Law (`@webwriter/phet-simulation/snippets/hookes-law.html`), Molecules and Light (`@webwriter/phet-simulation/snippets/molecules-and-light.html`), Least-Squares Regression (`@webwriter/phet-simulation/snippets/least-squares-regression.html`), Molecule Shapes (`@webwriter/phet-simulation/snippets/molecule-shapes.html`), Molecule Shapes: Basics (`@webwriter/phet-simulation/snippets/molecule-shapes-basics.html`), Reactants, Products and Leftovers (`@webwriter/phet-simulation/snippets/reactants-products-and-leftovers.html`), Energy Skate Park: Basics (`@webwriter/phet-simulation/snippets/energy-skate-park-basics.html`), Faraday's Law (`@webwriter/phet-simulation/snippets/faradays-law.html`), pH Scale: Basics (`@webwriter/phet-simulation/snippets/ph-scale-basics.html`), Area Builder (`@webwriter/phet-simulation/snippets/area-builder.html`), Wave on a String (`@webwriter/phet-simulation/snippets/wave-on-a-string.html`), Color Vision (`@webwriter/phet-simulation/snippets/color-vision.html`), pH Scale (`@webwriter/phet-simulation/snippets/ph-scale.html`), Balancing Chemical Equations (`@webwriter/phet-simulation/snippets/balancing-chemical-equations.html`), Graphing Lines (`@webwriter/phet-simulation/snippets/graphing-lines.html`), Fraction Matcher (`@webwriter/phet-simulation/snippets/fraction-matcher.html`), Balancing Act (`@webwriter/phet-simulation/snippets/balancing-act.html`), Acid-Base Solutions (`@webwriter/phet-simulation/snippets/acid-base-solutions.html`), Under Pressure (`@webwriter/phet-simulation/snippets/under-pressure.html`), Friction (`@webwriter/phet-simulation/snippets/friction.html`), Forces and Motion: Basics (`@webwriter/phet-simulation/snippets/forces-and-motion-basics.html`), John Travoltage (`@webwriter/phet-simulation/snippets/john-travoltage.html`), Concentration (`@webwriter/phet-simulation/snippets/concentration.html`), Gravity Force Lab (`@webwriter/phet-simulation/snippets/gravity-force-lab.html`), Balloons and Static Electricity (`@webwriter/phet-simulation/snippets/balloons-and-static-electricity.html`), Beer's Law Lab (`@webwriter/phet-simulation/snippets/beers-law-lab.html`), Molarity (`@webwriter/phet-simulation/snippets/molarity.html`), Ohm's Law (`@webwriter/phet-simulation/snippets/ohms-law.html`), Resistance in a Wire (`@webwriter/phet-simulation/snippets/resistance-in-a-wire.html`), Build an Atom (`@webwriter/phet-simulation/snippets/build-an-atom.html`), Buoyancy (`@webwriter/phet-simulation/snippets/buoyancy.html`), Buoyancy: Basics (`@webwriter/phet-simulation/snippets/buoyancy-basics.html`), Faraday's Electromagnetic Lab (`@webwriter/phet-simulation/snippets/faradays-electromagnetic-lab.html`), Generator (`@webwriter/phet-simulation/snippets/generator.html`), Magnet and Compass (`@webwriter/phet-simulation/snippets/magnet-and-compass.html`), Magnets and Electromagnets (`@webwriter/phet-simulation/snippets/magnets-and-electromagnets.html`), Membrane Transport (`@webwriter/phet-simulation/snippets/membrane-transport.html`), Models of the Hydrogen Atom (`@webwriter/phet-simulation/snippets/models-of-the-hydrogen-atom.html`), Number Pairs (`@webwriter/phet-simulation/snippets/number-pairs.html`), Projectile Data Lab (`@webwriter/phet-simulation/snippets/projectile-data-lab.html`), Projectile Sampling Distributions (`@webwriter/phet-simulation/snippets/projectile-sampling-distributions.html`), Quantum Coin Toss (`@webwriter/phet-simulation/snippets/quantum-coin-toss.html`), Quantum Measurement (`@webwriter/phet-simulation/snippets/quantum-measurement.html`).
 
 *Attributes configure a widget in HTML; properties, methods and events are its JavaScript API. Editing config describes how [WebWriter](https://webwriter.app) treats the widget.*
 <!-- webwriter:reference:end -->

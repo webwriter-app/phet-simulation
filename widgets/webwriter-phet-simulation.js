@@ -76,6 +76,7 @@ function frameSource(document, simulation, locale) {
  * @attr {"usa" | "africa" | "africaModest" | "asia" | "latinAmerica" | "oceania" | "random"} region-and-culture - Region and culture of the people shown, in arithmetic*, balancing-act, center-and-variability, forces-and-motion-basics, graphing-lines*, graphing-slope-intercept*, mean-share-and-balance (*: also "random").
  * @attr {("first-law" | "second-law" | "third-law" | "all-laws")[]} enabled-screens - keplers-laws: screens learners can open.
  * @attr {("intro" | "my-solution")[]} acid-base-solutions-screens - acid-base-solutions: screens learners can open.
+ * @attr {("explore" | "game")[]} area-builder-screens - area-builder: screens learners can open.
  * @attr {("explore" | "generic" | "variables" | "game")[]} area-model-algebra-screens - area-model-algebra: screens learners can open.
  * @attr {("multiply" | "partition")[]} area-model-introduction-screens - area-model-introduction: screens learners can open.
  * @attr {("explore" | "generic" | "game")[]} area-model-multiplication-screens - area-model-multiplication: screens learners can open.
@@ -84,6 +85,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("intro" | "equations" | "game")[]} balancing-chemical-equations-screens - balancing-chemical-equations: screens learners can open.
  * @attr {("concentration" | "beers-law")[]} beers-law-lab-screens - beers-law-lab: screens learners can open.
  * @attr {("intro" | "prisms" | "more-tools")[]} bending-light-screens - bending-light: screens learners can open.
+ * @attr {("build-a-fraction" | "mixed-numbers" | "lab")[]} build-a-fraction-screens - build-a-fraction: screens learners can open.
  * @attr {("single" | "multiple" | "playground")[]} build-a-molecule-screens - build-a-molecule: screens learners can open.
  * @attr {("decay" | "chart-intro")[]} build-a-nucleus-screens - build-a-nucleus: screens learners can open.
  * @attr {("atom" | "symbol" | "game")[]} build-an-atom-screens - build-an-atom: screens learners can open.
@@ -100,13 +102,19 @@ function frameSource(document, simulation, locale) {
  * @attr {("intro" | "measure" | "graphs" | "playground")[]} energy-skate-park-screens - energy-skate-park: screens learners can open.
  * @attr {("basics" | "numbers" | "variables" | "operations" | "solve-it")[]} equality-explorer-screens - equality-explorer: screens learners can open.
  * @attr {("basics" | "lab")[]} equality-explorer-basics-screens - equality-explorer-basics: screens learners can open.
+ * @attr {("basics" | "explore" | "negatives" | "game")[]} expression-exchange-screens - expression-exchange: screens learners can open.
  * @attr {("bar-magnet" | "pickup-coil" | "electromagnet" | "transformer" | "generator")[]} faradays-electromagnetic-lab-screens - faradays-electromagnetic-lab: screens learners can open.
  * @attr {("net-force" | "motion" | "friction" | "acceleration")[]} forces-and-motion-basics-screens - forces-and-motion-basics: screens learners can open.
  * @attr {("discrete" | "wave-game" | "wave-packet")[]} fourier-making-waves-screens - fourier-making-waves: screens learners can open.
  * @attr {("ideal" | "explore" | "energy" | "diffusion")[]} gas-properties-screens - gas-properties: screens learners can open.
+ * @attr {("fractions" | "mixed-numbers")[]} fraction-matcher-screens - fraction-matcher: screens learners can open.
+ * @attr {("equality-lab" | "game")[]} fractions-equality-screens - fractions-equality: screens learners can open.
+ * @attr {("intro" | "game" | "lab")[]} fractions-intro-screens - fractions-intro: screens learners can open.
+ * @attr {("intro" | "game" | "lab")[]} fractions-mixed-numbers-screens - fractions-mixed-numbers: screens learners can open.
  * @attr {("patterns" | "numbers" | "equations" | "mystery")[]} function-builder-screens - function-builder: screens learners can open.
  * @attr {("patterns" | "mystery")[]} function-builder-basics-screens - function-builder-basics: screens learners can open.
  * @attr {("intro" | "laws")[]} gases-intro-screens - gases-intro: screens learners can open.
+ * @attr {("gene-expression" | "mrna-production" | "multiple-cells")[]} gene-expression-essentials-screens - gene-expression-essentials: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-screens - geometric-optics: screens learners can open.
  * @attr {("lens" | "mirror")[]} geometric-optics-basics-screens - geometric-optics-basics: screens learners can open.
  * @attr {("slope" | "slope-intercept" | "point-slope" | "line-game")[]} graphing-lines-screens - graphing-lines: screens learners can open.
@@ -124,6 +132,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("model" | "real-molecules")[]} molecule-shapes-basics-screens - molecule-shapes-basics: screens learners can open.
  * @attr {("intro" | "lab")[]} my-solar-system-screens - my-solar-system: screens learners can open.
  * @attr {("intro" | "lab")[]} natural-selection-screens - natural-selection: screens learners can open.
+ * @attr {("one-dimension" | "two-dimensions")[]} normal-modes-screens - normal-modes: screens learners can open.
  * @attr {("compare" | "lab")[]} number-compare-screens - number-compare: screens learners can open.
  * @attr {("explore" | "generic")[]} number-line-distance-screens - number-line-distance: screens learners can open.
  * @attr {("explore" | "generic")[]} number-line-integers-screens - number-line-integers: screens learners can open.
@@ -140,6 +149,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("states" | "phase-changes")[]} states-of-matter-basics-screens - states-of-matter-basics: screens learners can open.
  * @attr {("shopping" | "shopping-lab" | "racing-lab")[]} unit-rates-screens - unit-rates: screens learners can open.
  * @attr {("explore-1d" | "explore-2d" | "lab" | "equations")[]} vector-addition-screens - vector-addition: screens learners can open.
+ * @attr {("waves" | "interference" | "slits" | "diffraction")[]} wave-interference-screens - wave-interference: screens learners can open.
  * @attr {("water" | "sound" | "light")[]} waves-intro-screens - waves-intro: screens learners can open.
  * @attr {boolean} abs-show-solvent - acid-base-solutions: shows the solvent molecules.
  * @attr {boolean} arithmetic-game-timer - arithmetic: turns on the game timer.

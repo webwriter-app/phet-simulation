@@ -1,0 +1,488 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 830b25a..b4b02b9 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/common/model/AmplitudeDirection.js b/js/common/model/AmplitudeDirection.js
+index 4723562..af7dfba 100644
+--- a/js/common/model/AmplitudeDirection.js
++++ b/js/common/model/AmplitudeDirection.js
+@@ -6,10 +6,10 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import normalModes from '../../normalModes.js';
+ 
+-const AmplitudeDirection = Enumeration.byKeys( [ 'HORIZONTAL', 'VERTICAL' ] );
++const AmplitudeDirection = EnumerationDeprecated.byKeys( [ 'HORIZONTAL', 'VERTICAL' ] );
+ 
+ normalModes.register( 'AmplitudeDirection', AmplitudeDirection );
+ export default AmplitudeDirection;
+\ No newline at end of file
+diff --git a/js/common/model/NormalModesModel.js b/js/common/model/NormalModesModel.js
+index b98869c..e967622 100644
+--- a/js/common/model/NormalModesModel.js
++++ b/js/common/model/NormalModesModel.js
+@@ -10,6 +10,7 @@
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import TimeSpeed from '../../../../scenery-phet/js/TimeSpeed.js';
+@@ -44,7 +45,7 @@ class NormalModesModel {
+     } );
+ 
+     // @public used by the time control to select a speed
+-    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed, TimeSpeed.NORMAL, {
++    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed.NORMAL, {
+       validValues: [ TimeSpeed.NORMAL, TimeSpeed.SLOW ]
+     } );
+ 
+@@ -68,7 +69,7 @@ class NormalModesModel {
+     } );
+ 
+     // @public {Property.<AmplitudeDirection>} the current direction of motion of the visible masses
+-    this.amplitudeDirectionProperty = new EnumerationProperty( AmplitudeDirection, AmplitudeDirection.VERTICAL, {
++    this.amplitudeDirectionProperty = new EnumerationDeprecatedProperty( AmplitudeDirection, AmplitudeDirection.VERTICAL, {
+       tandem: options.tandem.createTandem( 'amplitudeDirectionProperty' )
+     } );
+ 
+diff --git a/js/common/view/AmplitudeDirectionRadioButtonGroup.js b/js/common/view/AmplitudeDirectionRadioButtonGroup.js
+index 3229fbd..6400600 100644
+--- a/js/common/view/AmplitudeDirectionRadioButtonGroup.js
++++ b/js/common/view/AmplitudeDirectionRadioButtonGroup.js
+@@ -46,12 +46,12 @@ class AmplitudeDirectionRadioButtonGroup extends RectangularRadioButtonGroup {
+ 
+     const horizontalButtonDescription = {
+       value: AmplitudeDirection.HORIZONTAL,
+-      node: new ArrowNode( 0, 0, ICON_SIZE, 0, options.axesArrowOptions )
++      createNode: () => new ArrowNode( 0, 0, ICON_SIZE, 0, options.axesArrowOptions )
+     };
+ 
+     const verticalButtonDescription = {
+       value: AmplitudeDirection.VERTICAL,
+-      node: new ArrowNode( 0, 0, 0, ICON_SIZE, options.axesArrowOptions )
++      createNode: () => new ArrowNode( 0, 0, 0, ICON_SIZE, options.axesArrowOptions )
+     };
+ 
+     super( amplitudeDirectionProperty, [ horizontalButtonDescription, verticalButtonDescription ], options );
+diff --git a/js/common/view/MassNode.js b/js/common/view/MassNode.js
+index bc3bbd8..8fd08f5 100644
+--- a/js/common/view/MassNode.js
++++ b/js/common/view/MassNode.js
+@@ -7,6 +7,7 @@
+  * @author Franco Barpp Gomes (UTFPR)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
+@@ -28,7 +29,7 @@ class MassNode extends Node {
+     this.size = 20;
+ 
+     // dispose is unnecessary, the MassNode and the dependencies exist for the lifetime of the sim
+-    Property.multilink( [ mass.equilibriumPositionProperty, mass.displacementProperty ],
++    Multilink.multilink( [ mass.equilibriumPositionProperty, mass.displacementProperty ],
+       ( massPosition, massDisplacement ) => {
+         this.translation = modelViewTransform.modelToViewPosition( massPosition.plus( massDisplacement ) );
+       } );
+diff --git a/js/common/view/NormalModesControlPanel.js b/js/common/view/NormalModesControlPanel.js
+index 21a9947..85c8da9 100644
+--- a/js/common/view/NormalModesControlPanel.js
++++ b/js/common/view/NormalModesControlPanel.js
+@@ -10,15 +10,15 @@
+ import merge from '../../../../phet-core/js/merge.js';
+ import TimeControlNode from '../../../../scenery-phet/js/TimeControlNode.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import ButtonNode from '../../../../sun/js/buttons/ButtonNode.js';
+ import TextPushButton from '../../../../sun/js/buttons/TextPushButton.js';
+ import Checkbox from '../../../../sun/js/Checkbox.js';
+-import HSeparator from '../../../../sun/js/HSeparator.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import normalModes from '../../normalModes.js';
+-import normalModesStrings from '../../normalModesStrings.js';
++import NormalModesStrings from '../../normalModesStrings.js';
+ import NormalModesColors from '../NormalModesColors.js';
+ import NormalModesConstants from '../NormalModesConstants.js';
+ import NumberOfMassesControl from './NumberOfMassesControl.js';
+@@ -52,13 +52,13 @@ class NormalModesControlPanel extends Panel {
+     const controls = [];
+ 
+     // Initial Positions button
+-    const initialPositionsButton = new TextPushButton( normalModesStrings.initialPositions, merge( {
++    const initialPositionsButton = new TextPushButton( NormalModesStrings.initialPositions, merge( {
+       listener: model.initialPositions.bind( model )
+     }, TEXT_PUSH_BUTTON_OPTIONS ) );
+     controls.push( initialPositionsButton );
+ 
+     // Zero Positions button
+-    const zeroPositionsButton = new TextPushButton( normalModesStrings.zeroPositions, merge( {
++    const zeroPositionsButton = new TextPushButton( NormalModesStrings.zeroPositions, merge( {
+       listener: model.zeroPositions.bind( model )
+     }, TEXT_PUSH_BUTTON_OPTIONS ) );
+     controls.push( zeroPositionsButton );
+@@ -72,8 +72,8 @@ class NormalModesControlPanel extends Panel {
+     controls.push( numberOfMassesControl );
+ 
+     // Show Springs checkbox
+-    const showSpringsText = new Text( normalModesStrings.showSprings, { font: NormalModesConstants.GENERAL_FONT } );
+-    const showSpringsCheckbox = new Checkbox( showSpringsText, model.springsVisibleProperty, {
++    const showSpringsText = new Text( NormalModesStrings.showSprings, { font: NormalModesConstants.GENERAL_FONT } );
++    const showSpringsCheckbox = new Checkbox( model.springsVisibleProperty, showSpringsText, {
+       boxWidth: 16
+     } );
+     showSpringsCheckbox.touchArea = showSpringsCheckbox.localBounds.dilatedXY( 10, 6 );
+@@ -81,8 +81,8 @@ class NormalModesControlPanel extends Panel {
+ 
+     // Show Phases checkbox
+     if ( model.phasesVisibleProperty !== undefined ) {
+-      const showPhasesText = new Text( normalModesStrings.showPhases, { font: NormalModesConstants.GENERAL_FONT } );
+-      const showPhasesCheckbox = new Checkbox( showPhasesText, model.phasesVisibleProperty, {
++      const showPhasesText = new Text( NormalModesStrings.showPhases, { font: NormalModesConstants.GENERAL_FONT } );
++      const showPhasesCheckbox = new Checkbox( model.phasesVisibleProperty, showPhasesText, {
+         boxWidth: 16
+       } );
+       showPhasesCheckbox.touchArea = showPhasesCheckbox.localBounds.dilatedXY( 10, 6 );
+@@ -103,7 +103,7 @@ class NormalModesControlPanel extends Panel {
+ 
+     // Horizontal separator, inserted before time control
+     const separatorWidth = _.maxBy( controls, control => control.width ).width;
+-    const separator = new HSeparator( separatorWidth, {
++    const separator = new Line( 0, 0, separatorWidth, 0, {
+       stroke: Color.grayColor( 180 )
+     } );
+     controls.splice( controls.indexOf( timeControlNode ), 0, separator );
+diff --git a/js/common/view/NumberOfMassesControl.js b/js/common/view/NumberOfMassesControl.js
+index c140fc2..d99c7a3 100644
+--- a/js/common/view/NumberOfMassesControl.js
++++ b/js/common/view/NumberOfMassesControl.js
+@@ -10,10 +10,10 @@
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import NumberControl from '../../../../scenery-phet/js/NumberControl.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import normalModes from '../../normalModes.js';
+-import normalModesStrings from '../../normalModesStrings.js';
++import NormalModesStrings from '../../normalModesStrings.js';
+ import NormalModesConstants from '../NormalModesConstants.js';
+ 
+ class NumberOfMassesControl extends NumberControl {
+@@ -53,7 +53,7 @@ class NumberOfMassesControl extends NumberControl {
+       }
+     }, options );
+ 
+-    super( normalModesStrings.numberOfMasses, numberOfMassesProperty, range, options );
++    super( NormalModesStrings.numberOfMasses, numberOfMassesProperty, range, options );
+   }
+ }
+ 
+diff --git a/js/common/view/SpringNode.js b/js/common/view/SpringNode.js
+index b636ef8..f9db80f 100644
+--- a/js/common/view/SpringNode.js
++++ b/js/common/view/SpringNode.js
+@@ -6,6 +6,7 @@
+  * @author Thiago de Mendonça Mildemberger (UTFPR)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+@@ -50,13 +51,13 @@ class SpringNode extends Node {
+     // so that we don't shadow visibleProperty that is inherited from NodeIO (the IO Type associated with
+     // superclass Node).  See https://github.com/phetsims/normal-modes/issues/46.
+     // Dispose is unnecessary because the SpringNode and the dependencies exist for the lifetime of the sim.
+-    Property.multilink( [ spring.visibleProperty, springsVisibleProperty ],
++    Multilink.multilink( [ spring.visibleProperty, springsVisibleProperty ],
+       ( springVisible, springsVisible ) => {
+         this.visible = ( springVisible && springsVisible );
+       } );
+ 
+     // dispose is unnecessary because the SpringNode and the dependencies exist for the lifetime of the sim
+-    Property.multilink(
++    Multilink.multilink(
+       [ spring.leftMass.equilibriumPositionProperty,
+         spring.leftMass.displacementProperty,
+         spring.rightMass.equilibriumPositionProperty,
+diff --git a/js/normal-modes-main.js b/js/normal-modes-main.js
+index 9b401bf..f6cb341 100644
+--- a/js/normal-modes-main.js
++++ b/js/normal-modes-main.js
+@@ -10,11 +10,11 @@
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import normalModesStrings from './normalModesStrings.js';
++import NormalModesStrings from './normalModesStrings.js';
+ import OneDimensionScreen from './one-dimension/OneDimensionScreen.js';
+ import TwoDimensionsScreen from './two-dimensions/TwoDimensionsScreen.js';
+ 
+-const normalModesTitleString = normalModesStrings[ 'normal-modes' ].title;
++const normalModesTitleString = NormalModesStrings[ 'normal-modes' ].titleStringProperty;
+ 
+ const simOptions = {
+   credits: {
+diff --git a/js/normalModesStrings.js b/js/normalModesStrings.js
+index f68da2c..a899882 100644
+--- a/js/normalModesStrings.js
++++ b/js/normalModesStrings.js
+@@ -4,11 +4,11 @@
+  * Auto-generated from modulify, DO NOT manually modify.
+  */
+ 
+-import getStringModule from '../../chipper/js/getStringModule.js';
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
+ import normalModes from './normalModes.js';
+ 
+-const normalModesStrings = getStringModule( 'NORMAL_MODES' );
++const NormalModesStrings = getStringModule( 'NORMAL_MODES' );
+ 
+-normalModes.register( 'normalModesStrings', normalModesStrings );
++normalModes.register( 'NormalModesStrings', NormalModesStrings );
+ 
+-export default normalModesStrings;
++export default NormalModesStrings;
+diff --git a/js/one-dimension/OneDimensionScreen.js b/js/one-dimension/OneDimensionScreen.js
+index 1cd0bee..993b7a1 100644
+--- a/js/one-dimension/OneDimensionScreen.js
++++ b/js/one-dimension/OneDimensionScreen.js
+@@ -12,11 +12,11 @@ import Screen from '../../../joist/js/Screen.js';
+ import NormalModesColors from '../common/NormalModesColors.js';
+ import NormalModesIconFactory from '../common/view/NormalModesIconFactory.js';
+ import normalModes from '../normalModes.js';
+-import normalModesStrings from '../normalModesStrings.js';
++import NormalModesStrings from '../normalModesStrings.js';
+ import OneDimensionModel from './model/OneDimensionModel.js';
+ import OneDimensionScreenView from './view/OneDimensionScreenView.js';
+ 
+-const screenOneDimensionString = normalModesStrings.screen.oneDimension;
++const screenOneDimensionString = NormalModesStrings.screen.oneDimensionStringProperty;
+ 
+ class OneDimensionScreen extends Screen {
+ 
+diff --git a/js/one-dimension/model/OneDimensionModel.js b/js/one-dimension/model/OneDimensionModel.js
+index 979a76c..ade4f60 100644
+--- a/js/one-dimension/model/OneDimensionModel.js
++++ b/js/one-dimension/model/OneDimensionModel.js
+@@ -13,7 +13,6 @@ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import NumberIO from '../../../../tandem/js/types/NumberIO.js';
+ import AmplitudeDirection from '../../common/model/AmplitudeDirection.js';
+ import Mass from '../../common/model/Mass.js';
+ import NormalModesModel from '../../common/model/NormalModesModel.js';
+@@ -74,8 +73,7 @@ class OneDimensionModel extends NormalModesModel {
+           return 2 * Math.sqrt( k / m ) * Math.sin( Math.PI / 2 * ( i + 1 ) / ( numberMasses + 1 ) );
+         }
+       }, {
+-        tandem: options.tandem.createTandem( `modeFrequency${tandemIndex}Property` ),
+-        phetioType: DerivedProperty.DerivedPropertyIO( NumberIO )
++        tandem: options.tandem.createTandem( `modeFrequency${tandemIndex}Property` )
+       } );
+     }
+ 
+diff --git a/js/one-dimension/view/NormalModeSpectrumAccordionBox.js b/js/one-dimension/view/NormalModeSpectrumAccordionBox.js
+index 9b219da..0a6078c 100644
+--- a/js/one-dimension/view/NormalModeSpectrumAccordionBox.js
++++ b/js/one-dimension/view/NormalModeSpectrumAccordionBox.js
+@@ -14,12 +14,12 @@ import Utils from '../../../../dot/js/Utils.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import MathSymbols from '../../../../scenery-phet/js/MathSymbols.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import VStrut from '../../../../scenery/js/nodes/VStrut.js';
+ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import VSlider from '../../../../sun/js/VSlider.js';
+@@ -27,15 +27,15 @@ import NormalModesColors from '../../common/NormalModesColors.js';
+ import NormalModesConstants from '../../common/NormalModesConstants.js';
+ import AmplitudeDirectionRadioButtonGroup from '../../common/view/AmplitudeDirectionRadioButtonGroup.js';
+ import normalModes from '../../normalModes.js';
+-import normalModesStrings from '../../normalModesStrings.js';
++import NormalModesStrings from '../../normalModesStrings.js';
+ import StaticModeGraphCanvasNode from './StaticModeGraphCanvasNode.js';
+ 
+-const amplitudeString = normalModesStrings.amplitude;
+-const frequencyString = normalModesStrings.frequency;
+-const frequencyRatioOmegaPatternString = normalModesStrings.frequencyRatioOmegaPattern;
+-const normalModeSpectrumString = normalModesStrings.normalModeSpectrum;
+-const normalModeString = normalModesStrings.normalMode;
+-const phaseString = normalModesStrings.phase;
++const amplitudeString = NormalModesStrings.amplitude;
++const frequencyString = NormalModesStrings.frequency;
++const frequencyRatioOmegaPatternString = NormalModesStrings.frequencyRatioOmegaPattern;
++const normalModeSpectrumString = NormalModesStrings.normalModeSpectrum;
++const normalModeString = NormalModesStrings.normalMode;
++const phaseString = NormalModesStrings.phase;
+ 
+ class NormalModeSpectrumAccordionBox extends AccordionBox {
+ 
+@@ -254,8 +254,6 @@ class NormalModeSpectrumAccordionBox extends AccordionBox {
+       contentNode.addChild( lineSeparator );
+       contentNode.addChild( amplitudeDirectionRadioButtonGroup );
+ 
+-      // needed to center based on the recalculated layout (layout should be a private method, TODO: fix)
+-      this.layout();
+       this.centerX = options.centerX;
+ 
+     } );
+diff --git a/js/one-dimension/view/NormalModesAccordionBox.js b/js/one-dimension/view/NormalModesAccordionBox.js
+index 258a8da..43c8c9e 100644
+--- a/js/one-dimension/view/NormalModesAccordionBox.js
++++ b/js/one-dimension/view/NormalModesAccordionBox.js
+@@ -7,19 +7,20 @@
+  * @author Thiago de Mendonça Mildemberger (UTFPR)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import NormalModesConstants from '../../common/NormalModesConstants.js';
+-import normalModesStrings from '../../normalModesStrings.js';
++import NormalModesStrings from '../../normalModesStrings.js';
+ import normalModes from '../../normalModes.js';
+ import ModeGraphCanvasNode from './ModeGraphCanvasNode.js';
+ 
+-const normalModesTitleString = normalModesStrings[ 'normal-modes' ].title;
++const normalModesTitleString = NormalModesStrings[ 'normal-modes' ].title;
+ 
+ class NormalModesAccordionBox extends AccordionBox {
+ 
+@@ -73,7 +74,7 @@ class NormalModesAccordionBox extends AccordionBox {
+       } );
+ 
+       // dispose is unnecessary, exists for the lifetime of the sim
+-      Property.multilink(
++      Multilink.multilink(
+         [ model.timeProperty, model.modeAmplitudeProperties[ i ], model.modePhaseProperties[ i ] ],
+         ( time, amplitude, phase ) => {
+           normalModeGraphs[ i ].update();
+@@ -95,7 +96,6 @@ class NormalModesAccordionBox extends AccordionBox {
+       graphContainer.children = normalModeGraphsAndNumbers.slice( 0, numberOfMasses );
+       graphContainer.addChild( avoidResize );
+       normalModeGraphs.forEach( graph => graph.update() );
+-      this.layout();
+     } );
+   }
+ }
+diff --git a/js/one-dimension/view/WallNode.js b/js/one-dimension/view/WallNode.js
+index 43ea01b..e5028a1 100644
+--- a/js/one-dimension/view/WallNode.js
++++ b/js/one-dimension/view/WallNode.js
+@@ -6,6 +6,7 @@
+  * @author Thiago de Mendonça Mildemberger (UTFPR)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+@@ -34,7 +35,7 @@ class WallNode extends Node {
+     this.addChild( rect );
+ 
+     // dispose is unnecessary, the WallNode and the dependencies exist for the lifetime of the sim
+-    Property.multilink(
++    Multilink.multilink(
+       [ mass.equilibriumPositionProperty, mass.displacementProperty ],
+       ( massPosition, massDisplacement ) => {
+         this.translation = modelViewTransform.modelToViewPosition( massPosition.plus( massDisplacement ) )
+diff --git a/js/two-dimensions/TwoDimensionsScreen.js b/js/two-dimensions/TwoDimensionsScreen.js
+index 0387438..cc63d50 100644
+--- a/js/two-dimensions/TwoDimensionsScreen.js
++++ b/js/two-dimensions/TwoDimensionsScreen.js
+@@ -12,11 +12,11 @@ import Screen from '../../../joist/js/Screen.js';
+ import NormalModesColors from '../common/NormalModesColors.js';
+ import NormalModesIconFactory from '../common/view/NormalModesIconFactory.js';
+ import normalModes from '../normalModes.js';
+-import normalModesStrings from '../normalModesStrings.js';
++import NormalModesStrings from '../normalModesStrings.js';
+ import TwoDimensionsModel from './model/TwoDimensionsModel.js';
+ import TwoDimensionsScreenView from './view/TwoDimensionsScreenView.js';
+ 
+-const screenTwoDimensionsString = normalModesStrings.screen.twoDimensions;
++const screenTwoDimensionsString = NormalModesStrings.screen.twoDimensionsStringProperty;
+ 
+ class TwoDimensionsScreen extends Screen {
+ 
+diff --git a/js/two-dimensions/model/TwoDimensionsModel.js b/js/two-dimensions/model/TwoDimensionsModel.js
+index 1f05e0b..9b90404 100644
+--- a/js/two-dimensions/model/TwoDimensionsModel.js
++++ b/js/two-dimensions/model/TwoDimensionsModel.js
+@@ -13,7 +13,6 @@ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import NumberIO from '../../../../tandem/js/types/NumberIO.js';
+ import Mass from '../../common/model/Mass.js';
+ import NormalModesModel from '../../common/model/NormalModesModel.js';
+ import Spring from '../../common/model/Spring.js';
+@@ -92,8 +91,7 @@ class TwoDimensionsModel extends NormalModesModel {
+             }
+           },
+           {
+-            tandem: options.tandem.createTandem( `modeFrequency[${tandemIndex1},${tandemIndex2}]Property` ),
+-            phetioType: DerivedProperty.DerivedPropertyIO( NumberIO )
++            tandem: options.tandem.createTandem( `modeFrequency[${tandemIndex1},${tandemIndex2}]Property` )
+           }
+         );
+       }
+diff --git a/js/two-dimensions/view/NormalModeAmplitudesAccordionBox.js b/js/two-dimensions/view/NormalModeAmplitudesAccordionBox.js
+index e9ec796..2a4e8e6 100644
+--- a/js/two-dimensions/view/NormalModeAmplitudesAccordionBox.js
++++ b/js/two-dimensions/view/NormalModeAmplitudesAccordionBox.js
+@@ -9,7 +9,7 @@
+ 
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+@@ -18,10 +18,10 @@ import AmplitudeDirection from '../../common/model/AmplitudeDirection.js';
+ import NormalModesConstants from '../../common/NormalModesConstants.js';
+ import AmplitudeDirectionRadioButtonGroup from '../../common/view/AmplitudeDirectionRadioButtonGroup.js';
+ import normalModes from '../../normalModes.js';
+-import normalModesStrings from '../../normalModesStrings.js';
++import NormalModesStrings from '../../normalModesStrings.js';
+ import AmplitudeSelectorRectangle from './AmplitudeSelectorRectangle.js';
+ 
+-const normalModeAmplitudesString = normalModesStrings.normalModeAmplitudes;
++const normalModeAmplitudesString = NormalModesStrings.normalModeAmplitudes;
+ 
+ // constants
+ const PANEL_REAL_SIZE = 270;

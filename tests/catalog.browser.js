@@ -21,9 +21,11 @@ function same(actual, expected, message) {
 // preferences contract. Fields here are inputs the original sim lets users edit.
 const controls = {
   "acid-base-solutions": ["my-solution", "weak"],
+  "area-builder": ["explore", "grid"],
   "atomic-interactions": ["atomic-interactions", "forcesExpanded"],
   "balloons-and-static-electricity": ["balloons", "wallVisible"],
   "blackbody-spectrum": ["spectrum", "graphValuesVisible"],
+  "build-a-fraction": ["build-a-fraction", "leftLevels"],
   "build-an-atom": ["atom", "elementName"],
   "calculus-grapher": ["derivative", "controls", "grid"],
   "capacitor-lab-basics": ["light-bulb", "controls", "electricField"],
@@ -37,7 +39,13 @@ const controls = {
   "diffusion": ["diffusion", "controls", "centerOfMass"],
   "energy-forms-and-changes": ["systems", "controls", "energySymbols"],
   "energy-skate-park-basics": ["playground", "controls", "grid"],
+  "expression-exchange": ["basics", "accordion1"],
   "faradays-law": ["induction", "fieldLines"],
+  "fraction-matcher": ["mixed-numbers", "timer"],
+  "fractions-equality": ["equality-lab", "numberLine"],
+  "fractions-intro": ["game", "leftLevels"],
+  "fractions-mixed-numbers": ["intro", "showMixed"],
+  "gene-expression-essentials": ["mrna-production", "negativeEnabled"],
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
   "gravity-force-lab": ["gravity-force", "constantSize"],
   "gravity-force-lab-basics": ["gravity-force", "distance"],
@@ -48,6 +56,8 @@ const controls = {
   "masses-and-springs-basics": ["stretch", "rulerVisible"],
   "molarity": ["solution", "values"],
   "molecules-and-light": ["molecules", "emitter"],
+  "neuron": ["neuron", "charges"],
+  "normal-modes": ["two-dimensions", "springs"],
   "pendulum-lab": ["lab", "controls", "velocityVisible"],
   "plinko-probability": ["lab", "showTheoretical"],
   "projectile-motion": ["intro", "airResistance"],
@@ -55,6 +65,8 @@ const controls = {
   "rutherford-scattering": ["rutherford-atom", "traces"],
   "states-of-matter": ["atomic-interactions", "forcesExpanded"],
   "states-of-matter-basics": ["phase-changes", "diagram"],
+  "under-pressure": ["under-pressure", "grid"],
+  "wave-interference": ["diffraction", "laser"],
   "waves-intro": ["water", "controls", "showGraph"],
 }
 
@@ -177,6 +189,14 @@ async function verify(type) {
       if (legacy.restores === "exact") {
         check(status.hidden, status.textContent)
         same({...loaded.snapshot, build: legacy.snapshot.build}, legacy.snapshot, `Restore a checkpoint of ${legacy.snapshot.build}`)
+      }
+      else if (type === "plinko-probability" && legacy.restores === "moving") {
+        // Lab advances the ball creation timer on every frame, even when no balls are dropping.
+        check(status.hidden, status.textContent)
+        const lab = loaded.snapshot.screens.lab
+        check(lab.elapsed >= legacy.snapshot.screens.lab.elapsed && lab.elapsed <= 0.2, "Plinko ball timer")
+        const screens = {...loaded.snapshot.screens, lab: {...lab, elapsed: legacy.snapshot.screens.lab.elapsed}}
+        same({...loaded.snapshot, build: legacy.snapshot.build, screens}, legacy.snapshot, "Restore Plinko except for its running timer")
       }
       else if (legacy.restores === "moving") {
         // The model moves on after the restore, so only its screens, fields and discrete choices can match exactly.
