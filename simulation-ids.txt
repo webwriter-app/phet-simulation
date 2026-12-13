@@ -25,6 +25,7 @@ circuit-construction-kit-dc-virtual-lab
 collision-lab
 color-vision
 concentration
+coulombs-law
 curve-fitting
 density
 diffusion
@@ -63,6 +64,7 @@ masses-and-springs-basics
 mean-share-and-balance
 membrane-transport
 models-of-the-hydrogen-atom
+molarity
 molecule-polarity
 molecule-shapes
 molecule-shapes-basics

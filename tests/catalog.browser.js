@@ -41,6 +41,7 @@ const controls = {
   "make-a-ten": ["explore", "hideSum"],
   "masses-and-springs": ["lab", "naturalLength"],
   "masses-and-springs-basics": ["stretch", "rulerVisible"],
+  "molarity": ["solution", "values"],
   "molecules-and-light": ["molecules", "emitter"],
   "pendulum-lab": ["lab", "controls", "velocityVisible"],
   "plinko-probability": ["lab", "showTheoretical"],

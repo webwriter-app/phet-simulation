@@ -1,0 +1,3602 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index a03e4bd..a6f748c 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2016, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/ISLCConstants.js b/js/ISLCConstants.js
+index e57d2f1..70a4344 100644
+--- a/js/ISLCConstants.js
++++ b/js/ISLCConstants.js
+@@ -6,12 +6,8 @@
+  * @author Jesse Greenberg
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Range = require( 'DOT/Range' );
++import inverseSquareLawCommon from './inverseSquareLawCommon.js';
++import Range from '../../dot/js/Range.js';
+ 
+   // constants
+   var MIN_MASS = 1; // kg
+@@ -37,5 +33,4 @@ define( function( require ) {
+ 
+   inverseSquareLawCommon.register( 'ISLCConstants', ISLCConstants );
+ 
+-  return ISLCConstants;
+-} );
++export default ISLCConstants;
+diff --git a/js/ISLCPullerImages.js b/js/ISLCPullerImages.js
+index 9becc10..b6c116b 100644
+--- a/js/ISLCPullerImages.js
++++ b/js/ISLCPullerImages.js
+@@ -6,145 +6,137 @@
+  * @author  Michael Barlow
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
++import inverseSquareLawCommon from './inverseSquareLawCommon.js';
++import pullImage31 from '../images/figure_pull_31_png.js';
++import pullImage1 from '../images/figure_pull_1_png.js';
++import pullImage10 from '../images/figure_pull_10_png.js';
++import pullImage11 from '../images/figure_pull_11_png.js';
++import pullImage12 from '../images/figure_pull_12_png.js';
++import pullImage13 from '../images/figure_pull_13_png.js';
++import pullImage14 from '../images/figure_pull_14_png.js';
++import pullImage15 from '../images/figure_pull_15_png.js';
++import pullImage16 from '../images/figure_pull_16_png.js';
++import pullImage17 from '../images/figure_pull_17_png.js';
++import pullImage18 from '../images/figure_pull_18_png.js';
++import pullImage19 from '../images/figure_pull_19_png.js';
++import pullImage2 from '../images/figure_pull_2_png.js';
++import pullImage20 from '../images/figure_pull_20_png.js';
++import pullImage21 from '../images/figure_pull_21_png.js';
++import pullImage22 from '../images/figure_pull_22_png.js';
++import pullImage23 from '../images/figure_pull_23_png.js';
++import pullImage24 from '../images/figure_pull_24_png.js';
++import pullImage25 from '../images/figure_pull_25_png.js';
++import pullImage26 from '../images/figure_pull_26_png.js';
++import pullImage27 from '../images/figure_pull_27_png.js';
++import pullImage28 from '../images/figure_pull_28_png.js';
++import pullImage29 from '../images/figure_pull_29_png.js';
++import pullImage3 from '../images/figure_pull_3_png.js';
++import pullImage30 from '../images/figure_pull_30_png.js';
++import pullImage4 from '../images/figure_pull_4_png.js';
++import pullImage5 from '../images/figure_pull_5_png.js';
++import pullImage6 from '../images/figure_pull_6_png.js';
++import pullImage7 from '../images/figure_pull_7_png.js';
++import pullImage8 from '../images/figure_pull_8_png.js';
++import pullImage9 from '../images/figure_pull_9_png.js';
++import zeroForceImage from '../images/figure_0_png.js';
++import pushImage31 from '../images/figure_push_31_png.js';
++import pushImage1 from '../images/figure_push_1_png.js';
++import pushImage10 from '../images/figure_push_10_png.js';
++import pushImage11 from '../images/figure_push_11_png.js';
++import pushImage12 from '../images/figure_push_12_png.js';
++import pushImage13 from '../images/figure_push_13_png.js';
++import pushImage14 from '../images/figure_push_14_png.js';
++import pushImage15 from '../images/figure_push_15_png.js';
++import pushImage16 from '../images/figure_push_16_png.js';
++import pushImage17 from '../images/figure_push_17_png.js';
++import pushImage18 from '../images/figure_push_18_png.js';
++import pushImage19 from '../images/figure_push_19_png.js';
++import pushImage2 from '../images/figure_push_2_png.js';
++import pushImage20 from '../images/figure_push_20_png.js';
++import pushImage21 from '../images/figure_push_21_png.js';
++import pushImage22 from '../images/figure_push_22_png.js';
++import pushImage23 from '../images/figure_push_23_png.js';
++import pushImage24 from '../images/figure_push_24_png.js';
++import pushImage25 from '../images/figure_push_25_png.js';
++import pushImage26 from '../images/figure_push_26_png.js';
++import pushImage27 from '../images/figure_push_27_png.js';
++import pushImage28 from '../images/figure_push_28_png.js';
++import pushImage29 from '../images/figure_push_29_png.js';
++import pushImage3 from '../images/figure_push_3_png.js';
++import pushImage30 from '../images/figure_push_30_png.js';
++import pushImage4 from '../images/figure_push_4_png.js';
++import pushImage5 from '../images/figure_push_5_png.js';
++import pushImage6 from '../images/figure_push_6_png.js';
++import pushImage7 from '../images/figure_push_7_png.js';
++import pushImage8 from '../images/figure_push_8_png.js';
++import pushImage9 from '../images/figure_push_9_png.js';
++import atomicPullImage31 from '../images/figure_pull_atomic_31_png.js';
++import atomicPullImage1 from '../images/figure_pull_atomic_1_png.js';
++import atomicPullImage10 from '../images/figure_pull_atomic_10_png.js';
++import atomicPullImage11 from '../images/figure_pull_atomic_11_png.js';
++import atomicPullImage12 from '../images/figure_pull_atomic_12_png.js';
++import atomicPullImage13 from '../images/figure_pull_atomic_13_png.js';
++import atomicPullImage14 from '../images/figure_pull_atomic_14_png.js';
++import atomicPullImage15 from '../images/figure_pull_atomic_15_png.js';
++import atomicPullImage16 from '../images/figure_pull_atomic_16_png.js';
++import atomicPullImage17 from '../images/figure_pull_atomic_17_png.js';
++import atomicPullImage18 from '../images/figure_pull_atomic_18_png.js';
++import atomicPullImage19 from '../images/figure_pull_atomic_19_png.js';
++import atomicPullImage2 from '../images/figure_pull_atomic_2_png.js';
++import atomicPullImage20 from '../images/figure_pull_atomic_20_png.js';
++import atomicPullImage21 from '../images/figure_pull_atomic_21_png.js';
++import atomicPullImage22 from '../images/figure_pull_atomic_22_png.js';
++import atomicPullImage23 from '../images/figure_pull_atomic_23_png.js';
++import atomicPullImage24 from '../images/figure_pull_atomic_24_png.js';
++import atomicPullImage25 from '../images/figure_pull_atomic_25_png.js';
++import atomicPullImage26 from '../images/figure_pull_atomic_26_png.js';
++import atomicPullImage27 from '../images/figure_pull_atomic_27_png.js';
++import atomicPullImage28 from '../images/figure_pull_atomic_28_png.js';
++import atomicPullImage29 from '../images/figure_pull_atomic_29_png.js';
++import atomicPullImage3 from '../images/figure_pull_atomic_3_png.js';
++import atomicPullImage30 from '../images/figure_pull_atomic_30_png.js';
++import atomicPullImage4 from '../images/figure_pull_atomic_4_png.js';
++import atomicPullImage5 from '../images/figure_pull_atomic_5_png.js';
++import atomicPullImage6 from '../images/figure_pull_atomic_6_png.js';
++import atomicPullImage7 from '../images/figure_pull_atomic_7_png.js';
++import atomicPullImage8 from '../images/figure_pull_atomic_8_png.js';
++import atomicPullImage9 from '../images/figure_pull_atomic_9_png.js';
++import atomicZeroForceImage from '../images/figure_atomic_0_png.js';
++import atomicPushImage31 from '../images/figure_push_atomic_31_png.js';
++import atomicPushImage1 from '../images/figure_push_atomic_1_png.js';
++import atomicPushImage10 from '../images/figure_push_atomic_10_png.js';
++import atomicPushImage11 from '../images/figure_push_atomic_11_png.js';
++import atomicPushImage12 from '../images/figure_push_atomic_12_png.js';
++import atomicPushImage13 from '../images/figure_push_atomic_13_png.js';
++import atomicPushImage14 from '../images/figure_push_atomic_14_png.js';
++import atomicPushImage15 from '../images/figure_push_atomic_15_png.js';
++import atomicPushImage16 from '../images/figure_push_atomic_16_png.js';
++import atomicPushImage17 from '../images/figure_push_atomic_17_png.js';
++import atomicPushImage18 from '../images/figure_push_atomic_18_png.js';
++import atomicPushImage19 from '../images/figure_push_atomic_19_png.js';
++import atomicPushImage2 from '../images/figure_push_atomic_2_png.js';
++import atomicPushImage20 from '../images/figure_push_atomic_20_png.js';
++import atomicPushImage21 from '../images/figure_push_atomic_21_png.js';
++import atomicPushImage22 from '../images/figure_push_atomic_22_png.js';
++import atomicPushImage23 from '../images/figure_push_atomic_23_png.js';
++import atomicPushImage24 from '../images/figure_push_atomic_24_png.js';
++import atomicPushImage25 from '../images/figure_push_atomic_25_png.js';
++import atomicPushImage26 from '../images/figure_push_atomic_26_png.js';
++import atomicPushImage27 from '../images/figure_push_atomic_27_png.js';
++import atomicPushImage28 from '../images/figure_push_atomic_28_png.js';
++import atomicPushImage29 from '../images/figure_push_atomic_29_png.js';
++import atomicPushImage3 from '../images/figure_push_atomic_3_png.js';
++import atomicPushImage30 from '../images/figure_push_atomic_30_png.js';
++import atomicPushImage4 from '../images/figure_push_atomic_4_png.js';
++import atomicPushImage5 from '../images/figure_push_atomic_5_png.js';
++import atomicPushImage6 from '../images/figure_push_atomic_6_png.js';
++import atomicPushImage7 from '../images/figure_push_atomic_7_png.js';
++import atomicPushImage8 from '../images/figure_push_atomic_8_png.js';
++import atomicPushImage9 from '../images/figure_push_atomic_9_png.js';
+ 
+   // standard images
+-  var pullImage31 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_31.png' );
+-  var pullImage1 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_1.png' );
+-  var pullImage10 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_10.png' );
+-  var pullImage11 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_11.png' );
+-  var pullImage12 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_12.png' );
+-  var pullImage13 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_13.png' );
+-  var pullImage14 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_14.png' );
+-  var pullImage15 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_15.png' );
+-  var pullImage16 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_16.png' );
+-  var pullImage17 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_17.png' );
+-  var pullImage18 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_18.png' );
+-  var pullImage19 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_19.png' );
+-  var pullImage2 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_2.png' );
+-  var pullImage20 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_20.png' );
+-  var pullImage21 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_21.png' );
+-  var pullImage22 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_22.png' );
+-  var pullImage23 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_23.png' );
+-  var pullImage24 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_24.png' );
+-  var pullImage25 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_25.png' );
+-  var pullImage26 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_26.png' );
+-  var pullImage27 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_27.png' );
+-  var pullImage28 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_28.png' );
+-  var pullImage29 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_29.png' );
+-  var pullImage3 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_3.png' );
+-  var pullImage30 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_30.png' );
+-  var pullImage4 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_4.png' );
+-  var pullImage5 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_5.png' );
+-  var pullImage6 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_6.png' );
+-  var pullImage7 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_7.png' );
+-  var pullImage8 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_8.png' );
+-  var pullImage9 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_9.png' );
+-
+-  var zeroForceImage = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_0.png' );
+-
+-  var pushImage31 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_31.png' );
+-  var pushImage1 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_1.png' );
+-  var pushImage10 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_10.png' );
+-  var pushImage11 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_11.png' );
+-  var pushImage12 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_12.png' );
+-  var pushImage13 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_13.png' );
+-  var pushImage14 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_14.png' );
+-  var pushImage15 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_15.png' );
+-  var pushImage16 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_16.png' );
+-  var pushImage17 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_17.png' );
+-  var pushImage18 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_18.png' );
+-  var pushImage19 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_19.png' );
+-  var pushImage2 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_2.png' );
+-  var pushImage20 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_20.png' );
+-  var pushImage21 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_21.png' );
+-  var pushImage22 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_22.png' );
+-  var pushImage23 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_23.png' );
+-  var pushImage24 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_24.png' );
+-  var pushImage25 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_25.png' );
+-  var pushImage26 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_26.png' );
+-  var pushImage27 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_27.png' );
+-  var pushImage28 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_28.png' );
+-  var pushImage29 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_29.png' );
+-  var pushImage3 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_3.png' );
+-  var pushImage30 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_30.png' );
+-  var pushImage4 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_4.png' );
+-  var pushImage5 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_5.png' );
+-  var pushImage6 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_6.png' );
+-  var pushImage7 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_7.png' );
+-  var pushImage8 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_8.png' );
+-  var pushImage9 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_9.png' );
+ 
+   // atomic images
+-  var atomicPullImage31 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_31.png' );
+-  var atomicPullImage1 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_1.png' );
+-  var atomicPullImage10 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_10.png' );
+-  var atomicPullImage11 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_11.png' );
+-  var atomicPullImage12 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_12.png' );
+-  var atomicPullImage13 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_13.png' );
+-  var atomicPullImage14 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_14.png' );
+-  var atomicPullImage15 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_15.png' );
+-  var atomicPullImage16 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_16.png' );
+-  var atomicPullImage17 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_17.png' );
+-  var atomicPullImage18 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_18.png' );
+-  var atomicPullImage19 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_19.png' );
+-  var atomicPullImage2 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_2.png' );
+-  var atomicPullImage20 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_20.png' );
+-  var atomicPullImage21 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_21.png' );
+-  var atomicPullImage22 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_22.png' );
+-  var atomicPullImage23 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_23.png' );
+-  var atomicPullImage24 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_24.png' );
+-  var atomicPullImage25 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_25.png' );
+-  var atomicPullImage26 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_26.png' );
+-  var atomicPullImage27 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_27.png' );
+-  var atomicPullImage28 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_28.png' );
+-  var atomicPullImage29 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_29.png' );
+-  var atomicPullImage3 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_3.png' );
+-  var atomicPullImage30 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_30.png' );
+-  var atomicPullImage4 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_4.png' );
+-  var atomicPullImage5 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_5.png' );
+-  var atomicPullImage6 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_6.png' );
+-  var atomicPullImage7 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_7.png' );
+-  var atomicPullImage8 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_8.png' );
+-  var atomicPullImage9 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_pull_atomic_9.png' );
+-
+-  var atomicZeroForceImage = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_atomic_0.png' );
+-
+-  var atomicPushImage31 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_31.png' );
+-  var atomicPushImage1 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_1.png' );
+-  var atomicPushImage10 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_10.png' );
+-  var atomicPushImage11 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_11.png' );
+-  var atomicPushImage12 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_12.png' );
+-  var atomicPushImage13 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_13.png' );
+-  var atomicPushImage14 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_14.png' );
+-  var atomicPushImage15 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_15.png' );
+-  var atomicPushImage16 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_16.png' );
+-  var atomicPushImage17 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_17.png' );
+-  var atomicPushImage18 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_18.png' );
+-  var atomicPushImage19 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_19.png' );
+-  var atomicPushImage2 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_2.png' );
+-  var atomicPushImage20 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_20.png' );
+-  var atomicPushImage21 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_21.png' );
+-  var atomicPushImage22 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_22.png' );
+-  var atomicPushImage23 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_23.png' );
+-  var atomicPushImage24 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_24.png' );
+-  var atomicPushImage25 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_25.png' );
+-  var atomicPushImage26 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_26.png' );
+-  var atomicPushImage27 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_27.png' );
+-  var atomicPushImage28 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_28.png' );
+-  var atomicPushImage29 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_29.png' );
+-  var atomicPushImage3 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_3.png' );
+-  var atomicPushImage30 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_30.png' );
+-  var atomicPushImage4 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_4.png' );
+-  var atomicPushImage5 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_5.png' );
+-  var atomicPushImage6 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_6.png' );
+-  var atomicPushImage7 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_7.png' );
+-  var atomicPushImage8 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_8.png' );
+-  var atomicPushImage9 = require( 'image!INVERSE_SQUARE_LAW_COMMON/figure_push_atomic_9.png' );
+ 
+   // for all images, the appended number corresponds to their 'level of effort', e.g. pullImage1 shows less pull than pullImage22
+   // this is important for mapping force values to the index of the corresponding pull effort
+@@ -188,5 +180,4 @@ define( function( require ) {
+ 
+   inverseSquareLawCommon.register( 'ISLCPullerImages', ISLCPullerImages );
+ 
+-  return ISLCPullerImages;
+-} );
+\ No newline at end of file
++export default ISLCPullerImages;
+diff --git a/js/ISLCQueryParameters.js b/js/ISLCQueryParameters.js
+index 78936d7..a053b86 100644
+--- a/js/ISLCQueryParameters.js
++++ b/js/ISLCQueryParameters.js
+@@ -5,11 +5,7 @@
+  *
+  * @author Jesse Greenberg
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
++import inverseSquareLawCommon from './inverseSquareLawCommon.js';
+ 
+   var ISLCQueryParameters = QueryStringMachine.getAll( {
+ 
+@@ -26,5 +22,4 @@ define( function( require ) {
+ 
+   inverseSquareLawCommon.register( 'ISLCQueryParameters', ISLCQueryParameters );
+ 
+-  return ISLCQueryParameters;
+-} );
++export default ISLCQueryParameters;
+diff --git a/js/InverseSquareLawCommonStrings.js b/js/InverseSquareLawCommonStrings.js
+new file mode 100644
+index 0000000..7813173
+--- /dev/null
++++ b/js/InverseSquareLawCommonStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of inverse-square-law-common, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import inverseSquareLawCommon from './inverseSquareLawCommon.js';
++
++const InverseSquareLawCommonStrings = getStringModule( 'INVERSE_SQUARE_LAW_COMMON' );
++
++inverseSquareLawCommon.register( 'InverseSquareLawCommonStrings', InverseSquareLawCommonStrings );
++
++export default InverseSquareLawCommonStrings;
+diff --git a/js/inverseSquareLawCommon.js b/js/inverseSquareLawCommon.js
+index 4df8885..aa82900 100644
+--- a/js/inverseSquareLawCommon.js
++++ b/js/inverseSquareLawCommon.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  var Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'inverseSquareLawCommon' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'inverseSquareLawCommon' );
+diff --git a/js/model/ISLCModel.js b/js/model/ISLCModel.js
+index 64d6be4..1076018 100644
+--- a/js/model/ISLCModel.js
++++ b/js/model/ISLCModel.js
+@@ -5,20 +5,14 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var Emitter = require( 'AXON/Emitter' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var NumberIO = require( 'ifphetio!PHET_IO/types/NumberIO' );
+-  var Property = require( 'AXON/Property' );
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var Range = require( 'DOT/Range' );
+-  var Util = require( 'DOT/Util' );
++import Multilink from '../../../axon/js/Multilink.js';
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import Emitter from '../../../axon/js/Emitter.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Property from '../../../axon/js/Property.js';
++import BooleanProperty from '../../../axon/js/BooleanProperty.js';
++import Range from '../../../dot/js/Range.js';
++import Util from '../../../dot/js/Utils.js';
+ 
+   /**
+    * @param {number} forceConstant the appropriate force constant (e.g. G or k)
+@@ -30,100 +24,96 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCModel( forceConstant, object1, object2, leftBoundary, rightBoundary, tandem, options ) {
+-
+-    var self = this;
+-
+-    options = _.extend( {
+-      snapObjectsToNearest: null, // {number|null} if defined, objects will snap to nearest value in model coordinates
+-      minSeparationBetweenObjects: 0.1 // in meters
+-    }, options );
+-
+-    // @public (read-only)
+-    this.leftObjectBoundary = leftBoundary;
+-    this.rightObjectBoundary = rightBoundary;
+-
+-    // @public {Property.<boolean>}- whether to display the force values
+-    this.forceValuesProperty = new BooleanProperty( true, {
+-      tandem: tandem.createTandem( 'forceValuesProperty' )
+-    } );
+-
+-    // @public
+-    this.object1 = object1;
+-    this.object2 = object2;
+-
+-    // @private
+-    this.snapObjectsToNearest = options.snapObjectsToNearest;
+-
+-    // @private
+-    this.minSeparationBetweenObjects = options.minSeparationBetweenObjects;
+-
+-    // @private
+-    this.forceConstant = forceConstant;
+-
+-    // @public - emits an event when the model is updated by step
+-    this.stepEmitter = new Emitter();
+-
+-    // @public {Property.<number>} - calculates the force based on changes to values and positions
+-    // objects are never destroyed, so forceProperty does not require disposal
+-    this.forceProperty = new DerivedProperty( [
+-      this.object1.valueProperty, // see valueProperty in ISLCObject.js
+-      this.object2.valueProperty,
+-      this.object1.positionProperty,
+-      this.object2.positionProperty
+-    ], function( v1, v2, x1, x2 ) {
+-      var distance = Math.abs( x2 - x1 );
+-      return self.calculateForce( v1, v2, distance );
+-    }, {
+-      phetioType: DerivedPropertyIO( NumberIO ),
+-      tandem: tandem.createTandem( 'forceProperty' ),
+-      units: 'newtons',
+-      phetioDocumentation: 'The force of one object on the other (in Newtons)'
+-    } );
+-
+-    var updateRange = function( object ) {
+-      var maxPosition = self.getObjectMaxPosition( object );
+-      var minPosition = self.getObjectMinPosition( object );
+-
+-      object.enabledRangeProperty.set( new Range( minPosition, maxPosition ) );
+-    };
+-
+-    // a11y - necessary to reset the enabledRangeProperty to prevent object overlap, disposal not necessary
+-    // We need to update the available range for each object when the either's radius or position changes.
+-    Property.multilink( [ object1.positionProperty, object2.positionProperty ], function() {
+-      updateRange( object1 );
+-      updateRange( object2 );
+-    } );
+-
+-    // when sim is reset, we only reset the position properties of each object to their initial values
+-    // thus, there is no need to dispose of the listeners below
+-    this.object1.radiusProperty.link( function() {
+-      self.object1.radiusLastChanged = true;
+-      self.object2.radiusLastChanged = false;
+-
+-      // update range if radius changed with "constant radius" setting (which didn't trigger other model updates)
+-      updateRange( object1 );
+-    } );
+-
+-    this.object2.radiusProperty.link( function() {
+-      self.object2.radiusLastChanged = true;
+-      self.object1.radiusLastChanged = false;
+-
+-      // update range if radius changed with "constant radius" setting (which didn't trigger other model updates)
+-      updateRange( object2 );
+-    } );
+-  }
+-
+-  inverseSquareLawCommon.register( 'ISLCModel', ISLCModel );
+-
+-  return inherit( Object, ISLCModel, {
++  class ISLCModel {
++    constructor( forceConstant, object1, object2, leftBoundary, rightBoundary, tandem, options ) {
++
++      var self = this;
++
++      options = _.extend( {
++        snapObjectsToNearest: null, // {number|null} if defined, objects will snap to nearest value in model coordinates
++        minSeparationBetweenObjects: 0.1 // in meters
++      }, options );
++
++      // @public (read-only)
++      this.leftObjectBoundary = leftBoundary;
++      this.rightObjectBoundary = rightBoundary;
++
++      // @public {Property.<boolean>}- whether to display the force values
++      this.forceValuesProperty = new BooleanProperty( true, {
++        tandem: tandem.createTandem( 'forceValuesProperty' )
++      } );
++
++      // @public
++      this.object1 = object1;
++      this.object2 = object2;
++
++      // @private
++      this.snapObjectsToNearest = options.snapObjectsToNearest;
++
++      // @private
++      this.minSeparationBetweenObjects = options.minSeparationBetweenObjects;
++
++      // @private
++      this.forceConstant = forceConstant;
++
++      // @public - emits an event when the model is updated by step
++      this.stepEmitter = new Emitter();
++
++      // @public {Property.<number>} - calculates the force based on changes to values and positions
++      // objects are never destroyed, so forceProperty does not require disposal
++      this.forceProperty = new DerivedProperty( [
++        this.object1.valueProperty, // see valueProperty in ISLCObject.js
++        this.object2.valueProperty,
++        this.object1.positionProperty,
++        this.object2.positionProperty
++      ], function( v1, v2, x1, x2 ) {
++        var distance = Math.abs( x2 - x1 );
++        return self.calculateForce( v1, v2, distance );
++      }, {
++        tandem: tandem.createTandem( 'forceProperty' ),
++        units: 'N',
++        phetioDocumentation: 'The force of one object on the other (in Newtons)'
++      } );
++
++      var updateRange = function( object ) {
++        var maxPosition = self.getObjectMaxPosition( object );
++        var minPosition = self.getObjectMinPosition( object );
++
++        object.enabledRangeProperty.set( new Range( minPosition, maxPosition ) );
++      };
++
++      // a11y - necessary to reset the enabledRangeProperty to prevent object overlap, disposal not necessary
++      // We need to update the available range for each object when the either's radius or position changes.
++      Multilink.multilink( [ object1.positionProperty, object2.positionProperty ], function() {
++        updateRange( object1 );
++        updateRange( object2 );
++      } );
++
++      // when sim is reset, we only reset the position properties of each object to their initial values
++      // thus, there is no need to dispose of the listeners below
++      this.object1.radiusProperty.link( function() {
++        self.object1.radiusLastChanged = true;
++        self.object2.radiusLastChanged = false;
++
++        // update range if radius changed with "constant radius" setting (which didn't trigger other model updates)
++        updateRange( object1 );
++      } );
++
++      this.object2.radiusProperty.link( function() {
++        self.object2.radiusLastChanged = true;
++        self.object1.radiusLastChanged = false;
++
++        // update range if radius changed with "constant radius" setting (which didn't trigger other model updates)
++        updateRange( object2 );
++      } );
++    }
+ 
+     /**
+      * Step function makes sure objects don't go out of bounds and don't overlap each other at each time step.
+      *
+      * @public
+      */
+-    step: function() {
++    step() {
+       var minX = this.leftObjectBoundary;
+       var maxX = this.rightObjectBoundary;
+       var locationObject1 = this.object1.positionProperty.get();
+@@ -184,7 +174,7 @@ define( function( require ) {
+ 
+       // broadcast a message that we have updated the model
+       this.stepEmitter.emit();
+-    },
++    }
+ 
+     /**
+      * Helper function to for accessing and mapping force ranges in the inheriting sims' views
+@@ -192,7 +182,7 @@ define( function( require ) {
+      * @public
+      * @return {number} the smallest possible force magnitude
+      */
+-    getMinForce: function() {
++    getMinForce() {
+       var maxDistance = Math.abs( this.rightObjectBoundary - this.leftObjectBoundary );
+ 
+       // Since we're checking for magnitude, negative values for charges will need
+@@ -201,7 +191,7 @@ define( function( require ) {
+ 
+       // ensure we always return a positive force value or zero
+       return Math.abs( this.calculateForce( minValue, minValue, maxDistance ) );
+-    },
++    }
+ 
+     /**
+      * Helper function to for accessing and mapping force ranges in the inheriting sims' views
+@@ -209,10 +199,10 @@ define( function( require ) {
+      * @public
+      * @return {number} the largest possible force magnitude
+      */
+-    getMaxForce: function() {
++    getMaxForce() {
+       var maxValue = this.object1.valueRange.max;
+       return Math.abs( this.calculateForce( maxValue, maxValue, this.getMinDistance( maxValue ) ) );
+-    },
++    }
+ 
+     /**
+      * Get the minimum possible separation between the objects' centers given a defined value for each of their
+@@ -222,12 +212,12 @@ define( function( require ) {
+      * @param  {number} value - the object's mass or charge
+      * @return {number} the distance between the objects' centers
+      */
+-    getMinDistance: function( value ) {
++    getMinDistance( value ) {
+ 
+       // calculate radius for masses and charges at maximum mass/charge
+       var minRadius = this.object1.calculateRadius( value );
+       return ( 2 * minRadius ) + this.minSeparationBetweenObjects;
+-    },
++    }
+ 
+     /**
+      * Helper function to calculate the force within the model
+@@ -238,10 +228,10 @@ define( function( require ) {
+      * @param  {number} distance - the distance between the objects' centers
+      * @return {number} the force between the two objects
+      */
+-    calculateForce: function( v1, v2, distance ) {
++    calculateForce( v1, v2, distance ) {
+       assert && assert( distance > 0, 'must have non zero distance between objects' );
+       return this.forceConstant * v1 * v2 / ( distance * distance );
+-    },
++    }
+ 
+     /**
+      * Returns the sum of the radii of the two spherical objects in this sim, plus the model's min separation between
+@@ -250,11 +240,11 @@ define( function( require ) {
+      * @public
+      * @return {number}
+      */
+-    getSumRadiusWithSeparation: function() {
++    getSumRadiusWithSeparation() {
+       return this.snapToGrid(
+         this.object1.radiusProperty.get() + this.object2.radiusProperty.get() + this.minSeparationBetweenObjects
+       );
+-    },
++    }
+ 
+     /**
+      * Get the absolute maximum horizontal position for an object, relative to the object's center.
+@@ -263,7 +253,7 @@ define( function( require ) {
+      * @param  {ISLCObject} object
+      * @return {number}
+      */
+-    getObjectMaxPosition: function( object ) {
++    getObjectMaxPosition( object ) {
+ 
+       var sumRadius = this.getSumRadiusWithSeparation();
+       var maxX;
+@@ -279,7 +269,7 @@ define( function( require ) {
+       }
+ 
+       return this.snapToGrid( maxX );
+-    },
++    }
+ 
+     /**
+      * Get the absolute minimum horizontal position for an object.
+@@ -288,7 +278,7 @@ define( function( require ) {
+      * @param  {ISLCObject} object
+      * @return {number}
+      */
+-    getObjectMinPosition: function( object ) {
++    getObjectMinPosition( object ) {
+ 
+       var sumRadius = this.getSumRadiusWithSeparation();
+       var minX;
+@@ -305,7 +295,7 @@ define( function( require ) {
+       }
+ 
+       return this.snapToGrid( minX );
+-    },
++    }
+ 
+     /**
+      * If this model constrains the objects to a grid, this snaps the position to the nearest spot in the grid.
+@@ -314,7 +304,7 @@ define( function( require ) {
+      * @param  {number} position
+      * @return {number}
+      */
+-    snapToGrid: function( position ) {
++    snapToGrid( position ) {
+       var snappedPosition = position;
+       if ( this.snapObjectsToNearest ) {
+         snappedPosition = Util.roundSymmetric( position / this.snapObjectsToNearest ) * this.snapObjectsToNearest;
+@@ -324,10 +314,10 @@ define( function( require ) {
+       snappedPosition = Math.min( snappedPosition, this.rightObjectBoundary );
+       snappedPosition = Math.max( snappedPosition, this.leftObjectBoundary );
+       return snappedPosition;
+-    },
++    }
+ 
+     // @public
+-    reset: function() {
++    reset() {
+       this.forceValuesProperty.reset();
+ 
+       // if the position of object2 is equal to object1's initial position, an error will result when we
+@@ -341,5 +331,8 @@ define( function( require ) {
+         this.object2.reset();
+       }
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  inverseSquareLawCommon.register( 'ISLCModel', ISLCModel );
++
++export default ISLCModel;
+diff --git a/js/model/ISLCObject.js b/js/model/ISLCObject.js
+index e681f1a..15fa848 100644
+--- a/js/model/ISLCObject.js
++++ b/js/model/ISLCObject.js
+@@ -5,23 +5,12 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  var NumberProperty = require( 'AXON/NumberProperty' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var Range = require( 'DOT/Range' );
+-  var RangeIO = require( 'DOT/RangeIO' );
+-
+-  // ifphetio
+-  var NumberIO = require( 'ifphetio!PHET_IO/types/NumberIO' );
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import ISLCConstants from '../ISLCConstants.js';
++import NumberProperty from '../../../axon/js/NumberProperty.js';
++import Property from '../../../axon/js/Property.js';
++import Range from '../../../dot/js/Range.js';
+ 
+   /**
+    * @param {number} initialMass
+@@ -32,82 +21,80 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCObject( initialMass, initialPosition, valueRange, constantRadiusProperty, tandem, options ) {
+-
+-    var self = this;
+-
+-    options = _.extend( {
+-      leftObjectBoundary: ISLCConstants.LEFT_OBJECT_BOUNDARY,
+-      rightObjectBoundary: ISLCConstants.RIGHT_OBJECT_BOUNDARY,
+-      tandemUnits: 'kilograms'
+-    }, options );
+-
+-    // @public
+-    this.positionProperty = new NumberProperty( initialPosition, {
+-      tandem: tandem.createTandem( 'positionProperty' ),
+-      units: 'meters',
+-      range: new Range( options.leftObjectBoundary, options.rightObjectBoundary )
+-    } );
+-
+-    // @public {Property.<number>} - the mass or charge of the object in kilograms or coulombs
+-    this.valueProperty = new NumberProperty( initialMass, {
+-      tandem: tandem.createTandem( 'valueProperty' ),
+-      range: valueRange
+-    } );
+-
+-    // @public {Property.<number>} - the radius of the mass or charge in meters
+-    // since ISLCObjects are never destroyed, no need to dispose
+-    this.radiusProperty = new DerivedProperty( [ this.valueProperty, constantRadiusProperty ],
+-      function( valueProperty, constantRadius ) {
+-        return constantRadius ? options.constantRadius : self.calculateRadius( valueProperty );
+-      }, {
+-        tandem: tandem.createTandem( 'radiusProperty' ),
+-        units: 'meters',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-
+-    // a11y - initialize the accessible slider
+-    var enabledRange = new Range( options.leftObjectBoundary, options.rightObjectBoundary );
+-
+-    // @public {Property.<Range>}- set by ISLCModel when the force changes
+-    this.enabledRangeProperty = new Property( enabledRange, {
+-      tandem: tandem.createTandem( 'enabledRangeProperty' ),
+-      phetioType: PropertyIO( RangeIO )
+-    } );
+-
+-    // @public - flag to check if the object is being dragged by the user
+-    //           set in the drag handler
+-    this.isDragging = false;
+-
+-    // @public - flag to check whether object's radius was updated, used to determine positioning
+-    this.radiusLastChanged = false;
+-
+-    // @public
+-    this.valueRange = valueRange;
+-  }
+-
+-  inverseSquareLawCommon.register( 'ISLCObject', ISLCObject );
+-
+-  return inherit( Object, ISLCObject, {
++  class ISLCObject {
++    constructor( initialMass, initialPosition, valueRange, constantRadiusProperty, tandem, options ) {
++
++      var self = this;
++
++      options = _.extend( {
++        leftObjectBoundary: ISLCConstants.LEFT_OBJECT_BOUNDARY,
++        rightObjectBoundary: ISLCConstants.RIGHT_OBJECT_BOUNDARY,
++        tandemUnits: 'kilograms'
++      }, options );
++
++      // @public
++      this.positionProperty = new NumberProperty( initialPosition, {
++        tandem: tandem.createTandem( 'positionProperty' ),
++        units: 'm',
++        range: new Range( options.leftObjectBoundary, options.rightObjectBoundary )
++      } );
++
++      // @public {Property.<number>} - the mass or charge of the object in kilograms or coulombs
++      this.valueProperty = new NumberProperty( initialMass, {
++        tandem: tandem.createTandem( 'valueProperty' ),
++        range: valueRange
++      } );
++
++      // @public {Property.<number>} - the radius of the mass or charge in meters
++      // since ISLCObjects are never destroyed, no need to dispose
++      this.radiusProperty = new DerivedProperty( [ this.valueProperty, constantRadiusProperty ],
++        function( valueProperty, constantRadius ) {
++          return constantRadius ? options.constantRadius : self.calculateRadius( valueProperty );
++        }, {
++          tandem: tandem.createTandem( 'radiusProperty' ),
++          units: 'm'
++        }
++      );
++
++      // a11y - initialize the accessible slider
++      var enabledRange = new Range( options.leftObjectBoundary, options.rightObjectBoundary );
++
++      // @public {Property.<Range>}- set by ISLCModel when the force changes
++      this.enabledRangeProperty = new Property( enabledRange, {
++        tandem: tandem.createTandem( 'enabledRangeProperty' )
++      } );
++
++      // @public - flag to check if the object is being dragged by the user
++      //           set in the drag handler
++      this.isDragging = false;
++
++      // @public - flag to check whether object's radius was updated, used to determine positioning
++      this.radiusLastChanged = false;
++
++      // @public
++      this.valueRange = valueRange;
++    }
+ 
+     /**
+      * Calculate radius for the object - must be implemented in subtypes.
+      *
+      * @public
+      */
+-    calculateRadius: function() {
++    calculateRadius() {
+       throw new Error( 'calculateRadius must be implemented in descendent types' );
+-    },
++    }
+ 
+     /**
+      * Resets object model properties.
+      *
+      * @public
+      */
+-    reset: function() {
++    reset() {
+       this.valueProperty.reset();
+       this.positionProperty.reset();
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  inverseSquareLawCommon.register( 'ISLCObject', ISLCObject );
++
++export default ISLCObject;
+diff --git a/js/view/ISLCCheckboxItem.js b/js/view/ISLCCheckboxItem.js
+index afa06ff..ef33286 100644
+--- a/js/view/ISLCCheckboxItem.js
++++ b/js/view/ISLCCheckboxItem.js
+@@ -6,18 +6,13 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  * @author Michael Barlow (PhET Interactive Simulatins)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Checkbox = require( 'SUN/Checkbox' );
+-  var HStrut = require( 'SCENERY/nodes/HStrut' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var Text = require( 'SCENERY/nodes/Text' );
++import Checkbox from '../../../sun/js/Checkbox.js';
++import HStrut from '../../../scenery/js/nodes/HStrut.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Text from '../../../scenery/js/nodes/Text.js';
+ 
+   // constants
+   // panel maxWidth = 170. text max width = 170 - (2*10 panel xMargin) - (2*8 item padding)
+@@ -30,38 +25,39 @@ define( function( require ) {
+    * @param {Object} options [options]
+    * @constructor
+    */
+-  function ISLCCheckboxItem( label, property, options ) {
+-    options = _.extend( {
++  class ISLCCheckboxItem extends Checkbox {
++    constructor( label, property, options ) {
++      options = _.extend( {
+ 
+-      textSize: DEFAULT_TEXT_SIZE,
+-      textMaxWidth: DEFAULT_MAX_TEXT_WIDTH,
+-      spacing: 10,
+-      padding: 8,
++        textSize: DEFAULT_TEXT_SIZE,
++        textMaxWidth: DEFAULT_MAX_TEXT_WIDTH,
++        spacing: 10,
++        padding: 8,
+ 
+-      tandem: Tandem.required
+-    }, options );
++        tandem: Tandem.REQUIRED
++      }, options );
+ 
+-    var labelContent = new Text( label, {
+-        tandem: options.tandem.createTandem( 'labelNode' ),
+-        font: new PhetFont( options.textSize ),
+-        maxWidth: options.textMaxWidth
+-      }
+-    );
++      var labelContent = new Text( label, {
++          tandem: options.tandem.createTandem( 'labelNode' ),
++          font: new PhetFont( options.textSize ),
++          maxWidth: options.textMaxWidth
++        }
++      );
+ 
+-    options.boxWidth = labelContent.height;
++      options.boxWidth = labelContent.height;
+ 
+-    assert && assert( options.boxWidth > 0, 'checkbox width must be positive' );
++      assert && assert( options.boxWidth > 0, 'checkbox width must be positive' );
+ 
+-    var maxWidth = Math.max( DEFAULT_MAX_TEXT_WIDTH, labelContent.width );
++      var maxWidth = Math.max( DEFAULT_MAX_TEXT_WIDTH, labelContent.width );
+ 
+-    var content = new Node( {
+-      children: [ new HStrut( maxWidth + options.padding ), labelContent ]
+-    } );
++      var content = new Node( {
++        children: [ new HStrut( maxWidth + options.padding ), labelContent ]
++      } );
+ 
+-    Checkbox.call( this, content, property, _.pick( options, [ 'boxWidth', 'tandem' ] ) );
++      super( property, content, _.pick( options, [ 'boxWidth', 'tandem' ] ) );
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCCheckboxItem', ISLCCheckboxItem );
+ 
+-  return inherit( Checkbox, ISLCCheckboxItem );
+-} );
+\ No newline at end of file
++export default ISLCCheckboxItem;
+diff --git a/js/view/ISLCCheckboxPanel.js b/js/view/ISLCCheckboxPanel.js
+index b4e4f43..e071ef1 100644
+--- a/js/view/ISLCCheckboxPanel.js
++++ b/js/view/ISLCCheckboxPanel.js
+@@ -7,61 +7,57 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Panel = require( 'SUN/Panel' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var VBox = require( 'SCENERY/nodes/VBox' );
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Panel from '../../../sun/js/Panel.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import VBox from '../../../scenery/js/layout/nodes/VBox.js';
+ 
+   /**
+    * @param {ISLCCheckboxItem[]} checkboxItems
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCCheckboxPanel( checkboxItems, options ) {
++  class ISLCCheckboxPanel extends Panel {
++    constructor( checkboxItems, options ) {
+ 
+-    options = _.extend( {
++      options = _.extend( {
+ 
+-      // dilation of pointer areas, y dimension is computed
+-      touchAreaXDilation: 5,
+-      mouseAreaXDilation: 5,
++        // dilation of pointer areas, y dimension is computed
++        touchAreaXDilation: 5,
++        mouseAreaXDilation: 5,
+ 
+-      // styling
+-      fill: '#FDF498',
+-      xMargin: 10,
+-      yMargin: 10,
+-      minWidth: 170,
+-      align: 'left',
+-      spacing: 10,
++        // styling
++        fill: '#FDF498',
++        xMargin: 10,
++        yMargin: 10,
++        minWidth: 170,
++        align: 'left',
++        spacing: 10,
+ 
+-      // phet-io
+-      tandem: Tandem.required
+-    }, options );
++        // phet-io
++        tandem: Tandem.REQUIRED
++      }, options );
+ 
+-    var vBoxOptions = _.pick( options, [ 'spacing', 'align' ] );
++      var vBoxOptions = _.pick( options, [ 'spacing', 'align' ] );
+ 
+-    var checkboxGroup = new VBox( vBoxOptions );
++      var checkboxGroup = new VBox( vBoxOptions );
+ 
+-    for ( var i = 0; i < checkboxItems.length; i++ ) {
++      for ( var i = 0; i < checkboxItems.length; i++ ) {
+ 
+-      var item = checkboxItems[ i ];
++        var item = checkboxItems[ i ];
+ 
+-      // set pointer areas, y dimensions are computed
+-      var yDilation = options.spacing / 2;
+-      item.mouseArea = item.localBounds.dilatedXY( options.mouseAreaXDilation, yDilation );
+-      item.touchArea = item.localBounds.dilatedXY( options.touchAreaXDilation, yDilation );
++        // set pointer areas, y dimensions are computed
++        var yDilation = options.spacing / 2;
++        item.mouseArea = item.localBounds.dilatedXY( options.mouseAreaXDilation, yDilation );
++        item.touchArea = item.localBounds.dilatedXY( options.touchAreaXDilation, yDilation );
+ 
+-      checkboxGroup.addChild( item );
+-    }
++        checkboxGroup.addChild( item );
++      }
+ 
+-    Panel.call( this, checkboxGroup, options );
++      super( checkboxGroup, options );
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCCheckboxPanel', ISLCCheckboxPanel );
+ 
+-  return inherit( Panel, ISLCCheckboxPanel );
+-} );
+\ No newline at end of file
++export default ISLCCheckboxPanel;
+diff --git a/js/view/ISLCDragBoundsNode.js b/js/view/ISLCDragBoundsNode.js
+index 00552f4..ef4ba01 100644
+--- a/js/view/ISLCDragBoundsNode.js
++++ b/js/view/ISLCDragBoundsNode.js
+@@ -6,15 +6,11 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Line = require( 'SCENERY/nodes/Line' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Property = require( 'AXON/Property' );
++import Multilink from '../../../axon/js/Multilink.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Line from '../../../scenery/js/nodes/Line.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Property from '../../../axon/js/Property.js';
+ 
+   /**
+    * @param       {ISLCModel} model
+@@ -23,61 +19,62 @@ define( function( require ) {
+    * @param       {Object} [options]
+    * @constructor
+    */
+-  function ISLCDragBoundsNode( model, layoutBounds, modelViewTransform, options ) {
++  class ISLCDragBoundsNode extends Node {
++    constructor( model, layoutBounds, modelViewTransform, options ) {
+ 
+-    options = _.extend( {
+-      lineWidth: 2,
+-      object1Stroke: 'blue',
+-      object2Stroke: 'red'
+-    }, options );
++      options = _.extend( {
++        lineWidth: 2,
++        object1Stroke: 'blue',
++        object2Stroke: 'red'
++      }, options );
+ 
+-    Node.call( this, options );
++      super( options );
+ 
+-    // Show the min/max locations for dragging the objects
+-    var verticalMin = layoutBounds.minY;
+-    var verticalMax = layoutBounds.height;
+-    var object1LineOptions = { stroke: options.object1Stroke, lineWidth: options.lineWidth };
+-    var object2LineOptions = { stroke: options.object1Stroke, lineWidth: options.lineWidth };
++      // Show the min/max locations for dragging the objects
++      var verticalMin = layoutBounds.minY;
++      var verticalMax = layoutBounds.height;
++      var object1LineOptions = { stroke: options.object1Stroke, lineWidth: options.lineWidth };
++      var object2LineOptions = { stroke: options.object1Stroke, lineWidth: options.lineWidth };
+ 
+-    // vertical lines (drawn from yMin to yMax) that will be positioned according to the draggable limits of each object
+-    var object1MinLine = new Line( 0, verticalMin, 0, verticalMax, object1LineOptions );
+-    var object1MaxLine = new Line( 0, verticalMin, 0, verticalMax, object1LineOptions );
+-    var object2MinLine = new Line( 0, verticalMin, 0, verticalMax, object2LineOptions );
+-    var object2MaxLine = new Line( 0, verticalMin, 0, verticalMax, object2LineOptions );
++      // vertical lines (drawn from yMin to yMax) that will be positioned according to the draggable limits of each object
++      var object1MinLine = new Line( 0, verticalMin, 0, verticalMax, object1LineOptions );
++      var object1MaxLine = new Line( 0, verticalMin, 0, verticalMax, object1LineOptions );
++      var object2MinLine = new Line( 0, verticalMin, 0, verticalMax, object2LineOptions );
++      var object2MaxLine = new Line( 0, verticalMin, 0, verticalMax, object2LineOptions );
+ 
+-    this.children = [ object1MinLine, object2MinLine, object1MaxLine, object2MaxLine ];
++      this.children = [ object1MinLine, object2MinLine, object1MaxLine, object2MaxLine ];
+ 
+-    var object1MinX;
+-    var object1MaxX;
+-    var object2MinX;
+-    var object2MaxX;
+-    var objectProperties = [
+-      model.object1.positionProperty,
+-      model.object1.radiusProperty,
+-      model.object2.positionProperty,
+-      model.object2.radiusProperty
+-    ];
++      var object1MinX;
++      var object1MaxX;
++      var object2MinX;
++      var object2MaxX;
++      var objectProperties = [
++        model.object1.positionProperty,
++        model.object1.radiusProperty,
++        model.object2.positionProperty,
++        model.object2.radiusProperty
++      ];
+ 
+-    Property.multilink( objectProperties, function() {
+-      object1MinX = modelViewTransform.modelToViewX( model.getObjectMinPosition( model.object1 ) );
+-      object1MinLine.x1 = object1MinX;
+-      object1MinLine.x2 = object1MinX;
++      Multilink.multilink( objectProperties, function() {
++        object1MinX = modelViewTransform.modelToViewX( model.getObjectMinPosition( model.object1 ) );
++        object1MinLine.x1 = object1MinX;
++        object1MinLine.x2 = object1MinX;
+ 
+-      object1MaxX = modelViewTransform.modelToViewX( model.getObjectMaxPosition( model.object1 ) );
+-      object1MaxLine.x1 = object1MaxX;
+-      object1MaxLine.x2 = object1MaxX;
++        object1MaxX = modelViewTransform.modelToViewX( model.getObjectMaxPosition( model.object1 ) );
++        object1MaxLine.x1 = object1MaxX;
++        object1MaxLine.x2 = object1MaxX;
+ 
+-      object2MinX = modelViewTransform.modelToViewX( model.getObjectMinPosition( model.object2 ) );
+-      object2MinLine.x1 = object2MinX;
+-      object2MinLine.x2 = object2MinX;
++        object2MinX = modelViewTransform.modelToViewX( model.getObjectMinPosition( model.object2 ) );
++        object2MinLine.x1 = object2MinX;
++        object2MinLine.x2 = object2MinX;
+ 
+-      object2MaxX = modelViewTransform.modelToViewX( model.getObjectMaxPosition( model.object2 ) );
+-      object2MaxLine.x1 = object2MaxX;
+-      object2MaxLine.x2 = object2MaxX;
+-    } );
++        object2MaxX = modelViewTransform.modelToViewX( model.getObjectMaxPosition( model.object2 ) );
++        object2MaxLine.x1 = object2MaxX;
++        object2MaxLine.x2 = object2MaxX;
++      } );
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCDragBoundsNode', ISLCDragBoundsNode );
+ 
+-  return inherit( Node, ISLCDragBoundsNode );
+-} );
+\ No newline at end of file
++export default ISLCDragBoundsNode;
+diff --git a/js/view/ISLCForceArrowNode.js b/js/view/ISLCForceArrowNode.js
+index eb6eb2a..5b83fdd 100644
+--- a/js/view/ISLCForceArrowNode.js
++++ b/js/view/ISLCForceArrowNode.js
+@@ -6,26 +6,22 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var RichText = require( 'SCENERY/nodes/RichText' );
+-  var ScientificNotationNode = require( 'SCENERY_PHET/ScientificNotationNode' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var Util = require( 'DOT/Util' );
++import ArrowNode from '../../../scenery-phet/js/ArrowNode.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import LinearFunction from '../../../dot/js/LinearFunction.js';
++import MathSymbols from '../../../scenery-phet/js/MathSymbols.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import RichText from '../../../scenery/js/nodes/RichText.js';
++import ScientificNotationNode from '../../../scenery-phet/js/ScientificNotationNode.js';
++import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Util from '../../../dot/js/Utils.js';
++import InverseSquareLawCommonStrings from '../InverseSquareLawCommonStrings.js';
+ 
+   // strings
+-  var forceOnObjectByOtherObjectPatternString = require( 'string!INVERSE_SQUARE_LAW_COMMON/forceOnObjectByOtherObjectPattern' );
+-  var forceOnObjectByOtherObjectWithUnitsPatternString = require( 'string!INVERSE_SQUARE_LAW_COMMON/forceOnObjectByOtherObjectWithUnitsPattern' );
++  const forceOnObjectByOtherObjectPatternString = InverseSquareLawCommonStrings.forceOnObjectByOtherObjectPattern;
++  const forceOnObjectByOtherObjectWithUnitsPatternString = InverseSquareLawCommonStrings.forceOnObjectByOtherObjectWithUnitsPattern;
+ 
+   // constants
+   var ARROW_LENGTH = 8; // empirically determined
+@@ -37,76 +33,74 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCForceArrowNode( arrowForceRange, layoutBounds, options ) {
+-
+-    options = _.extend( {
+-      defaultDirection: 'left',
+-      attractNegative: true, // if true, arrows will point towards each other if force is negative
+-      arrowNodeLineWidth: 0.25,
+-
+-      // label options
+-      otherObjectLabel: '', // label for the other object exerting a force on this object
+-      label: '', // label for this object
+-      arrowLabelFont: new PhetFont( 16 ),
+-      arrowLabelFill: '#fff',
+-      arrowLabelStroke: null,
+-      forceReadoutDecimalPlaces: 12, // number of decimal places in force readout
+-
+-      // arrow node arguments
+-      forceArrowHeight: 150,
+-
+-      // arrow node options
+-      maxArrowWidth: 15, // max width of the arrow when when redrawn, in view coordinates - used in mapping function
+-      headHeight: 8,
+-      headWidth: 8,
+-      tailWidth: 3,
+-      arrowStroke: null,
+-      arrowFill: '#fff',
+-      tandem: Tandem.required
+-    }, options );
+-
+-    // @private
+-    this.layoutBounds = layoutBounds;
+-    this.defaultDirection = options.defaultDirection;
+-    this.forceReadoutDecimalPlaces = options.forceReadoutDecimalPlaces;
+-    this.label = options.label;
+-    this.otherObjectLabel = options.otherObjectLabel;
+-    this.scientificNotationMode = false;
+-    this.attractNegative = options.attractNegative;
+-
+-    // @private - maps the force value to the desired width of the arrow in view coordinates
+-    this.forceToArrowWidthFunction = new LinearFunction( arrowForceRange.min, arrowForceRange.max, 0, options.maxArrowWidth, false );
+-
+-    // @public (read-only) - for layout, the label for the arrow
+-    this.arrowText = new RichText( '', {
+-      font: options.arrowLabelFont,
+-      fill: options.arrowLabelFill,
+-      stroke: options.labelStroke,
+-      lineWidth: options.arrowNodeLineWidth,
+-      maxWidth: 300, // empirically determined through testing with long strings
+-      y: -20,
+-      tandem: options.tandem.createTandem( 'arrowText' )
+-    } );
+-
+-    var arrowOptions = _.pick( options, [ 'headHeight', 'headWidth', 'tailWidth' ] );
+-    arrowOptions.lineWidth = options.arrowNodeLineWidth;
+-    arrowOptions.stroke = options.arrowStroke;
+-    arrowOptions.fill = options.arrowFill;
+-    arrowOptions.tandem = options.tandem.createTandem( 'arrow' );
+-
+-    // @private - tip and tail set in redrawArrow
+-    this.arrow = new ArrowNode( 0, -options.forceArrowHeight, 200, -options.forceArrowHeight, arrowOptions );
+-
+-    Node.call( this, {} );
+-    this.addChild( this.arrowText );
+-    this.addChild( this.arrow );
+-
+-    this.y = 0;
+-  }
+-
+-  inverseSquareLawCommon.register( 'ISLCForceArrowNode', ISLCForceArrowNode );
+-
+-  return inherit( Node, ISLCForceArrowNode, {
++  class ISLCForceArrowNode extends Node {
++    constructor( arrowForceRange, layoutBounds, options ) {
++
++      options = _.extend( {
++        defaultDirection: 'left',
++        attractNegative: true, // if true, arrows will point towards each other if force is negative
++        arrowNodeLineWidth: 0.25,
++
++        // label options
++        otherObjectLabel: '', // label for the other object exerting a force on this object
++        label: '', // label for this object
++        arrowLabelFont: new PhetFont( 16 ),
++        arrowLabelFill: '#fff',
++        arrowLabelStroke: null,
++        forceReadoutDecimalPlaces: 12, // number of decimal places in force readout
++
++        // arrow node arguments
++        forceArrowHeight: 150,
++
++        // arrow node options
++        maxArrowWidth: 15, // max width of the arrow when when redrawn, in view coordinates - used in mapping function
++        headHeight: 8,
++        headWidth: 8,
++        tailWidth: 3,
++        arrowStroke: null,
++        arrowFill: '#fff',
++        tandem: Tandem.REQUIRED
++      }, options );
++
++      super( {} );
++
++      // @private
++      this.layoutBounds = layoutBounds;
++      this.defaultDirection = options.defaultDirection;
++      this.forceReadoutDecimalPlaces = options.forceReadoutDecimalPlaces;
++      this.label = options.label;
++      this.otherObjectLabel = options.otherObjectLabel;
++      this.scientificNotationMode = false;
++      this.attractNegative = options.attractNegative;
++
++      // @private - maps the force value to the desired width of the arrow in view coordinates
++      this.forceToArrowWidthFunction = new LinearFunction( arrowForceRange.min, arrowForceRange.max, 0, options.maxArrowWidth, false );
++
++      // @public (read-only) - for layout, the label for the arrow
++      this.arrowText = new RichText( '', {
++        font: options.arrowLabelFont,
++        fill: options.arrowLabelFill,
++        stroke: options.labelStroke,
++        lineWidth: options.arrowNodeLineWidth,
++        maxWidth: 300, // empirically determined through testing with long strings
++        y: -20,
++        tandem: options.tandem.createTandem( 'arrowText' )
++      } );
++
++      var arrowOptions = _.pick( options, [ 'headHeight', 'headWidth', 'tailWidth' ] );
++      arrowOptions.lineWidth = options.arrowNodeLineWidth;
++      arrowOptions.stroke = options.arrowStroke;
++      arrowOptions.fill = options.arrowFill;
++      arrowOptions.tandem = options.tandem.createTandem( 'arrow' );
++
++      // @private - tip and tail set in redrawArrow
++      this.arrow = new ArrowNode( 0, -options.forceArrowHeight, 200, -options.forceArrowHeight, arrowOptions );
++
++      this.addChild( this.arrowText );
++      this.addChild( this.arrow );
++
++      this.y = 0;
++    }
+ 
+     /**
+      * Draw the length of the arrow based on the value of the force.
+@@ -114,7 +108,7 @@ define( function( require ) {
+      * @public
+      * @param {number} value
+      */
+-    redrawArrow: function( value ) {
++    redrawArrow( value ) {
+       var arrowLengthMultiplier;
+ 
+       var valueSign = value >= 0 ? 1 : -1;
+@@ -126,14 +120,14 @@ define( function( require ) {
+       var absValue = Math.abs( value );
+ 
+       // map force value to width in view
+-      arrowLengthMultiplier = this.forceToArrowWidthFunction( absValue );
++      arrowLengthMultiplier = this.forceToArrowWidthFunction.evaluate( absValue );
+ 
+       if ( this.defaultDirection === 'right' ) {
+         arrowLengthMultiplier *= -1;
+       }
+ 
+       this.arrow.setTailAndTip( 0, 0, valueSign * arrowLengthMultiplier * ARROW_LENGTH, 0 );
+-    },
++    }
+ 
+     /**
+      * Set the arrow text position along the arrow, ensuring that the text does not go outside the layout bounds.
+@@ -141,7 +135,7 @@ define( function( require ) {
+      * @public
+      * @param {Bounds2} parentToLocalBounds
+      */
+-    setArrowTextPosition: function( parentToLocalBounds ) {
++    setArrowTextPosition( parentToLocalBounds ) {
+       var arrowTextCenter = this.arrowText.center.copy();
+       arrowTextCenter.x = 0;
+       var localToParentPoint = this.localToParentPoint( arrowTextCenter );
+@@ -154,7 +148,7 @@ define( function( require ) {
+       else {
+         this.arrowText.center = arrowTextCenter;
+       }
+-    },
++    }
+ 
+     /**
+      * Update the force label string.
+@@ -163,7 +157,7 @@ define( function( require ) {
+      * @param  {number} forceValue
+      * @param  {boolean} forceValues
+      */
+-    updateLabel: function( forceValue, forceValues ) {
++    updateLabel( forceValue, forceValues ) {
+ 
+       if ( forceValues ) {
+         var forceStr = Util.toFixed( forceValue, this.scientificNotationMode ? 2 : this.forceReadoutDecimalPlaces );
+@@ -192,15 +186,18 @@ define( function( require ) {
+             }
+           }
+ 
+-          this.arrowText.text = StringUtils.fillIn( forceOnObjectByOtherObjectWithUnitsPatternString, { thisObject: this.label, otherObject: this.otherObjectLabel, value: formattedString } );
++          this.arrowText.string = StringUtils.fillIn( forceOnObjectByOtherObjectWithUnitsPatternString, { thisObject: this.label, otherObject: this.otherObjectLabel, value: formattedString } );
+         }
+         else {
+           throw new Error( 'ISLCForceArrowNode.updateLabel() requires a decimal value' );
+         }
+       }
+       else {
+-        this.arrowText.text = StringUtils.fillIn( forceOnObjectByOtherObjectPatternString, { thisObject: this.label, otherObject: this.otherObjectLabel } );
++        this.arrowText.string = StringUtils.fillIn( forceOnObjectByOtherObjectPatternString, { thisObject: this.label, otherObject: this.otherObjectLabel } );
+       }
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  inverseSquareLawCommon.register( 'ISLCForceArrowNode', ISLCForceArrowNode );
++
++export default ISLCForceArrowNode;
+diff --git a/js/view/ISLCGridNode.js b/js/view/ISLCGridNode.js
+index bb30418..749bd02 100644
+--- a/js/view/ISLCGridNode.js
++++ b/js/view/ISLCGridNode.js
+@@ -7,14 +7,9 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var Shape = require( 'KITE/Shape' );
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Path from '../../../scenery/js/nodes/Path.js';
++import Shape from '../../../kite/js/Shape.js';
+ 
+   /**
+    * @param {number} deltaX - position step for the object in model coordinates
+@@ -23,37 +18,38 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCGridNode( deltaX, layoutBounds, modelViewTransform, options ) {
++  class ISLCGridNode extends Path {
++    constructor( deltaX, layoutBounds, modelViewTransform, options ) {
+ 
+-    options = _.extend( {
+-      stroke: 'rgba( 0, 0, 0, 0.6 )'
+-    }, options );
++      options = _.extend( {
++        stroke: 'rgba( 0, 0, 0, 0.6 )'
++      }, options );
+ 
+-    var gridShape = new Shape();
++      var gridShape = new Shape();
+ 
+-    // subtract 1 so grid aligns with model, see https://github.com/phetsims/inverse-square-law-common/issues/49
+-    var gridPosition = modelViewTransform.viewToModelX( layoutBounds.minX - 1 );
+-    var rightBoundary = modelViewTransform.viewToModelX( layoutBounds.maxX );
+-    while ( gridPosition <= rightBoundary ) {
++      // subtract 1 so grid aligns with model, see https://github.com/phetsims/inverse-square-law-common/issues/49
++      var gridPosition = modelViewTransform.viewToModelX( layoutBounds.minX - 1 );
++      var rightBoundary = modelViewTransform.viewToModelX( layoutBounds.maxX );
++      while ( gridPosition <= rightBoundary ) {
+ 
+-      // grid position in view coords
+-      var viewPosition = modelViewTransform.modelToViewX( gridPosition );
++        // grid position in view coords
++        var viewPosition = modelViewTransform.modelToViewX( gridPosition );
+ 
+-      // draw the grid line
+-      gridShape.moveTo( viewPosition, layoutBounds.top );
+-      gridShape.lineTo( viewPosition, layoutBounds.bottom );
++        // draw the grid line
++        gridShape.moveTo( viewPosition, layoutBounds.top );
++        gridShape.lineTo( viewPosition, layoutBounds.bottom );
+ 
+-      // move to the next location
+-      gridPosition += deltaX;
+-    }
++        // move to the next location
++        gridPosition += deltaX;
++      }
+ 
+-    Path.call( this, gridShape, {
+-      stroke: options.stroke,
+-      lineWidth: 1
+-    } );
++      super( gridShape, {
++        stroke: options.stroke,
++        lineWidth: 1
++      } );
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCGridNode', ISLCGridNode );
+ 
+-  return inherit( Path, ISLCGridNode );
+-} );
+\ No newline at end of file
++export default ISLCGridNode;
+diff --git a/js/view/ISLCLegendNode.js b/js/view/ISLCLegendNode.js
+index 22fb1ef..b357ef8 100644
+--- a/js/view/ISLCLegendNode.js
++++ b/js/view/ISLCLegendNode.js
+@@ -6,16 +6,11 @@
+  *
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var Line = require( 'SCENERY/nodes/Line' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Text = require( 'SCENERY/nodes/Text' );
++import ArrowNode from '../../../scenery-phet/js/ArrowNode.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import Line from '../../../scenery/js/nodes/Line.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Text from '../../../scenery/js/nodes/Text.js';
+ 
+   /**
+    * @param {number} width (in view coordinates)
+@@ -23,62 +18,63 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCLegendNode( width, labelString, options ) {
+-
+-    options = _.extend( {
+-      fill: 'rgb(0,255,0)',
+-      fontSize: 14,
+-      maxWidth: 85
+-    }, options );
+-
+-    Node.call( this );
+-    this.center.subtractXY( 0, 10 );
+-
+-    var legendArrowLine = new ArrowNode( 0, 100, width, 100, {
+-      fill: options.fill,
+-      stroke: null,
+-      headHeight: 4,
+-      headWidth: 5,
+-      tailWidth: 2,
+-      lineWidth: 1,
+-      doubleHead: true
+-    } );
+-
+-    this.addChild( legendArrowLine );
+-
+-    // create left and right end lines
+-    var endLinesBottom = legendArrowLine.bottom + 2.5;
+-    var endLinesTop = endLinesBottom - 10;
+-    var endLinesOptions = {
+-      stroke: options.fill,
+-      lineWidth: 1.25
+-    };
+-
+-    var leftEndLine = new Line( legendArrowLine.left, endLinesBottom, legendArrowLine.left, endLinesTop, endLinesOptions );
+-    var rightEndLine = new Line( legendArrowLine.right, endLinesBottom, legendArrowLine.right, endLinesTop, endLinesOptions );
+-
+-    legendArrowLine.addChild( leftEndLine );
+-    legendArrowLine.addChild( rightEndLine );
+-
+-    var legendLabel = new Text( labelString, {
+-      fill: options.fill,
+-      fontSize: 14,
+-      maxWidth: 65
+-    } );
+-
+-    this.addChild( legendLabel );
+-    this.mutate( options );
+-
+-    // positioning
+-    legendLabel.centerX = this.localBounds.centerX;
+-    legendLabel.bottom = this.localBounds.maxY - 18;
+-
+-    legendArrowLine.centerX = this.localBounds.centerX;
+-    legendArrowLine.bottom = this.localBounds.maxY;
+-    this.legendArrowLine = legendArrowLine;
++  class ISLCLegendNode extends Node {
++    constructor( width, labelString, options ) {
++
++      options = _.extend( {
++        fill: 'rgb(0,255,0)',
++        fontSize: 14,
++        maxWidth: 85
++      }, options );
++
++      super();
++      this.center.subtractXY( 0, 10 );
++
++      var legendArrowLine = new ArrowNode( 0, 100, width, 100, {
++        fill: options.fill,
++        stroke: null,
++        headHeight: 4,
++        headWidth: 5,
++        tailWidth: 2,
++        lineWidth: 1,
++        doubleHead: true
++      } );
++
++      this.addChild( legendArrowLine );
++
++      // create left and right end lines
++      var endLinesBottom = legendArrowLine.bottom + 2.5;
++      var endLinesTop = endLinesBottom - 10;
++      var endLinesOptions = {
++        stroke: options.fill,
++        lineWidth: 1.25
++      };
++
++      var leftEndLine = new Line( legendArrowLine.left, endLinesBottom, legendArrowLine.left, endLinesTop, endLinesOptions );
++      var rightEndLine = new Line( legendArrowLine.right, endLinesBottom, legendArrowLine.right, endLinesTop, endLinesOptions );
++
++      legendArrowLine.addChild( leftEndLine );
++      legendArrowLine.addChild( rightEndLine );
++
++      var legendLabel = new Text( labelString, {
++        fill: options.fill,
++        fontSize: 14,
++        maxWidth: 65
++      } );
++
++      this.addChild( legendLabel );
++      this.mutate( options );
++
++      // positioning
++      legendLabel.centerX = this.localBounds.centerX;
++      legendLabel.bottom = this.localBounds.maxY - 18;
++
++      legendArrowLine.centerX = this.localBounds.centerX;
++      legendArrowLine.bottom = this.localBounds.maxY;
++      this.legendArrowLine = legendArrowLine;
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCLegendNode', ISLCLegendNode );
+ 
+-  return inherit( Node, ISLCLegendNode );
+-} );
+\ No newline at end of file
++export default ISLCLegendNode;
+diff --git a/js/view/ISLCObjectControlPanel.js b/js/view/ISLCObjectControlPanel.js
+index de11949..2371eba 100644
+--- a/js/view/ISLCObjectControlPanel.js
++++ b/js/view/ISLCObjectControlPanel.js
+@@ -6,24 +6,21 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Michael Barlow (PhET Interactive Simulations
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Dimension2 = require( 'DOT/Dimension2' );
+-  var GroupFocusHighlightFromNode = require( 'SCENERY/accessibility/GroupFocusHighlightFromNode' );
+-  var FocusHighlightPath = require( 'SCENERY/accessibility/FocusHighlightPath' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var NumberControl = require( 'SCENERY_PHET/NumberControl' );
+-  var Panel = require( 'SUN/Panel' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var Text = require( 'SCENERY/nodes/Text' );
++import Dimension2 from '../../../dot/js/Dimension2.js';
++import GroupHighlightFromNode from '../../../scenery/js/accessibility/GroupHighlightFromNode.js';
++import HighlightPath from '../../../scenery/js/accessibility/HighlightPath.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import NumberControl from '../../../scenery-phet/js/NumberControl.js';
++import ReleaseNumberControl from './ReleaseNumberControl.js';
++import Panel from '../../../sun/js/Panel.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Text from '../../../scenery/js/nodes/Text.js';
++import InverseSquareLawCommonStrings from '../InverseSquareLawCommonStrings.js';
+ 
+   // strings
+-  var pattern0Value1UnitsString = require( 'string!INVERSE_SQUARE_LAW_COMMON/pattern_0value_1units' );
++  const pattern0Value1UnitsString = InverseSquareLawCommonStrings.pattern_0value_1units;
+ 
+   // constants
+   var THUMB_SIZE = new Dimension2( 22, 42 );
+@@ -38,110 +35,111 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCObjectControlPanel( titleString, unitString, objectProperty, valueRange, options ) {
+-
+-    options = _.extend( {
+-
+-      // panel options
+-      fill: '#EDEDED',
+-      xMargin: 10,
+-      yMargin: 4,
+-      resize: false,
+-      align: 'right',
+-
+-      numberControlOptions: null,
+-      tickLabelOptions: {},
+-
+-      tandem: Tandem.required
+-    }, options );
+-
+-    // define first because they are used by numberControlOptions
+-    options.tickLabelOptions = _.extend( {
+-      pickable: false
+-    }, options.tickLabelOptions );
+-
+-    // options that are passed along to the number control
+-    options.numberControlOptions = _.extend( {
+-
+-      // Don't fill in the {0}, it will be filled in by NumberControl
+-      valuePattern: StringUtils.fillIn( pattern0Value1UnitsString, { value: '{0}', units: unitString } ),
+-
+-      // layout options
+-      layoutFunction: NumberControl.createLayoutFunction3( { xSpacing: 10 } ),
+-      minorTickSpacing: 2,
+-      minorTickLength: 6,
+-      trackFillEnabled: 'black',
+-      thumbSize: THUMB_SIZE,
+-
+-      // tick options
+-      additionalTicks: [],
+-      majorTicks: [ {
+-        value: valueRange.min,
+-        label: new Text(
+-          valueRange.min,
+-          _.extend( { tandem: options.tandem.createTandem( 'majorTickMinLabel' ) }, options.tickLabelOptions )
+-        )
+-      }, {
+-        value: valueRange.max,
+-        label: new Text(
+-          valueRange.max,
+-          _.extend( { tandem: options.tandem.createTandem( 'majorTickMaxLabel' ) }, options.tickLabelOptions )
+-        )
+-      } ],
+-      majorTickLength: 8,
+-
+-      valueAlign: 'right',
+-      valueXMargin: 10,
+-      valueYMargin: 4,
+-      valueBackgroundStroke: 'black',
+-      valueBackgroundCornerRadius: 3,
+-      tickLabelSpacing: 1,
+-
+-      // title and value text options
+-      titleFont: new PhetFont( 12 ),
+-      valueFont: new PhetFont( 12 ),
+-      titleMaxWidth: TITLE_MAX_WIDTH,
+-      valueMaxWidth: VALUE_MAX_WIDTH
+-    }, options.numberControlOptions );
+-
+-    options.numberControlOptions.arrowButtonOptions = _.extend( {
+-      touchAreaXDilation: 15,
+-      touchAreaYDilation: 15,
+-      scale: 1
+-    }, options.numberControlOptions.arrowButtonOptions );
+-
+-    for ( var i = 0; i < options.numberControlOptions.additionalTicks.length; i++ ) {
+-      var tick = {
+-        value: options.numberControlOptions.additionalTicks[ i ].value,
+-        label: new Text( options.numberControlOptions.additionalTicks[ i ].value, _.extend( {
+-          tandem: options.tandem.createTandem( options.numberControlOptions.additionalTicks[ i ].tandemLabel )
+-        }, options.tickLabelOptions ) )
+-      };
+-      options.numberControlOptions.majorTicks.push( tick );
++  class ISLCObjectControlPanel extends Panel {
++    constructor( titleString, unitString, objectProperty, valueRange, options ) {
++
++      options = _.extend( {
++
++        // panel options
++        fill: '#EDEDED',
++        xMargin: 10,
++        yMargin: 4,
++        resize: false,
++        align: 'right',
++
++        numberControlOptions: null,
++        tickLabelOptions: {},
++
++        tandem: Tandem.REQUIRED
++      }, options );
++
++      // define first because they are used by numberControlOptions
++      options.tickLabelOptions = _.extend( {
++        pickable: false
++      }, options.tickLabelOptions );
++
++      // options that are passed along to the number control
++      options.numberControlOptions = _.extend( {
++
++        // Don't fill in the {0}, it will be filled in by NumberControl
++        valuePattern: StringUtils.fillIn( pattern0Value1UnitsString, { value: '{0}', units: unitString } ),
++
++        // layout options
++        layoutFunction: NumberControl.createLayoutFunction3( { xSpacing: 10 } ),
++        minorTickSpacing: 2,
++        minorTickLength: 6,
++        trackFillEnabled: 'black',
++        thumbSize: THUMB_SIZE,
++
++        // tick options
++        additionalTicks: [],
++        majorTicks: [ {
++          value: valueRange.min,
++          label: new Text(
++            valueRange.min,
++            _.extend( { tandem: options.tandem.createTandem( 'majorTickMinLabel' ) }, options.tickLabelOptions )
++          )
++        }, {
++          value: valueRange.max,
++          label: new Text(
++            valueRange.max,
++            _.extend( { tandem: options.tandem.createTandem( 'majorTickMaxLabel' ) }, options.tickLabelOptions )
++          )
++        } ],
++        majorTickLength: 8,
++
++        valueAlign: 'right',
++        valueXMargin: 10,
++        valueYMargin: 4,
++        valueBackgroundStroke: 'black',
++        valueBackgroundCornerRadius: 3,
++        tickLabelSpacing: 1,
++
++        // title and value text options
++        titleFont: new PhetFont( 12 ),
++        valueFont: new PhetFont( 12 ),
++        titleMaxWidth: TITLE_MAX_WIDTH,
++        valueMaxWidth: VALUE_MAX_WIDTH
++      }, options.numberControlOptions );
++
++      options.numberControlOptions.arrowButtonOptions = _.extend( {
++        touchAreaXDilation: 15,
++        touchAreaYDilation: 15,
++        scale: 1
++      }, options.numberControlOptions.arrowButtonOptions );
++
++      for ( var i = 0; i < options.numberControlOptions.additionalTicks.length; i++ ) {
++        var tick = {
++          value: options.numberControlOptions.additionalTicks[ i ].value,
++          label: new Text( options.numberControlOptions.additionalTicks[ i ].value, _.extend( {
++            tandem: options.tandem.createTandem( options.numberControlOptions.additionalTicks[ i ].tandemLabel )
++          }, options.tickLabelOptions ) )
++        };
++        options.numberControlOptions.majorTicks.push( tick );
++      }
++      var tandem = options.tandem;
++
++      var numberControl = new ReleaseNumberControl( titleString, objectProperty, valueRange, _.extend( {
++        tandem: tandem.createTandem( 'numberControl' )
++      }, options.numberControlOptions ) );
++
++      super( numberControl, options );
++
++      // a11y - it looks nicer if the entire panel has a group focus highlight rather than the NumberControl
++      assert && assert( options.numberControlOptions.groupFocusHighlight === undefined, 'ISLCObjectControlPanel sets group focus highlight' );
++      numberControl.groupFocusHighlight = false;
++
++      // a11y - creates highlight that appears around this node when any ancestor (like the
++      // NumberControl) has focus
++      this.groupFocusHighlight = new GroupHighlightFromNode( this, {
++        useLocalBounds: true,
++        dilationCoefficient: 3.7,
++        outerStroke: HighlightPath.OUTER_DARK_GROUP_FOCUS_COLOR,
++        innerStroke: HighlightPath.INNER_DARK_GROUP_FOCUS_COLOR
++      } );
+     }
+-    var tandem = options.tandem;
+-
+-    var numberControl = new NumberControl( titleString, objectProperty, valueRange, _.extend( {
+-      tandem: tandem.createTandem( 'numberControl' )
+-    }, options.numberControlOptions ) );
+-
+-    Panel.call( this, numberControl, options );
+-
+-    // a11y - it looks nicer if the entire panel has a group focus highlight rather than the NumberControl
+-    assert && assert( options.numberControlOptions.groupFocusHighlight === undefined, 'ISLCObjectControlPanel sets group focus highlight' );
+-    numberControl.groupFocusHighlight = false;
+-
+-    // a11y - creates highlight that appears around this node when any ancestor (like the
+-    // NumberControl) has focus
+-    this.groupFocusHighlight = new GroupFocusHighlightFromNode( this, {
+-      useLocalBounds: true,
+-      dilationCoefficient: 3.7,
+-      outerStroke: FocusHighlightPath.OUTER_DARK_GROUP_FOCUS_COLOR,
+-      innerStroke: FocusHighlightPath.INNER_DARK_GROUP_FOCUS_COLOR
+-    } );
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCObjectControlPanel', ISLCObjectControlPanel );
+ 
+-  return inherit( Panel, ISLCObjectControlPanel );
+-} );
+\ No newline at end of file
++export default ISLCObjectControlPanel;
+diff --git a/js/view/ISLCObjectNode.js b/js/view/ISLCObjectNode.js
+index 1d9b67d..817366a 100644
+--- a/js/view/ISLCObjectNode.js
++++ b/js/view/ISLCObjectNode.js
+@@ -10,63 +10,57 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var AccessibleSlider = require( 'SUN/accessibility/AccessibleSlider' );
+-  var Color = require( 'SCENERY/util/Color' );
+-  var Circle = require( 'SCENERY/nodes/Circle' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var ISLCForceArrowNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCForceArrowNode' );
+-  var ISLCPullerNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCPullerNode' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Range = require( 'DOT/Range' );
+-  var RichText = require( 'SCENERY/nodes/RichText' );
+-  var Shape = require( 'KITE/Shape' );
+-  var SimpleDragHandler = require( 'SCENERY/input/SimpleDragHandler' );
+-  var Tandem = require( 'TANDEM/Tandem' );
++import AccessibleSlider from '../../../sun/js/accessibility/AccessibleSlider.js';
++import Color from '../../../scenery/js/util/Color.js';
++import Circle from '../../../scenery/js/nodes/Circle.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import ISLCForceArrowNode from './ISLCForceArrowNode.js';
++import ISLCPullerNode from './ISLCPullerNode.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Path from '../../../scenery/js/nodes/Path.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../dot/js/Range.js';
++import RichText from '../../../scenery/js/nodes/RichText.js';
++import Shape from '../../../kite/js/Shape.js';
++import SimpleDragHandler from '../../../scenery/js/input/SimpleDragHandler.js';
++import Tandem from '../../../tandem/js/Tandem.js';
+ 
+   // phetio
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+ 
+   // constants
+   var LABEL_MAX_WIDTH = 20; // empirically determined through testing with long strings
+-	var ARROW_OPTION_KEYS = [
+-		'defaultDirection',
+-		'attractNegative', // if true, arrows will point towards each other if forces is negative
+-		'arrowNodeLineWidth',
+-
+-		// label options
+-		'otherObjectLabel', // label for the other object exerting a force on this object
+-		'label', // label for this object
+-		'arrowLabelFont',
+-		'arrowLabelFill',
+-		'arrowLabelStroke',
+-		'forceReadoutDecimalPlaces', // number of decimal places in force readout
+-
+-		// arrow node arguments
+-		'forceArrowHeight',
+-
+-		// arrow node options
+-		'maxArrowWidth', // max width of the arrow when when redrawn, in view coordinates - used in mapping function
+-		'headHeight',
+-		'headWidth',
+-		'tailWidth',
+-		'arrowStroke',
+-		'arrowFill'
+-	];
+-	var PULLER_OPTION_KEYS = [
+-		'ropeLength',
+-		'shadowMinWidth',
+-		'shadowMaxWidth',
+-		'attractNegative',
+-		'displayShadow',
+-		'atomicScale'
+-	];
++  	var ARROW_OPTION_KEYS = [
++  		'defaultDirection',
++  		'attractNegative', // if true, arrows will point towards each other if forces is negative
++  		'arrowNodeLineWidth',
++
++  		// label options
++  		'otherObjectLabel', // label for the other object exerting a force on this object
++  		'label', // label for this object
++  		'arrowLabelFont',
++  		'arrowLabelFill',
++  		'arrowLabelStroke',
++  		'forceReadoutDecimalPlaces', // number of decimal places in force readout
++
++  		// arrow node arguments
++  		'forceArrowHeight',
++
++  		// arrow node options
++  		'maxArrowWidth', // max width of the arrow when when redrawn, in view coordinates - used in mapping function
++  		'headHeight',
++  		'headWidth',
++  		'tailWidth',
++  		'arrowStroke',
++  		'arrowFill'
++  	];
++  	var PULLER_OPTION_KEYS = [
++  		'ropeLength',
++  		'shadowMinWidth',
++  		'shadowMaxWidth',
++  		'attractNegative',
++  		'displayShadow',
++  		'atomicScale'
++  	];
+ 
+   var NEGATIVE_FILL = new Color( '#66f' );
+   var POSITIVE_FILL = new Color( '#f66' );
+@@ -81,288 +75,263 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ISLCObjectNode( model, object, layoutBounds, modelViewTransform, pullForceRange, options ) {
+-
+-    var self = this;
+-
+-    options = _.extend( {
+-      label: 'This Object',
+-      otherObjectLabel: 'Other Object',
+-      defaultDirection: 'left',
+-
+-      attractNegative: false,
+-      forceReadoutDecimalPlaces: 12, // number of decimal places in force readout
+-      snapToNearest: null, // {number} if present, object node will snap to the nearest snapToNearest value on drag
+-
+-      // options for the label, in the lower center of the sphere
+-      labelFill: '#fff',
+-      labelFont: new PhetFont( 12 ),
+-      labelMaxWidth: LABEL_MAX_WIDTH,
+-
+-      // options for the label 'shadow' that helps the label show up when the object is roughly the same color
+-      // as the label
+-      labelShadowFill: '#000',
+-      labelShadowOffsetX: 0.5,
+-      labelShadowOffsetY: 0.5,
+-
+-      // options for the arrow node, passed to the ISLCForceArrowNode
+-      arrowLabelFill: '#fff',
+-
+-      arrowColor: '#66f', // color of vertical line
+-      arrowFill: 'white',
+-      y: 250,
+-      forceArrowHeight: 150, // height of arrow in view coordinates
+-
+-      arrowHeadHeight: 8,
+-      arrowHeadWidth: 8,
+-      arrowTailWidth: 3,
+-      arrowStroke: null,
+-
+-      tandem: Tandem.required
+-    }, options );
+-
+-    var tandem = options.tandem;
+-
+-    Node.call( this, {
+-      tandem: tandem
+-    } );
+-
+-    // @protected
+-    this.layoutBounds = layoutBounds;
+-    this.objectModel = object;
+-    this.model = model;
+-    this.modelViewTransform = modelViewTransform;
+-
+-    // the full range of force for the arrow node (note: this is distinct)
+-    var arrowForceRange = new Range( model.getMinForce(), model.getMaxForce() );
+-
+-    // @protected - arrow node
+-    this.arrowNode = new ISLCForceArrowNode(
+-      arrowForceRange,
+-      layoutBounds,
+-      _.extend( {
+-        tandem: tandem.createTandem( 'forceArrowNode' )
+-      }, _.pick( options, ARROW_OPTION_KEYS ) )
+-    );
+-
+-    // set y position for the arrow
+-    this.arrowNode.y = options.y - options.forceArrowHeight;
+-
+-
+-    // @private - the puller node
+-    this.pullerNode = new ISLCPullerNode(
+-      pullForceRange,
+-      tandem.createTandem( 'pullerNode' ),
+-      _.pick( options, PULLER_OPTION_KEYS )
+-    );
+-
+-    if ( options.defaultDirection === 'right' ) {
+-      this.pullerNode.scale( -1, 1 );
+-    }
+-
+-    // a parent node that applies the drag handler
+-    var dragNode = new Node( {
+-      cursor: 'pointer',
+-      tandem: tandem.createTandem( 'dragNode' )
+-    } );
+-
+-    // the 'object' - a shaded circle
+-    var radius = modelViewTransform.modelToViewDeltaX( object.radiusProperty.get() );
+-
+-    // @protected - the object
+-    this.objectCircle = new Circle( radius );
+-
+-    dragNode.addChild( this.pullerNode );
+-    dragNode.addChild( this.objectCircle );
+-
+-    // Small black dot where vertical arrow line connects to the object
+-    dragNode.addChild( new Circle( 2, { fill: '#000' } ) );
+-
+-    var labelCenterX = 0;
+-    var labelTop = 4;
+-
+-    // add the label shadow, added first so that the 'shadow' appears under the label text
+-    dragNode.addChild( new RichText( options.label, {
+-      font: options.labelFont,
+-      fill: options.labelShadowFill,
+-      pickable: false,
+-      maxWidth: options.labelMaxWidth,
+-      centerX: labelCenterX + options.labelShadowOffsetX,
+-      top: labelTop + options.labelShadowOffsetY,
+-      tandem: tandem.createTandem( 'labelShadowNode' )
+-    } ) );
+-
+-    // add the label
+-    dragNode.addChild( new RichText( options.label, {
+-      font: options.labelFont,
+-      fill: options.labelFill,
+-      pickable: false,
+-      maxWidth: options.labelMaxWidth,
+-      centerX: labelCenterX,
+-      top: labelTop,
+-      tandem: tandem.createTandem( 'labelNode' )
+-    } ) );
+-
+-    this.addChild( dragNode );
+-
+-    // @private
+-    this.y = options.y;
+-
+-    // the marker line, connecting the arrow to the object, the first one is for the shadow so that
+-    // it is visible on top of the object
+-    var markerLineShape = new Shape();
+-    markerLineShape.moveTo( 0, -4 );
+-    markerLineShape.lineTo( 0, -options.forceArrowHeight );
+-    this.addChild( new Path( markerLineShape, {
+-      stroke: '#FFF',
+-      lineDash: [ 4, 4 ],
+-      lineWidth: 2,
+-      x: 0.5,
+-      y: 0.5,
+-      tandem: tandem.createTandem( 'markerLineShadow' )
+-    } ) );
+-    var markerLineShapeTop = new Path( markerLineShape, {
+-      stroke: options.arrowColor,
+-      lineDash: [ 4, 4 ],
+-      lineWidth: 2,
+-      tandem: tandem.createTandem( 'markerLine' )
+-    } );
+-    this.addChild( markerLineShapeTop );
+-
+-    var clickOffset;
+-
+-    dragNode.addInputListener( new SimpleDragHandler( {
+-      allowTouchSnag: true,
+-      start: function( event ) {
+-        clickOffset = dragNode.globalToParentPoint( event.pointer.point ).x - event.currentTarget.x;
+-        object.isDragging = true;
+-      },
+-      drag: function( event ) {
+-
+-        // drag position relative to the pointer pointer start position and convert to model coordinates
+-        var x = modelViewTransform.viewToModelX( self.globalToParentPoint( event.pointer.point ).x - clickOffset );
+-
+-        // absolute drag bounds based on model
+-        // see method descriptions for details
+-        var xMax = model.getObjectMaxPosition( object );
+-        var xMin = model.getObjectMinPosition( object );
+-
+-        // apply limitations and update position
+-        x = Math.max( Math.min( x, xMax ), xMin ); // limited value of x (by boundary) in model coordinates
+-
+-        // snapToGrid method dynamically checks whether to snap or not
+-        object.positionProperty.set( model.snapToGrid( x ) );
+-      },
+-      end: function( event ) {
+-        object.isDragging = false;
+-      },
+-      tandem: tandem.createTandem( 'dragHandler' )
+-    } ) );
+-
+-    model.forceValuesProperty.lazyLink( this.redrawForce.bind( this ) );
+-    // object.radiusProperty.lazyLink( this.redrawForce.bind( this ) );
+-    object.valueProperty.lazyLink( this.redrawForce.bind( this ) );
+-    model.forceProperty.lazyLink( this.redrawForce.bind( this ) );
+-
+-    object.baseColorProperty.link( function( baseColor ) {
+-      self.updateGradient( baseColor );
+-      if ( options.attractNegative ) {
+-        markerLineShapeTop.stroke = getUpdatedFill( object.valueProperty.get() );
+-      }
+-    } );
+-
+-    // on reset, no objects are destroyed and properties are set to initial values
+-    // no need to dispose of any of the below listeners
+-    object.positionProperty.link( function( property ) {
+-
+-      // position this node and its force arrow with label
+-      var transformedValue = modelViewTransform.modelToViewX( property );
+-      self.x = transformedValue;
+-      self.arrowNode.x = transformedValue;
+-      self.redrawForce();
+-    } );
+-
+-    // this.redrawForce();
+-
+-    var accessibleSliderOptions = {
+-      keyboardStep: options.snapToNearest * 2,
+-      shiftKeyboardStep: options.snapToNearest,
+-      pageKeyboardStep: options.snapToNearest * 10,
+-      startDrag: function() {
+-        object.isDragging = true;
+-      },
+-      endDrag: function() {
+-        object.isDragging = false;
+-        self.redrawForce();
++  class ISLCObjectNode extends AccessibleSlider( Node, 0 ) {
++    constructor( model, object, layoutBounds, modelViewTransform, pullForceRange, options ) {
++
++      options = _.extend( {
++        label: 'This Object',
++        otherObjectLabel: 'Other Object',
++        defaultDirection: 'left',
++
++        attractNegative: false,
++        forceReadoutDecimalPlaces: 12, // number of decimal places in force readout
++        snapToNearest: null, // {number} if present, object node will snap to the nearest snapToNearest value on drag
++
++        // options for the label, in the lower center of the sphere
++        labelFill: '#fff',
++        labelFont: new PhetFont( 12 ),
++        labelMaxWidth: LABEL_MAX_WIDTH,
++
++        // options for the label 'shadow' that helps the label show up when the object is roughly the same color
++        // as the label
++        labelShadowFill: '#000',
++        labelShadowOffsetX: 0.5,
++        labelShadowOffsetY: 0.5,
++
++        // options for the arrow node, passed to the ISLCForceArrowNode
++        arrowLabelFill: '#fff',
++
++        arrowColor: '#66f', // color of vertical line
++        arrowFill: 'white',
++        y: 250,
++        forceArrowHeight: 150, // height of arrow in view coordinates
++
++        arrowHeadHeight: 8,
++        arrowHeadWidth: 8,
++        arrowTailWidth: 3,
++        arrowStroke: null,
++
++        tandem: Tandem.REQUIRED
++      }, options );
++
++      var tandem = options.tandem;
++
++      super( {
++        tandem: tandem,
++
++        // the newer AccessibleSlider takes its Properties as options; the others are set below
++        valueProperty: object.positionProperty,
++        enabledRangeProperty: object.enabledRangeProperty
++      } );
++
++      const self = this;
++
++      // @protected
++      this.layoutBounds = layoutBounds;
++      this.objectModel = object;
++      this.model = model;
++      this.modelViewTransform = modelViewTransform;
++
++      // the full range of force for the arrow node (note: this is distinct)
++      var arrowForceRange = new Range( model.getMinForce(), model.getMaxForce() );
++
++      // @protected - arrow node
++      this.arrowNode = new ISLCForceArrowNode(
++        arrowForceRange,
++        layoutBounds,
++        _.extend( {
++          tandem: tandem.createTandem( 'forceArrowNode' )
++        }, _.pick( options, ARROW_OPTION_KEYS ) )
++      );
++
++      // set y position for the arrow
++      this.arrowNode.y = options.y - options.forceArrowHeight;
++
++      // @private - the puller node
++      this.pullerNode = new ISLCPullerNode(
++        pullForceRange,
++        tandem.createTandem( 'pullerNode' ),
++        _.pick( options, PULLER_OPTION_KEYS )
++      );
++
++      if ( options.defaultDirection === 'right' ) {
++        this.pullerNode.scale( -1, 1 );
+       }
+-    };
+-
+-    // initialize features that  make this node act like an accessible range input
+-    this.initializeAccessibleSlider(
+-      object.positionProperty,
+-      object.enabledRangeProperty,
+-      new BooleanProperty( true ), // always enabled
+-      accessibleSliderOptions
+-    );
+-
+-    this.objectModel.radiusProperty.link( function() {
+-
+-      // a11y - update the focusHighlight with the radius (Accessibility.js setter)
+-      self.focusHighlight = Shape.bounds( dragNode.bounds.dilated( 5 ) );
+-
+-      // set the pointer and touch areas
+-      var pullerBounds = self.pullerNode.localToParentBounds( self.pullerNode.touchAreaBounds );
+-      self.mouseArea = Shape.xor( [ Shape.bounds( pullerBounds ), self.objectCircle.createCircleShape() ] );
+-      self.touchArea = self.mouseArea;
+-    } );
+-
+-    // for layering purposes, we assume that the ScreenView will add the arrow node and label - by the
+-    // time the sim is stepped, make sure that the arrows are added to the view
+-    if ( assert ) {
+-      var checkForArrowAdded = function() {
+-        if ( self.arrowNode.parents.length === 0 ) {
+-          throw new Error( 'ArrowNode should be added to the view in inverse-square-law-common sim screen view' );
++
++      // a parent node that applies the drag handler
++      var dragNode = new Node( {
++        cursor: 'pointer',
++        tandem: tandem.createTandem( 'dragNode' )
++      } );
++
++      // the 'object' - a shaded circle
++      var radius = modelViewTransform.modelToViewDeltaX( object.radiusProperty.get() );
++
++      // @protected - the object
++      this.objectCircle = new Circle( radius );
++
++      dragNode.addChild( this.pullerNode );
++      dragNode.addChild( this.objectCircle );
++
++      // Small black dot where vertical arrow line connects to the object
++      dragNode.addChild( new Circle( 2, { fill: '#000' } ) );
++
++      var labelCenterX = 0;
++      var labelTop = 4;
++
++      // add the label shadow, added first so that the 'shadow' appears under the label text
++      dragNode.addChild( new RichText( options.label, {
++        font: options.labelFont,
++        fill: options.labelShadowFill,
++        pickable: false,
++        maxWidth: options.labelMaxWidth,
++        centerX: labelCenterX + options.labelShadowOffsetX,
++        top: labelTop + options.labelShadowOffsetY,
++        tandem: tandem.createTandem( 'labelShadowNode' )
++      } ) );
++
++      // add the label
++      dragNode.addChild( new RichText( options.label, {
++        font: options.labelFont,
++        fill: options.labelFill,
++        pickable: false,
++        maxWidth: options.labelMaxWidth,
++        centerX: labelCenterX,
++        top: labelTop,
++        tandem: tandem.createTandem( 'labelNode' )
++      } ) );
++
++      this.addChild( dragNode );
++
++      // @private
++      this.y = options.y;
++
++      // the marker line, connecting the arrow to the object, the first one is for the shadow so that
++      // it is visible on top of the object
++      var markerLineShape = new Shape();
++      markerLineShape.moveTo( 0, -4 );
++      markerLineShape.lineTo( 0, -options.forceArrowHeight );
++      this.addChild( new Path( markerLineShape, {
++        stroke: '#FFF',
++        lineDash: [ 4, 4 ],
++        lineWidth: 2,
++        x: 0.5,
++        y: 0.5,
++        tandem: tandem.createTandem( 'markerLineShadow' )
++      } ) );
++      var markerLineShapeTop = new Path( markerLineShape, {
++        stroke: options.arrowColor,
++        lineDash: [ 4, 4 ],
++        lineWidth: 2,
++        tandem: tandem.createTandem( 'markerLine' )
++      } );
++      this.addChild( markerLineShapeTop );
++
++      var clickOffset;
++
++      dragNode.addInputListener( new SimpleDragHandler( {
++        allowTouchSnag: true,
++        start: function( event ) {
++          clickOffset = dragNode.globalToParentPoint( event.pointer.point ).x - event.currentTarget.x;
++          object.isDragging = true;
++        },
++        drag: function( event ) {
++
++          // drag position relative to the pointer pointer start position and convert to model coordinates
++          var x = modelViewTransform.viewToModelX( self.globalToParentPoint( event.pointer.point ).x - clickOffset );
++
++          // absolute drag bounds based on model
++          // see method descriptions for details
++          var xMax = model.getObjectMaxPosition( object );
++          var xMin = model.getObjectMinPosition( object );
++
++          // apply limitations and update position
++          x = Math.max( Math.min( x, xMax ), xMin ); // limited value of x (by boundary) in model coordinates
++
++          // snapToGrid method dynamically checks whether to snap or not
++          object.positionProperty.set( model.snapToGrid( x ) );
++        },
++        end: function( event ) {
++          object.isDragging = false;
++        },
++        tandem: tandem.createTandem( 'dragHandler' )
++      } ) );
++
++      model.forceValuesProperty.lazyLink( this.redrawForce.bind( this ) );
++      // object.radiusProperty.lazyLink( this.redrawForce.bind( this ) );
++      object.valueProperty.lazyLink( this.redrawForce.bind( this ) );
++      model.forceProperty.lazyLink( this.redrawForce.bind( this ) );
++
++      object.baseColorProperty.link( function( baseColor ) {
++        self.updateGradient( baseColor );
++        if ( options.attractNegative ) {
++          markerLineShapeTop.stroke = getUpdatedFill( object.valueProperty.get() );
+         }
++      } );
++
++      // on reset, no objects are destroyed and properties are set to initial values
++      // no need to dispose of any of the below listeners
++      object.positionProperty.link( function( property ) {
+ 
+-        // no need to keep checking
+-        model.stepEmitter.removeListener( checkForArrowAdded );
++        // position this node and its force arrow with label
++        var transformedValue = modelViewTransform.modelToViewX( property );
++        self.x = transformedValue;
++        self.arrowNode.x = transformedValue;
++        self.redrawForce();
++      } );
++
++      // this.redrawForce();
++
++      var accessibleSliderOptions = {
++        keyboardStep: options.snapToNearest * 2,
++        shiftKeyboardStep: options.snapToNearest,
++        pageKeyboardStep: options.snapToNearest * 10,
++        startDrag: function() {
++          object.isDragging = true;
++        },
++        endDrag: function() {
++          object.isDragging = false;
++          self.redrawForce();
++        }
+       };
+-      model.stepEmitter.addListener( checkForArrowAdded );
+-    }
+-  }
+ 
+-  /**
+-   * Helper function to get a color based the force value
+-   *
+-   * @param {number} forceValue
+-   * @returns {Color}
+-   */
+-  function getUpdatedFill( forceValue ) {
++      // initialize features that  make this node act like an accessible range input
++      this.mutate( accessibleSliderOptions );
+ 
+-    var fill;
+-    if ( forceValue < 0 ) {
+-      fill = NEGATIVE_FILL;
+-    } else if ( forceValue > 0 ) {
+-      fill = POSITIVE_FILL;
+-    } else {
+-      fill = ZERO_FILL;
+-    }
++      this.objectModel.radiusProperty.link( function() {
+ 
+-    return fill;
+-  }
++        // a11y - update the focusHighlight with the radius (Accessibility.js setter)
++        self.focusHighlight = Shape.bounds( dragNode.bounds.dilated( 5 ) );
+ 
+-  inverseSquareLawCommon.register( 'ISLCObjectNode', ISLCObjectNode );
++        // set the pointer and touch areas
++        var pullerBounds = self.pullerNode.localToParentBounds( self.pullerNode.touchAreaBounds );
++        self.mouseArea = Shape.xor( [ Shape.bounds( pullerBounds ), self.objectCircle.createCircleShape() ] );
++        self.touchArea = self.mouseArea;
++      } );
+ 
+-  inherit( Node, ISLCObjectNode, {
++      // for layering purposes, we assume that the ScreenView will add the arrow node and label - by the
++      // time the sim is stepped, make sure that the arrows are added to the view
++      if ( assert ) {
++        var checkForArrowAdded = function() {
++          if ( self.arrowNode.parents.length === 0 ) {
++            throw new Error( 'ArrowNode should be added to the view in inverse-square-law-common sim screen view' );
++          }
++
++          // no need to keep checking
++          model.stepEmitter.removeListener( checkForArrowAdded );
++        };
++        model.stepEmitter.addListener( checkForArrowAdded );
++      }
++    }
+ 
+     /**
+      * Redraws the white radial gradient for the object - must be implemented in subtypes.
+      *
+      * @public
+      */
+-    updateGradient: function() {
++    updateGradient() {
+       throw new Error( 'Update gradient must be implemented in subtypes.' );
+-    },
++    }
+ 
+     /**
+      * Sets whether or not the readouts above the arrows use scientific notation in their display of the value.
+@@ -370,19 +339,19 @@ define( function( require ) {
+      * @public
+      * @param {boolean} useScientificNotation
+      */
+-    setReadoutsInScientificNotation: function( useScientificNotation ) {
++    setReadoutsInScientificNotation( useScientificNotation ) {
+       this.arrowNode.scientificNotationMode = useScientificNotation;
+ 
+       // redraw the force after updating
+       this.redrawForce();
+-    },
++    }
+ 
+     /**
+      * Updates the radius, arrow length & direction, force readout, and the visible puller image.
+      *
+      * @public
+      */
+-    redrawForce: function() {
++    redrawForce() {
+       this.objectCircle.setRadius( this.modelViewTransform.modelToViewDeltaX( this.objectModel.radiusProperty.get() ) );
+       this.updateGradient( this.objectModel.baseColorProperty.get() );
+ 
+@@ -398,10 +367,28 @@ define( function( require ) {
+       // update puller node visibility
+       this.pullerNode.setPull( this.model.forceProperty.get(), this.objectCircle.width / 2 );
+     }
+-  } );
++  }
++
++  /**
++   * Helper function to get a color based the force value
++   *
++   * @param {number} forceValue
++   * @returns {Color}
++   */
++  function getUpdatedFill( forceValue ) {
+ 
+-  // mix in accessibility features, this Node behaves like a range input
+-  AccessibleSlider.mixInto( ISLCObjectNode );
++    var fill;
++    if ( forceValue < 0 ) {
++      fill = NEGATIVE_FILL;
++    } else if ( forceValue > 0 ) {
++      fill = POSITIVE_FILL;
++    } else {
++      fill = ZERO_FILL;
++    }
++
++    return fill;
++  }
++
++  inverseSquareLawCommon.register( 'ISLCObjectNode', ISLCObjectNode );
+ 
+-  return ISLCObjectNode;
+-} );
++export default ISLCObjectNode;
+diff --git a/js/view/ISLCPullerNode.js b/js/view/ISLCPullerNode.js
+index ee2594b..f7f272b 100644
+--- a/js/view/ISLCPullerNode.js
++++ b/js/view/ISLCPullerNode.js
+@@ -7,22 +7,17 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Bounds2 = require( 'DOT/Bounds2' );
+-  var Image = require( 'SCENERY/nodes/Image' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var ISLCPullerImages = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCPullerImages' );
+-  var Util = require( 'DOT/Util' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var Circle = require( 'SCENERY/nodes/Circle' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var Shape = require( 'KITE/Shape' );
+-  var Vector2 = require( 'DOT/Vector2' );
++import Bounds2 from '../../../dot/js/Bounds2.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import ISLCPullerImages from '../ISLCPullerImages.js';
++import Util from '../../../dot/js/Utils.js';
++import LinearFunction from '../../../dot/js/LinearFunction.js';
++import Circle from '../../../scenery/js/nodes/Circle.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Path from '../../../scenery/js/nodes/Path.js';
++import Shape from '../../../kite/js/Shape.js';
++import Vector2 from '../../../dot/js/Vector2.js';
+ 
+   // constants
+   var IMAGE_SCALE = 0.45;
+@@ -33,128 +28,129 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCPullerNode( forceRange, tandem, options ) {
+-
+-    options = _.extend( {
+-      ropeLength: 50,
+-      shadowMinWidth: 32,
+-      shadowMaxWidth: 50,
+-      attractNegative: true, // if true, add pusher images
+-      displayShadow: true,
+-      atomicScale: false
+-    }, options );
+-
+-    Node.call( this, { tandem: tandem } );
+-
+-    var pullImages = ISLCPullerImages.pullImages;
+-    var pushImages = ISLCPullerImages.pushImages;
+-    var zeroForceImage = ISLCPullerImages.zeroForceImage;
+-
+-    // set atomic pullers if on the atomic screen
+-    if ( options.atomicScale ) {
+-      pullImages = ISLCPullerImages.atomicPullImages;
+-      pushImages = ISLCPullerImages.atomicPushImages;
+-      zeroForceImage = ISLCPullerImages.atomicZeroForceImage;
+-    }
+-
+-    // @private
+-    this.pullerPusherImages = pullImages;
+-
+-    // @public
+-    this.touchAreaBounds = new Bounds2( 0,0,0,0 );
+-
+-    // used to ensure that small non-zero forces do not map to the zero force puller (see lines 130-132)
+-    var zeroForceIndex = null;
++  class ISLCPullerNode extends Node {
++    constructor( forceRange, tandem, options ) {
++
++      options = _.extend( {
++        ropeLength: 50,
++        shadowMinWidth: 32,
++        shadowMaxWidth: 50,
++        attractNegative: true, // if true, add pusher images
++        displayShadow: true,
++        atomicScale: false
++      }, options );
++
++      super( { tandem: tandem } );
++
++      var pullImages = ISLCPullerImages.pullImages;
++      var pushImages = ISLCPullerImages.pushImages;
++      var zeroForceImage = ISLCPullerImages.zeroForceImage;
++
++      // set atomic pullers if on the atomic screen
++      if ( options.atomicScale ) {
++        pullImages = ISLCPullerImages.atomicPullImages;
++        pushImages = ISLCPullerImages.atomicPushImages;
++        zeroForceImage = ISLCPullerImages.atomicZeroForceImage;
++      }
+ 
+-    // if in coulomb's law, add pusher and zero force images in proper order
+-    if ( options.attractNegative ) {
+-      zeroForceIndex = pushImages.length;
+-      this.pullerPusherImages = pushImages.concat( zeroForceImage ).concat( pullImages );
+-    }
++      // @private
++      this.pullerPusherImages = pullImages;
+ 
+-    // function that maps the visible image to the model force value
+-    var forceToImage = new LinearFunction( forceRange.min, forceRange.max, 0, this.pullerPusherImages.length - 1, true );
++      // @public
++      this.touchAreaBounds = new Bounds2( 0,0,0,0 );
+ 
+-    // function to dynamically move the position of the shadow under the puller
+-    var indexToShadowOffset = new LinearFunction( 0, this.pullerPusherImages.length - 1, -4, 6 );
++      // used to ensure that small non-zero forces do not map to the zero force puller (see lines 130-132)
++      var zeroForceIndex = null;
+ 
+-    // function that maps the size of the shadow to the force value
+-    var forceToShadowWidth = new LinearFunction( forceRange.min, forceRange.max, options.shadowMinWidth, options.shadowMaxWidth, true );
++      // if in coulomb's law, add pusher and zero force images in proper order
++      if ( options.attractNegative ) {
++        zeroForceIndex = pushImages.length;
++        this.pullerPusherImages = pushImages.concat( zeroForceImage ).concat( pullImages );
++      }
+ 
+-    // parent node for all puller images and the rope
+-    var pullerGroupNode = new Node();
++      // function that maps the visible image to the model force value
++      var forceToImage = new LinearFunction( forceRange.min, forceRange.max, 0, this.pullerPusherImages.length - 1, true );
+ 
+-    // the optional shadow node under the pullers - a circle scaled down vertically to look elliptical
+-    var shadowNode = new Circle( 10, {
+-      fill: '#777',
+-      scale: new Vector2( 1, 0.20 )
+-    } );
++      // function to dynamically move the position of the shadow under the puller
++      var indexToShadowOffset = new LinearFunction( 0, this.pullerPusherImages.length - 1, -4, 6 );
+ 
+-    // create each of the puller/pusher image nodes
+-    var images = [];
+-    var i;
+-    for ( i = 0; i < this.pullerPusherImages.length; i++ ) {
+-      var pullerImage = new Image( this.pullerPusherImages[ i ] );
++      // function that maps the size of the shadow to the force value
++      var forceToShadowWidth = new LinearFunction( forceRange.min, forceRange.max, options.shadowMinWidth, options.shadowMaxWidth, true );
+ 
+-      // puller images are much larger than pushers, so we need to scale it down
+-      pullerImage.scale( IMAGE_SCALE, IMAGE_SCALE );
++      // parent node for all puller images and the rope
++      var pullerGroupNode = new Node();
+ 
+-      images.push( pullerImage );
+-    }
++      // the optional shadow node under the pullers - a circle scaled down vertically to look elliptical
++      var shadowNode = new Circle( 10, {
++        fill: '#777',
++        scale: new Vector2( 1, 0.20 )
++      } );
+ 
+-    pullerGroupNode.addChild( new Path( Shape.lineSegment( -options.ropeLength, 0, 0, 0 ), {
+-      stroke: '#666',
+-      lineWidth: 2
+-    } ) );
+-
+-    // set the layout for the images
+-    for ( i = 0; i < this.pullerPusherImages.length; i++ ) {
+-      pullerGroupNode.addChild( images[ i ] );
+-      images[ i ].bottom = 42;
+-      images[ i ].right = -options.ropeLength;
+-      images[ i ].setVisible( false );
+-
+-      // the pullImages grow in width as they animate, but their hands stay in the same position, so make sure that
+-      // they are still grabbing the rope
+-      images[ i ].right += 0.1 * images[ i ].width;
+-    }
++      // create each of the puller/pusher image nodes
++      var images = [];
++      var i;
++      for ( i = 0; i < this.pullerPusherImages.length; i++ ) {
++        var pullerImage = new Image( this.pullerPusherImages[ i ] );
+ 
+-    // shadow first so it is behind the pullers
+-    options.displayShadow && this.addChild( shadowNode );
+-    this.addChild( pullerGroupNode );
+-    var self = this;
+-    // @public - set the visibility of the image corresponding to the current force value
+-    this.setPull = function( force, offsetX ) {
++        // puller images are much larger than pushers, so we need to scale it down
++        pullerImage.scale( IMAGE_SCALE, IMAGE_SCALE );
+ 
+-      if ( options.attractNegative ) {
+-        force *= -1;
++        images.push( pullerImage );
+       }
+ 
+-      // from the force value, get an index for the visible image
+-      var index = Util.roundSymmetric( forceToImage( force ) );
+-
+-      if ( force !== 0 && index === zeroForceIndex ) {
+-        index += ( force > 0 ) ? 1 : -1;
++      pullerGroupNode.addChild( new Path( Shape.lineSegment( -options.ropeLength, 0, 0, 0 ), {
++        stroke: '#666',
++        lineWidth: 2
++      } ) );
++
++      // set the layout for the images
++      for ( i = 0; i < this.pullerPusherImages.length; i++ ) {
++        pullerGroupNode.addChild( images[ i ] );
++        images[ i ].bottom = 42;
++        images[ i ].right = -options.ropeLength;
++        images[ i ].setVisible( false );
++
++        // the pullImages grow in width as they animate, but their hands stay in the same position, so make sure that
++        // they are still grabbing the rope
++        images[ i ].right += 0.1 * images[ i ].width;
+       }
+ 
+-      for ( var i = 0; i < this.pullerPusherImages.length; i++ ) {
+-        images[ i ].setVisible( i === index );
+-      }
+-      pullerGroupNode.x = -offsetX;
+-
+-      // scale the shadow and place it under the visible image
+-      shadowNode.radius = forceToShadowWidth( force ) / 2;
+-      shadowNode.right = images[ index ].right - offsetX + Util.roundSymmetric( indexToShadowOffset( index ) );
+-      shadowNode.centerY = images[ index ].bottom;
+-
+-      // configure pointer area
+-      // NOTE: the rope is not included in the draggable node, so we expose the puller bounds here for setting
+-      // the touch and mouse areas in ISLCObjectNode
+-      self.touchAreaBounds = pullerGroupNode.bounds.withOffsets( 0, 0, -options.ropeLength + 5, 2 );
+-    };
++      // shadow first so it is behind the pullers
++      options.displayShadow && this.addChild( shadowNode );
++      this.addChild( pullerGroupNode );
++      var self = this;
++      // @public - set the visibility of the image corresponding to the current force value
++      this.setPull = function( force, offsetX ) {
++
++        if ( options.attractNegative ) {
++          force *= -1;
++        }
++
++        // from the force value, get an index for the visible image
++        var index = Util.roundSymmetric( forceToImage.evaluate( force ) );
++
++        if ( force !== 0 && index === zeroForceIndex ) {
++          index += ( force > 0 ) ? 1 : -1;
++        }
++
++        for ( var i = 0; i < this.pullerPusherImages.length; i++ ) {
++          images[ i ].setVisible( i === index );
++        }
++        pullerGroupNode.x = -offsetX;
++
++        // scale the shadow and place it under the visible image
++        shadowNode.radius = forceToShadowWidth.evaluate( force ) / 2;
++        shadowNode.right = images[ index ].right - offsetX + Util.roundSymmetric( indexToShadowOffset.evaluate( index ) );
++        shadowNode.centerY = images[ index ].bottom;
++
++        // configure pointer area
++        // NOTE: the rope is not included in the draggable node, so we expose the puller bounds here for setting
++        // the touch and mouse areas in ISLCObjectNode
++        self.touchAreaBounds = pullerGroupNode.bounds.withOffsets( 0, 0, -options.ropeLength + 5, 2 );
++      };
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCPullerNode', ISLCPullerNode );
+ 
+-  return inherit( Node, ISLCPullerNode );
+-} );
+\ No newline at end of file
++export default ISLCPullerNode;
+diff --git a/js/view/ISLCRulerNode.js b/js/view/ISLCRulerNode.js
+index 8eea48f..8325111 100644
+--- a/js/view/ISLCRulerNode.js
++++ b/js/view/ISLCRulerNode.js
+@@ -6,25 +6,22 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Bounds2 = require( 'DOT/Bounds2' );
+-  var FocusHighlightFromNode = require( 'SCENERY/accessibility/FocusHighlightFromNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var inverseSquareLawCommon = require( 'INVERSE_SQUARE_LAW_COMMON/inverseSquareLawCommon' );
+-  var MovableDragHandler = require( 'SCENERY_PHET/input/MovableDragHandler' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var RulerNode = require( 'SCENERY_PHET/RulerNode' );
+-  var KeyboardDragListener = require( 'SCENERY_PHET/accessibility/listeners/KeyboardDragListener' );
+-  var Shape = require( 'KITE/Shape' );
+-  var Util = require( 'DOT/Util' );
+-  var Vector2 = require( 'DOT/Vector2' );
++import Bounds2 from '../../../dot/js/Bounds2.js';
++import HighlightFromNode from '../../../scenery/js/accessibility/HighlightFromNode.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++import MovableDragHandler from './MovableDragHandler.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Property from '../../../axon/js/Property.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import RulerNode from '../../../scenery-phet/js/RulerNode.js';
++import KeyboardDragListener from '../../../scenery/js/listeners/KeyboardDragListener.js';
++import Shape from '../../../kite/js/Shape.js';
++import Util from '../../../dot/js/Utils.js';
++import Vector2 from '../../../dot/js/Vector2.js';
++import InverseSquareLawCommonStrings from '../InverseSquareLawCommonStrings.js';
+ 
+   // strings
+-  var unitsCentimetersString = require( 'string!INVERSE_SQUARE_LAW_COMMON/units.centimeters' );
++  const unitsCentimetersString = InverseSquareLawCommonStrings.units.centimeters;
+ 
+   // constants
+   var RULER_WIDTH = 500;
+@@ -39,117 +36,118 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function ISLCRulerNode( model, screenHeight, modelViewTransform, tandem, options ) {
+-
+-    options = _.extend( {
+-      snapToNearest: null,
+-      majorTickLabels: [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10' ],
+-      unitString: unitsCentimetersString,
+-      backgroundFill: '#ddd',
+-      rulerInset: RULER_INSET,
+-
+-      // a11y
+-      moveOnHoldDelay: 750
+-    }, options );
+-
+-    var majorTickLabels = options.majorTickLabels;
+-    var rulerUnitString = options.unitString;
+-
+-    Node.call( this, {
+-      cursor: 'pointer',
+-      cssTransform: true,
+-      tandem: tandem,
+-      tagName: 'div',
+-      focusable: true,
+-      focusHighlightLayerable: true
+-    } );
+-
+-    var ruler = new RulerNode(
+-      RULER_WIDTH,
+-      RULER_HEIGHT,
+-      50,
+-      majorTickLabels,
+-      rulerUnitString,
+-      {
+-        backgroundFill: options.backgroundFill,
+-        insetsWidth: options.rulerInset,
+-        minorTicksPerMajorTick: 4,
+-        majorTickFont: new PhetFont( 12 ),
+-        snapToNearest: options.snapToNearest ? options.snapToNearest : 0,
+-        unitsFont: new PhetFont( 10 ),
+-        unitsSpacing: 3,
+-        tandem: tandem.createTandem( 'ruler' )
+-      }
+-    );
+-    this.addChild( ruler );
+-
+-    ruler.mouseArea = Shape.rectangle( 0, 0, ruler.bounds.width, RULER_HEIGHT );
+-    ruler.touchArea = ruler.mouseArea;
+-
+-    // @public - ruler node is never destroyed, no listener disposal necessary
+-    model.rulerPositionProperty.link( function( value ) {
+-      ruler.center = modelViewTransform.modelToViewPosition( value );
+-    } );
+-
+-    // ruler drag bounds (in model coordinate frame) - assumes a single point scale inverted Y mapping
+-    var modelHeight = modelViewTransform.viewToModelDeltaY( screenHeight );
+-    var modelRulerHeight = modelViewTransform.viewToModelDeltaY( this.height );
+-
+-    var minX = model.leftObjectBoundary;
+-    var minY = modelHeight / 2 - modelRulerHeight; // bottom bound because Y is inverted
+-    var maxX = model.rightObjectBoundary;
+-    var maxY = -modelHeight / 2 + modelRulerHeight; // top bound because Y is inverted
+-    var bounds = new Bounds2( minX, minY, maxX, maxY );
+-
+-    this.addInputListener( new MovableDragHandler( model.rulerPositionProperty, {
+-      dragBounds: bounds,
+-      tandem: tandem.createTandem( 'dragHandler' ),
+-      modelViewTransform: modelViewTransform,
+-
+-      onDrag: function() {
+-
+-        // snap to nearest snapToNearest if specified
+-        if ( options.snapToNearest ) {
+-
+-          // x in model coordinates
+-          var xModel = model.rulerPositionProperty.get().x;
+-
+-          var snappedX = Util.roundSymmetric( xModel / options.snapToNearest ) * options.snapToNearest;
+-
+-          model.rulerPositionProperty.set( new Vector2( snappedX, model.rulerPositionProperty.get().y ) );
++  class ISLCRulerNode extends Node {
++    constructor( model, screenHeight, modelViewTransform, tandem, options ) {
++
++      options = _.extend( {
++        snapToNearest: null,
++        majorTickLabels: [ '0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '10' ],
++        unitString: unitsCentimetersString,
++        backgroundFill: '#ddd',
++        rulerInset: RULER_INSET,
++
++        // a11y
++        moveOnHoldDelay: 750
++      }, options );
++
++      var majorTickLabels = options.majorTickLabels;
++      var rulerUnitString = options.unitString;
++
++      super( {
++        cursor: 'pointer',
++        cssTransform: true,
++        tandem: tandem,
++        tagName: 'div',
++        focusable: true,
++        focusHighlightLayerable: true
++      } );
++
++      var ruler = new RulerNode(
++        RULER_WIDTH,
++        RULER_HEIGHT,
++        50,
++        majorTickLabels,
++        rulerUnitString,
++        {
++          backgroundFill: options.backgroundFill,
++          insetsWidth: options.rulerInset,
++          minorTicksPerMajorTick: 4,
++          majorTickFont: new PhetFont( 12 ),
++          snapToNearest: options.snapToNearest ? options.snapToNearest : 0,
++          unitsFont: new PhetFont( 10 ),
++          unitsSpacing: 3,
++          tandem: tandem.createTandem( 'ruler' )
+         }
+-      }
+-    } ) );
+-
+-    // a11y - custom, layerable focus highlight
+-    var focusHighlight = new FocusHighlightFromNode( ruler, { useLocalBounds: true } );
+-    this.setFocusHighlight( focusHighlight);
+-
+-    ruler.addChild( focusHighlight );
+-
+-    // @private (a11y) - supports keyboard interaction, private so it can be stepped
+-    var keyboardDragListener = new KeyboardDragListener( {
+-      dragBounds: bounds,
+-      locationProperty: model.rulerPositionProperty,
+-      transform: modelViewTransform,
+-      moveOnHoldDelay: options.moveOnHoldDelay,
+-      downDelta: modelViewTransform.modelToViewDeltaX( options.snapToNearest ),
+-      shiftDownDelta: modelViewTransform.modelToViewDeltaX( options.snapToNearest ),
+-
+-      // snap to nearest snapToNearest, called on end so that dragging doesn't snap to a value for as long
+-      // as key is held down
+-      drag: function() {
+-        if ( options.snapToNearest ) {
+-          var xModel = model.rulerPositionProperty.get().x;
+-          var snappedX = Util.roundSymmetric( xModel / options.snapToNearest ) * options.snapToNearest;
+-          model.rulerPositionProperty.set( new Vector2( snappedX, model.rulerPositionProperty.get().y ) );
++      );
++      this.addChild( ruler );
++
++      ruler.mouseArea = Shape.rectangle( 0, 0, ruler.bounds.width, RULER_HEIGHT );
++      ruler.touchArea = ruler.mouseArea;
++
++      // @public - ruler node is never destroyed, no listener disposal necessary
++      model.rulerPositionProperty.link( function( value ) {
++        ruler.center = modelViewTransform.modelToViewPosition( value );
++      } );
++
++      // ruler drag bounds (in model coordinate frame) - assumes a single point scale inverted Y mapping
++      var modelHeight = modelViewTransform.viewToModelDeltaY( screenHeight );
++      var modelRulerHeight = modelViewTransform.viewToModelDeltaY( this.height );
++
++      var minX = model.leftObjectBoundary;
++      var minY = modelHeight / 2 - modelRulerHeight; // bottom bound because Y is inverted
++      var maxX = model.rightObjectBoundary;
++      var maxY = -modelHeight / 2 + modelRulerHeight; // top bound because Y is inverted
++      var bounds = new Bounds2( minX, minY, maxX, maxY );
++
++      this.addInputListener( new MovableDragHandler( model.rulerPositionProperty, {
++        dragBounds: bounds,
++        tandem: tandem.createTandem( 'dragHandler' ),
++        modelViewTransform: modelViewTransform,
++
++        onDrag: function() {
++
++          // snap to nearest snapToNearest if specified
++          if ( options.snapToNearest ) {
++
++            // x in model coordinates
++            var xModel = model.rulerPositionProperty.get().x;
++
++            var snappedX = Util.roundSymmetric( xModel / options.snapToNearest ) * options.snapToNearest;
++
++            model.rulerPositionProperty.set( new Vector2( snappedX, model.rulerPositionProperty.get().y ) );
++          }
++        }
++      } ) );
++
++      // a11y - custom, layerable focus highlight
++      var focusHighlight = new HighlightFromNode( ruler, { useLocalBounds: true } );
++      this.setFocusHighlight( focusHighlight);
++
++      ruler.addChild( focusHighlight );
++
++      // @private (a11y) - supports keyboard interaction, private so it can be stepped
++      var keyboardDragListener = new KeyboardDragListener( {
++        dragBoundsProperty: new Property( bounds ),
++        positionProperty: model.rulerPositionProperty,
++        transform: modelViewTransform,
++        moveOnHoldDelay: options.moveOnHoldDelay,
++        dragDelta: modelViewTransform.modelToViewDeltaX( options.snapToNearest ),
++        shiftDragDelta: modelViewTransform.modelToViewDeltaX( options.snapToNearest ),
++
++        // snap to nearest snapToNearest, called on end so that dragging doesn't snap to a value for as long
++        // as key is held down
++        drag: function() {
++          if ( options.snapToNearest ) {
++            var xModel = model.rulerPositionProperty.get().x;
++            var snappedX = Util.roundSymmetric( xModel / options.snapToNearest ) * options.snapToNearest;
++            model.rulerPositionProperty.set( new Vector2( snappedX, model.rulerPositionProperty.get().y ) );
++          }
+         }
+-      }
+-    } );
+-    this.addAccessibleInputListener( keyboardDragListener );
++      } );
++      this.addInputListener( keyboardDragListener );
++    }
+   }
+ 
+   inverseSquareLawCommon.register( 'ISLCRulerNode', ISLCRulerNode );
+ 
+-  return inherit( Node, ISLCRulerNode );
+-} );
++export default ISLCRulerNode;
+diff --git a/js/view/MovableDragHandler.js b/js/view/MovableDragHandler.js
+new file mode 100644
+index 0000000..a1d3e43
+--- /dev/null
++++ b/js/view/MovableDragHandler.js
+@@ -0,0 +1,178 @@
++// Copyright 2013-2017, University of Colorado Boulder
++
++/**
++ * A drag handler for something that has a location and is constrained to some (optional) bounds.
++ *
++ * Scenery-phet's MovableDragHandler of the release (MIT), which the newer common code no longer has, moved to this
++ * library.
++ *
++ * @author Chris Malley (PixelZoom, Inc.)
++ * @author Sam Reid (PhET Interactive Simulations)
++ */
++
++import Bounds2 from '../../../dot/js/Bounds2.js';
++import ModelViewTransform2 from '../../../phetcommon/js/view/ModelViewTransform2.js';
++import SimpleDragHandler from '../../../scenery/js/input/SimpleDragHandler.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++
++class MovableDragHandler extends SimpleDragHandler {
++
++  /**
++   * @param {Property.<Vector2>} locationProperty - in model coordinate frame
++   * @param {Object} [options]
++   */
++  constructor( locationProperty, options ) {
++
++    options = _.extend( {
++      dragBounds: Bounds2.EVERYTHING, // {Bounds2} dragging will be constrained to these bounds, in model coordinate frame
++      modelViewTransform: ModelViewTransform2.createIdentity(), // {ModelViewTransform2} defaults to identity
++      startDrag: function( event ) {},  // use this to do something at the start of dragging, like moving a node to the foreground
++      onDrag: function( event ) {}, // use this to do something every time drag is called, such as notify that a user has modified the position
++      endDrag: function( event ) {},  // use this to do something at the end of dragging, like 'snapping'
++      allowTouchSnag: true, // Override this with false to prevent touch snagging.
++
++      // MovableDragHandler defaults to using event.currentTarget for its reference coordinate frame, but
++      // the target can be overridden here. This is useful when you need to attach a listener to a sub-component
++      // of a node hierarchy
++      targetNode: null,
++      tandem: Tandem.REQUIRED
++    }, options );
++
++    let startOffset; // where the drag started relative to locationProperty, in parent view coordinates
++
++    super( {
++      tandem: options.tandem,
++      allowTouchSnag: options.allowTouchSnag,
++      start: ( event, trail ) => this.movableDragHandlerStart( event, trail ),
++      drag: ( event, trail ) => this.movableDragHandlerDrag( event, trail ),
++      end: ( event, trail ) => this.movableDragHandlerEnd( event, trail )
++    } );
++
++    this.locationProperty = locationProperty; // @private
++    this._dragBounds = options.dragBounds.copy(); // @private
++    this._modelViewTransform = options.modelViewTransform; // @private
++
++    // @private - note where the drag started
++    this.movableDragHandlerStart = ( event, trail ) => {
++
++      options.startDrag( event );
++
++      // Note the options.startDrag can change the locationProperty, so read it again above, see https://github.com/phetsims/scenery-phet/issues/157
++      const location = this._modelViewTransform.modelToViewPosition( locationProperty.get() );
++      if ( options.targetNode ) {
++        startOffset = options.targetNode.globalToParentPoint( event.pointer.point );
++      }
++      else {
++        // See https://github.com/phetsims/beers-law-lab/issues/197, the Trail provided looks buggy (missing last node)
++        startOffset = trail.globalToLocalPoint( event.pointer.point );
++      }
++      startOffset = startOffset.minus( location );
++    };
++
++    // @private - change the location, adjust for starting offset, constrain to drag bounds
++    this.movableDragHandlerDrag = ( event, trail ) => {
++      let parentPoint;
++      if ( options.targetNode ) {
++        parentPoint = options.targetNode.globalToParentPoint( event.pointer.point );
++      }
++      else {
++        // See https://github.com/phetsims/beers-law-lab/issues/197, the Trail provided looks buggy (missing last node)
++        parentPoint = trail.globalToLocalPoint( event.pointer.point );
++      }
++      parentPoint = parentPoint.minus( startOffset );
++      let location = this._modelViewTransform.viewToModelPosition( parentPoint );
++      location = this._dragBounds.closestPointTo( location );
++
++      locationProperty.set( location );
++
++      options.onDrag( event );
++    };
++
++    // @private
++    this.movableDragHandlerEnd = ( event, trail ) => {
++      options.endDrag( event );
++    };
++  }
++
++  /**
++   * Sets the dragBounds.
++   * In addition, it forces the location to be within the bounds.
++   * @param {Bounds2} dragBounds
++   * @public
++   */
++  setDragBounds( dragBounds ) {
++    this._dragBounds = dragBounds.copy();
++    this.constrainToBounds();
++  }
++  set dragBounds( value ) { this.setDragBounds( value ); }
++
++  /**
++   * Gets the dragBounds. Clients should not mutate the value returned.
++   * @returns {Bounds2}
++   * @public
++   */
++  getDragBounds() {
++    return this._dragBounds;
++  }
++  get dragBounds() { return this.getDragBounds(); }
++
++  /**
++   * If the location is outside of the drag bounds, change it to lie to the closest in-bounds point.
++   * @public
++   */
++  constrainToBounds() {
++    this.locationProperty.set( this._dragBounds.closestPointTo( this.locationProperty.get() ) );
++  }
++
++  /**
++   * Sets the modelViewTransform.
++   * @param {ModelViewTransform2} modelViewTransform
++   * @public
++   */
++  setModelViewTransform( modelViewTransform ) {
++    this._modelViewTransform = modelViewTransform;
++  }
++  set modelViewTransform( modelViewTransform ) { this.setModelViewTransform( modelViewTransform ); }
++
++  /**
++   * Gets the modelViewTransform. Clients should not mutate the value returned.
++   * @returns {ModelViewTransform2}
++   * @public
++   */
++  getModelViewTransform() {
++    return this._modelViewTransform;
++  }
++  get modelViewTransform() { return this.getModelViewTransform(); }
++
++  /**
++   * Forward an event from another listener to this one, useful when dragging an icon from a toolbox.
++   * @param event
++   * @public
++   */
++  handleForwardedStartEvent( event, trail ) {
++    this.movableDragHandlerStart( event, trail );
++  }
++
++  /**
++   * Forward an event from another listener to this one, useful when dragging an icon from a toolbox.
++   * @param event
++   * @public
++   */
++  handleForwardedDragEvent( event, trail ) {
++    this.movableDragHandlerDrag( event, trail );
++  }
++
++  /**
++   * Forward an event from another listener to this one, useful when dragging an icon from a toolbox.
++   * @param event
++   * @public
++   */
++  handleForwardedEndEvent( event, trail ) {
++    this.movableDragHandlerEnd( event, trail );
++  }
++}
++
++inverseSquareLawCommon.register( 'MovableDragHandler', MovableDragHandler );
++
++export default MovableDragHandler;
+diff --git a/js/view/ReleaseNumberControl.js b/js/view/ReleaseNumberControl.js
+new file mode 100644
+index 0000000..c59e7aa
+--- /dev/null
++++ b/js/view/ReleaseNumberControl.js
+@@ -0,0 +1,148 @@
++/**
++ * Added by WebWriter's port of this release. The NumberControl of the newer common code, taking the flat options of the release's NumberControl (Scenery-phet,
++ * MIT) and keeping its defaults, for the RequireJS-era release's port to the newer common code.
++ */
++
++import Dimension2 from '../../../dot/js/Dimension2.js';
++import NumberControl from '../../../scenery-phet/js/NumberControl.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import inverseSquareLawCommon from '../inverseSquareLawCommon.js';
++
++// The release's defaults, which the newer NumberControl sets differently or in nested options
++const RELEASE_DEFAULTS = {
++  titleFont: new PhetFont( 12 ),
++  titleFill: 'black',
++  valueFont: new PhetFont( 12 ),
++  valueAlign: 'right',
++  valueXMargin: 8,
++  valueYMargin: 2,
++  valueBackgroundStroke: 'lightGray',
++  valueBackgroundLineWidth: 1,
++  valueBackgroundCornerRadius: 0,
++  decimalPlaces: 0,
++  valuePattern: '{0}',
++  delta: 1,
++  trackSize: new Dimension2( 180, 3 ),
++  thumbSize: new Dimension2( 17, 34 ),
++  majorTickLength: 20,
++  minorTickStroke: 'rgba( 0, 0, 0, 0.3 )',
++  arrowButtonScale: 0.85,
++  disabledOpacity: 0.5
++};
++
++// Flat options of the release and where the newer NumberControl takes them
++const TITLE = { titleFont: 'font', titleMaxWidth: 'maxWidth', titleFill: 'fill' };
++const DISPLAY = {
++  valueAlign: 'align',
++  valueMaxWidth: 'maxWidth',
++  valueXMargin: 'xMargin',
++  valueYMargin: 'yMargin',
++  valueBackgroundStroke: 'backgroundStroke',
++  valueBackgroundLineWidth: 'backgroundLineWidth',
++  valueBackgroundCornerRadius: 'cornerRadius',
++  decimalPlaces: 'decimalPlaces',
++  useRichText: 'useRichText'
++};
++const ARROWS = {
++  arrowButtonScale: 'scale',
++  leftArrowStartCallback: 'leftStart',
++  leftArrowEndCallback: 'leftEnd',
++  rightArrowStartCallback: 'rightStart',
++  rightArrowEndCallback: 'rightEnd'
++};
++const SLIDER = { sliderStartCallback: 'startDrag', sliderEndCallback: 'endDrag', thumbFillEnabled: 'thumbFill' };
++const OWN = [ 'layoutFunction', 'delta', 'startCallback', 'endCallback', 'enabledProperty', 'disabledOpacity', 'tandem' ];
++const DROPPED = [ 'phetioType', 'groupFocusHighlight', 'additionalTicks' ];
++
++class ReleaseNumberControl extends NumberControl {
++
++  /**
++   * @param {string} title
++   * @param {Property.<number>} numberProperty
++   * @param {Range} numberRange
++   * @param {Object} [options] - options of the release's NumberControl
++   */
++  constructor( title, numberProperty, numberRange, options ) {
++    super( title, numberProperty, numberRange, ReleaseNumberControl.mapOptions( options ) );
++  }
++
++  /**
++   * Nests the release's flat options as the newer NumberControl takes them.
++   * @param {Object} [providedOptions]
++   * @returns {Object}
++   * @public
++   */
++  static mapOptions( providedOptions ) {
++    const options = _.extend( {}, RELEASE_DEFAULTS, providedOptions );
++    const mapped = {
++      titleNodeOptions: {},
++      numberDisplayOptions: { textOptions: {} },
++      arrowButtonOptions: {},
++      sliderOptions: {}
++    };
++    Object.keys( options ).forEach( key => {
++      const value = options[ key ];
++      if ( value === undefined || DROPPED.includes( key ) ) {
++        return;
++      }
++      if ( TITLE[ key ] ) {
++        mapped.titleNodeOptions[ TITLE[ key ] ] = value;
++      }
++      else if ( key === 'valueFont' ) {
++        mapped.numberDisplayOptions.textOptions.font = value;
++      }
++      else if ( key === 'valuePattern' ) {
++        mapped.numberDisplayOptions.valuePattern = value.replace( '{0}', '{{value}}' );
++      }
++      else if ( DISPLAY[ key ] ) {
++        mapped.numberDisplayOptions[ DISPLAY[ key ] ] = value;
++      }
++      else if ( ARROWS[ key ] ) {
++        mapped.arrowButtonOptions[ ARROWS[ key ] ] = value;
++      }
++      else if ( key === 'arrowButtonOptions' ) {
++
++        // The release's arrowButtonOptions took precedence over its arrowButtonScale.
++        _.extend( mapped.arrowButtonOptions, value );
++      }
++      else if ( SLIDER[ key ] ) {
++        mapped.sliderOptions[ SLIDER[ key ] ] = value;
++      }
++      else if ( OWN.includes( key ) || Node.prototype._mutatorKeys.includes( key ) ) {
++        mapped[ key ] = value;
++      }
++      else {
++
++        // The release passed its other options on to its slider.
++        mapped.sliderOptions[ key ] = value;
++      }
++    } );
++    return mapped;
++  }
++
++  /**
++   * The release's fourth layout, whose readout could be hidden and whose arrow buttons could be left out.
++   * @param {Object} [options]
++   * @returns {function}
++   * @public
++   */
++  static createLayoutFunction4( options ) {
++    const { excludeTweakers, hasReadoutProperty, arrowButtonsXSpacing, ...newOptions } = options || {};
++    if ( arrowButtonsXSpacing !== undefined ) {
++      newOptions.arrowButtonSpacing = arrowButtonsXSpacing;
++    }
++    const layout = NumberControl.createLayoutFunction4( newOptions );
++    return ( titleNode, numberDisplay, slider, decrementButton, incrementButton ) => {
++      if ( hasReadoutProperty ) {
++        hasReadoutProperty.link( hasReadout => { numberDisplay.visible = hasReadout; } );
++      }
++      return excludeTweakers ? layout( titleNode, numberDisplay, slider, null, null ) :
++             layout( titleNode, numberDisplay, slider, decrementButton, incrementButton );
++    };
++  }
++}
++
++inverseSquareLawCommon.register( 'ReleaseNumberControl', ReleaseNumberControl );
++
++export default ReleaseNumberControl;
