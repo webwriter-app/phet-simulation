@@ -36,6 +36,7 @@ export default {
   "blackbody-spectrum": "Blackbody Spectrum",
   "energy-forms-and-changes": "Energy Forms and Changes",
   "graphing-quadratics": "Graphing Quadratics",
+  "masses-and-springs": "Masses and Springs",
   "equality-explorer-two-variables": "Equality Explorer: Two Variables",
   "equality-explorer-basics": "Equality Explorer: Basics",
   "equality-explorer": "Equality Explorer",

@@ -39,6 +39,7 @@ const controls = {
   "gravity-force-lab-basics": ["gravity-force", "distance"],
   "hookes-law": ["intro", "valuesVisible"],
   "make-a-ten": ["explore", "hideSum"],
+  "masses-and-springs": ["lab", "naturalLength"],
   "molecules-and-light": ["molecules", "emitter"],
   "plinko-probability": ["lab", "showTheoretical"],
   "projectile-motion": ["intro", "airResistance"],
