@@ -30,6 +30,7 @@ const controls = {
   "circuit-construction-kit-ac-virtual-lab": ["lab", "controls", "showLabels"],
   "collision-lab": ["intro", "controls", "paths"],
   "color-vision": ["single-bulb", "bulbs", "filterVisible"],
+  "curve-fitting": ["curve-fitting", "controls", "values"],
   "diffusion": ["diffusion", "controls", "centerOfMass"],
   "energy-forms-and-changes": ["systems", "controls", "energySymbols"],
   "faradays-law": ["induction", "fieldLines"],

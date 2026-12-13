@@ -24,6 +24,7 @@ circuit-construction-kit-dc-virtual-lab
 collision-lab
 color-vision
 concentration
+curve-fitting
 density
 diffusion
 energy-forms-and-changes
@@ -70,6 +71,7 @@ number-line-integers
 number-line-operations
 number-pairs
 number-play
+ohms-law
 ph-scale
 ph-scale-basics
 projectile-data-lab
@@ -79,6 +81,7 @@ quantum-coin-toss
 quantum-measurement
 ratio-and-proportion
 reactants-products-and-leftovers
+resistance-in-a-wire
 sound-waves
 states-of-matter
 states-of-matter-basics

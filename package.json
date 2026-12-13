@@ -159,6 +159,7 @@
         "./sims/collision-lab.js": "./sims/collision-lab.js",
         "./sims/color-vision.js": "./sims/color-vision.js",
         "./sims/concentration.js": "./sims/concentration.js",
+        "./sims/curve-fitting.js": "./sims/curve-fitting.js",
         "./sims/density.js": "./sims/density.js",
         "./sims/diffusion.js": "./sims/diffusion.js",
         "./sims/energy-forms-and-changes.js": "./sims/energy-forms-and-changes.js",
@@ -205,6 +206,7 @@
         "./sims/number-line-operations.js": "./sims/number-line-operations.js",
         "./sims/number-pairs.js": "./sims/number-pairs.js",
         "./sims/number-play.js": "./sims/number-play.js",
+        "./sims/ohms-law.js": "./sims/ohms-law.js",
         "./sims/ph-scale-basics.js": "./sims/ph-scale-basics.js",
         "./sims/ph-scale.js": "./sims/ph-scale.js",
         "./sims/projectile-data-lab.js": "./sims/projectile-data-lab.js",
@@ -214,16 +216,17 @@
         "./sims/quantum-measurement.js": "./sims/quantum-measurement.js",
         "./sims/ratio-and-proportion.js": "./sims/ratio-and-proportion.js",
         "./sims/reactants-products-and-leftovers.js": "./sims/reactants-products-and-leftovers.js",
+        "./sims/resistance-in-a-wire.js": "./sims/resistance-in-a-wire.js",
         "./sims/runtime.js": "./sims/runtime.js",
         "./sims/shared-0065579c2f504969.js": "./sims/shared-0065579c2f504969.js",
         "./sims/shared-02727191668b611a.js": "./sims/shared-02727191668b611a.js",
+        "./sims/shared-05955d619d0ac152.js": "./sims/shared-05955d619d0ac152.js",
         "./sims/shared-09d92f1493451d14.js": "./sims/shared-09d92f1493451d14.js",
         "./sims/shared-120322c680a35212.js": "./sims/shared-120322c680a35212.js",
         "./sims/shared-140ce653d17f08b2.js": "./sims/shared-140ce653d17f08b2.js",
         "./sims/shared-1fcababbc048ae37.js": "./sims/shared-1fcababbc048ae37.js",
         "./sims/shared-20291b3be5e8ed96.js": "./sims/shared-20291b3be5e8ed96.js",
         "./sims/shared-27ba0d93fd54f659.js": "./sims/shared-27ba0d93fd54f659.js",
-        "./sims/shared-32c4f9531360e886.js": "./sims/shared-32c4f9531360e886.js",
         "./sims/shared-3d7805a9aa97f00a.js": "./sims/shared-3d7805a9aa97f00a.js",
         "./sims/shared-3e02b14a0ec47dc8.js": "./sims/shared-3e02b14a0ec47dc8.js",
         "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
@@ -233,18 +236,18 @@
         "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
         "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
         "./sims/shared-77253a08b125f3d6.js": "./sims/shared-77253a08b125f3d6.js",
-        "./sims/shared-79a9544a12a4f140.js": "./sims/shared-79a9544a12a4f140.js",
         "./sims/shared-8148784122b0ffa2.js": "./sims/shared-8148784122b0ffa2.js",
+        "./sims/shared-815c97bd6076d54f.js": "./sims/shared-815c97bd6076d54f.js",
         "./sims/shared-87bcaaadf520a5ae.js": "./sims/shared-87bcaaadf520a5ae.js",
+        "./sims/shared-89f3c799f3e17b7c.js": "./sims/shared-89f3c799f3e17b7c.js",
         "./sims/shared-8ff38c5219b60e6e.js": "./sims/shared-8ff38c5219b60e6e.js",
         "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
         "./sims/shared-95be70f1972b9b56.js": "./sims/shared-95be70f1972b9b56.js",
-        "./sims/shared-9691853c514176b7.js": "./sims/shared-9691853c514176b7.js",
         "./sims/shared-9916935335a7328e.js": "./sims/shared-9916935335a7328e.js",
         "./sims/shared-9be13279b93385ed.js": "./sims/shared-9be13279b93385ed.js",
+        "./sims/shared-a1856a3cb1a31206.js": "./sims/shared-a1856a3cb1a31206.js",
         "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
         "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
-        "./sims/shared-a5723ab0228d7eba.js": "./sims/shared-a5723ab0228d7eba.js",
         "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
         "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
         "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
@@ -290,6 +293,7 @@
         "./snippets/number-line-integers.html": "./snippets/number-line-integers.html",
         "./snippets/vector-addition-equations.html": "./snippets/vector-addition-equations.html",
         "./snippets/vector-addition.html": "./snippets/vector-addition.html",
+        "./snippets/curve-fitting.html": "./snippets/curve-fitting.html",
         "./snippets/gravity-force-lab-basics.html": "./snippets/gravity-force-lab-basics.html",
         "./snippets/waves-intro.html": "./snippets/waves-intro.html",
         "./snippets/diffusion.html": "./snippets/diffusion.html",
@@ -339,6 +343,8 @@
         "./snippets/concentration.html": "./snippets/concentration.html",
         "./snippets/balloons-and-static-electricity.html": "./snippets/balloons-and-static-electricity.html",
         "./snippets/beers-law-lab.html": "./snippets/beers-law-lab.html",
+        "./snippets/ohms-law.html": "./snippets/ohms-law.html",
+        "./snippets/resistance-in-a-wire.html": "./snippets/resistance-in-a-wire.html",
         "./snippets/build-an-atom.html": "./snippets/build-an-atom.html",
         "./icon": "./icon.svg",
         "./preview": "./assets/preview.mp4",
@@ -741,6 +747,18 @@
                 "en-CA": "Vector Addition",
                 "en-AU": "Vector Addition",
                 "en-IN": "Vector Addition"
+            }
+        },
+        "./snippets/curve-fitting": {
+            "category": "Math & Statistics",
+            "label": {
+                "_": "Curve Fitting",
+                "en": "Curve Fitting",
+                "en-US": "Curve Fitting",
+                "en-GB": "Curve Fitting",
+                "en-CA": "Curve Fitting",
+                "en-AU": "Curve Fitting",
+                "en-IN": "Curve Fitting"
             }
         },
         "./snippets/gravity-force-lab-basics": {
@@ -1329,6 +1347,30 @@
                 "en-CA": "Beer's Law Lab",
                 "en-AU": "Beer's Law Lab",
                 "en-IN": "Beer's Law Lab"
+            }
+        },
+        "./snippets/ohms-law": {
+            "category": "Physics",
+            "label": {
+                "_": "Ohm's Law",
+                "en": "Ohm's Law",
+                "en-US": "Ohm's Law",
+                "en-GB": "Ohm's Law",
+                "en-CA": "Ohm's Law",
+                "en-AU": "Ohm's Law",
+                "en-IN": "Ohm's Law"
+            }
+        },
+        "./snippets/resistance-in-a-wire": {
+            "category": "Physics",
+            "label": {
+                "_": "Resistance in a Wire",
+                "en": "Resistance in a Wire",
+                "en-US": "Resistance in a Wire",
+                "en-GB": "Resistance in a Wire",
+                "en-CA": "Resistance in a Wire",
+                "en-AU": "Resistance in a Wire",
+                "en-IN": "Resistance in a Wire"
             }
         },
         "./snippets/build-an-atom": {

@@ -1,0 +1,3086 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 53%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 987c82e..72730d3 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2002-2013, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/OhmsLawStrings.js b/js/OhmsLawStrings.js
+new file mode 100644
+index 0000000..047e5f8
+--- /dev/null
++++ b/js/OhmsLawStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of ohms-law, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import ohmsLaw from './ohmsLaw.js';
++
++const OhmsLawStrings = getStringModule( 'OHMS_LAW' );
++
++ohmsLaw.register( 'OhmsLawStrings', OhmsLawStrings );
++
++export default OhmsLawStrings;
+diff --git a/js/ohms-law-main.js b/js/ohms-law-main.js
+index c3de8e8..49fca18 100644
+--- a/js/ohms-law-main.js
++++ b/js/ohms-law-main.js
+@@ -5,24 +5,17 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var SliderAndGeneralKeyboardHelpContent = require( 'SCENERY_PHET/keyboard/help/SliderAndGeneralKeyboardHelpContent' );
+-  var OhmsLawScreen = require( 'OHMS_LAW/ohms-law/OhmsLawScreen' );
+-  var Sim = require( 'JOIST/Sim' );
+-  var SimLauncher = require( 'JOIST/SimLauncher' );
+-  var Tandem = require( 'TANDEM/Tandem' );
++import OhmsLawScreen from './ohms-law/OhmsLawScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import OhmsLawStrings from './OhmsLawStrings.js';
+ 
+   // strings
+-  var ohmsLawTitleString = require( 'string!OHMS_LAW/ohms-law.title' );
++  const ohmsLawTitleStringProperty = OhmsLawStrings[ 'ohms-law' ].titleStringProperty;
+ 
+   // constants
+-  var tandem = Tandem.rootTandem;
+-
+-  // a11y - help content to describe keyboard interactions
+-  var keyboardHelpContent = new SliderAndGeneralKeyboardHelpContent();
++  var tandem = Tandem.ROOT;
+ 
+   var simOptions = {
+     credits: {
+@@ -33,17 +26,12 @@ define( function( require ) {
+       soundDesign: 'Ashton Morris, Mike Winters',
+       thanks: 'Thanks to Mobile Learner Labs for working with the PhET development team to convert this ' +
+               'simulation to HTML5.'
+-    },
+-    accessibility: true,
+-    keyboardHelpNode: keyboardHelpContent,
+-    supportsSound: true
++    }
+   };
+ 
+-  SimLauncher.launch( function() {
++  simLauncher.launch( function() {
+ 
+     // Create and start the sim
+-    var sim = new Sim( ohmsLawTitleString, [ new OhmsLawScreen( tandem.createTandem( 'ohmsLawScreen' ) ) ], simOptions );
++    var sim = new Sim( ohmsLawTitleStringProperty, [ new OhmsLawScreen( tandem.createTandem( 'ohmsLawScreen' ) ) ], simOptions );
+     sim.start();
+   } );
+-
+-} );
+diff --git a/js/ohms-law/OhmsLawA11yStrings.js b/js/ohms-law/OhmsLawA11yStrings.js
+index 83cebe1..d8606ee 100644
+--- a/js/ohms-law/OhmsLawA11yStrings.js
++++ b/js/ohms-law/OhmsLawA11yStrings.js
+@@ -7,10 +7,7 @@
+  *
+  * @author Jesse Greenberg
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
++import ohmsLaw from '../ohmsLaw.js';
+ 
+   var OhmsLawA11yStrings = {
+     resistanceUnitsPattern: {
+@@ -184,7 +181,6 @@ define( function( require ) {
+       value: 'current, <strong>I</strong>, is <em>{{value}} milliamps</em>'
+     },
+ 
+-
+     //--------------------------------------------------------------------------
+     // slider strings
+     //--------------------------------------------------------------------------
+@@ -226,5 +222,4 @@ define( function( require ) {
+ 
+   ohmsLaw.register( 'OhmsLawA11yStrings', OhmsLawA11yStrings );
+ 
+-  return OhmsLawA11yStrings;
+-} );
+\ No newline at end of file
++export default OhmsLawA11yStrings;
+diff --git a/js/ohms-law/OhmsLawConstants.js b/js/ohms-law/OhmsLawConstants.js
+index d37667e..9786df1 100644
+--- a/js/ohms-law/OhmsLawConstants.js
++++ b/js/ohms-law/OhmsLawConstants.js
+@@ -5,15 +5,11 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Range = require( 'DOT/Range' );
+-  var RangeWithValue = require( 'DOT/RangeWithValue' );
++import ohmsLaw from '../ohmsLaw.js';
++import OhmsLawA11yStrings from './OhmsLawA11yStrings.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../dot/js/Range.js';
++import RangeWithValue from '../../../dot/js/RangeWithValue.js';
+ 
+   // a11y strings
+   var tinyString = OhmsLawA11yStrings.tiny.value;
+@@ -128,5 +124,4 @@ define( function( require ) {
+ 
+   ohmsLaw.register( 'OhmsLawConstants', OhmsLawConstants );
+ 
+-  return OhmsLawConstants;
+-} );
+\ No newline at end of file
++export default OhmsLawConstants;
+diff --git a/js/ohms-law/OhmsLawScreen.js b/js/ohms-law/OhmsLawScreen.js
+index c9b5c58..98a4d13 100644
+--- a/js/ohms-law/OhmsLawScreen.js
++++ b/js/ohms-law/OhmsLawScreen.js
+@@ -6,38 +6,34 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Color = require( 'SCENERY/util/Color' );
+-  var ColorIO = require( 'SCENERY/util/ColorIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawModel = require( 'OHMS_LAW/ohms-law/model/OhmsLawModel' );
+-  var OhmsLawScreenView = require( 'OHMS_LAW/ohms-law/view/OhmsLawScreenView' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var Screen = require( 'JOIST/Screen' );
++import Color from '../../../scenery/js/util/Color.js';
++import ohmsLaw from '../ohmsLaw.js';
++import OhmsLawModel from './model/OhmsLawModel.js';
++import OhmsLawScreenView from './view/OhmsLawScreenView.js';
++import Property from '../../../axon/js/Property.js';
++import Screen from '../../../joist/js/Screen.js';
++import SliderControlsAndBasicActionsKeyboardHelpContent from '../../../scenery-phet/js/keyboard/help/SliderControlsAndBasicActionsKeyboardHelpContent.js';
+ 
+   /**
+    * @constructor
+    */
+-  function OhmsLawScreen( tandem ) {
+-    Screen.call( this,
+-      function() { return new OhmsLawModel( tandem.createTandem( 'model' ) ); },
+-      function( model ) { return new OhmsLawScreenView( model, tandem.createTandem( 'view' ) ); },
+-      {
+-        backgroundColorProperty: new Property( new Color( '#ffffdf' ), {
+-          tandem: tandem.createTandem( 'backgroundColorProperty' ),
+-          phetioType: PropertyIO( ColorIO )
+-        } ),
+-        tandem: tandem
+-      }
+-    );
++  class OhmsLawScreen extends Screen {
++    constructor( tandem ) {
++      super( function() { return new OhmsLawModel( tandem.createTandem( 'model' ) ); },
++        function( model ) { return new OhmsLawScreenView( model, tandem.createTandem( 'view' ) ); },
++        {
++          backgroundColorProperty: new Property( new Color( '#ffffdf' ), {
++            tandem: tandem.createTandem( 'backgroundColorProperty' )
++          } ),
++
++          // a11y - help content to describe keyboard interactions
++          createKeyboardHelpNode: () => new SliderControlsAndBasicActionsKeyboardHelpContent(),
++          tandem: tandem
++        }
++      );
++    }
+   }
+ 
+   ohmsLaw.register( 'OhmsLawScreen', OhmsLawScreen );
+ 
+-  return inherit( Screen, OhmsLawScreen );
+-} );
++export default OhmsLawScreen;
+diff --git a/js/ohms-law/model/OhmsLawModel.js b/js/ohms-law/model/OhmsLawModel.js
+index b8fae58..36b7ffa 100644
+--- a/js/ohms-law/model/OhmsLawModel.js
++++ b/js/ohms-law/model/OhmsLawModel.js
+@@ -5,131 +5,109 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var NumberIO = require( 'TANDEM/types/NumberIO' );
+-  var NumberProperty = require( 'AXON/NumberProperty' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var Range = require( 'DOT/Range' );
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import Range from '../../../../dot/js/Range.js';
+ 
+   /**
+    * @constructor
+    */
+-  function OhmsLawModel( tandem ) {
+-
+-    // @public {Property.<number>} in volts
+-    this.voltageProperty = new NumberProperty( OhmsLawConstants.VOLTAGE_RANGE.getDefaultValue(), {
+-      tandem: tandem.createTandem( 'voltageProperty' ),
+-      units: 'volts',
+-      range: OhmsLawConstants.VOLTAGE_RANGE
+-    } );
+-
+-    // @public {Property.<number>} in Ohms
+-    this.resistanceProperty = new NumberProperty( OhmsLawConstants.RESISTANCE_RANGE.getDefaultValue(), {
+-      tandem: tandem.createTandem( 'resistanceProperty' ),
+-      units: 'ohms',
+-      range: OhmsLawConstants.RESISTANCE_RANGE
+-    } );
+-
+-    // @public {Property.<number>} create a derived property that tracks the current in milli amps
+-    this.currentProperty = new DerivedProperty(
+-      [ this.voltageProperty, this.resistanceProperty ],
+-      computeCurrent,
+-      {
+-        tandem: tandem.createTandem( 'currentProperty' ),
+-        units: 'milliamperes',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-
+-    // @public (read-only) {BooleanProperty} - true when a reset is in progress, false otherwise
+-    this.resetInProgressProperty = new BooleanProperty( false );
+-  }
+-
+-  /**
+-   * The main model function, used to compute the current of the model
+-   * @param voltage
+-   * @param resistance
+-   * @returns {number} - current in milliamps
+-   */
+-  function computeCurrent( voltage, resistance ) {
+-    return 1000 * voltage / resistance;
+-  }
+-
+-  ohmsLaw.register( 'OhmsLawModel', OhmsLawModel );
+-
+-  return inherit( Object, OhmsLawModel, {
++  class OhmsLawModel {
++    constructor( tandem ) {
++
++      // @public {Property.<number>} in volts
++      this.voltageProperty = new NumberProperty( OhmsLawConstants.VOLTAGE_RANGE.getDefaultValue(), {
++        tandem: tandem.createTandem( 'voltageProperty' ),
++        units: 'volts',
++        range: OhmsLawConstants.VOLTAGE_RANGE
++      } );
++
++      // @public {Property.<number>} in Ohms
++      this.resistanceProperty = new NumberProperty( OhmsLawConstants.RESISTANCE_RANGE.getDefaultValue(), {
++        tandem: tandem.createTandem( 'resistanceProperty' ),
++        units: 'ohms',
++        range: OhmsLawConstants.RESISTANCE_RANGE
++      } );
++
++      // @public {Property.<number>} create a derived property that tracks the current in milli amps
++      this.currentProperty = new DerivedProperty(
++        [ this.voltageProperty, this.resistanceProperty ],
++        computeCurrent,
++        {
++          tandem: tandem.createTandem( 'currentProperty' ),
++          units: 'milliamperes'
++        }
++      );
++
++      // @public (read-only) {BooleanProperty} - true when a reset is in progress, false otherwise
++      this.resetInProgressProperty = new BooleanProperty( false );
++    }
+ 
+     /**
+      * resets the properties of the model
+      * @public
+      */
+-    reset: function() {
++    reset() {
+       this.resetInProgressProperty.set( true );
+       this.voltageProperty.reset();
+       this.resistanceProperty.reset();
+       this.resetInProgressProperty.set( false );
+-    },
++    }
+ 
+     /**
+      * Get the normalized voltage over the range of allowed voltages in this sim.
+      *
+      * @returns {number}
+      */
+-    getNormalizedVoltage: function() {
++    getNormalizedVoltage() {
+       var range = OhmsLawConstants.VOLTAGE_RANGE;
+       return ( this.voltageProperty.get() - range.min ) / range.getLength();
+-    },
++    }
+ 
+     /**
+      * Get the normalized current, based on the allowable values for current in this sim.
+      * @returns {number}
+      */
+-    getNormalizedCurrent: function() {
++    getNormalizedCurrent() {
+       var range = OhmsLawModel.getCurrentRange();
+       return ( this.currentProperty.get() - range.min ) / range.getLength();
+-    },
++    }
+ 
+     /**
+      * Get the normalized resistance, based on the allowable values for resistance in this
+      * sim.
+      * @returns {number}
+      */
+-    getNormalizedResistance: function() {
++    getNormalizedResistance() {
+       var range = OhmsLawConstants.RESISTANCE_RANGE;
+       return ( this.resistanceProperty.get() - range.min ) / range.getLength();
+     }
+-  }, {
+ 
+     /**
+      * Get the maximum current that can be computed by the model
+      * @returns {number} - the max current.
+      * @public
+      */
+-    getMaxCurrent: function() {
++    static getMaxCurrent() {
+       return computeCurrent( OhmsLawConstants.VOLTAGE_RANGE.max, OhmsLawConstants.RESISTANCE_RANGE.min );
+-    },
++    }
+ 
+     /**
+      * Get the minimum current that can be computed by the model.
+      * @returns {number} [description]
+      */
+-    getMinCurrent: function() {
++    static getMinCurrent() {
+       return computeCurrent( OhmsLawConstants.VOLTAGE_RANGE.min, OhmsLawConstants.RESISTANCE_RANGE.max );
+-    },
++    }
+ 
+     /**
+      * Get the Range of the current, will construct a new range if not yet set
+      * @returns {Range}
+      */
+-    getCurrentRange: function() {
++    static getCurrentRange() {
+ 
+       if ( !this.currentRange ) {
+ 
+@@ -138,5 +116,18 @@ define( function( require ) {
+       }
+       return this.currentRange;
+     }
+-  } );
+-} );
++  }
++
++  /**
++   * The main model function, used to compute the current of the model
++   * @param voltage
++   * @param resistance
++   * @returns {number} - current in milliamps
++   */
++  function computeCurrent( voltage, resistance ) {
++    return 1000 * voltage / resistance;
++  }
++
++  ohmsLaw.register( 'OhmsLawModel', OhmsLawModel );
++
++export default OhmsLawModel;
+diff --git a/js/ohms-law/view/BatteriesView.js b/js/ohms-law/view/BatteriesView.js
+index c3b478e..d5f060c 100644
+--- a/js/ohms-law/view/BatteriesView.js
++++ b/js/ohms-law/view/BatteriesView.js
+@@ -5,18 +5,13 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BatteryView = require( 'OHMS_LAW/ohms-law/view/BatteryView' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
++import BatteryView from './BatteryView.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var batteriesSupplyPatternString = OhmsLawA11yStrings.batteriesSupplyPattern.value;
+@@ -27,56 +22,57 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function BatteriesView( voltageProperty, tandem, options ) {
+-    Node.call( this, {
+-      tandem: tandem,
++  class BatteriesView extends Node {
++    constructor( voltageProperty, tandem, options ) {
++      super( {
++        tandem: tandem,
+ 
+-      // a11y
+-      tagName: 'li' // this assumes that it is a child of a 'ul'
+-    } );
+-    var self = this;
++        // a11y
++        tagName: 'li' // this assumes that it is a child of a 'ul'
++      } );
++      var self = this;
+ 
+-    // Store battery nodes in an array
+-    var batteries = [];
++      // Store battery nodes in an array
++      var batteries = [];
+ 
+-    var batteriesGroupTandem = tandem.createGroupTandem( 'battery' );
++      var batteriesGroupTandem = tandem.createGroupTandem( 'battery' );
+ 
+-    // Create an array of batteries; enough to fill the entire wire.
+-    for ( var i = 0; i < OhmsLawConstants.MAX_NUMBER_OF_BATTERIES; i++ ) {
+-      var leftPosition = i * OhmsLawConstants.BATTERY_WIDTH;
+-      var battery = new BatteryView( batteriesGroupTandem.createNextTandem(), { x: leftPosition, y: 0 } );
++      // Create an array of batteries; enough to fill the entire wire.
++      for ( var i = 0; i < OhmsLawConstants.MAX_NUMBER_OF_BATTERIES; i++ ) {
++        var leftPosition = i * OhmsLawConstants.BATTERY_WIDTH;
++        var battery = new BatteryView( batteriesGroupTandem.createNextTandem(), { x: leftPosition, y: 0 } );
+ 
+-      // Add them as children to this node, and to the array for manipulation
+-      this.addChild( battery );
+-      batteries.push( battery );
+-    }
++        // Add them as children to this node, and to the array for manipulation
++        this.addChild( battery );
++        batteries.push( battery );
++      }
+ 
+-    // Present for the lifetime of the simulation; no need to unlink.
+-    voltageProperty.link( function( voltage ) {
++      // Present for the lifetime of the simulation; no need to unlink.
++      voltageProperty.link( function( voltage ) {
+ 
+-      batteries.forEach( function( battery, index ) {
++        batteries.forEach( function( battery, index ) {
+ 
+-        // Determine associated with a particular battery
+-        var voltageBattery = Math.min( OhmsLawConstants.AA_VOLTAGE, voltage - index * OhmsLawConstants.AA_VOLTAGE );
+-        voltageBattery = Util.roundToInterval( voltageBattery, Math.pow( 10, -OhmsLawConstants.VOLTAGE_SIG_FIGS ) );
++          // Determine associated with a particular battery
++          var voltageBattery = Math.min( OhmsLawConstants.AA_VOLTAGE, voltage - index * OhmsLawConstants.AA_VOLTAGE );
++          voltageBattery = Util.roundToInterval( voltageBattery, Math.pow( 10, -OhmsLawConstants.VOLTAGE_SIG_FIGS ) );
+ 
+-        // Battery is only visible if it has a voltage.
+-        battery.visible = ( voltageBattery > 0 );
++          // Battery is only visible if it has a voltage.
++          battery.visible = ( voltageBattery > 0 );
+ 
+-        if ( battery.visible ) {
+-          battery.setVoltage( voltageBattery );
+-        }
+-      } );
++          if ( battery.visible ) {
++            battery.setVoltage( voltageBattery );
++          }
++        } );
+ 
+-      // a11y - update the description for the number of batteries
+-      self.innerContent = StringUtils.fillIn( batteriesSupplyPatternString, {
+-        voltage: Util.toFixed( voltage, OhmsLawConstants.VOLTAGE_SIG_FIGS )
++        // a11y - update the description for the number of batteries
++        self.innerContent = StringUtils.fillIn( batteriesSupplyPatternString, {
++          voltage: Util.toFixed( voltage, OhmsLawConstants.VOLTAGE_SIG_FIGS )
++        } );
+       } );
+-    } );
+-    this.mutate( options );
++      this.mutate( options );
++    }
+   }
+ 
+   ohmsLaw.register( 'BatteriesView', BatteriesView );
+ 
+-  return inherit( Node, BatteriesView );
+-} );
+\ No newline at end of file
++export default BatteriesView;
+diff --git a/js/ohms-law/view/BatteryView.js b/js/ohms-law/view/BatteryView.js
+index b9daf33..d146faa 100644
+--- a/js/ohms-law/view/BatteryView.js
++++ b/js/ohms-law/view/BatteryView.js
+@@ -6,23 +6,19 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var LinearGradient = require( 'SCENERY/util/LinearGradient' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Util = require( 'DOT/Util' );
++import LinearFunction from '../../../../dot/js/LinearFunction.js';
++import LinearGradient from '../../../../scenery/js/util/LinearGradient.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import OhmsLawStrings from '../../OhmsLawStrings.js';
+ 
+   // strings
+-  var voltageUnitsString = require( 'string!OHMS_LAW/voltageUnits' );
++  const voltageUnitsString = OhmsLawStrings.voltageUnits;
+ 
+   // constants
+   var FONT = new PhetFont( { size: 19, weight: 'bold' } );
+@@ -49,88 +45,85 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function BatteryView( tandem, options ) {
+-
+-    Node.call( this );
+-
+-    // @private - Determine the width of the batter pieces.
+-    this.mainBodyWidth = OhmsLawConstants.BATTERY_WIDTH * 0.87; // empirically determined
+-    var nubWidth = OhmsLawConstants.BATTERY_WIDTH * 0.05; // empirically determined
+-    var copperPortionWidth = OhmsLawConstants.BATTERY_WIDTH - this.mainBodyWidth - nubWidth;
+-
+-    // The origin (0,0) is defined as the leftmost and vertically centered position of the battery
+-    var batteryNode = new Node();
+-
+-    // @private
+-    this.mainBody = new Rectangle( 0, 0, this.mainBodyWidth, BATTERY_HEIGHT, {
+-      stroke: '#000',
+-      fill: MAIN_BODY_FILL,
+-      y: -BATTERY_HEIGHT / 2,
+-      tandem: tandem.createTandem( 'mainBody' )
+-    } );
+-    batteryNode.addChild( this.mainBody );
+-
+-    // @private
+-    this.copperPortion = new Rectangle( 0, 0, copperPortionWidth, BATTERY_HEIGHT, {
+-      stroke: '#000',
+-      fill: COPPER_PORTION_FILL,
+-      y: -BATTERY_HEIGHT / 2,
+-      x: this.mainBodyWidth,
+-      tandem: tandem.createTandem( 'copperPortion' )
+-    } );
+-    batteryNode.addChild( this.copperPortion );
+-
+-    // @private
+-    this.nub = new Rectangle( copperPortionWidth, 0, nubWidth, NUB_HEIGHT, {
+-      stroke: '#000',
+-      fill: NUB_FILL,
+-      y: -NUB_HEIGHT / 2,
+-      x: this.mainBodyWidth,
+-      tandem: tandem.createTandem( 'nub' )
+-    } );
+-    batteryNode.addChild( this.nub );
+-
+-    this.addChild( batteryNode );
+-
+-    // @private - Voltage label associated with the battery
+-    this.batteryText = new Node( { x: 3, tandem: tandem.createTandem( 'batteryText' ) } );
+-
+-    // @private
+-    this.voltageValueText = new Text( OhmsLawConstants.AA_VOLTAGE, {
+-      font: FONT,
+-      tandem: tandem.createTandem( 'voltageValueText' )
+-    } );
+-    this.batteryText.addChild( this.voltageValueText );
+-
+-    var voltageUnitsText = new Text( voltageUnitsString, {
+-      font: FONT,
+-      fill: 'blue',
+-      x: VOLTAGE_STRING_MAX_WIDTH * 1.1,
+-      maxWidth: ( this.mainBodyWidth - VOLTAGE_STRING_MAX_WIDTH ) * 0.9, // limit to 90% of remaining space
+-      tandem: tandem.createTandem( 'voltageUnitsText' )
+-    } );
+-    this.batteryText.addChild( voltageUnitsText );
+-
+-    this.addChild( this.batteryText );
+-    this.mutate( options );
+-  }
+-
+-  ohmsLaw.register( 'BatteryView', BatteryView );
+-
+-  return inherit( Node, BatteryView, {
++  class BatteryView extends Node {
++    constructor( tandem, options ) {
++
++      super();
++
++      // @private - Determine the width of the batter pieces.
++      this.mainBodyWidth = OhmsLawConstants.BATTERY_WIDTH * 0.87; // empirically determined
++      var nubWidth = OhmsLawConstants.BATTERY_WIDTH * 0.05; // empirically determined
++      var copperPortionWidth = OhmsLawConstants.BATTERY_WIDTH - this.mainBodyWidth - nubWidth;
++
++      // The origin (0,0) is defined as the leftmost and vertically centered position of the battery
++      var batteryNode = new Node();
++
++      // @private
++      this.mainBody = new Rectangle( 0, 0, this.mainBodyWidth, BATTERY_HEIGHT, {
++        stroke: '#000',
++        fill: MAIN_BODY_FILL,
++        y: -BATTERY_HEIGHT / 2,
++        tandem: tandem.createTandem( 'mainBody' )
++      } );
++      batteryNode.addChild( this.mainBody );
++
++      // @private
++      this.copperPortion = new Rectangle( 0, 0, copperPortionWidth, BATTERY_HEIGHT, {
++        stroke: '#000',
++        fill: COPPER_PORTION_FILL,
++        y: -BATTERY_HEIGHT / 2,
++        x: this.mainBodyWidth,
++        tandem: tandem.createTandem( 'copperPortion' )
++      } );
++      batteryNode.addChild( this.copperPortion );
++
++      // @private
++      this.nub = new Rectangle( copperPortionWidth, 0, nubWidth, NUB_HEIGHT, {
++        stroke: '#000',
++        fill: NUB_FILL,
++        y: -NUB_HEIGHT / 2,
++        x: this.mainBodyWidth,
++        tandem: tandem.createTandem( 'nub' )
++      } );
++      batteryNode.addChild( this.nub );
++
++      this.addChild( batteryNode );
++
++      // @private - Voltage label associated with the battery
++      this.batteryText = new Node( { x: 3, tandem: tandem.createTandem( 'batteryText' ) } );
++
++      // @private
++      this.voltageValueText = new Text( OhmsLawConstants.AA_VOLTAGE, {
++        font: FONT,
++        tandem: tandem.createTandem( 'voltageValueText' )
++      } );
++      this.batteryText.addChild( this.voltageValueText );
++
++      var voltageUnitsText = new Text( voltageUnitsString, {
++        font: FONT,
++        fill: 'blue',
++        x: VOLTAGE_STRING_MAX_WIDTH * 1.1,
++        maxWidth: ( this.mainBodyWidth - VOLTAGE_STRING_MAX_WIDTH ) * 0.9, // limit to 90% of remaining space
++        tandem: tandem.createTandem( 'voltageUnitsText' )
++      } );
++      this.batteryText.addChild( voltageUnitsText );
++
++      this.addChild( this.batteryText );
++      this.mutate( options );
++    }
+ 
+     /**
+      * Set the length of the battery as well as voltage text and position of the text associated with the battery
+      * @param {number} voltage
+      * @public
+      */
+-    setVoltage: function( voltage ) {
++    setVoltage( voltage ) {
+ 
+       // update the voltage readout text
+-      this.voltageValueText.text = Util.toFixed( voltage, 1 );
++      this.voltageValueText.string = Util.toFixed( voltage, 1 );
+ 
+       // adjust length of the battery
+-      this.mainBody.setRect( 0, 0, this.mainBodyWidth * VOLTAGE_TO_SCALE( voltage ), BATTERY_HEIGHT );
++      this.mainBody.setRect( 0, 0, this.mainBodyWidth * VOLTAGE_TO_SCALE.evaluate( voltage ), BATTERY_HEIGHT );
+       this.copperPortion.x = this.mainBody.right;
+       this.nub.x = this.mainBody.right;
+ 
+@@ -143,5 +136,8 @@ define( function( require ) {
+         this.batteryText.centerY = -BATTERY_HEIGHT / 2 - 12; // place it above the battery
+       }
+     }
+-  } );
+-} );
++  }
++
++  ohmsLaw.register( 'BatteryView', BatteryView );
++
++export default BatteryView;
+diff --git a/js/ohms-law/view/ControlPanel.js b/js/ohms-law/view/ControlPanel.js
+index fda6bab..5c47fe9 100644
+--- a/js/ohms-law/view/ControlPanel.js
++++ b/js/ohms-law/view/ControlPanel.js
+@@ -5,32 +5,27 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var AccessiblePeer = require( 'SCENERY/accessibility/AccessiblePeer' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var HBox = require( 'SCENERY/nodes/HBox' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var OhmsLawModel = require( 'OHMS_LAW/ohms-law/model/OhmsLawModel' );
+-  var Panel = require( 'SUN/Panel' );
+-  var SliderUnit = require( 'OHMS_LAW/ohms-law/view/SliderUnit' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
+-  var Utterance = require( 'SCENERY_PHET/accessibility/Utterance' );
+-  var utteranceQueue = require( 'SCENERY_PHET/accessibility/utteranceQueue' );
++import PDOMPeer from '../../../../scenery/js/accessibility/pdom/PDOMPeer.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import OhmsLawModel from '../model/OhmsLawModel.js';
++import Panel from '../../../../sun/js/Panel.js';
++import SceneryPhetStrings from '../../../../scenery-phet/js/SceneryPhetStrings.js';
++import SliderUnit from './SliderUnit.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
++import Utterance from '../../../../utterance-queue/js/Utterance.js';
++import OhmsLawStrings from '../../OhmsLawStrings.js';
+ 
+   // strings
+-  var resistanceString = require( 'string!OHMS_LAW/resistance' );
+-  var resistanceSymbolString = require( 'string!OHMS_LAW/resistanceSymbol' );
+-  var voltageString = require( 'string!OHMS_LAW/voltage' );
+-  var voltageSymbolString = require( 'string!OHMS_LAW/voltageSymbol' );
+-  var voltageUnitsString = require( 'string!OHMS_LAW/voltageUnits' );
++  const resistanceString = OhmsLawStrings.resistance;
++  const resistanceSymbolString = OhmsLawStrings.resistanceSymbol;
++  const voltageString = OhmsLawStrings.voltage;
++  const voltageSymbolString = OhmsLawStrings.voltageSymbol;
++  const voltageUnitsString = OhmsLawStrings.voltageUnits;
+ 
+   // a11y strings - these strings are not meant to be translatable until the translation utility
+   // can provide translators with context
+@@ -62,152 +57,149 @@ define( function( require ) {
+    * @param options
+    * @constructor
+    */
+-  function ControlPanel( voltageProperty, resistanceProperty, currentProperty, tandem, options ) {
+-
+-    var self = this;
+-
+-    options = _.extend( {
+-      xMargin: 30,
+-      yMargin: 10,
+-      lineWidth: 3,
+-      resize: false,
+-      preventFit: true, // used to avoid jostling in the control panel when the resistance changes quickly, see https://github.com/phetsims/ohms-law/issues/68
+-      tandem: tandem
+-    }, options );
+-
+-    // a11y - to alert changes to assistive devices
+-    var resistanceUtterance = new Utterance( { alertStableDelay: ALERT_DELAY } );
+-    var voltageUtterance = new Utterance( { alertStableDelay: ALERT_DELAY } );
+-
+-    // Create the voltage slider with readout and labels
+-    var oldVoltage; // stored on startDrag;
+-    var newVoltage; // stored on endDrag;
+-    var voltageSlider = new SliderUnit(
+-      voltageProperty,
+-      OhmsLawConstants.VOLTAGE_RANGE,
+-      voltageSymbolString,
+-      voltageString,
+-      voltageUnitsString,
+-      voltageSliderLabelString,
+-      tandem.createTandem( 'voltageSlider' ),
+-      {
+-        sliderOptions: {
+-
+-          // a11y
+-          keyboardStep: 0.5, // volts
+-          shiftKeyboardStep: 0.1, // volts
+-          a11yValuePattern: voltageUnitsPatternString,
+-          startDrag: function() {
+-            oldVoltage = voltageProperty.get();
++  class ControlPanel extends Panel {
++    constructor( voltageProperty, resistanceProperty, currentProperty, tandem, options ) {
++
++      options = _.extend( {
++        xMargin: 30,
++        yMargin: 10,
++        lineWidth: 3,
++        resize: false,
++        preventFit: true, // used to avoid jostling in the control panel when the resistance changes quickly, see https://github.com/phetsims/ohms-law/issues/68
++        tandem: tandem
++      }, options );
++
++      // a11y - to alert changes to assistive devices
++      var resistanceUtterance = new Utterance( { alertStableDelay: ALERT_DELAY } );
++      var voltageUtterance = new Utterance( { alertStableDelay: ALERT_DELAY } );
++
++      // Create the voltage slider with readout and labels
++      var oldVoltage; // stored on startDrag;
++      var newVoltage; // stored on endDrag;
++      var voltageSlider = new SliderUnit(
++        voltageProperty,
++        OhmsLawConstants.VOLTAGE_RANGE,
++        voltageSymbolString,
++        voltageString,
++        voltageUnitsString,
++        voltageSliderLabelString,
++        tandem.createTandem( 'voltageSlider' ),
++        {
++          sliderOptions: {
++
++            // a11y
++            keyboardStep: 0.5, // volts
++            shiftKeyboardStep: 0.1, // volts
++            a11yValuePattern: voltageUnitsPatternString,
++            startDrag: function() {
++              oldVoltage = voltageProperty.get();
++            },
++            endDrag: function() {
++              newVoltage = voltageProperty.get();
++
++              if ( oldVoltage !== newVoltage ) {
++                // a11y - when V changes, announce an alert that describes the change
++                var sizeChange = newVoltage - oldVoltage > 0 ? growsString : shrinksString;
++                var fixedCurrent = Util.toFixed( currentProperty.get(), OhmsLawConstants.CURRENT_SIG_FIGS );
++
++                voltageUtterance.alert = self.getValueChangeAlertString( letterVString, sizeChange, sizeChange, fixedCurrent );
++                phet.joist.sim.display.descriptionUtteranceQueue.addToBack( voltageUtterance );
++              }
++            }
+           },
+-          endDrag: function() {
+-            newVoltage = voltageProperty.get();
+-
+-            if ( oldVoltage !== newVoltage ) {
+-              // a11y - when V changes, announce an alert that describes the change
+-              var sizeChange = newVoltage - oldVoltage > 0 ? growsString : shrinksString;
+-              var fixedCurrent = Util.toFixed( currentProperty.get(), OhmsLawConstants.CURRENT_SIG_FIGS );
+ 
+-              voltageUtterance.alert = self.getValueChangeAlertString( letterVString, sizeChange, sizeChange, fixedCurrent );
+-              utteranceQueue.addToBack( voltageUtterance );
+-            }
+-          }
+-        },
+-
+-        decimalPlaces: OhmsLawConstants.VOLTAGE_SIG_FIGS
+-      }
+-    );
+-
+-    var oldResistance; // stored on startDrag
+-    var newResistance; // stored on endDrag
+-    var oldCurrent;
+-    var newCurrent;
+-
+-    // based on the number of sizes for the formula letters
+-    var currentRangePerSize = ( OhmsLawModel.getCurrentRange().max - OhmsLawModel.getCurrentRange().min ) / NUMBER_OF_LETTER_SIZES;
+-    var twoSizeCurrentThreshhold = currentRangePerSize * 2; // amount of current that must change to adjust change the current 2 a11y sizes.
+-
+-    // a11y - This function will create the string alert to notify the resistance slider has been changed.
+-    var endResistanceDrag = function() {
+-      newResistance = resistanceProperty.get();
+-      newCurrent = currentProperty.get();
+-
+-      if ( newResistance !== oldResistance ) {
+-        var resistanceChange = newResistance - oldResistance;
+-        var currentChange = newCurrent - oldCurrent;
+-
+-        // Get display values for the alert
+-        var fixedCurrent = Util.toFixed( currentProperty.get(), OhmsLawConstants.CURRENT_SIG_FIGS );
+-
+-        var rSizeChange = resistanceChange > 0 ? growsString : shrinksString;
+-        var iSizeChange = resistanceChange < 0 ? growsString : shrinksString;
+-        iSizeChange += Math.abs( currentChange ) > twoSizeCurrentThreshhold ? ' ' + aLotString : '';
+-
+-        resistanceUtterance.alert = self.getValueChangeAlertString( letterRString, rSizeChange, iSizeChange, fixedCurrent );
+-        utteranceQueue.addToBack( resistanceUtterance );
+-      }
+-    };
+-
+-    // Create the resistance slider with readout and labels
+-    var resistanceSlider = new SliderUnit(
+-      resistanceProperty,
+-      OhmsLawConstants.RESISTANCE_RANGE,
+-      resistanceSymbolString,
+-      resistanceString,
+-      MathSymbols.OHMS,
+-      resistanceSliderLabelString,
+-      tandem.createTandem( 'resistanceSlider' ),
+-      {
+-        sliderOptions: {
+-
+-          // a11y
+-          keyboardStep: 20, // ohms
+-          shiftKeyboardStep: 1, // ohms
+-          a11yValuePattern: resistanceUnitsPatternString,
+-          startDrag: function() {
+-            oldResistance = resistanceProperty.get();
+-            oldCurrent = currentProperty.get();
++          decimalPlaces: OhmsLawConstants.VOLTAGE_SIG_FIGS
++        }
++      );
++
++      var oldResistance; // stored on startDrag
++      var newResistance; // stored on endDrag
++      var oldCurrent;
++      var newCurrent;
++
++      // based on the number of sizes for the formula letters
++      var currentRangePerSize = ( OhmsLawModel.getCurrentRange().max - OhmsLawModel.getCurrentRange().min ) / NUMBER_OF_LETTER_SIZES;
++      var twoSizeCurrentThreshhold = currentRangePerSize * 2; // amount of current that must change to adjust change the current 2 a11y sizes.
++
++      // a11y - This function will create the string alert to notify the resistance slider has been changed.
++      var endResistanceDrag = function() {
++        newResistance = resistanceProperty.get();
++        newCurrent = currentProperty.get();
++
++        if ( newResistance !== oldResistance ) {
++          var resistanceChange = newResistance - oldResistance;
++          var currentChange = newCurrent - oldCurrent;
++
++          // Get display values for the alert
++          var fixedCurrent = Util.toFixed( currentProperty.get(), OhmsLawConstants.CURRENT_SIG_FIGS );
++
++          var rSizeChange = resistanceChange > 0 ? growsString : shrinksString;
++          var iSizeChange = resistanceChange < 0 ? growsString : shrinksString;
++          iSizeChange += Math.abs( currentChange ) > twoSizeCurrentThreshhold ? ' ' + aLotString : '';
++
++          resistanceUtterance.alert = self.getValueChangeAlertString( letterRString, rSizeChange, iSizeChange, fixedCurrent );
++          phet.joist.sim.display.descriptionUtteranceQueue.addToBack( resistanceUtterance );
++        }
++      };
++
++      // Create the resistance slider with readout and labels
++      var resistanceSlider = new SliderUnit(
++        resistanceProperty,
++        OhmsLawConstants.RESISTANCE_RANGE,
++        resistanceSymbolString,
++        resistanceString,
++        SceneryPhetStrings.symbol.ohms,
++        resistanceSliderLabelString,
++        tandem.createTandem( 'resistanceSlider' ),
++        {
++          sliderOptions: {
++
++            // a11y
++            keyboardStep: 20, // ohms
++            shiftKeyboardStep: 1, // ohms
++            a11yValuePattern: resistanceUnitsPatternString,
++            startDrag: function() {
++              oldResistance = resistanceProperty.get();
++              oldCurrent = currentProperty.get();
++            },
++            endDrag: endResistanceDrag
+           },
+-          endDrag: endResistanceDrag
+-        },
+ 
+-        decimalPlaces: OhmsLawConstants.RESISTANCE_SIG_FIGS
++          decimalPlaces: OhmsLawConstants.RESISTANCE_SIG_FIGS
++        } );
++
++      // Use a content node so that the Panel can surround it fully
++      var content = new HBox( {
++        spacing: 30, // empirically determined
++        children: [ voltageSlider, resistanceSlider ],
++
++        // a11y - contain the sliders in a list
++        labelTagName: 'h3',
++        tagName: 'div',
++        labelContent: sliderControlsString,
++        descriptionContent: slidersDescriptionString
+       } );
+ 
+-    // Use a content node so that the Panel can surround it fully
+-    var content = new HBox( {
+-      spacing: 30, // empirically determined
+-      children: [ voltageSlider, resistanceSlider ],
+-
+-      // a11y - contain the sliders in a list
+-      labelTagName: 'h3',
+-      tagName: 'div',
+-      labelContent: sliderControlsString,
+-      descriptionContent: slidersDescriptionString
+-    } );
+-
+-    // @public (read-only) {BooleanProperty} - a property that indicates whether either slider is being dragged via
+-    // keyboard interaction
+-    this.sliderBeingDraggedByKeyboard = new DerivedProperty(
+-      [ voltageSlider.sliderDraggingByKeyboard, resistanceSlider.sliderDraggingByKeyboard ],
+-      function( voltageSliderDraggedByKeyboard, resisitanceSliderDraggedByKeyboard ) {
+-        return voltageSliderDraggedByKeyboard || resisitanceSliderDraggedByKeyboard;
+-      }
+-    );
+-
+-    // a11y - the content is aria-labelledby the content's label sibling
+-    content.addAriaLabelledbyAssociation( {
+-      thisElementName: AccessiblePeer.PRIMARY_SIBLING,
+-      otherNode: content,
+-      otherElementName: AccessiblePeer.LABEL_SIBLING
+-    } );
+-
+-    Panel.call( this, content, options );
+-  }
++      // a11y - the content is aria-labelledby the content's label sibling
++      content.addAriaLabelledbyAssociation( {
++        thisElementName: PDOMPeer.PRIMARY_SIBLING,
++        otherNode: content,
++        otherElementName: PDOMPeer.LABEL_SIBLING
++      } );
+ 
+-  ohmsLaw.register( 'ControlPanel', ControlPanel );
++      super( content, options );
++
++      const self = this;
+ 
+-  return inherit( Panel, ControlPanel, {
++      // @public (read-only) {BooleanProperty} - a property that indicates whether either slider is being dragged via
++      // keyboard interaction
++      this.sliderBeingDraggedByKeyboard = new DerivedProperty(
++        [ voltageSlider.sliderDraggingByKeyboard, resistanceSlider.sliderDraggingByKeyboard ],
++        function( voltageSliderDraggedByKeyboard, resisitanceSliderDraggedByKeyboard ) {
++          return voltageSliderDraggedByKeyboard || resisitanceSliderDraggedByKeyboard;
++        }
++      );
++    }
+ 
+     /**
+      * Generate an alert from strings and values that describes a change in the model. Something like
+@@ -220,7 +212,7 @@ define( function( require ) {
+      * @param  {number} currentVal - value of model current Property
+      * @returns {string} string
+      */
+-    getValueChangeAlertString: function( initLetter, initSizeChange, iSizeChange, currentVal ) {
++    getValueChangeAlertString( initLetter, initSizeChange, iSizeChange, currentVal ) {
+       return StringUtils.fillIn( sliderChangeAlertPatternString, {
+         initLetter: initLetter,
+         initSizeChange: initSizeChange,
+@@ -228,5 +220,8 @@ define( function( require ) {
+         currentVal: currentVal
+       } );
+     }
+-  } );
+-} );
++  }
++
++  ohmsLaw.register( 'ControlPanel', ControlPanel );
++
++export default ControlPanel;
+diff --git a/js/ohms-law/view/CurrentSoundGenerator.js b/js/ohms-law/view/CurrentSoundGenerator.js
+index 91a5fb9..107c036 100644
+--- a/js/ohms-law/view/CurrentSoundGenerator.js
++++ b/js/ohms-law/view/CurrentSoundGenerator.js
+@@ -7,82 +7,71 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var SoundClip = require( 'TAMBO/sound-generators/SoundClip' );
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
++import currentLoopSound from '../../../sounds/current-v3-loop_mp3.js';
+ 
+   // constants
+   var PRE_FADE_TIME = 0.1; // in seconds
+   var FADE_OUT_TIME_CONSTANT = 3; // in seconds, larger values indicate faster fade out, see usage for details
+   var FADE_COMPLETE_OUTPUT_LEVEL = 0.001; // level at which fade out is considered complete and level is set to zero
+ 
+-  // sounds
+-  var currentLoopSound = require( 'sound!OHMS_LAW/current-v3-loop.mp3' );
+-
+   /**
+    * {NumberProperty} currentProperty
+    * @constructor
+    */
+-  function CurrentSoundGenerator( currentProperty, options ) {
+-
+-    options = _.extend( {
+-      initialOutputLevel: 1
+-    }, options );
+-    options.loop = true; // must be a loop to work properly
+-
+-    SoundClip.call( this, currentLoopSound, options );
+-    var self = this;
+-
+-    // @private {number} - max output level, used for fading
+-    this.maxOutputLevel = options.initialOutputLevel;
++  class CurrentSoundGenerator extends SoundClip {
++    constructor( currentProperty, options ) {
+ 
+-    // countdown timer used to play the current sound for a while, then stop
+-    this.fadeCountdownTimer = Number.NEGATIVE_INFINITY;
++      options = _.extend( {
++        initialOutputLevel: 1
++      }, options );
++      options.loop = true; // must be a loop to work properly
+ 
+-    // function to turn loop on/off and update playback rate
+-    function updateSoundGeneration( current ) {
++      super( currentLoopSound, options );
++      var self = this;
+ 
+-      // any change turns on the playback
+-      if ( !self.isPlaying ) {
+-        self.play();
+-      }
+-      self.fadeCountdownTimer = PRE_FADE_TIME;
++      // @private {number} - max output level, used for fading
++      this.maxOutputLevel = options.initialOutputLevel;
+ 
+-      // calculate the normalized current value using a logarithmic formula to better handle the large range
+-      var normalizedCurrent = Math.log( ( current / 1000 ) / OhmsLawConstants.CURRENT_RANGE.min ) /
+-                              Math.log( OhmsLawConstants.CURRENT_RANGE.max / OhmsLawConstants.CURRENT_RANGE.min );
++      // countdown timer used to play the current sound for a while, then stop
++      this.fadeCountdownTimer = Number.NEGATIVE_INFINITY;
+ 
+-      // Calculate the playback rate based on the normalized current.  The formula came from the design document, and
+-      // ranges from 0.5 to 2.0 times the default playback rate.
+-      var playbackRate = 0.5 + 1.5 * Math.pow( normalizedCurrent, 2 );
++      // function to turn loop on/off and update playback rate
++      function updateSoundGeneration( current ) {
+ 
+-      // set the playback rate for all loops
+-      self.setPlaybackRate( playbackRate );
+-    }
++        // any change turns on the playback
++        if ( !self.isPlaying ) {
++          self.play();
++        }
++        self.fadeCountdownTimer = PRE_FADE_TIME;
+ 
+-    // start the loop playing when the current changes
+-    currentProperty.lazyLink( updateSoundGeneration );
++        // calculate the normalized current value using a logarithmic formula to better handle the large range
++        var normalizedCurrent = Math.log( ( current / 1000 ) / OhmsLawConstants.CURRENT_RANGE.min ) /
++                                Math.log( OhmsLawConstants.CURRENT_RANGE.max / OhmsLawConstants.CURRENT_RANGE.min );
+ 
+-    this.disposeCurrentSoundGenerator = function() {
+-      currentProperty.unlink( updateSoundGeneration );
+-    };
+-  }
++        // Calculate the playback rate based on the normalized current.  The formula came from the design document, and
++        // ranges from 0.5 to 2.0 times the default playback rate.
++        var playbackRate = 0.5 + 1.5 * Math.pow( normalizedCurrent, 2 );
+ 
++        // set the playback rate for all loops
++        self.setPlaybackRate( playbackRate );
++      }
+ 
+-  ohmsLaw.register( 'CurrentSoundGenerator', CurrentSoundGenerator );
++      // start the loop playing when the current changes
++      currentProperty.lazyLink( updateSoundGeneration );
+ 
+-  return inherit( SoundClip, CurrentSoundGenerator, {
++      this.disposeCurrentSoundGenerator = function() {
++        currentProperty.unlink( updateSoundGeneration );
++      };
++    }
+ 
+     /**
+      * @param {number} dt
+      * @public
+      */
+-    step: function( dt ) {
++    step( dt ) {
+       if ( this.fadeCountdownTimer > Number.NEGATIVE_INFINITY ) {
+ 
+         // decrement the fade countdown timer
+@@ -109,20 +98,24 @@ define( function( require ) {
+           }
+         }
+       }
+-    },
++    }
+ 
+-    reset: function() {
++    reset() {
+       if ( this.isPlaying ) {
+         this.stop();
+       }
+       this.fadeCountdownTimer = Number.NEGATIVE_INFINITY;
+-    },
++    }
+ 
+     /**
+      * @public
+      */
+-    dispose: function() {
++    dispose() {
+       this.disposeCurrentSoundGenerator();
++      super.dispose();
+     }
+-  } );
+-} );
++  }
++
++  ohmsLaw.register( 'CurrentSoundGenerator', CurrentSoundGenerator );
++
++export default CurrentSoundGenerator;
+diff --git a/js/ohms-law/view/FormulaNode.js b/js/ohms-law/view/FormulaNode.js
+index 0925cc0..e0dcd22 100644
+--- a/js/ohms-law/view/FormulaNode.js
++++ b/js/ohms-law/view/FormulaNode.js
+@@ -6,27 +6,24 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Property = require( 'AXON/Property' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Text = require( 'SCENERY/nodes/Text' );
++import Multilink from '../../../../axon/js/Multilink.js';
++import MathSymbols from '../../../../scenery-phet/js/MathSymbols.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Property from '../../../../axon/js/Property.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import OhmsLawStrings from '../../OhmsLawStrings.js';
+ 
+   // strings
+-  var currentSymbolString = require( 'string!OHMS_LAW/currentSymbol' );
+-  var resistanceSymbolString = require( 'string!OHMS_LAW/resistanceSymbol' );
+-  var voltageSymbolString = require( 'string!OHMS_LAW/voltageSymbol' );
++  const currentSymbolString = OhmsLawStrings.currentSymbol;
++  const resistanceSymbolString = OhmsLawStrings.resistanceSymbol;
++  const voltageSymbolString = OhmsLawStrings.voltageSymbol;
+ 
+   // a11y strings
+   var relativeSizePatternString = OhmsLawA11yStrings.relativeSizePattern.value;
+@@ -46,120 +43,108 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function FormulaNode( model, tandem, options ) {
+-
+-    options = _.extend( {
+-
+-      // a11y
+-      labelContent: ohmsLawEquationString,
+-      descriptionContent: ohmsLawDefinitionString,
+-      tagName: 'div',
+-      labelTagName: 'h3', // labels should come before other child content
+-      tandem: tandem
+-    }, options );
+-
+-    var self = this;
+-    Node.call( this );
+-
+-    // Create the equals sign, which does not change size
+-    var equalsSign = new Text( MathSymbols.EQUAL_TO, { // We never internationalize the '=' sign
+-      font: new PhetFont( { family: OhmsLawConstants.FONT_FAMILY, size: 140, weight: 'bold' } ),
+-      fill: '#000',
+-      centerX: 300,
+-      centerY: 0,
+-      tandem: tandem.createTandem( 'equalsSign' )
+-    } );
+-
+-    // Create the Current Letter
+-    var currentText = new Text( currentSymbolString, {
+-      font: TEXT_FONT,
+-      fill: PhetColorScheme.RED_COLORBLIND,
+-      centerX: 0,
+-      centerY: 0,
+-      tandem: tandem.createTandem( 'currentLetter' )
+-    } );
+-
+-    // Create the node that contains the text
+-    this.currentLetterNode = new Node( { children: [ getAntiArtifactRectangle( currentText ), currentText ] } );
+-    var currentXPosition = equalsSign.centerX + 80;
+-
+-    // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
+-    model.currentProperty.link( function() {
+-      self.currentLetterNode.setTranslation( currentXPosition, 0 );
+-      self.currentLetterNode.setScaleMagnitude( CURRENT_SCALE_M * model.getNormalizedCurrent() + CURRENT_SCALE_B );
+-    } );
+-
+-    // Create the Voltage Letter
+-    var voltageText = new Text( voltageSymbolString, {
+-      font: TEXT_FONT,
+-      fill: OhmsLawConstants.BLUE_COLOR,
+-      centerX: 0,
+-      centerY: 0,
+-      tandem: tandem.createTandem( 'voltageLetter' )
+-    } );
+-
+-    // Create the node that contains the text
+-    this.voltageLetterNode = new Node( { children: [ getAntiArtifactRectangle( voltageText ), voltageText ] } );
+-    var voltageXPosition = equalsSign.centerX - 150;
+-
+-    // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
+-    model.voltageProperty.link( function() {
+-      self.voltageLetterNode.setTranslation( voltageXPosition, 0 );
+-      self.voltageLetterNode.setScaleMagnitude( OTHERS_SCALE_M * model.getNormalizedVoltage() + OTHERS_SCALE_B );
+-    } );
+-
+-    // Create the Resistance Letter
+-    var resistanceText = new Text( resistanceSymbolString, {
+-      font: TEXT_FONT,
+-      fill: OhmsLawConstants.BLUE_COLOR,
+-      centerX: 0,
+-      centerY: 0,
+-      tandem: tandem.createTandem( 'resistanceLetter' )
+-    } );
+-
+-    // Create the node that contains the text
+-    this.resistanceLetterNode = new Node( { children: [ getAntiArtifactRectangle( resistanceText ), resistanceText ] } );
+-    var resistanceXPosition = equalsSign.centerX + 240;
+-
+-    // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
+-    model.resistanceProperty.link( function() {
+-      self.resistanceLetterNode.setTranslation( resistanceXPosition, 0 );
+-      self.resistanceLetterNode.setScaleMagnitude( OTHERS_SCALE_M * model.getNormalizedResistance() + OTHERS_SCALE_B );
+-    } );
+-
+-    // Current letter is added first so that when it gets huge, it doesn't cover anything up.
+-    this.addChild( self.currentLetterNode );
+-    this.addChild( self.resistanceLetterNode );
+-    this.addChild( self.voltageLetterNode );
+-
+-    // must come after letters to be on top
+-    this.addChild( equalsSign );
+-
+-    // add a node for accessibility that describes the relative sizes of the letters
+-    var descriptionNode = new Node( { tagName: 'p' } );
+-    this.addChild( descriptionNode );
+-
+-    // when any of the model Properties change, update the accessible description
+-    Property.multilink( [ model.currentProperty, model.resistanceProperty, model.voltageProperty ], function( current, resistance, voltage ) {
+-      descriptionNode.innerContent = self.getComparativeSizeDescription();
+-    } );
+-
+-    this.mutate( options );
+-  }
++  class FormulaNode extends Node {
++    constructor( model, tandem, options ) {
++
++      options = _.extend( {
++
++        // a11y
++        labelContent: ohmsLawEquationString,
++        descriptionContent: ohmsLawDefinitionString,
++        tagName: 'div',
++        labelTagName: 'h3', // labels should come before other child content
++        tandem: tandem
++      }, options );
++
++      super();
++
++      const self = this;
++
++      // Create the equals sign, which does not change size
++      var equalsSign = new Text( MathSymbols.EQUAL_TO, { // We never internationalize the '=' sign
++        font: new PhetFont( { family: OhmsLawConstants.FONT_FAMILY, size: 140, weight: 'bold' } ),
++        fill: '#000',
++        centerX: 300,
++        centerY: 0,
++        tandem: tandem.createTandem( 'equalsSign' )
++      } );
+ 
+-  /**
+-   * Add an invisible rectangle with bounds slightly larger than the text so that artifacts aren't left on the
+-   * screen, see https://github.com/phetsims/ohms-law/issues/26.
+-   * @param {Node} node
+-   * @returns {Rectangle}
+-   */
+-  function getAntiArtifactRectangle( node ) {
+-    return Rectangle.bounds( node.bounds.dilated( 1 ) );
+-  }
++      // Create the Current Letter
++      var currentText = new Text( currentSymbolString, {
++        font: TEXT_FONT,
++        fill: PhetColorScheme.RED_COLORBLIND,
++        centerX: 0,
++        centerY: 0,
++        tandem: tandem.createTandem( 'currentLetter' )
++      } );
+ 
+-  ohmsLaw.register( 'FormulaNode', FormulaNode );
++      // Create the node that contains the text
++      this.currentLetterNode = new Node( { children: [ getAntiArtifactRectangle( currentText ), currentText ] } );
++      var currentXPosition = equalsSign.centerX + 80;
++
++      // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
++      model.currentProperty.link( function() {
++        self.currentLetterNode.setTranslation( currentXPosition, 0 );
++        self.currentLetterNode.setScaleMagnitude( CURRENT_SCALE_M * model.getNormalizedCurrent() + CURRENT_SCALE_B );
++      } );
+ 
+-  return inherit( Node, FormulaNode, {
++      // Create the Voltage Letter
++      var voltageText = new Text( voltageSymbolString, {
++        font: TEXT_FONT,
++        fill: OhmsLawConstants.BLUE_COLOR,
++        centerX: 0,
++        centerY: 0,
++        tandem: tandem.createTandem( 'voltageLetter' )
++      } );
++
++      // Create the node that contains the text
++      this.voltageLetterNode = new Node( { children: [ getAntiArtifactRectangle( voltageText ), voltageText ] } );
++      var voltageXPosition = equalsSign.centerX - 150;
++
++      // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
++      model.voltageProperty.link( function() {
++        self.voltageLetterNode.setTranslation( voltageXPosition, 0 );
++        self.voltageLetterNode.setScaleMagnitude( OTHERS_SCALE_M * model.getNormalizedVoltage() + OTHERS_SCALE_B );
++      } );
++
++      // Create the Resistance Letter
++      var resistanceText = new Text( resistanceSymbolString, {
++        font: TEXT_FONT,
++        fill: OhmsLawConstants.BLUE_COLOR,
++        centerX: 0,
++        centerY: 0,
++        tandem: tandem.createTandem( 'resistanceLetter' )
++      } );
++
++      // Create the node that contains the text
++      this.resistanceLetterNode = new Node( { children: [ getAntiArtifactRectangle( resistanceText ), resistanceText ] } );
++      var resistanceXPosition = equalsSign.centerX + 240;
++
++      // Scale the text as the associated value changes. Present for the lifetime of the sim; no need to dispose.
++      model.resistanceProperty.link( function() {
++        self.resistanceLetterNode.setTranslation( resistanceXPosition, 0 );
++        self.resistanceLetterNode.setScaleMagnitude( OTHERS_SCALE_M * model.getNormalizedResistance() + OTHERS_SCALE_B );
++      } );
++
++      // Current letter is added first so that when it gets huge, it doesn't cover anything up.
++      this.addChild( self.currentLetterNode );
++      this.addChild( self.resistanceLetterNode );
++      this.addChild( self.voltageLetterNode );
++
++      // must come after letters to be on top
++      this.addChild( equalsSign );
++
++      // add a node for accessibility that describes the relative sizes of the letters
++      var descriptionNode = new Node( { tagName: 'p' } );
++      this.addChild( descriptionNode );
++
++      // when any of the model Properties change, update the accessible description
++      Multilink.multilink( [ model.currentProperty, model.resistanceProperty, model.voltageProperty ], function( current, resistance, voltage ) {
++        descriptionNode.innerContent = self.getComparativeSizeDescription();
++      } );
++
++      this.mutate( options );
++    }
+ 
+     /**
+      * Get the comparative size description for the letters, something like
+@@ -169,7 +154,7 @@ define( function( require ) {
+      * @public
+      * @returns {string}
+      */
+-    getComparativeSizeDescription: function() {
++    getComparativeSizeDescription() {
+ 
+       var rHeight = this.resistanceLetterNode.height;
+       var iHeight = this.currentLetterNode.height;
+@@ -212,5 +197,18 @@ define( function( require ) {
+         rComparison: vToRDescription
+       } );
+     }
+-  } );
+-} );
++  }
++
++  /**
++   * Add an invisible rectangle with bounds slightly larger than the text so that artifacts aren't left on the
++   * screen, see https://github.com/phetsims/ohms-law/issues/26.
++   * @param {Node} node
++   * @returns {Rectangle}
++   */
++  function getAntiArtifactRectangle( node ) {
++    return Rectangle.bounds( node.bounds.dilated( 1 ) );
++  }
++
++  ohmsLaw.register( 'FormulaNode', FormulaNode );
++
++export default FormulaNode;
+diff --git a/js/ohms-law/view/OhmsLawScreenSummaryNode.js b/js/ohms-law/view/OhmsLawScreenSummaryNode.js
+index 49bd54f..2ada870 100644
+--- a/js/ohms-law/view/OhmsLawScreenSummaryNode.js
++++ b/js/ohms-law/view/OhmsLawScreenSummaryNode.js
+@@ -6,17 +6,12 @@
+  *
+  * @author Jesse Greenberg
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var summaryLookForSlidersString = OhmsLawA11yStrings.summaryLookForSliders.value;
+@@ -26,66 +21,67 @@ define( function( require ) {
+   var resistanceSummaryPatternString = OhmsLawA11yStrings.resistanceSummaryPattern.value;
+   var currentSummaryPatternString = OhmsLawA11yStrings.currentSummaryPattern.value;
+ 
+-  function OhmsLawScreenSummaryNode( model ) {
+-    Node.call( this );
++  class OhmsLawScreenSummaryNode extends Node {
++    constructor( model ) {
++      super();
+ 
+-    var summaryNode = new Node( {
+-      tagName: 'p',
+-      innerContent: summarySimString
+-    } );
++      var summaryNode = new Node( {
++        tagName: 'p',
++        innerContent: summarySimString
++      } );
+ 
+-    var rightNowParagraphNode = new Node( { tagName: 'p', innerContent: rightNowString } );
++      var rightNowParagraphNode = new Node( { tagName: 'p', innerContent: rightNowString } );
+ 
+-    // list outlining the values for this sim
+-    var valueListNode = new Node( { tagName: 'ul' } );
+-    var valueVoltageItemNode = new Node( { tagName: 'li' } );
+-    var valueResistanceItemNode = new Node( { tagName: 'li' } );
+-    var valueCurrentItemNode = new Node( { tagName: 'li' } );
+-    valueListNode.children = [ valueVoltageItemNode, valueResistanceItemNode, valueCurrentItemNode ];
++      // list outlining the values for this sim
++      var valueListNode = new Node( { tagName: 'ul' } );
++      var valueVoltageItemNode = new Node( { tagName: 'li' } );
++      var valueResistanceItemNode = new Node( { tagName: 'li' } );
++      var valueCurrentItemNode = new Node( { tagName: 'li' } );
++      valueListNode.children = [ valueVoltageItemNode, valueResistanceItemNode, valueCurrentItemNode ];
+ 
+-    var sliderParagraphNode = new Node( { tagName: 'p', innerContent: summaryLookForSlidersString } );
++      var sliderParagraphNode = new Node( { tagName: 'p', innerContent: summaryLookForSlidersString } );
+ 
+-    // add all children to this node, ordering the accessible content
+-    this.addChild( summaryNode );
+-    this.addChild( rightNowParagraphNode );
+-    this.addChild( valueListNode );
+-    this.addChild( sliderParagraphNode );
++      // add all children to this node, ordering the accessible content
++      this.addChild( summaryNode );
++      this.addChild( rightNowParagraphNode );
++      this.addChild( valueListNode );
++      this.addChild( sliderParagraphNode );
+ 
+-    // add all values to a list so we can easily iterate and add listeners to update descriptions
+-    // with each property
+-    var valueItemList = [
+-      {
+-        property: model.voltageProperty,
+-        patternString: voltageSummaryPatternString,
+-        node: valueVoltageItemNode,
+-        precision: OhmsLawConstants.VOLTAGE_SIG_FIGS
+-      },
+-      {
+-        property: model.resistanceProperty,
+-        patternString: resistanceSummaryPatternString,
+-        node: valueResistanceItemNode,
+-        precision: OhmsLawConstants.RESISTANCE_SIG_FIGS
+-      },
+-      {
+-        property: model.currentProperty,
+-        patternString: currentSummaryPatternString,
+-        node: valueCurrentItemNode,
+-        precision: OhmsLawConstants.CURRENT_SIG_FIGS
+-      }
+-    ];
++      // add all values to a list so we can easily iterate and add listeners to update descriptions
++      // with each property
++      var valueItemList = [
++        {
++          property: model.voltageProperty,
++          patternString: voltageSummaryPatternString,
++          node: valueVoltageItemNode,
++          precision: OhmsLawConstants.VOLTAGE_SIG_FIGS
++        },
++        {
++          property: model.resistanceProperty,
++          patternString: resistanceSummaryPatternString,
++          node: valueResistanceItemNode,
++          precision: OhmsLawConstants.RESISTANCE_SIG_FIGS
++        },
++        {
++          property: model.currentProperty,
++          patternString: currentSummaryPatternString,
++          node: valueCurrentItemNode,
++          precision: OhmsLawConstants.CURRENT_SIG_FIGS
++        }
++      ];
+ 
+-    // register listeners that update the labels in the screen summary - this summary exists for life of sim,
+-    // no need to dispose
+-    valueItemList.forEach( function( item ) {
+-      item.property.link( function( value ) {
+-        item.node.innerContent = StringUtils.fillIn( item.patternString, {
+-          value: Util.toFixed( value, item.precision )
++      // register listeners that update the labels in the screen summary - this summary exists for life of sim,
++      // no need to dispose
++      valueItemList.forEach( function( item ) {
++        item.property.link( function( value ) {
++          item.node.innerContent = StringUtils.fillIn( item.patternString, {
++            value: Util.toFixed( value, item.precision )
++          } );
+         } );
+       } );
+-    } );
++    }
+   }
+ 
+   ohmsLaw.register( 'OhmsLawScreenSummaryNode', OhmsLawScreenSummaryNode );
+ 
+-  return inherit( Node, OhmsLawScreenSummaryNode );
+-} );
++export default OhmsLawScreenSummaryNode;
+diff --git a/js/ohms-law/view/OhmsLawScreenView.js b/js/ohms-law/view/OhmsLawScreenView.js
+index d044324..1693592 100644
+--- a/js/ohms-law/view/OhmsLawScreenView.js
++++ b/js/ohms-law/view/OhmsLawScreenView.js
+@@ -6,146 +6,119 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ControlAreaNode = require( 'SCENERY_PHET/accessibility/nodes/ControlAreaNode' );
+-  var ControlPanel = require( 'OHMS_LAW/ohms-law/view/ControlPanel' );
+-  var CurrentSoundGenerator = require( 'OHMS_LAW/ohms-law/view/CurrentSoundGenerator' );
+-  var DiscreteSoundGenerator = require( 'TAMBO/sound-generators/DiscreteSoundGenerator' );
+-  var FormulaNode = require( 'OHMS_LAW/ohms-law/view/FormulaNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var InvertedBooleanProperty = require( 'TAMBO/InvertedBooleanProperty' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var OhmsLawScreenSummaryNode = require( 'OHMS_LAW/ohms-law/view/OhmsLawScreenSummaryNode' );
+-  var PlayAreaNode = require( 'SCENERY_PHET/accessibility/nodes/PlayAreaNode' );
+-  var ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  var ResetAllSoundGenerator = require( 'TAMBO/sound-generators/ResetAllSoundGenerator' );
+-  var ScreenView = require( 'JOIST/ScreenView' );
+-  var soundManager = require( 'TAMBO/soundManager' );
+-  var WireBox = require( 'OHMS_LAW/ohms-law/view/WireBox' );
+-
+-  // sounds
+-  var sliderClick = require( 'sound!OHMS_LAW/slider-click-001.mp3' );
++import ControlPanel from './ControlPanel.js';
++import CurrentSoundGenerator from './CurrentSoundGenerator.js';
++import DiscreteSoundGenerator from '../../../../tambo/js/sound-generators/DiscreteSoundGenerator.js';
++import FormulaNode from './FormulaNode.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import OhmsLawScreenSummaryNode from './OhmsLawScreenSummaryNode.js';
++import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
++import ScreenView from '../../../../joist/js/ScreenView.js';
++import soundManager from '../../../../tambo/js/soundManager.js';
++import WireBox from './WireBox.js';
++import sliderClick from '../../../sounds/slider-click-001_mp3.js';
+ 
+   /**
+    * @param {OhmsLawModel} model
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function OhmsLawScreenView( model, tandem ) {
+-
+-    var self = this;
+-
+-    ScreenView.call( this, {
+-      tandem: tandem,
+-
+-      // a11y - temporary, should be removed on completion of https://github.com/phetsims/scenery-phet/issues/393
+-      addScreenSummaryNode: true
+-    } );
+-
+-    // Node of ohm's law equation. Layout is hardwired, see FormulaNode.
+-    var formulaNode = new FormulaNode( model, tandem.createTandem( 'formulaNode' ), {
+-      pickable: false
+-    } );
+-
+-    // Circuit node with readout node
+-    var wireBox = new WireBox( model, tandem.createTandem( 'wireBox' ), {
+-      pickable: false
+-    } );
+-
+-    // a11y - the screen summary to be read by assistive technology
+-    // this.addChild( new OhmsLawScreenSummaryNode( model ) );
+-    this.screenSummaryNode.addChild( new OhmsLawScreenSummaryNode( model ) );
+-
+-    // create the control panel with sliders
+-    var controlPanel = new ControlPanel(
+-      model.voltageProperty,
+-      model.resistanceProperty,
+-      model.currentProperty,
+-      tandem.createTandem( 'controlPanel' )
+-    );
+-
+-    // sound generators for voltage and resistance
+-    var resetNotInProgress = new InvertedBooleanProperty( model.resetInProgressProperty );
+-    soundManager.addSoundGenerator( new DiscreteSoundGenerator(
+-      model.voltageProperty,
+-      OhmsLawConstants.VOLTAGE_RANGE,
+-      {
+-        sound: sliderClick,
+-        numBins: 6,
+-        enableControlProperties: [ resetNotInProgress ],
+-        initialOutputLevel: 0.25,
+-        alwaysPlayOnChangesProperty: controlPanel.sliderBeingDraggedByKeyboard
+-      }
+-    ) );
+-    soundManager.addSoundGenerator( new DiscreteSoundGenerator(
+-      model.resistanceProperty,
+-      OhmsLawConstants.RESISTANCE_RANGE,
+-      {
+-        sound: sliderClick,
+-        numBins: 6,
+-        enableControlProperties: [ resetNotInProgress ],
+-        initialOutputLevel: 0.2,
+-        alwaysPlayOnChangesProperty: controlPanel.sliderBeingDraggedByKeyboard
+-      }
+-    ) );
+-
+-    // sound generator for current
+-    this.currentSoundGenerator = new CurrentSoundGenerator( model.currentProperty, {
+-      initialOutputLevel: 0.4
+-    } );
+-    soundManager.addSoundGenerator( this.currentSoundGenerator );
+-
+-    // add the reset button
+-    var resetAllButton = new ResetAllButton( {
+-      radius: 28,
+-      listener: function() {
+-        model.reset();
+-        self.currentSoundGenerator.reset();
+-      },
+-      tandem: tandem.createTandem( 'resetAllButton' )
+-    } );
+-
+-    // hook up the reset all sound generator
+-    soundManager.addSoundGenerator( new ResetAllSoundGenerator( model.resetInProgressProperty, {
+-      initialOutputLevel: 0.7
+-    } ) );
+-
+-    // a11y - formula and circuit are contained in a "Play Area", structure available to assistive technology
+-    var playAreaNode = new PlayAreaNode();
+-    this.addChild( playAreaNode );
+-
+-    // a11y - reset all button contained in a "Control Panel", structure available to assistive technology
+-    var controlPanelSectionNode = new ControlAreaNode();
+-    this.addChild( controlPanelSectionNode );
+-
+-    // children
+-    playAreaNode.addChild( formulaNode );
+-    playAreaNode.addChild( wireBox );
+-    playAreaNode.addChild( controlPanel );
+-    controlPanelSectionNode.addChild( resetAllButton );
+-
+-    // layout for the screen
+-    formulaNode.centerY = this.layoutBounds.bottom / 4.75;
+-
+-    wireBox.centerX = formulaNode.centerX;
+-    wireBox.centerY = this.layoutBounds.bottom * .74; // empirically determined
+-
+-    controlPanel.right = this.layoutBounds.width - 50; // empirically determined
+-    controlPanel.centerY = this.layoutBounds.centerY - resetAllButton.height / 2;
+-    resetAllButton.right = controlPanel.right;
+-    resetAllButton.bottom = this.layoutBounds.bottom - 20;
++  class OhmsLawScreenView extends ScreenView {
++    constructor( model, tandem ) {
++
++      super( {
++        tandem: tandem,
++
++        // a11y - the screen summary to be read by assistive technology
++        screenSummaryContent: new OhmsLawScreenSummaryNode( model )
++      } );
++
++      const self = this;
++
++      // Node of ohm's law equation. Layout is hardwired, see FormulaNode.
++      var formulaNode = new FormulaNode( model, tandem.createTandem( 'formulaNode' ), {
++        pickable: false
++      } );
++
++      // Circuit node with readout node
++      var wireBox = new WireBox( model, tandem.createTandem( 'wireBox' ), {
++        pickable: false
++      } );
++
++      // create the control panel with sliders
++      var controlPanel = new ControlPanel(
++        model.voltageProperty,
++        model.resistanceProperty,
++        model.currentProperty,
++        tandem.createTandem( 'controlPanel' )
++      );
++
++      // sound generators for voltage and resistance, silent during a reset (SoundGenerator's enabledDuringReset)
++      soundManager.addSoundGenerator( new DiscreteSoundGenerator(
++        model.voltageProperty,
++        OhmsLawConstants.VOLTAGE_RANGE,
++        {
++          sound: sliderClick,
++          numBins: 6,
++          initialOutputLevel: 0.25,
++          alwaysPlayOnChangesProperty: controlPanel.sliderBeingDraggedByKeyboard
++        }
++      ) );
++      soundManager.addSoundGenerator( new DiscreteSoundGenerator(
++        model.resistanceProperty,
++        OhmsLawConstants.RESISTANCE_RANGE,
++        {
++          sound: sliderClick,
++          numBins: 6,
++          initialOutputLevel: 0.2,
++          alwaysPlayOnChangesProperty: controlPanel.sliderBeingDraggedByKeyboard
++        }
++      ) );
++
++      // sound generator for current
++      this.currentSoundGenerator = new CurrentSoundGenerator( model.currentProperty, {
++        initialOutputLevel: 0.4
++      } );
++      soundManager.addSoundGenerator( this.currentSoundGenerator );
++
++      // add the reset button, which plays the reset sound itself
++      var resetAllButton = new ResetAllButton( {
++        radius: 28,
++        listener: function() {
++          model.reset();
++          self.currentSoundGenerator.reset();
++        },
++        tandem: tandem.createTandem( 'resetAllButton' )
++      } );
++
++      // children
++      this.addChild( formulaNode );
++      this.addChild( wireBox );
++      this.addChild( controlPanel );
++      this.addChild( resetAllButton );
++
++      // a11y - formula, circuit and sliders are contained in the "Play Area", the reset all button in the "Control Area"
++      this.pdomPlayAreaNode.pdomOrder = [ formulaNode, wireBox, controlPanel ];
++      this.pdomControlAreaNode.pdomOrder = [ resetAllButton ];
++
++      // layout for the screen
++      formulaNode.centerY = this.layoutBounds.bottom / 4.75;
++
++      wireBox.centerX = formulaNode.centerX;
++      wireBox.centerY = this.layoutBounds.bottom * .74; // empirically determined
++
++      controlPanel.right = this.layoutBounds.width - 50; // empirically determined
++      controlPanel.centerY = this.layoutBounds.centerY - resetAllButton.height / 2;
++      resetAllButton.right = controlPanel.right;
++      resetAllButton.bottom = this.layoutBounds.bottom - 20;
++    }
++
++    step( dt ) {
++      this.currentSoundGenerator.step( dt );
++    }
+   }
+ 
+   ohmsLaw.register( 'OhmsLawScreenView', OhmsLawScreenView );
+ 
+-  return inherit( ScreenView, OhmsLawScreenView, {
+-
+-    step: function( dt ) {
+-      this.currentSoundGenerator.step( dt );
+-    }
+-  } );
+-} );
++export default OhmsLawScreenView;
+diff --git a/js/ohms-law/view/ReadoutPanel.js b/js/ohms-law/view/ReadoutPanel.js
+index 2c8b720..a3c88a0 100644
+--- a/js/ohms-law/view/ReadoutPanel.js
++++ b/js/ohms-law/view/ReadoutPanel.js
+@@ -5,25 +5,21 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var HBox = require( 'SCENERY/nodes/HBox' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var OhmsLawModel = require( 'OHMS_LAW/ohms-law/model/OhmsLawModel' );
+-  var Panel = require( 'SUN/Panel' );
+-  var PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Util = require( 'DOT/Util' );
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import OhmsLawModel from '../model/OhmsLawModel.js';
++import Panel from '../../../../sun/js/Panel.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import OhmsLawStrings from '../../OhmsLawStrings.js';
+ 
+   // strings
+-  var currentString = require( 'string!OHMS_LAW/current' );
+-  var currentUnitsString = require( 'string!OHMS_LAW/currentUnits' );
++  const currentString = OhmsLawStrings.current;
++  const currentUnitsString = OhmsLawStrings.currentUnits;
+ 
+   // constants
+   var FONT = new PhetFont( 32 );
+@@ -35,68 +31,69 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ReadoutPanel( model, tandem, options ) {
+-
+-    assert && assert( !options.tandem, 'Tandem should be supplied as a parameter' );
+-    options = _.extend( {
+-      xMargin: 30,
+-      yMargin: 8,
+-      lineWidth: 3,
+-      resize: false,
+-      tandem: tandem
+-    }, options );
+-
+-    var currentStringText = new Text( currentString, {
+-      font: FONT,
+-      fill: PhetColorScheme.RED_COLORBLIND,
+-      tandem: tandem.createTandem( 'currentStringText' )
+-    } );
+-
+-    var equalsSign = new Text( '=', {
+-      font: FONT,
+-      fill: 'black',
+-      tandem: tandem.createTandem( 'equalsSign' )
+-    } );
+-
+-    var currentValue = new Text( Util.toFixed( OhmsLawModel.getMaxCurrent(), 1 ), {
+-      font: FONT,
+-      fill: 'black',
+-      tandem: tandem.createTandem( 'currentValue' )
+-    } );
+-
+-    // To keep the correct spacing as the current value changes
+-    var currentValueBackground = new Rectangle.bounds( currentValue.bounds, {
+-      children: [ currentValue ]
+-    } );
+-
+-    var currentUnit = new Text( currentUnitsString, {
+-      font: FONT,
+-      fill: PhetColorScheme.RED_COLORBLIND,
+-      tandem: tandem.createTandem( 'currentUnit' )
+-    } );
+-
+-    var textContainer = new HBox( {
+-      spacing: 11.3, // empirically determined
+-      children: [ currentStringText, equalsSign, currentValueBackground, currentUnit ]
+-    } );
+-
+-    // Scale the text if greater than max allowed width.
+-    if ( textContainer.width > MAX_READOUT_WIDTH ) {
+-      textContainer.scale( MAX_READOUT_WIDTH / textContainer.width );
++  class ReadoutPanel extends Panel {
++    constructor( model, tandem, options ) {
++
++      assert && assert( !options.tandem, 'Tandem should be supplied as a parameter' );
++      options = _.extend( {
++        xMargin: 30,
++        yMargin: 8,
++        lineWidth: 3,
++        resize: false,
++        tandem: tandem
++      }, options );
++
++      var currentStringText = new Text( currentString, {
++        font: FONT,
++        fill: PhetColorScheme.RED_COLORBLIND,
++        tandem: tandem.createTandem( 'currentStringText' )
++      } );
++
++      var equalsSign = new Text( '=', {
++        font: FONT,
++        fill: 'black',
++        tandem: tandem.createTandem( 'equalsSign' )
++      } );
++
++      var currentValue = new Text( Util.toFixed( OhmsLawModel.getMaxCurrent(), 1 ), {
++        font: FONT,
++        fill: 'black',
++        tandem: tandem.createTandem( 'currentValue' )
++      } );
++
++      // To keep the correct spacing as the current value changes
++      var currentValueBackground = Rectangle.bounds( currentValue.bounds, {
++        children: [ currentValue ]
++      } );
++
++      var currentUnit = new Text( currentUnitsString, {
++        font: FONT,
++        fill: PhetColorScheme.RED_COLORBLIND,
++        tandem: tandem.createTandem( 'currentUnit' )
++      } );
++
++      var textContainer = new HBox( {
++        spacing: 11.3, // empirically determined
++        children: [ currentStringText, equalsSign, currentValueBackground, currentUnit ]
++      } );
++
++      // Scale the text if greater than max allowed width.
++      if ( textContainer.width > MAX_READOUT_WIDTH ) {
++        textContainer.scale( MAX_READOUT_WIDTH / textContainer.width );
++      }
++
++      // Present for the lifetime of the simulation, no need to unlink.
++      model.currentProperty.link( function( current ) {
++        var rightEdgePosition = currentValue.right;
++        currentValue.string = Util.toFixed( current, 1 );
++        currentValue.right = rightEdgePosition;
++      } );
++
++      // Create the panel to surround the hBox.
++      super( textContainer, options );
+     }
+-
+-    // Present for the lifetime of the simulation, no need to unlink.
+-    model.currentProperty.link( function( current ) {
+-      var rightEdgePosition = currentValue.right;
+-      currentValue.text = Util.toFixed( current, 1 );
+-      currentValue.right = rightEdgePosition;
+-    } );
+-
+-    // Create the panel to surround the hBox.
+-    Panel.call( this, textContainer, options );
+   }
+ 
+   ohmsLaw.register( 'ReadoutPanel', ReadoutPanel );
+ 
+-  return inherit( Panel, ReadoutPanel );
+-} );
+\ No newline at end of file
++export default ReadoutPanel;
+diff --git a/js/ohms-law/view/ResistorNode.js b/js/ohms-law/view/ResistorNode.js
+index deaaa1d..e8b9454 100644
+--- a/js/ohms-law/view/ResistorNode.js
++++ b/js/ohms-law/view/ResistorNode.js
+@@ -5,22 +5,18 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Circle = require( 'SCENERY/nodes/Circle' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var LinearGradient = require( 'SCENERY/util/LinearGradient' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var Shape = require( 'KITE/Shape' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import Circle from '../../../../scenery/js/nodes/Circle.js';
++import LinearFunction from '../../../../dot/js/LinearFunction.js';
++import LinearGradient from '../../../../scenery/js/util/LinearGradient.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Shape from '../../../../kite/js/Shape.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var tinyAmountOfImpuritiesString = OhmsLawA11yStrings.tinyAmountOfImpurities.value;
+@@ -71,97 +67,94 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ResistorNode( resistanceProperty, tandem, options ) {
+-
+-    options = _.extend( {
+-
+-      // a11y
+-      tagName: 'li' // this assumes that it is a child of a 'ul'
+-    }, options );
+-
+-    Node.call( this );
+-    var self = this;
+-
+-    // Body of the wire
+-    var bodyPath = new Path( new Shape().moveTo( -RESISTOR_WIDTH / 2, RESISTOR_HEIGHT / 2 )
+-      .horizontalLineToRelative( RESISTOR_WIDTH )
+-      .ellipticalArc( RESISTOR_WIDTH / 2, 0, PERSPECTIVE_FACTOR * RESISTOR_HEIGHT / 2, RESISTOR_HEIGHT / 2, 0, Math.PI / 2, 3 * Math.PI / 2, true )
+-      .horizontalLineToRelative( -RESISTOR_WIDTH ), {
+-      stroke: 'black',
+-      fill: BODY_FILL_GRADIENT,
+-      tandem: tandem.createTandem( 'bodyPath' )
+-    } );
+-    this.addChild( bodyPath );
+-
+-    // Cap/end of the wire
+-    var endPath = new Path( Shape.ellipse( -RESISTOR_WIDTH / 2, 0, RESISTOR_HEIGHT * PERSPECTIVE_FACTOR / 2, RESISTOR_HEIGHT / 2 ), {
+-      stroke: 'black',
+-      fill: '#ff9f9f',
+-      tandem: tandem.createTandem( 'endPath' )
+-    } );
+-    this.addChild( endPath );
+-
+-    // Short stub of wire near the cap of wire
+-    var stubWirePath = new Path( new Shape().moveTo( 5 - RESISTOR_WIDTH / 2, 0 ).horizontalLineToRelative( -15 ), {
+-      stroke: '#000',
+-      lineWidth: 10,
+-      tandem: tandem.createTandem( 'stubWirePath' )
+-    } );
+-    this.addChild( stubWirePath );
+-
+-    // Dots representing charge scatterers.
+-    var dotsNodeTandem = tandem.createTandem( 'dotsNode' );
+-    var dotsNode = new Node( { tandem: dotsNodeTandem } );
+-    var dotsGroupTandem = dotsNodeTandem.createGroupTandem( 'dot' );
+-
+-    // Create the dots randomly on the resistor. Density is based on AREA_PER_DOT.
+-    for ( var i = 0; i < NUMBER_OF_DOTS; i++ ) {
+-
+-      var centerY = ( phet.joist.random.nextDouble() - .5 ) * ( RESISTOR_HEIGHT - DOT_RADIUS * 2 );
+-
+-      // for the given y coordinate, calculate the x coordinate that will put the dot completely within the
+-      // wire (including rounded wire ends) using the formula for an ellipse: (x^2 / a^2) + (y^2 / b^2) = 1
+-      // NOTE: this sim used to use a clipArea for this but that is too slow on iPad Air 2,
+-      // see https://github.com/phetsims/ohms-law/issues/132
+-      var a = PERSPECTIVE_FACTOR * RESISTOR_HEIGHT / 2; // elliptical x radius
+-      var b = RESISTOR_HEIGHT / 2; // elliptical y radius
+-      var ellipticalX = Math.sqrt( ( 1 - ( centerY * centerY ) / ( b * b ) ) * ( a * a ) );
+-
+-      var maxWidthIncludingEndLimit = RESISTOR_WIDTH + ellipticalX;
+-      var centerX = ( phet.joist.random.nextDouble() - .5 ) * maxWidthIncludingEndLimit;
+-
+-      var dot = new Circle( DOT_RADIUS, {
+-        fill: 'black',
+-        centerX: centerX,
+-        centerY: centerY,
+-        tandem: dotsGroupTandem.createNextTandem()
++  class ResistorNode extends Node {
++    constructor( resistanceProperty, tandem, options ) {
++
++      options = _.extend( {
++
++        // a11y
++        tagName: 'li' // this assumes that it is a child of a 'ul'
++      }, options );
++
++      super();
++      var self = this;
++
++      // Body of the wire
++      var bodyPath = new Path( new Shape().moveTo( -RESISTOR_WIDTH / 2, RESISTOR_HEIGHT / 2 )
++        .horizontalLineToRelative( RESISTOR_WIDTH )
++        .ellipticalArc( RESISTOR_WIDTH / 2, 0, PERSPECTIVE_FACTOR * RESISTOR_HEIGHT / 2, RESISTOR_HEIGHT / 2, 0, Math.PI / 2, 3 * Math.PI / 2, true )
++        .horizontalLineToRelative( -RESISTOR_WIDTH ), {
++        stroke: 'black',
++        fill: BODY_FILL_GRADIENT,
++        tandem: tandem.createTandem( 'bodyPath' )
+       } );
+-      dotsNode.addChild( dot );
+-    }
+-    this.addChild( dotsNode );
++      this.addChild( bodyPath );
+ 
+-    // Set the number of visible dots based on the resistivity. Present for the lifetime of the simulation; no need to unlink.
+-    resistanceProperty.link( function( resistance ) {
+-      var numDotsToShow = RESISTANCE_TO_NUM_DOTS( resistance );
+-      dotsNode.children.forEach( function( dot, index ) {
+-        dot.setVisible( index < numDotsToShow );
++      // Cap/end of the wire
++      var endPath = new Path( Shape.ellipse( -RESISTOR_WIDTH / 2, 0, RESISTOR_HEIGHT * PERSPECTIVE_FACTOR / 2, RESISTOR_HEIGHT / 2 ), {
++        stroke: 'black',
++        fill: '#ff9f9f',
++        tandem: tandem.createTandem( 'endPath' )
+       } );
++      this.addChild( endPath );
+ 
+-      self.innerContent = self.getResistanceDescription( resistance );
+-    } );
+-
+-    this.mutate( options );
+-  }
+-
+-  ohmsLaw.register( 'ResistorNode', ResistorNode );
++      // Short stub of wire near the cap of wire
++      var stubWirePath = new Path( new Shape().moveTo( 5 - RESISTOR_WIDTH / 2, 0 ).horizontalLineToRelative( -15 ), {
++        stroke: '#000',
++        lineWidth: 10,
++        tandem: tandem.createTandem( 'stubWirePath' )
++      } );
++      this.addChild( stubWirePath );
++
++      // Dots representing charge scatterers.
++      var dotsNodeTandem = tandem.createTandem( 'dotsNode' );
++      var dotsNode = new Node( { tandem: dotsNodeTandem } );
++      var dotsGroupTandem = dotsNodeTandem.createGroupTandem( 'dot' );
++
++      // Create the dots randomly on the resistor. Density is based on AREA_PER_DOT.
++      for ( var i = 0; i < NUMBER_OF_DOTS; i++ ) {
++
++        var centerY = ( dotRandom.nextDouble() - .5 ) * ( RESISTOR_HEIGHT - DOT_RADIUS * 2 );
++
++        // for the given y coordinate, calculate the x coordinate that will put the dot completely within the
++        // wire (including rounded wire ends) using the formula for an ellipse: (x^2 / a^2) + (y^2 / b^2) = 1
++        // NOTE: this sim used to use a clipArea for this but that is too slow on iPad Air 2,
++        // see https://github.com/phetsims/ohms-law/issues/132
++        var a = PERSPECTIVE_FACTOR * RESISTOR_HEIGHT / 2; // elliptical x radius
++        var b = RESISTOR_HEIGHT / 2; // elliptical y radius
++        var ellipticalX = Math.sqrt( ( 1 - ( centerY * centerY ) / ( b * b ) ) * ( a * a ) );
++
++        var maxWidthIncludingEndLimit = RESISTOR_WIDTH + ellipticalX;
++        var centerX = ( dotRandom.nextDouble() - .5 ) * maxWidthIncludingEndLimit;
++
++        var dot = new Circle( DOT_RADIUS, {
++          fill: 'black',
++          centerX: centerX,
++          centerY: centerY,
++          tandem: dotsGroupTandem.createNextTandem()
++        } );
++        dotsNode.addChild( dot );
++      }
++      this.addChild( dotsNode );
++
++      // Set the number of visible dots based on the resistivity. Present for the lifetime of the simulation; no need to unlink.
++      resistanceProperty.link( function( resistance ) {
++        var numDotsToShow = RESISTANCE_TO_NUM_DOTS.evaluate( resistance );
++        dotsNode.children.forEach( function( dot, index ) {
++          dot.setVisible( index < numDotsToShow );
++        } );
++
++        self.innerContent = self.getResistanceDescription( resistance );
++      } );
+ 
+-  return inherit( Node, ResistorNode, {
++      this.mutate( options );
++    }
+ 
+     /**
+      * Get a description of the resistance based on the value of the resistance.
+      * @returns {string} resistance
+      */
+-    getResistanceDescription: function( resistance ) {
++    getResistanceDescription( resistance ) {
+       var range = OhmsLawConstants.RESISTANCE_RANGE;
+ 
+       // map the normalied value to one of the resistance descriptions
+@@ -172,5 +165,8 @@ define( function( require ) {
+         impurities: numDotsDescription
+       } );
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  ohmsLaw.register( 'ResistorNode', ResistorNode );
++
++export default ResistorNode;
+diff --git a/js/ohms-law/view/RightAngleArrow.js b/js/ohms-law/view/RightAngleArrow.js
+index e68f46c..c550185 100644
+--- a/js/ohms-law/view/RightAngleArrow.js
++++ b/js/ohms-law/view/RightAngleArrow.js
+@@ -7,16 +7,11 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  var Shape = require( 'KITE/Shape' );
+-  var Vector2 = require( 'DOT/Vector2' );
++import ohmsLaw from '../../ohmsLaw.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetColorScheme from '../../../../scenery-phet/js/PhetColorScheme.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   // constants
+   // points for the arrow
+@@ -38,37 +33,39 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function RightAngleArrow( currentProperty, tandem, options ) {
+-    var self = this;
++  class RightAngleArrow extends Path {
++    constructor( currentProperty, tandem, options ) {
++
++      // create the shape of the arrow
++      var arrowShape = new Shape().polygon( POINTS );
+ 
+-    // create the shape of the arrow
+-    var arrowShape = new Shape().polygon( POINTS );
++      super( arrowShape, {
++        stroke: '#000',
++        fill: PhetColorScheme.RED_COLORBLIND,
++        lineWidth: 0.2,
+ 
+-    Path.call( this, arrowShape, {
+-      stroke: '#000',
+-      fill: PhetColorScheme.RED_COLORBLIND,
+-      lineWidth: 0.2,
++        // The arrow increased in size when the layout bounds were increased. Rather than drawing a new shape, just
++        // scale it back. Part of https://github.com/phetsims/ohms-law/issues/62.
++        scale: .85,
++        tandem: tandem
++      } );
+ 
+-      // The arrow increased in size when the layout bounds were increased. Rather than drawing a new shape, just
+-      // scale it back. Part of https://github.com/phetsims/ohms-law/issues/62.
+-      scale: .85,
+-      tandem: tandem
+-    } );
++      const self = this;
+ 
+-    // Present for the lifetime of the simulation
+-    currentProperty.lazyLink( function( current ) {
++      // Present for the lifetime of the simulation
++      currentProperty.lazyLink( function( current ) {
+ 
+-      // Scale the arrows based on the value of the current.
+-      // Exponential scaling algorithm.  Linear makes the changes too big.
+-      var scale = Math.pow( ( current * 0.1 ), 0.7 );
++        // Scale the arrows based on the value of the current.
++        // Exponential scaling algorithm.  Linear makes the changes too big.
++        var scale = Math.pow( ( current * 0.1 ), 0.7 );
+ 
+-      self.setScaleMagnitude( scale );
+-    } );
++        self.setScaleMagnitude( scale );
++      } );
+ 
+-    this.mutate( options );
++      this.mutate( options );
++    }
+   }
+ 
+   ohmsLaw.register( 'RightAngleArrow', RightAngleArrow );
+ 
+-  return inherit( Path, RightAngleArrow );
+-} );
++export default RightAngleArrow;
+diff --git a/js/ohms-law/view/SliderUnit.js b/js/ohms-law/view/SliderUnit.js
+index 36cfac4..1554d45 100644
+--- a/js/ohms-law/view/SliderUnit.js
++++ b/js/ohms-law/view/SliderUnit.js
+@@ -4,22 +4,18 @@
+  * Slider unit with a vertical slider, a label above the slider and a readout display below the slider.
+  * @author Martin Veillette (Berea College)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var Dimension2 = require( 'DOT/Dimension2' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Util = require( 'DOT/Util' );
+-  var VBox = require( 'SCENERY/nodes/VBox' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var VSlider = require( 'SUN/VSlider' );
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import VSlider from '../../../../sun/js/VSlider.js';
+ 
+   // constants
+   var READOUT_SPACING = 6;
+@@ -35,143 +31,152 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function SliderUnit( property, range, symbolString, nameString, unitString, labelContent, tandem, options ) {
+-
+-    var self = this;
+-
+-    options = _.extend( {
+-
+-      // {*|null} - passed directly to VSlider
+-      sliderOptions: null,
+-
+-      // {number}
+-      decimalPlaces: 0,
+-
+-      // phet-io
+-      tandem: tandem // to be passed to supertype
+-    }, options );
+-
+-    assert && assert( !options.sliderOptions.tandem, 'tandem is set by SliderUnit.' );
+-    assert && assert( !options.sliderOptions.labelTagName, 'labelTagName is set by SliderUnit.' );
+-    assert && assert( !options.sliderOptions.containerTagName, 'containerTagName is set by SliderUnit.' );
+-    assert && assert( !options.sliderOptions.labelContent, 'labelContent is set by SliderUnit.' );
+-    assert && assert( !options.sliderOptions.a11yDecimalPlaces, 'a11yDecimalPlaces is set by SliderUnit.' );
+-
+-    // default options to be passed into Slider
+-    options.sliderOptions = _.extend( {
+-      trackFillEnabled: 'black',
+-      thumbFill: '#c3c4c5',
+-      thumbFillHighlighted: '#dedede',
+-      trackSize: new Dimension2( OhmsLawConstants.SLIDER_HEIGHT, 4 ),
+-      thumbSize: new Dimension2( 22, 45 ),
+-
+-      // don't allow any values that cannot be displayed by the precision allowed in this sim
+-      constrainValue: function( value ) {
+-        return Util.toFixedNumber( value, options.decimalPlaces );
+-      },
+-
+-      // phet-io
+-      tandem: tandem.createTandem( 'slider' ),
+-
+-      // a11y
+-      labelContent: labelContent,
+-      labelTagName: 'label',
+-      roundToStepSize: true, // so default keyboard step rounds to pedegogically useful values
+-      keyboardStep: 1,
+-      shiftKeyboardStep: 0.1,
+-      a11yDecimalPlaces: options.decimalPlaces
+-
+-    }, options.sliderOptions );
+-
+-    // override the start and end drag functions in the options
+-    var providedStartDragFunction = options.sliderOptions.startDrag;
+-    options.sliderOptions.startDrag = function( event ) {
+-      if ( event.type === 'keydown' ) {
+-        self.sliderDraggingByKeyboard.set( true );
+-      }
+-      providedStartDragFunction && providedStartDragFunction();
+-    };
+-    var providedEndDragFunction = options.sliderOptions.endDrag;
+-    options.sliderOptions.endDrag = function() {
+-      self.sliderDraggingByKeyboard.set( false );
+-      providedEndDragFunction && providedEndDragFunction();
+-    };
+-
+-    Node.call( this );
+-
+-    // @public (read-only) {BooleanProperty} - a property that indicates if the slider is being dragged via the keyboard
+-    this.sliderDraggingByKeyboard = new BooleanProperty( false );
+-
+-    var slider = new VSlider( property, range, options.sliderOptions );
+-
+-    var symbolText = new Text( symbolString, {
+-      font: OhmsLawConstants.SYMBOL_FONT,
+-      fill: OhmsLawConstants.BLUE_COLOR,
+-      maxWidth: OhmsLawConstants.SLIDER_WIDTH,
+-      tandem: tandem.createTandem( 'symbolText' )
+-    } );
+-
+-    var nameText = new Text( nameString, {
+-      font: OhmsLawConstants.NAME_FONT,
+-      fill: OhmsLawConstants.BLUE_COLOR,
+-      maxWidth: OhmsLawConstants.SLIDER_WIDTH,
+-      tandem: tandem.createTandem( 'nameText' )
+-    } );
+-
+-    // positioned with `y` rather than using other bounds methods so the text is aligned correctly because text
+-    // is aligned at y = 0, see https://github.com/phetsims/ohms-law/issues/140
+-    const headerNode = new Node( {
+-      children: [ symbolText, nameText ]
+-    } );
+-    nameText.center = new Vector2( symbolText.centerX, symbolText.y + 18 );
+-
+-    var valueText = new Text( Util.toFixed( range.max, options.decimalPlaces ), {
+-      font: OhmsLawConstants.READOUT_FONT,
+-      fill: OhmsLawConstants.BLACK_COLOR,
+-      tandem: tandem.createTandem( 'valueText' )
+-    } );
+-
+-    var unitText = new Text( unitString, {
+-      font: OhmsLawConstants.UNIT_FONT,
+-      fill: OhmsLawConstants.BLUE_COLOR,
+-      left: valueText.right / 2,
+-
+-      // Size the unit to be as big as possible next to the value with spacing.
+-      maxWidth: OhmsLawConstants.UNIT_MAX_WIDTH,
+-      tandem: tandem.createTandem( 'unitText' )
+-    } );
+-
+-    // The readout should be horizontally aligned
+-    var readout = new Node( {
+-      children: [ valueText, unitText ]
+-    } );
+-    valueText.right = unitText.left - READOUT_SPACING;
+-
+-    // This ensures that both the value and the unit are on the same line, even if unit has a letter that dips "below" a writing line.
+-    valueText.y = unitText.y;
+-
+-    // Background for centering
+-    var readoutBackground = Rectangle.bounds( readout.bounds, {
+-      children: [ readout ]
+-    } );
+-
+-    // Add components in a vertically spaced stack
+-    this.addChild( new VBox( {
+-      spacing: 5,
+-      children: [ headerNode, slider, readoutBackground ]
+-    } ) );
+-
+-    // Update value of the readout. Present for the lifetime of the simulation; no need to unlink.
+-    property.link( function( value ) {
+-      valueText.text = Util.toFixed( value, options.decimalPlaces );
++  class SliderUnit extends Node {
++    constructor( property, range, symbolString, nameString, unitString, labelContent, tandem, options ) {
++
++      options = _.extend( {
++
++        // {*|null} - passed directly to VSlider
++        sliderOptions: null,
++
++        // {number}
++        decimalPlaces: 0,
++
++        // phet-io
++        tandem: tandem // to be passed to supertype
++      }, options );
++
++      assert && assert( !options.sliderOptions.tandem, 'tandem is set by SliderUnit.' );
++      assert && assert( !options.sliderOptions.labelTagName, 'labelTagName is set by SliderUnit.' );
++      assert && assert( !options.sliderOptions.containerTagName, 'containerTagName is set by SliderUnit.' );
++      assert && assert( !options.sliderOptions.labelContent, 'labelContent is set by SliderUnit.' );
++      assert && assert( !options.sliderOptions.a11yDecimalPlaces, 'a11yDecimalPlaces is set by SliderUnit.' );
++
++      // default options to be passed into Slider
++      options.sliderOptions = _.extend( {
++        trackFillEnabled: 'black',
++        thumbFill: '#c3c4c5',
++        thumbFillHighlighted: '#dedede',
++        trackSize: new Dimension2( 4, OhmsLawConstants.SLIDER_HEIGHT ), // dimensions for the vertical slider
++        thumbSize: new Dimension2( 45, 22 ),
++
++        // don't allow any values that cannot be displayed by the precision allowed in this sim
++        constrainValue: function( value ) {
++          return Util.toFixedNumber( value, options.decimalPlaces );
++        },
++
++        // phet-io
++        tandem: tandem.createTandem( 'slider' ),
++
++        // a11y
++        labelContent: labelContent,
++        labelTagName: 'label',
++        roundToStepSize: true, // so default keyboard step rounds to pedegogically useful values
++        keyboardStep: 1,
++        shiftKeyboardStep: 0.1,
++
++        // {string} - aria-valuetext, filled in with the value at the readout's precision
++        a11yValuePattern: '{{value}}'
++
++      }, options.sliderOptions );
++
++      var a11yValuePattern = options.sliderOptions.a11yValuePattern;
++      delete options.sliderOptions.a11yValuePattern;
++      options.sliderOptions.createAriaValueText = function( formattedValue, value ) {
++        return StringUtils.fillIn( a11yValuePattern, { value: Util.toFixedNumber( value, options.decimalPlaces ) } );
++      };
++
++      // override the start and end drag functions in the options
++      var providedStartDragFunction = options.sliderOptions.startDrag;
++      options.sliderOptions.startDrag = function( event ) {
++        if ( event.type === 'keydown' ) {
++          self.sliderDraggingByKeyboard.set( true );
++        }
++        providedStartDragFunction && providedStartDragFunction();
++      };
++      var providedEndDragFunction = options.sliderOptions.endDrag;
++      options.sliderOptions.endDrag = function() {
++        self.sliderDraggingByKeyboard.set( false );
++        providedEndDragFunction && providedEndDragFunction();
++      };
++
++      super();
++
++      const self = this;
++
++      // @public (read-only) {BooleanProperty} - a property that indicates if the slider is being dragged via the keyboard
++      this.sliderDraggingByKeyboard = new BooleanProperty( false );
++
++      var slider = new VSlider( property, range, options.sliderOptions );
++
++      var symbolText = new Text( symbolString, {
++        font: OhmsLawConstants.SYMBOL_FONT,
++        fill: OhmsLawConstants.BLUE_COLOR,
++        maxWidth: OhmsLawConstants.SLIDER_WIDTH,
++        tandem: tandem.createTandem( 'symbolText' )
++      } );
++
++      var nameText = new Text( nameString, {
++        font: OhmsLawConstants.NAME_FONT,
++        fill: OhmsLawConstants.BLUE_COLOR,
++        maxWidth: OhmsLawConstants.SLIDER_WIDTH,
++        tandem: tandem.createTandem( 'nameText' )
++      } );
++
++      // positioned with `y` rather than using other bounds methods so the text is aligned correctly because text
++      // is aligned at y = 0, see https://github.com/phetsims/ohms-law/issues/140
++      const headerNode = new Node( {
++        children: [ symbolText, nameText ]
++      } );
++      nameText.center = new Vector2( symbolText.centerX, symbolText.y + 18 );
++
++      var valueText = new Text( Util.toFixed( range.max, options.decimalPlaces ), {
++        font: OhmsLawConstants.READOUT_FONT,
++        fill: OhmsLawConstants.BLACK_COLOR,
++        tandem: tandem.createTandem( 'valueText' )
++      } );
++
++      var unitText = new Text( unitString, {
++        font: OhmsLawConstants.UNIT_FONT,
++        fill: OhmsLawConstants.BLUE_COLOR,
++        left: valueText.right / 2,
++
++        // Size the unit to be as big as possible next to the value with spacing.
++        maxWidth: OhmsLawConstants.UNIT_MAX_WIDTH,
++        tandem: tandem.createTandem( 'unitText' )
++      } );
++
++      // The readout should be horizontally aligned
++      var readout = new Node( {
++        children: [ valueText, unitText ]
++      } );
+       valueText.right = unitText.left - READOUT_SPACING;
+-      readout.centerX = readoutBackground.selfBounds.centerX;
+-    } );
+ 
+-    this.mutate( options );
++      // This ensures that both the value and the unit are on the same line, even if unit has a letter that dips "below" a writing line.
++      valueText.y = unitText.y;
++
++      // Background for centering
++      var readoutBackground = Rectangle.bounds( readout.bounds, {
++        children: [ readout ]
++      } );
++
++      // Add components in a vertically spaced stack
++      this.addChild( new VBox( {
++        spacing: 5,
++        children: [ headerNode, slider, readoutBackground ]
++      } ) );
++
++      // Update value of the readout. Present for the lifetime of the simulation; no need to unlink.
++      property.link( function( value ) {
++        valueText.string = Util.toFixed( value, options.decimalPlaces );
++        valueText.right = unitText.left - READOUT_SPACING;
++        readout.centerX = readoutBackground.selfBounds.centerX;
++      } );
++
++      this.mutate( options );
++    }
+   }
+ 
+   ohmsLaw.register( 'SliderUnit', SliderUnit );
+ 
+-  return inherit( Node, SliderUnit );
+-} );
+\ No newline at end of file
++export default SliderUnit;
+diff --git a/js/ohms-law/view/WireBox.js b/js/ohms-law/view/WireBox.js
+index 06be998..726306b 100644
+--- a/js/ohms-law/view/WireBox.js
++++ b/js/ohms-law/view/WireBox.js
+@@ -5,22 +5,17 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BatteriesView = require( 'OHMS_LAW/ohms-law/view/BatteriesView' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var ohmsLaw = require( 'OHMS_LAW/ohmsLaw' );
+-  var OhmsLawA11yStrings = require( 'OHMS_LAW/ohms-law/OhmsLawA11yStrings' );
+-  var OhmsLawConstants = require( 'OHMS_LAW/ohms-law/OhmsLawConstants' );
+-  var ReadoutPanel = require( 'OHMS_LAW/ohms-law/view/ReadoutPanel' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var ResistorNode = require( 'OHMS_LAW/ohms-law/view/ResistorNode' );
+-  var RightAngleArrow = require( 'OHMS_LAW/ohms-law/view/RightAngleArrow' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
++import BatteriesView from './BatteriesView.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import ohmsLaw from '../../ohmsLaw.js';
++import OhmsLawA11yStrings from '../OhmsLawA11yStrings.js';
++import OhmsLawConstants from '../OhmsLawConstants.js';
++import ReadoutPanel from './ReadoutPanel.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import ResistorNode from './ResistorNode.js';
++import RightAngleArrow from './RightAngleArrow.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var circuitLabelString = OhmsLawA11yStrings.circuitLabel.value;
+@@ -39,95 +34,92 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function WireBox( model, tandem, options ) {
+-
+-    options = _.extend( {
+-
+-      // phet-io
+-      tandem: tandem,
+-
+-      // a11y
+-      tagName: 'ul',
+-      labelTagName: 'h3',
+-      labelContent: circuitLabelString,
+-      descriptionContent: circuitDescriptionString
+-    }, options );
+-
+-    Node.call( this, options );
+-    var self = this;
+-
+-    // For positioning, the top left corner of the wireFrame is defined as 0,0
+-    var wireFrame = new Rectangle( 0, 0, WIDTH, HEIGHT, 4, 4, {
+-      stroke: '#000',
+-      lineWidth: WIRE_THICKNESS,
+-      tandem: tandem.createTandem( 'wireFrame' )
+-    } );
+-    this.addChild( wireFrame );
+-
+-    var batteriesView = new BatteriesView( model.voltageProperty, tandem.createTandem( 'batteriesView' ), {
+-      left: OhmsLawConstants.BATTERIES_OFFSET, // Slightly to the right of the wire
+-      centerY: 0
+-    } );
+-    this.addChild( batteriesView );
+-
+-    var resistorNode = new ResistorNode( model.resistanceProperty, tandem.createTandem( 'resistorNode' ), {
+-      centerX: WIDTH / 2,
+-      centerY: HEIGHT
+-    } );
+-    this.addChild( resistorNode );
+-
+-    // @private
+-    this.bottomLeftArrow = new RightAngleArrow( model.currentProperty, tandem.createTandem( 'bottomLeftArrow' ), {
+-      x: -OFFSET,
+-      y: HEIGHT + OFFSET,
+-      rotation: Math.PI / 2
+-    } );
+-    this.addChild( this.bottomLeftArrow );
+-
+-    var bottomRightArrow = new RightAngleArrow( model.currentProperty, tandem.createTandem( 'bottomRightArrow' ), {
+-      x: WIDTH + OFFSET,
+-      y: HEIGHT + OFFSET,
+-      rotation: 0
+-    } );
+-    this.addChild( bottomRightArrow );
+-
+-    // a11y - accessible description for the current
+-    assert && assert( this.tagName.toUpperCase() === 'UL', 'li children assume list parent' );
+-    var accessibleCurrentNode = new Node( { tagName: 'li' } );
+-    this.addChild( accessibleCurrentNode );
+-
+-    var currentReadoutPanel = new ReadoutPanel( model, tandem.createTandem( 'currentReadoutPanel' ), {
+-      centerY: HEIGHT / 2,
+-      centerX: WIDTH / 2
+-    } );
+-    this.addChild( currentReadoutPanel );
+-
+-    model.voltageProperty.set( OhmsLawConstants.VOLTAGE_RANGE.min );
+-    model.resistanceProperty.set( OhmsLawConstants.RESISTANCE_RANGE.max );
+-
+-    // @private - this is the min height of the arrows for this sim
+-    this.minArrowHeight = this.bottomLeftArrow.height;
+-
+-    // reset the model after using to get height of arrows
+-    model.reset();
+-
+-    // a11y - when the current changes, update the accessible description
+-    model.currentProperty.link( function( current ) {
+-      var formattedCurrent = Util.toFixed( current, OhmsLawConstants.CURRENT_SIG_FIGS );
+-
+-      accessibleCurrentNode.innerContent = StringUtils.fillIn( currentDescriptionPatternString, {
+-        arrowSize: self.getArrowSizeDescription(),
+-        value: formattedCurrent
++  class WireBox extends Node {
++    constructor( model, tandem, options ) {
++
++      options = _.extend( {
++
++        // phet-io
++        tandem: tandem,
++
++        // a11y
++        tagName: 'ul',
++        labelTagName: 'h3',
++        labelContent: circuitLabelString,
++        descriptionContent: circuitDescriptionString
++      }, options );
++
++      super( options );
++      var self = this;
++
++      // For positioning, the top left corner of the wireFrame is defined as 0,0
++      var wireFrame = new Rectangle( 0, 0, WIDTH, HEIGHT, 4, 4, {
++        stroke: '#000',
++        lineWidth: WIRE_THICKNESS,
++        tandem: tandem.createTandem( 'wireFrame' )
+       } );
+-    } );
++      this.addChild( wireFrame );
+ 
+-    // a11y - the order of descriptions should be batteries, resistance, then current
+-    this.accessibleOrder = [ batteriesView, resistorNode, accessibleCurrentNode ];
+-  }
++      var batteriesView = new BatteriesView( model.voltageProperty, tandem.createTandem( 'batteriesView' ), {
++        left: OhmsLawConstants.BATTERIES_OFFSET, // Slightly to the right of the wire
++        centerY: 0
++      } );
++      this.addChild( batteriesView );
+ 
+-  ohmsLaw.register( 'WireBox', WireBox );
++      var resistorNode = new ResistorNode( model.resistanceProperty, tandem.createTandem( 'resistorNode' ), {
++        centerX: WIDTH / 2,
++        centerY: HEIGHT
++      } );
++      this.addChild( resistorNode );
+ 
+-  return inherit( Node, WireBox, {
++      // @private
++      this.bottomLeftArrow = new RightAngleArrow( model.currentProperty, tandem.createTandem( 'bottomLeftArrow' ), {
++        x: -OFFSET,
++        y: HEIGHT + OFFSET,
++        rotation: Math.PI / 2
++      } );
++      this.addChild( this.bottomLeftArrow );
++
++      var bottomRightArrow = new RightAngleArrow( model.currentProperty, tandem.createTandem( 'bottomRightArrow' ), {
++        x: WIDTH + OFFSET,
++        y: HEIGHT + OFFSET,
++        rotation: 0
++      } );
++      this.addChild( bottomRightArrow );
++
++      // a11y - accessible description for the current
++      assert && assert( this.tagName.toUpperCase() === 'UL', 'li children assume list parent' );
++      var accessibleCurrentNode = new Node( { tagName: 'li' } );
++      this.addChild( accessibleCurrentNode );
++
++      var currentReadoutPanel = new ReadoutPanel( model, tandem.createTandem( 'currentReadoutPanel' ), {
++        centerY: HEIGHT / 2,
++        centerX: WIDTH / 2
++      } );
++      this.addChild( currentReadoutPanel );
++
++      model.voltageProperty.set( OhmsLawConstants.VOLTAGE_RANGE.min );
++      model.resistanceProperty.set( OhmsLawConstants.RESISTANCE_RANGE.max );
++
++      // @private - this is the min height of the arrows for this sim
++      this.minArrowHeight = this.bottomLeftArrow.height;
++
++      // reset the model after using to get height of arrows
++      model.reset();
++
++      // a11y - when the current changes, update the accessible description
++      model.currentProperty.link( function( current ) {
++        var formattedCurrent = Util.toFixed( current, OhmsLawConstants.CURRENT_SIG_FIGS );
++
++        accessibleCurrentNode.innerContent = StringUtils.fillIn( currentDescriptionPatternString, {
++          arrowSize: self.getArrowSizeDescription(),
++          value: formattedCurrent
++        } );
++      } );
++
++      // a11y - the order of descriptions should be batteries, resistance, then current
++      this.accessibleOrder = [ batteriesView, resistorNode, accessibleCurrentNode ];
++    }
+ 
+     /**
+      * Get a description of the arrow size.  Returns omething like "small" or "huge" or "medium size".
+@@ -135,7 +127,7 @@ define( function( require ) {
+      *
+      * @returns {string}
+      */
+-    getArrowSizeDescription: function() {
++    getArrowSizeDescription() {
+ 
+       var height = this.bottomLeftArrow.height;
+ 
+@@ -161,5 +153,8 @@ define( function( require ) {
+         'mapping to relative size string incorrect' );
+       return OhmsLawConstants.RELATIVE_SIZE_STRINGS[ index ].toLowerCase();
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  ohmsLaw.register( 'WireBox', WireBox );
++
++export default WireBox;
+diff --git a/js/ohmsLaw.js b/js/ohmsLaw.js
+index 54a7f85..23ffaac 100644
+--- a/js/ohmsLaw.js
++++ b/js/ohmsLaw.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  var Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'ohmsLaw' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'ohmsLaw' );
+diff --git a/package.json b/package.json
+index 0ad09ec..2b478ac 100644
+--- a/package.json
++++ b/package.json
+@@ -11,19 +11,16 @@
+   },
+   "phet": {
+     "requirejsNamespace": "OHMS_LAW",
+-    "phetLibs": [
+-      "vibe"
+-    ],
+     "runnable": true,
+     "supportedBrands": [
+       "phet",
+       "phet-io",
+       "adapted-from-phet"
+     ],
+-    "accessible": true,
+-    "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
++    "simulation": true,
++    "simFeatures": {
++      "supportsInteractiveDescription": true,
++      "supportsSound": true
++    }
+   }
+-}
+\ No newline at end of file
++}

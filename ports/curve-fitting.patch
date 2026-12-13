@@ -1,0 +1,1425 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 53%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 90f0225..e89c7d1 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2002-2014, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/CurveFittingStrings.js b/js/CurveFittingStrings.js
+new file mode 100644
+index 0000000..3d7f4cc
+--- /dev/null
++++ b/js/CurveFittingStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of curve-fitting, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import curveFitting from './curveFitting.js';
++
++const CurveFittingStrings = getStringModule( 'CURVE_FITTING' );
++
++curveFitting.register( 'CurveFittingStrings', CurveFittingStrings );
++
++export default CurveFittingStrings;
+diff --git a/js/curve-fitting-main.js b/js/curve-fitting-main.js
+index 845e115..b1b9799 100644
+--- a/js/curve-fitting-main.js
++++ b/js/curve-fitting-main.js
+@@ -5,16 +5,13 @@
+  *
+  * @author Andrey Zelenkov (Mlearner)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const CurveFittingScreen = require( 'CURVE_FITTING/curve-fitting/CurveFittingScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
++import CurveFittingScreen from './curve-fitting/CurveFittingScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import CurveFittingStrings from './CurveFittingStrings.js';
+ 
+   // strings
+-  const curveFittingTitleString = require( 'string!CURVE_FITTING/curve-fitting.title' );
++  const curveFittingTitleStringProperty = CurveFittingStrings[ 'curve-fitting' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -27,8 +24,7 @@ define( require => {
+     }
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( curveFittingTitleString, [ new CurveFittingScreen() ], simOptions );
++  simLauncher.launch( () => {
++    const sim = new Sim( curveFittingTitleStringProperty, [ new CurveFittingScreen() ], simOptions );
+     sim.start();
+   } );
+-} );
+diff --git a/js/curve-fitting/CurveFittingConstants.js b/js/curve-fitting/CurveFittingConstants.js
+index c0ac4fd..ec36036 100644
+--- a/js/curve-fitting/CurveFittingConstants.js
++++ b/js/curve-fitting/CurveFittingConstants.js
+@@ -6,15 +6,11 @@
+  * @author Andrey Zelenkov (MLearner)
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Bounds2 = require( 'DOT/Bounds2' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const MathSymbolFont = require( 'SCENERY_PHET/MathSymbolFont' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const RangeWithValue = require( 'DOT/RangeWithValue' );
++import Bounds2 from '../../../dot/js/Bounds2.js';
++import curveFitting from '../curveFitting.js';
++import MathSymbolFont from '../../../scenery-phet/js/MathSymbolFont.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import RangeWithValue from '../../../dot/js/RangeWithValue.js';
+ 
+   // constants
+   const EQUATION_FONT_SIZE = 16;
+@@ -102,5 +98,5 @@ define( require => {
+     INFO_DIALOG_SYMBOL_FONT: new MathSymbolFont( 14 )
+   };
+ 
+-  return curveFitting.register( 'CurveFittingConstants', CurveFittingConstants );
+-} );
++  curveFitting.register( 'CurveFittingConstants', CurveFittingConstants );
++export default CurveFittingConstants;
+diff --git a/js/curve-fitting/CurveFittingQueryParameters.js b/js/curve-fitting/CurveFittingQueryParameters.js
+index b3d58b4..4d211c4 100644
+--- a/js/curve-fitting/CurveFittingQueryParameters.js
++++ b/js/curve-fitting/CurveFittingQueryParameters.js
+@@ -5,11 +5,7 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
++import curveFitting from '../curveFitting.js';
+ 
+   const CurveFittingQueryParameters = window.QueryStringMachine.getAll( {
+ 
+@@ -22,5 +18,5 @@ define( require => {
+ 
+   } );
+ 
+-  return curveFitting.register( 'CurveFittingQueryParameters', CurveFittingQueryParameters );
+-} );
++  curveFitting.register( 'CurveFittingQueryParameters', CurveFittingQueryParameters );
++export default CurveFittingQueryParameters;
+diff --git a/js/curve-fitting/CurveFittingScreen.js b/js/curve-fitting/CurveFittingScreen.js
+index 27c456a..4579b96 100644
+--- a/js/curve-fitting/CurveFittingScreen.js
++++ b/js/curve-fitting/CurveFittingScreen.js
+@@ -5,15 +5,11 @@
+  *
+  * @author Andrey Zelenkov (MLearner)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingModel = require( 'CURVE_FITTING/curve-fitting/model/CurveFittingModel' );
+-  const CurveFittingScreenView = require( 'CURVE_FITTING/curve-fitting/view/CurveFittingScreenView' );
+-  const Property = require( 'AXON/Property' );
+-  const Screen = require( 'JOIST/Screen' );
++import curveFitting from '../curveFitting.js';
++import CurveFittingModel from './model/CurveFittingModel.js';
++import CurveFittingScreenView from './view/CurveFittingScreenView.js';
++import Property from '../../../axon/js/Property.js';
++import Screen from '../../../joist/js/Screen.js';
+ 
+   class CurveFittingScreen extends Screen {
+ 
+@@ -27,5 +23,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CurveFittingScreen', CurveFittingScreen );
+-} );
++  curveFitting.register( 'CurveFittingScreen', CurveFittingScreen );
++export default CurveFittingScreen;
+diff --git a/js/curve-fitting/model/Curve.js b/js/curve-fitting/model/Curve.js
+index 294d1e2..80ac20a 100644
+--- a/js/curve-fitting/model/Curve.js
++++ b/js/curve-fitting/model/Curve.js
+@@ -5,16 +5,12 @@
+  *
+  * @author Andrey Zelenkov (Mlearner)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveShape = require( 'CURVE_FITTING/curve-fitting/model/CurveShape' );
+-  const Emitter = require( 'AXON/Emitter' );
+-  const FitType = require( 'CURVE_FITTING/curve-fitting/model/FitType' );
+-  const Matrix = require( 'DOT/Matrix' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
++import curveFitting from '../../curveFitting.js';
++import CurveShape from './CurveShape.js';
++import Emitter from '../../../../axon/js/Emitter.js';
++import FitType from './FitType.js';
++import Matrix from '../../../../dot/js/Matrix.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ 
+   // constants
+   const EPSILON = 1.0E-10;
+@@ -333,5 +329,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'Curve', Curve );
+-} );
++  curveFitting.register( 'Curve', Curve );
++export default Curve;
+diff --git a/js/curve-fitting/model/CurveFittingModel.js b/js/curve-fitting/model/CurveFittingModel.js
+index f3597ca..2a55b0d 100644
+--- a/js/curve-fitting/model/CurveFittingModel.js
++++ b/js/curve-fitting/model/CurveFittingModel.js
+@@ -5,17 +5,13 @@
+  *
+  * @author Andrey Zelenkov (Mlearner)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Curve = require( 'CURVE_FITTING/curve-fitting/model/Curve' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const EnumerationProperty = require( 'AXON/EnumerationProperty' );
+-  const FitType = require( 'CURVE_FITTING/curve-fitting/model/FitType' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
+-  const Points = require( 'CURVE_FITTING/curve-fitting/model/Points' );
++import Curve from './Curve.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
++import FitType from './FitType.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Points from './Points.js';
+ 
+   class CurveFittingModel {
+ 
+@@ -27,7 +23,7 @@ define( require => {
+       } );
+ 
+       // @public {Property.<FitType>}, the method of fitting the curve to data points
+-      this.fitProperty = new EnumerationProperty( FitType, FitType.BEST );
++      this.fitProperty = new EnumerationDeprecatedProperty( FitType, FitType.BEST );
+ 
+       // @public {Property.<number>[]}, user input values for coefficients of the polynomial, starting from lowest
+       // order x^0 to x^3
+@@ -119,5 +115,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CurveFittingModel', CurveFittingModel );
+-} );
++  curveFitting.register( 'CurveFittingModel', CurveFittingModel );
++export default CurveFittingModel;
+diff --git a/js/curve-fitting/model/CurveShape.js b/js/curve-fitting/model/CurveShape.js
+index 5ebe499..2af3942 100644
+--- a/js/curve-fitting/model/CurveShape.js
++++ b/js/curve-fitting/model/CurveShape.js
+@@ -7,13 +7,9 @@
+  * @author Martin Veillette (Berea College)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Shape = require( 'KITE/Shape' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Shape from '../../../../kite/js/Shape.js';
+ 
+   // constants
+   // how many segments: more segments means a finer/more accurate curve
+@@ -51,5 +47,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CurveShape', CurveShape );
+-} );
++  curveFitting.register( 'CurveShape', CurveShape );
++export default CurveShape;
+diff --git a/js/curve-fitting/model/FitType.js b/js/curve-fitting/model/FitType.js
+index cb74bb0..9483af5 100644
+--- a/js/curve-fitting/model/FitType.js
++++ b/js/curve-fitting/model/FitType.js
+@@ -7,14 +7,10 @@
+  *
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
++import curveFitting from '../../curveFitting.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ 
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const Enumeration = require( 'PHET_CORE/Enumeration' );
++  const FitType = EnumerationDeprecated.byKeys( [ 'ADJUSTABLE', 'BEST' ] );
+ 
+-  const FitType = new Enumeration( [ 'ADJUSTABLE', 'BEST' ] );
+-
+-  return curveFitting.register( 'FitType', FitType );
+-} );
++  curveFitting.register( 'FitType', FitType );
++export default FitType;
+diff --git a/js/curve-fitting/model/Point.js b/js/curve-fitting/model/Point.js
+index dd6f946..210ac15 100644
+--- a/js/curve-fitting/model/Point.js
++++ b/js/curve-fitting/model/Point.js
+@@ -6,20 +6,16 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Animation = require( 'TWIXT/Animation' );
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const Easing = require( 'TWIXT/Easing' );
+-  const Emitter = require( 'AXON/Emitter' );
+-  const NumberProperty = require( 'AXON/NumberProperty' );
+-  const Vector2 = require( 'DOT/Vector2' );
+-  const Vector2Property = require( 'DOT/Vector2Property' );
++import Animation from '../../../../twixt/js/Animation.js';
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import Easing from '../../../../twixt/js/Easing.js';
++import Emitter from '../../../../axon/js/Emitter.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ 
+   class Point {
+ 
+@@ -110,5 +106,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'Point', Point );
+-} );
++  curveFitting.register( 'Point', Point );
++export default Point;
+diff --git a/js/curve-fitting/model/Points.js b/js/curve-fitting/model/Points.js
+index 8833e79..5930a01 100644
+--- a/js/curve-fitting/model/Points.js
++++ b/js/curve-fitting/model/Points.js
+@@ -6,46 +6,50 @@
+  * @author Martin Veillette (Berea College)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
++import curveFitting from '../../curveFitting.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ 
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const ObservableArray = require( 'AXON/ObservableArray' );
+-
+-  class Points extends ObservableArray {
+-
+-    /**
+-     * Resets the model
+-     * @public
+-     */
+-    reset() {
+-      this.clear();
+-    }
++  class Points {
+ 
+     /**
+-     * Gets all points that are within the graph bound and are not animated.
+-     * Only these points are used for curve-fitting calculations
+-     * @returns {Array.<Point>} all points that should be used for calculating r^2 and X^2 values
+-     * @public
++     * The newer common code's observable arrays are no class to extend, so the constructor returns one with the
++     * methods below.
++     * @returns {ObservableArrayDef.<Point>}
+      */
+-    getRelevantPoints() {
+-      return this.getArray().filter( point => point.isInsideGraphProperty.value && point.animation === null );
++    constructor() {
++      const points = createObservableArray();
++
++      /**
++       * Resets the model
++       * @public
++       */
++      points.reset = () => {
++        points.clear();
++      };
++
++      /**
++       * Gets all points that are within the graph bound and are not animated.
++       * Only these points are used for curve-fitting calculations
++       * @returns {Array.<Point>} all points that should be used for calculating r^2 and X^2 values
++       * @public
++       */
++      points.getRelevantPoints = () => points.filter( point => point.isInsideGraphProperty.value && point.animation === null );
++
++      Object.defineProperty( points, 'relevantPoints', { get: () => points.getRelevantPoints() } );
++
++      /**
++       * Returns the number of points on graph that have a unique x position.
++       * eg. if the x positions are [8,9,9,9,9,10], it would yield 3
++       * @returns {number} the amount of points with a unique x position
++       * @public
++       */
++      points.getNumberUniquePositionX = () => {
++        return _.chain( points.relevantPoints ).map( point => point.positionProperty.value.x ).uniq().value().length;
++      };
++
++      return points;
+     }
+-
+-    get relevantPoints() { return this.getRelevantPoints(); }
+-
+-    /**
+-     * Returns the number of points on graph that have a unique x position.
+-     * eg. if the x positions are [8,9,9,9,9,10], it would yield 3
+-     * @returns {number} the amount of points with a unique x position
+-     * @public
+-     */
+-    getNumberUniquePositionX() {
+-      return _.chain( this.relevantPoints ).map( point => point.positionProperty.value.x ).uniq().value().length;
+-    }
+-
+   }
+ 
+-  return curveFitting.register( 'Points', Points );
+-} );
++  curveFitting.register( 'Points', Points );
++export default Points;
+diff --git a/js/curve-fitting/view/BarometerNode.js b/js/curve-fitting/view/BarometerNode.js
+index 3a9c1b1..bae4e5b 100644
+--- a/js/curve-fitting/view/BarometerNode.js
++++ b/js/curve-fitting/view/BarometerNode.js
+@@ -6,15 +6,12 @@
+  *
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Line = require( 'SCENERY/nodes/Line' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  const Text = require( 'SCENERY/nodes/Text' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ 
+   // constants
+   const LINE_OPTIONS = {
+@@ -92,5 +89,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'BarometerNode', BarometerNode );
+-} );
++  curveFitting.register( 'BarometerNode', BarometerNode );
++export default BarometerNode;
+diff --git a/js/curve-fitting/view/BarometerR2Node.js b/js/curve-fitting/view/BarometerR2Node.js
+index 37b915c..9b7c50c 100644
+--- a/js/curve-fitting/view/BarometerR2Node.js
++++ b/js/curve-fitting/view/BarometerR2Node.js
+@@ -7,13 +7,9 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BarometerNode = require( 'CURVE_FITTING/curve-fitting/view/BarometerNode' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
++import BarometerNode from './BarometerNode.js';
++import curveFitting from '../../curveFitting.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ 
+   class BarometerR2Node extends BarometerNode {
+ 
+@@ -51,5 +47,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'BarometerR2Node', BarometerR2Node );
+-} );
++  curveFitting.register( 'BarometerR2Node', BarometerR2Node );
++export default BarometerR2Node;
+diff --git a/js/curve-fitting/view/BarometerX2Node.js b/js/curve-fitting/view/BarometerX2Node.js
+index 51f5f42..847021a 100644
+--- a/js/curve-fitting/view/BarometerX2Node.js
++++ b/js/curve-fitting/view/BarometerX2Node.js
+@@ -8,17 +8,13 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  const BarometerNode = require( 'CURVE_FITTING/curve-fitting/view/BarometerNode' );
+-  const ColorDef = require( 'SCENERY/util/ColorDef' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const Util = require( 'DOT/Util' );
++import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
++import BarometerNode from './BarometerNode.js';
++import ColorDef from '../../../../scenery/js/util/ColorDef.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // constants
+   const ARROW_OFFSET = 6;
+@@ -177,5 +173,5 @@ define( require => {
+     }
+   }
+ 
+-  return curveFitting.register( 'BarometerX2Node', BarometerX2Node );
+-} );
++  curveFitting.register( 'BarometerX2Node', BarometerX2Node );
++export default BarometerX2Node;
+diff --git a/js/curve-fitting/view/BucketNode.js b/js/curve-fitting/view/BucketNode.js
+index 2c30aa4..d57b16d 100644
+--- a/js/curve-fitting/view/BucketNode.js
++++ b/js/curve-fitting/view/BucketNode.js
+@@ -6,24 +6,20 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Bucket = require( 'PHETCOMMON/model/Bucket' );
+-  const BucketFront = require( 'SCENERY_PHET/bucket/BucketFront' );
+-  const BucketHole = require( 'SCENERY_PHET/bucket/BucketHole' );
+-  const Circle = require( 'SCENERY/nodes/Circle' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const CurveFittingQueryParameters = require( 'CURVE_FITTING/curve-fitting/CurveFittingQueryParameters' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const DragListener = require( 'SCENERY/listeners/DragListener' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Point = require( 'CURVE_FITTING/curve-fitting/model/Point' );
+-  const PointNode = require( 'CURVE_FITTING/curve-fitting/view/PointNode' );
+-  const Util = require( 'DOT/Util' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import Bucket from '../../../../phetcommon/js/model/Bucket.js';
++import BucketFront from '../../../../scenery-phet/js/bucket/BucketFront.js';
++import BucketHole from '../../../../scenery-phet/js/bucket/BucketHole.js';
++import Circle from '../../../../scenery/js/nodes/Circle.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import CurveFittingQueryParameters from '../CurveFittingQueryParameters.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import DragListener from '../../../../scenery/js/listeners/DragListener.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Point from '../model/Point.js';
++import PointNode from './PointNode.js';
++import Util from '../../../../dot/js/Utils.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   // constants
+   const BUCKET_WIDTH = 4.45; // in model coordinates
+@@ -190,5 +186,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'BucketNode', BucketNode );
+-} );
++  curveFitting.register( 'BucketNode', BucketNode );
++export default BucketNode;
+diff --git a/js/curve-fitting/view/CoefficientSliderNode.js b/js/curve-fitting/view/CoefficientSliderNode.js
+index a3dccc6..60d6bca 100644
+--- a/js/curve-fitting/view/CoefficientSliderNode.js
++++ b/js/curve-fitting/view/CoefficientSliderNode.js
+@@ -5,16 +5,12 @@
+  *
+  * @author Andrey Zelenkov (Mlearner)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
+-  const VSlider = require( 'SUN/VSlider' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import VSlider from '../../../../sun/js/VSlider.js';
+ 
+   // constants
+   const SLIDER_OPTIONS = {
+@@ -63,5 +59,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CoefficientSliderNode', CoefficientSliderNode );
+-} );
+\ No newline at end of file
++  curveFitting.register( 'CoefficientSliderNode', CoefficientSliderNode );
++export default CoefficientSliderNode;
+diff --git a/js/curve-fitting/view/ControlPanels.js b/js/curve-fitting/view/ControlPanels.js
+index 6c6795c..10ff107 100644
+--- a/js/curve-fitting/view/ControlPanels.js
++++ b/js/curve-fitting/view/ControlPanels.js
+@@ -5,16 +5,12 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const CurveOrderPanel = require( 'CURVE_FITTING/curve-fitting/view/CurveOrderPanel' );
+-  const FitPanel = require( 'CURVE_FITTING/curve-fitting/view/FitPanel' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
+-  const ViewOptionsPanel = require( 'CURVE_FITTING/curve-fitting/view/ViewOptionsPanel' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import CurveOrderPanel from './CurveOrderPanel.js';
++import FitPanel from './FitPanel.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import ViewOptionsPanel from './ViewOptionsPanel.js';
+ 
+   // constants
+   const PANEL_OPTIONS = {
+@@ -75,5 +71,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'ControlPanels', ControlPanels );
+-} );
++  curveFitting.register( 'ControlPanels', ControlPanels );
++export default ControlPanels;
+diff --git a/js/curve-fitting/view/CurveFittingScreenView.js b/js/curve-fitting/view/CurveFittingScreenView.js
+index 1f854fd..b7cb8dc 100644
+--- a/js/curve-fitting/view/CurveFittingScreenView.js
++++ b/js/curve-fitting/view/CurveFittingScreenView.js
+@@ -6,27 +6,24 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const BucketNode = require( 'CURVE_FITTING/curve-fitting/view/BucketNode' );
+-  const ControlPanels = require( 'CURVE_FITTING/curve-fitting/view/ControlPanels' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const CurveFittingQueryParameters = require( 'CURVE_FITTING/curve-fitting/CurveFittingQueryParameters' );
+-  const CurveNode = require( 'CURVE_FITTING/curve-fitting/view/CurveNode' );
+-  const DeviationsAccordionBox = require( 'CURVE_FITTING/curve-fitting/view/DeviationsAccordionBox' );
+-  const EquationAccordionBox = require( 'CURVE_FITTING/curve-fitting/view/EquationAccordionBox' );
+-  const GraphAreaNode = require( 'CURVE_FITTING/curve-fitting/view/GraphAreaNode' );
+-  const ModelViewTransform2 = require( 'PHETCOMMON/view/ModelViewTransform2' );
+-  const Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  const ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  const ResidualsNode = require( 'CURVE_FITTING/curve-fitting/view/ResidualsNode' );
+-  const ScreenView = require( 'JOIST/ScreenView' );
+-  const Util = require( 'DOT/Util' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import BucketNode from './BucketNode.js';
++import ControlPanels from './ControlPanels.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import CurveFittingQueryParameters from '../CurveFittingQueryParameters.js';
++import CurveNode from './CurveNode.js';
++import DeviationsAccordionBox from './DeviationsAccordionBox.js';
++import EquationAccordionBox from './EquationAccordionBox.js';
++import GraphAreaNode from './GraphAreaNode.js';
++import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
++import ResidualsNode from './ResidualsNode.js';
++import ScreenView from '../../../../joist/js/ScreenView.js';
++import Util from '../../../../dot/js/Utils.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   // constants
+   const EXPAND_COLLAPSE_PUSH_BOUNDS_DILATION = 0.45; // in model coordinates
+@@ -139,7 +136,7 @@ define( require => {
+           pointsUnder.forEach( point => {
+             let directionToPush = point.positionProperty.value.minus( pointPushBounds.center );
+             while ( directionToPush.equals( Vector2.ZERO ) ) {
+-              directionToPush = new Vector2( phet.joist.random.nextDouble(), phet.joist.random.nextDouble() );
++              directionToPush = new Vector2( dotRandom.nextDouble(), dotRandom.nextDouble() );
+             }
+             directionToPush.setMagnitude( 0.05 );
+             point.positionProperty.value = point.positionProperty.value.plus( directionToPush );
+@@ -213,5 +210,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CurveFittingScreenView', CurveFittingScreenView );
+-} );
++  curveFitting.register( 'CurveFittingScreenView', CurveFittingScreenView );
++export default CurveFittingScreenView;
+diff --git a/js/curve-fitting/view/CurveNode.js b/js/curve-fitting/view/CurveNode.js
+index 19d9470..4b38d1c 100644
+--- a/js/curve-fitting/view/CurveNode.js
++++ b/js/curve-fitting/view/CurveNode.js
+@@ -5,15 +5,11 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const Shape = require( 'KITE/Shape' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Shape from '../../../../kite/js/Shape.js';
+ 
+   // constants
+   const CURVE_OPTIONS = { stroke: 'black', lineWidth: 2 };
+@@ -58,5 +54,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'CurveNode', CurveNode );
+-} );
++  curveFitting.register( 'CurveNode', CurveNode );
++export default CurveNode;
+diff --git a/js/curve-fitting/view/CurveOrderPanel.js b/js/curve-fitting/view/CurveOrderPanel.js
+index ca18886..d13a30a 100644
+--- a/js/curve-fitting/view/CurveOrderPanel.js
++++ b/js/curve-fitting/view/CurveOrderPanel.js
+@@ -5,21 +5,18 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const AquaRadioButton = require( 'SUN/AquaRadioButton' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import AquaRadioButton from '../../../../sun/js/AquaRadioButton.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const cubicString = require( 'string!CURVE_FITTING/cubic' );
+-  const linearString = require( 'string!CURVE_FITTING/linear' );
+-  const quadraticString = require( 'string!CURVE_FITTING/quadratic' );
++  const cubicString = CurveFittingStrings.cubic;
++  const linearString = CurveFittingStrings.linear;
++  const quadraticString = CurveFittingStrings.quadratic;
+ 
+   class CurveOrderPanel extends Panel {
+ 
+@@ -70,5 +67,5 @@ define( require => {
+     );
+   }
+ 
+-  return curveFitting.register( 'CurveOrderPanel', CurveOrderPanel );
+-} );
++  curveFitting.register( 'CurveOrderPanel', CurveOrderPanel );
++export default CurveOrderPanel;
+diff --git a/js/curve-fitting/view/DeviationsAccordionBox.js b/js/curve-fitting/view/DeviationsAccordionBox.js
+index cc139e1..579ce53 100644
+--- a/js/curve-fitting/view/DeviationsAccordionBox.js
++++ b/js/curve-fitting/view/DeviationsAccordionBox.js
+@@ -7,28 +7,25 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const AccordionBox = require( 'SUN/AccordionBox' );
+-  const BarometerR2Node = require( 'CURVE_FITTING/curve-fitting/view/BarometerR2Node' );
+-  const BarometerX2Node = require( 'CURVE_FITTING/curve-fitting/view/BarometerX2Node' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const InfoButton = require( 'SCENERY_PHET/buttons/InfoButton' );
+-  const MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Panel = require( 'SUN/Panel' );
+-  const ReducedChiSquaredStatisticDialog = require( 'CURVE_FITTING/curve-fitting/view/ReducedChiSquaredStatisticDialog' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
++import AccordionBox from '../../../../sun/js/AccordionBox.js';
++import BarometerR2Node from './BarometerR2Node.js';
++import BarometerX2Node from './BarometerX2Node.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import InfoButton from '../../../../scenery-phet/js/buttons/InfoButton.js';
++import MathSymbols from '../../../../scenery-phet/js/MathSymbols.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Panel from '../../../../sun/js/Panel.js';
++import ReducedChiSquaredStatisticDialog from './ReducedChiSquaredStatisticDialog.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const deviationsString = require( 'string!CURVE_FITTING/deviations' );
++  const deviationsString = CurveFittingStrings.deviations;
+ 
+   // constants
+   const VALUES_TEXT_FONT = CurveFittingConstants.BAROMETER_VALUE_FONT;
+@@ -39,8 +36,8 @@ define( require => {
+   };
+ 
+   // strings
+-  const chiSymbolString = require( 'string!CURVE_FITTING/chiSymbol' );
+-  const rSymbolString = require( 'string!CURVE_FITTING/rSymbol' );
++  const chiSymbolString = CurveFittingStrings.chiSymbol;
++  const rSymbolString = CurveFittingStrings.rSymbol;
+ 
+   // constants
+   const LABEL_MAX_WIDTH = 30;
+@@ -152,14 +149,14 @@ define( require => {
+       chiSquaredProperty.link( chiSquared => {
+ 
+         // if chiSquared is larger than a 1000, the actual value will not be displayed, so use a '>' sign
+-        chiSquaredLabelText.text = StringUtils.fillIn( CHI_SQUARED_PATTERN, {
++        chiSquaredLabelText.string = StringUtils.fillIn( CHI_SQUARED_PATTERN, {
+           relationalOperator:  ( chiSquared > MAX_CHI_SQUARE_VALUE ) ? MathSymbols.GREATER_THAN : MathSymbols.EQUAL_TO
+         } );
+ 
+         // If chiSquared is greater than 10 we have a bad fit so less precision is needed.
+         // If chiSquared if greater than 100 we have a really bad fit and decimals are inconsequential.
+         // If chiSquared is larger than 1000, round it to 1000; see #28
+-        chiSquaredValueText.text = formatNumber( Math.min( chiSquared, MAX_CHI_SQUARE_VALUE ), 2 );
++        chiSquaredValueText.string = formatNumber( Math.min( chiSquared, MAX_CHI_SQUARE_VALUE ), 2 );
+ 
+         // centers the chiSquared text node within the panel
+         // chi squared needs to be centered because the number of digits can change
+@@ -177,7 +174,7 @@ define( require => {
+         else {
+           rSquaredString = formatNumber( rSquared, 2 );
+         }
+-        rSquaredValueText.text = rSquaredString;
++        rSquaredValueText.string = rSquaredString;
+       } );
+ 
+       // unlinks unnecessary, present for the lifetime of the sim
+@@ -245,5 +242,5 @@ define( require => {
+     return Util.toFixed( number, decimalPlaces );
+   }
+ 
+-  return curveFitting.register( 'DeviationsAccordionBox', DeviationsAccordionBox );
+-} );
++  curveFitting.register( 'DeviationsAccordionBox', DeviationsAccordionBox );
++export default DeviationsAccordionBox;
+diff --git a/js/curve-fitting/view/EquationAccordionBox.js b/js/curve-fitting/view/EquationAccordionBox.js
+index 232995e..f369f6e 100644
+--- a/js/curve-fitting/view/EquationAccordionBox.js
++++ b/js/curve-fitting/view/EquationAccordionBox.js
+@@ -7,25 +7,22 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const EquationNode = require( 'CURVE_FITTING/curve-fitting/view/EquationNode' );
+-  const Emitter = require( 'AXON/Emitter' );
+-  const ExpandCollapseButton = require( 'SUN/ExpandCollapseButton' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
+-  const VStrut = require( 'SCENERY/nodes/VStrut' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import EquationNode from './EquationNode.js';
++import Emitter from '../../../../axon/js/Emitter.js';
++import ExpandCollapseButton from '../../../../sun/js/ExpandCollapseButton.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import MathSymbols from '../../../../scenery-phet/js/MathSymbols.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import VStrut from '../../../../scenery/js/nodes/VStrut.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const equationString = require( 'string!CURVE_FITTING/equation' );
+-  const undefinedString = require( 'string!CURVE_FITTING/undefined' );
++  const equationString = CurveFittingStrings.equation;
++  const undefinedString = CurveFittingStrings.undefined;
+ 
+   // max number of digits for coefficients in ascending order of polynomials
+   const MAX_DIGITS = [ 2, 3, 4, 4 ];
+@@ -160,5 +157,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'EquationAccordionBox', EquationAccordionBox );
+-} );
++  curveFitting.register( 'EquationAccordionBox', EquationAccordionBox );
++export default EquationAccordionBox;
+diff --git a/js/curve-fitting/view/EquationNode.js b/js/curve-fitting/view/EquationNode.js
+index 6fecfae..8241542 100644
+--- a/js/curve-fitting/view/EquationNode.js
++++ b/js/curve-fitting/view/EquationNode.js
+@@ -5,27 +5,24 @@
+  *
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const HStrut = require( 'SCENERY/nodes/HStrut' );
+-  const MathSymbols = require( 'SCENERY_PHET/MathSymbols' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VStrut = require( 'SCENERY/nodes/VStrut' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import HStrut from '../../../../scenery/js/nodes/HStrut.js';
++import MathSymbols from '../../../../scenery-phet/js/MathSymbols.js';
++import merge from '../../../../phet-core/js/merge.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VStrut from '../../../../scenery/js/nodes/VStrut.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const aSymbolString = require( 'string!CURVE_FITTING/aSymbol' );
+-  const bSymbolString = require( 'string!CURVE_FITTING/bSymbol' );
+-  const cSymbolString = require( 'string!CURVE_FITTING/cSymbol' );
+-  const dSymbolString = require( 'string!CURVE_FITTING/dSymbol' );
+-  const xSymbolString = require( 'string!CURVE_FITTING/xSymbol' );
+-  const ySymbolString = require( 'string!CURVE_FITTING/ySymbol' );
++  const aSymbolString = CurveFittingStrings.aSymbol;
++  const bSymbolString = CurveFittingStrings.bSymbol;
++  const cSymbolString = CurveFittingStrings.cSymbol;
++  const dSymbolString = CurveFittingStrings.dSymbol;
++  const xSymbolString = CurveFittingStrings.xSymbol;
++  const ySymbolString = CurveFittingStrings.ySymbol;
+ 
+   // constants
+   const NORMAL_FONT = CurveFittingConstants.EQUATION_NORMAL_FONT;
+@@ -133,7 +130,7 @@ define( require => {
+       leadingSignTextNode.visible = false;
+       const leadingCoefficient = this.coefficientTextNodes[ this.orderProperty.value ];
+       if ( leadingSignTextNode.text === ` ${MathSymbols.MINUS} ` && !_.includes( leadingCoefficient.text, MathSymbols.UNARY_MINUS ) ) {
+-        leadingCoefficient.text = MathSymbols.UNARY_MINUS + leadingCoefficient.text;
++        leadingCoefficient.string = MathSymbols.UNARY_MINUS + leadingCoefficient.text;
+       }
+ 
+       // makes unnecessary HStruts invisible; HStruts are unnecessary when their proceeding variable texts are invisible
+@@ -162,8 +159,8 @@ define( require => {
+       );
+ 
+       for ( let i = 0; i < coefficientsArray.length; i += 2 ) {
+-        this.signTextNodes[ i / 2 ].text = ` ${coefficientsArray[ i ]} `;
+-        this.coefficientTextNodes[ i / 2 ].text = coefficientsArray[ i + 1 ];
++        this.signTextNodes[ i / 2 ].string = ` ${coefficientsArray[ i ]} `;
++        this.coefficientTextNodes[ i / 2 ].string = coefficientsArray[ i + 1 ];
+       }
+ 
+       this.updateChildrenAndVisibilities();
+@@ -172,5 +169,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'EquationNode', EquationNode );
+-} );
++  curveFitting.register( 'EquationNode', EquationNode );
++export default EquationNode;
+diff --git a/js/curve-fitting/view/FitPanel.js b/js/curve-fitting/view/FitPanel.js
+index 2514544..2c8a75f 100644
+--- a/js/curve-fitting/view/FitPanel.js
++++ b/js/curve-fitting/view/FitPanel.js
+@@ -7,29 +7,26 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const AquaRadioButton = require( 'SUN/AquaRadioButton' );
+-  const CoefficientSliderNode = require( 'CURVE_FITTING/curve-fitting/view/CoefficientSliderNode' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const EquationNode = require( 'CURVE_FITTING/curve-fitting/view/EquationNode' );
+-  const FitType = require( 'CURVE_FITTING/curve-fitting/model/FitType' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const HStrut = require( 'SCENERY/nodes/HStrut' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import AquaRadioButton from '../../../../sun/js/AquaRadioButton.js';
++import CoefficientSliderNode from './CoefficientSliderNode.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import EquationNode from './EquationNode.js';
++import FitType from '../model/FitType.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import HStrut from '../../../../scenery/js/nodes/HStrut.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const adjustableFitString = require( 'string!CURVE_FITTING/adjustableFit' );
+-  const bestFitString = require( 'string!CURVE_FITTING/bestFit' );
+-  const aSymbolString = require( 'string!CURVE_FITTING/aSymbol' );
+-  const bSymbolString = require( 'string!CURVE_FITTING/bSymbol' );
+-  const cSymbolString = require( 'string!CURVE_FITTING/cSymbol' );
+-  const dSymbolString = require( 'string!CURVE_FITTING/dSymbol' );
++  const adjustableFitString = CurveFittingStrings.adjustableFit;
++  const bestFitString = CurveFittingStrings.bestFit;
++  const aSymbolString = CurveFittingStrings.aSymbol;
++  const bSymbolString = CurveFittingStrings.bSymbol;
++  const cSymbolString = CurveFittingStrings.cSymbol;
++  const dSymbolString = CurveFittingStrings.dSymbol;
+ 
+   class FitPanel extends Panel {
+ 
+@@ -164,5 +161,5 @@ define( require => {
+     );
+   }
+ 
+-  return curveFitting.register( 'FitPanel', FitPanel );
+-} );
++  curveFitting.register( 'FitPanel', FitPanel );
++export default FitPanel;
+diff --git a/js/curve-fitting/view/GraphAreaNode.js b/js/curve-fitting/view/GraphAreaNode.js
+index 9eef9b1..66b595a 100644
+--- a/js/curve-fitting/view/GraphAreaNode.js
++++ b/js/curve-fitting/view/GraphAreaNode.js
+@@ -7,22 +7,19 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  const Shape = require( 'KITE/Shape' );
+-  const Text = require( 'SCENERY/nodes/Text' );
++import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import Shape from '../../../../kite/js/Shape.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const xSymbolString = require( 'string!CURVE_FITTING/xSymbol' );
+-  const ySymbolString = require( 'string!CURVE_FITTING/ySymbol' );
++  const xSymbolString = CurveFittingStrings.xSymbol;
++  const ySymbolString = CurveFittingStrings.ySymbol;
+ 
+   // constants
+   const AXIS_OPTIONS = { lineWidth: 1, stroke: 'black' };
+@@ -63,7 +60,7 @@ define( require => {
+       const axesBounds = CurveFittingConstants.GRAPH_AXES_BOUNDS;
+ 
+       // create and add white background
+-      this.addChild( new Rectangle.bounds(
++      this.addChild( Rectangle.bounds(
+         modelViewTransform.modelToViewBounds( backgroundBounds ),
+         GRAPH_BACKGROUND_OPTIONS
+       ) );
+@@ -137,5 +134,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'GraphAreaNode', GraphAreaNode );
+-} );
++  curveFitting.register( 'GraphAreaNode', GraphAreaNode );
++export default GraphAreaNode;
+diff --git a/js/curve-fitting/view/PointNode.js b/js/curve-fitting/view/PointNode.js
+index 343de71..f938c48 100644
+--- a/js/curve-fitting/view/PointNode.js
++++ b/js/curve-fitting/view/PointNode.js
+@@ -6,31 +6,28 @@
+  * @author Andrey Zelenkov (Mlearner)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Bounds2 = require( 'DOT/Bounds2' );
+-  const ButtonListener = require( 'SCENERY/input/ButtonListener' );
+-  const Circle = require( 'SCENERY/nodes/Circle' );
+-  const Color = require( 'SCENERY/util/Color' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const CurveFittingQueryParameters = require( 'CURVE_FITTING/curve-fitting/CurveFittingQueryParameters' );
+-  const DragListener = require( 'SCENERY/listeners/DragListener' );
+-  const Line = require( 'SCENERY/nodes/Line' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const Util = require( 'DOT/Util' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import Bounds2 from '../../../../dot/js/Bounds2.js';
++import ButtonListener from '../../../../scenery/js/input/ButtonListener.js';
++import Circle from '../../../../scenery/js/nodes/Circle.js';
++import Color from '../../../../scenery/js/util/Color.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import CurveFittingQueryParameters from '../CurveFittingQueryParameters.js';
++import DragListener from '../../../../scenery/js/listeners/DragListener.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const pointCoordinatesPatternString = require( 'string!CURVE_FITTING/pointCoordinatesPattern' );
+-  const deltaEqualsPatternString = require( 'string!CURVE_FITTING/deltaEqualsPattern' );
+-  const ySymbolString = require( 'string!CURVE_FITTING/ySymbol' );
++  const pointCoordinatesPatternString = CurveFittingStrings.pointCoordinatesPattern;
++  const deltaEqualsPatternString = CurveFittingStrings.deltaEqualsPattern;
++  const ySymbolString = CurveFittingStrings.ySymbol;
+ 
+   // constants
+   const Y_PATTERN = `<i style='font-family:${CurveFittingConstants.EQUATION_SYMBOL_FONT.family}'>{{y}}</i>`;
+@@ -310,7 +307,7 @@ define( require => {
+       function updateDelta() {
+ 
+         // update text
+-        deltaTextLabel.text = StringUtils.fillIn( deltaEqualsPatternString, {
++        deltaTextLabel.string = StringUtils.fillIn( deltaEqualsPatternString, {
+           y: StringUtils.fillIn( Y_PATTERN, {
+             y: ySymbolString
+           } ),
+@@ -363,7 +360,7 @@ define( require => {
+       function updateValue() {
+ 
+         // update text
+-        valueTextLabel.text = StringUtils.fillIn(
++        valueTextLabel.string = StringUtils.fillIn(
+           pointCoordinatesPatternString,
+           {
+             xCoordinate: Util.toFixed( point.positionProperty.value.x, 1 ),
+@@ -443,10 +440,10 @@ define( require => {
+         point.deltaProperty.unlink( updateDelta );
+         point.positionProperty.unlink( centerPositionListener );
+         residualsVisibleProperty.unlink( updateErrorBarsBasedOnResidualsVisibility );
+-        valuesVisibleProperty.unlinkAttribute( deltaTextHandle );
+-        valuesVisibleProperty.unlinkAttribute( valueTextHandle );
+-        valuesVisibleProperty.unlinkAttribute( deltaBackgroundHandle );
+-        valuesVisibleProperty.unlinkAttribute( valueBackgroundHandle );
++        valuesVisibleProperty.unlink( deltaTextHandle );
++        valuesVisibleProperty.unlink( valueTextHandle );
++        valuesVisibleProperty.unlink( deltaBackgroundHandle );
++        valuesVisibleProperty.unlink( valueBackgroundHandle );
+       };
+     }
+ 
+@@ -458,5 +455,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'PointNode', PointNode );
+-} );
++  curveFitting.register( 'PointNode', PointNode );
++export default PointNode;
+diff --git a/js/curve-fitting/view/ReducedChiSquaredStatisticDialog.js b/js/curve-fitting/view/ReducedChiSquaredStatisticDialog.js
+index 545ea9b..8138052 100644
+--- a/js/curve-fitting/view/ReducedChiSquaredStatisticDialog.js
++++ b/js/curve-fitting/view/ReducedChiSquaredStatisticDialog.js
+@@ -6,30 +6,27 @@
+  * @author Chris Malley (PixelZoom, Inc.)
+  * @author Saurabh Totey
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Dialog = require( 'SUN/Dialog' );
+-  const FormulaNode = require( 'SCENERY_PHET/FormulaNode' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const HStrut = require( 'SCENERY/nodes/HStrut' );
+-  const RichText = require( 'SCENERY/nodes/RichText' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Dialog from '../../../../sun/js/Dialog.js';
++import FormulaNode from '../../../../scenery-phet/js/FormulaNode.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import HStrut from '../../../../scenery/js/nodes/HStrut.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const fEqualsNumberOfParametersPatternString = require( 'string!CURVE_FITTING/fEqualsNumberOfParametersPattern' );
+-  const nEqualsNumberOfDataPointsPatternString = require( 'string!CURVE_FITTING/nEqualsNumberOfDataPointsPattern' );
+-  const chiSymbolString = require( 'string!CURVE_FITTING/chiSymbol' );
+-  const fSymbolString = require( 'string!CURVE_FITTING/fSymbol' );
+-  const nSymbolString = require( 'string!CURVE_FITTING/nSymbol' );
+-  const xSymbolString = require( 'string!CURVE_FITTING/xSymbol' );
+-  const ySymbolString = require( 'string!CURVE_FITTING/ySymbol' );
+-  const theReducedChiSquaredStatisticIsString = require( 'string!CURVE_FITTING/theReducedChiSquaredStatisticIs' );
++  const fEqualsNumberOfParametersPatternString = CurveFittingStrings.fEqualsNumberOfParametersPattern;
++  const nEqualsNumberOfDataPointsPatternString = CurveFittingStrings.nEqualsNumberOfDataPointsPattern;
++  const chiSymbolString = CurveFittingStrings.chiSymbol;
++  const fSymbolString = CurveFittingStrings.fSymbol;
++  const nSymbolString = CurveFittingStrings.nSymbol;
++  const xSymbolString = CurveFittingStrings.xSymbol;
++  const ySymbolString = CurveFittingStrings.ySymbol;
++  const theReducedChiSquaredStatisticIsString = CurveFittingStrings.theReducedChiSquaredStatisticIs;
+ 
+   // constants
+   const TEXT_OPTIONS = {
+@@ -84,5 +81,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'ReducedChiSquaredStatisticDialog', ReducedChiSquaredStatisticDialog );
+-} );
++  curveFitting.register( 'ReducedChiSquaredStatisticDialog', ReducedChiSquaredStatisticDialog );
++export default ReducedChiSquaredStatisticDialog;
+diff --git a/js/curve-fitting/view/ResidualsNode.js b/js/curve-fitting/view/ResidualsNode.js
+index 7eae20a..b23abbc 100644
+--- a/js/curve-fitting/view/ResidualsNode.js
++++ b/js/curve-fitting/view/ResidualsNode.js
+@@ -5,15 +5,11 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Path = require( 'SCENERY/nodes/Path' );
+-  const Shape = require( 'KITE/Shape' );
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import Shape from '../../../../kite/js/Shape.js';
+ 
+   // constants
+   const RESIDUAL_OPTIONS = { stroke: CurveFittingConstants.GRAY_COLOR, lineWidth: 2 };
+@@ -66,5 +62,5 @@ define( require => {
+ 
+   }
+ 
+-  return curveFitting.register( 'ResidualsNode', ResidualsNode );
+-} );
++  curveFitting.register( 'ResidualsNode', ResidualsNode );
++export default ResidualsNode;
+diff --git a/js/curve-fitting/view/ViewOptionsPanel.js b/js/curve-fitting/view/ViewOptionsPanel.js
+index e77ffd2..ee05ca4 100644
+--- a/js/curve-fitting/view/ViewOptionsPanel.js
++++ b/js/curve-fitting/view/ViewOptionsPanel.js
+@@ -5,21 +5,18 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Checkbox = require( 'SUN/Checkbox' );
+-  const curveFitting = require( 'CURVE_FITTING/curveFitting' );
+-  const CurveFittingConstants = require( 'CURVE_FITTING/curve-fitting/CurveFittingConstants' );
+-  const Panel = require( 'SUN/Panel' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import Checkbox from '../../../../sun/js/Checkbox.js';
++import curveFitting from '../../curveFitting.js';
++import CurveFittingConstants from '../CurveFittingConstants.js';
++import Panel from '../../../../sun/js/Panel.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import CurveFittingStrings from '../../CurveFittingStrings.js';
+ 
+   // strings
+-  const curveString = require( 'string!CURVE_FITTING/curve' );
+-  const residualsString = require( 'string!CURVE_FITTING/residuals' );
+-  const valuesString = require( 'string!CURVE_FITTING/values' );
++  const curveString = CurveFittingStrings.curve;
++  const residualsString = CurveFittingStrings.residuals;
++  const valuesString = CurveFittingStrings.values;
+ 
+   class ViewOptionsPanel extends Panel {
+ 
+@@ -49,6 +46,11 @@ define( require => {
+ 
+       super( contentNode, options );
+ 
++      // @public (read-only) for the WebWriter adapter, which saves and restores the checkboxes
++      this.curveVisibleProperty = curveVisibleProperty;
++      this.residualsVisibleProperty = residualsVisibleProperty;
++      this.valuesVisibleProperty = valuesVisibleProperty;
++
+       // @private Saves state of residualsVisibleProperty while the residuals checkbox is disabled.
+       this.wereResidualsVisible = residualsVisibleProperty.value;
+ 
+@@ -90,14 +92,14 @@ define( require => {
+    */
+   function createCheckbox( property, label ) {
+     return new Checkbox(
++      property,
+       new Text( label, {
+         font: CurveFittingConstants.CONTROL_FONT,
+         maxWidth: 140 // determined empirically
+       } ),
+-      property,
+       CurveFittingConstants.CHECKBOX_OPTIONS
+     );
+   }
+ 
+-  return curveFitting.register( 'ViewOptionsPanel', ViewOptionsPanel );
+-} );
++  curveFitting.register( 'ViewOptionsPanel', ViewOptionsPanel );
++export default ViewOptionsPanel;
+diff --git a/js/curveFitting.js b/js/curveFitting.js
+index 0fe9a92..dadbebf 100644
+--- a/js/curveFitting.js
++++ b/js/curveFitting.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'curveFitting' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'curveFitting' );
+diff --git a/package.json b/package.json
+index dd98ade..118f6a4 100644
+--- a/package.json
++++ b/package.json
+@@ -24,8 +24,5 @@
+       "adapted-from-phet"
+     ],
+     "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_es6_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

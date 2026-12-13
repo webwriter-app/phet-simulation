@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { promisify } from 'node:util';
-import { applyPort, checkPort } from './build-port.mjs';
+import { applyPort, checkPort, modulifyPort } from './build-port.mjs';
 
 const packageRoot = resolve( dirname( fileURLToPath( import.meta.url ) ), '..' );
 const execFileAsync = promisify( execFile );
@@ -350,6 +350,9 @@ export async function buildRelease( { name, pin, lock, sources, babelDir, worksp
     // Most releases declare only Grunt. Use Chipper's.
     mkdirSync( join( sourceDir, 'node_modules' ), { recursive: true } );
     symlinkSync( join( workspace, 'chipper/node_modules/grunt' ), join( sourceDir, 'node_modules/grunt' ), 'dir' );
+  }
+  if ( pin.port ) {
+    await modulifyPort( pin, sourceDir, join( workspace, 'chipper/node_modules/.bin/grunt' ), log, env );
   }
 
   const requireChipper = createRequire( join( workspace, 'chipper/package.json' ) );

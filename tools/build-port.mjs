@@ -43,6 +43,11 @@ export function checkPort( name, pin, record, lock, targetRecord ) {
       throw new Error( `The port of ${name} leaves out ${repo} of ${pin.port.commonCode}.` );
     }
   }
+  for ( const repo of pin.port.modulify ?? [] ) {
+    if ( repo !== name && !pin.port.extra?.[ repo ] ) {
+      throw new Error( `The port of ${name} generates the media modules of ${repo}, which is not one of its repositories.` );
+    }
+  }
   for ( const [ repo, patch ] of Object.entries( pin.port.libraries ?? {} ) ) {
     if ( !pin.port.extra?.[ repo ] ) {
       throw new Error( `The port of ${name} patches ${repo}, which is not one of its extra repositories.` );
@@ -104,5 +109,19 @@ export async function applyPort( name, sourceDir, log ) {
     appendFileSync( log, `\n$ git apply ${patch}  (in ${directory})\n` );
     await execFileAsync( 'git', [ 'apply', '--whitespace=nowarn', patch ], { cwd: directory, env: { ...process.env, GIT_TERMINAL_PROMPT: '0' } } );
     appendFileSync( log, `Pointed ${rewriteMediaLocks( directory )} media modules at asyncLoader.\n` );
+  }
+}
+
+/**
+ * Generates the image, mipmap and sound modules of the repositories that the lock entry's `port.modulify` names, with
+ * the target Chipper's modulify. RequireJS-era releases loaded their media through RequireJS plugins; their ports
+ * import the modules that modulify writes, as later releases do. Runs once Chipper's packages are installed.
+ */
+export async function modulifyPort( pin, sourceDir, grunt, log, env ) {
+  for ( const repo of pin.port.modulify ?? [] ) {
+    const args = [ 'modulify', '--targets=images,sounds', `--repo=${repo}` ];
+    appendFileSync( log, `\n$ ${grunt} ${args.join( ' ' )}  (in ${sourceDir})\n` );
+    const { stdout, stderr } = await execFileAsync( grunt, args, { cwd: sourceDir, env, maxBuffer: 64 * 1024 * 1024 } );
+    appendFileSync( log, stdout + stderr );
   }
 }
