@@ -1,13 +1,92 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index a03e4bd..a6f748c 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2016, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/GravityForceLabA11yStrings.js b/js/GravityForceLabA11yStrings.js
+index 843c8c2..fb003f4 100644
+--- a/js/GravityForceLabA11yStrings.js
++++ b/js/GravityForceLabA11yStrings.js
+@@ -6,11 +6,7 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
++import gravityForceLab from './gravityForceLab.js';
+ 
+   const GravityForceLabA11yStrings = {
+ 
+@@ -55,7 +51,6 @@ define( require => {
+       value: '{{thisObjectLabel}} is {{massValue}} kilograms'
+     },
+ 
+-
+     ////////////////////////
+     // Qualitative values //
+     ////////////////////////
+@@ -381,5 +376,5 @@ define( require => {
+ 
+   if ( assert ) { Object.freeze( GravityForceLabA11yStrings ); }
+ 
+-  return gravityForceLab.register( 'GravityForceLabA11yStrings', GravityForceLabA11yStrings );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabA11yStrings', GravityForceLabA11yStrings );
++export default GravityForceLabA11yStrings;
+diff --git a/js/GravityForceLabConstants.js b/js/GravityForceLabConstants.js
+index b152f89..0865c80 100644
+--- a/js/GravityForceLabConstants.js
++++ b/js/GravityForceLabConstants.js
+@@ -6,14 +6,10 @@
+  * @author John Blanco
+  * @author Michael Barlow
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Color = require( 'SCENERY/util/Color' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const Property = require( 'AXON/Property' );
+-  const Range = require( 'DOT/Range' );
++import Color from '../../scenery/js/util/Color.js';
++import gravityForceLab from './gravityForceLab.js';
++import Property from '../../axon/js/Property.js';
++import Range from '../../dot/js/Range.js';
+ 
+   // constants
+   const MIN_MASS = 10; // kg
+@@ -33,5 +29,5 @@ define( require => {
+     MASS_DENSITY: 150 // kg/m^3
+   };
+ 
+-  return gravityForceLab.register( 'GravityForceLabConstants', GravityForceLabConstants );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabConstants', GravityForceLabConstants );
++export default GravityForceLabConstants;
 diff --git a/js/GravityForceLabStrings.js b/js/GravityForceLabStrings.js
 new file mode 100644
-index 0000000..d37f2bf
+index 0000000..4dbb6a5
 --- /dev/null
 +++ b/js/GravityForceLabStrings.js
 @@ -0,0 +1,14 @@
-+// Copyright 2020-2021, University of Colorado Boulder
++// Copyright 2020, University of Colorado Boulder
 +
 +/**
-+ * Auto-generated from modulify, DO NOT manually modify.
++ * The string module of gravity-force-lab, as modulify generates it for the newer common code.
 + */
 +
 +import getStringModule from '../../chipper/js/browser/getStringModule.js';
@@ -18,638 +97,2130 @@ index 0000000..d37f2bf
 +gravityForceLab.register( 'GravityForceLabStrings', GravityForceLabStrings );
 +
 +export default GravityForceLabStrings;
-diff --git a/js/gravityForceLabStrings.js b/js/gravityForceLabStrings.js
-deleted file mode 100644
-index 1dd4e0a..0000000
---- a/js/gravityForceLabStrings.js
-+++ /dev/null
-@@ -1,14 +0,0 @@
--// Copyright 2020-2021, University of Colorado Boulder
+diff --git a/js/gravity-force-lab-main.js b/js/gravity-force-lab-main.js
+index b510223..3f1d166 100644
+--- a/js/gravity-force-lab-main.js
++++ b/js/gravity-force-lab-main.js
+@@ -5,25 +5,21 @@
+  *
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( require => {
+-  'use strict';
 -
--/**
-- * Auto-generated from modulify, DO NOT manually modify.
-- */
+-  // modules
+-  const GravityForceLabConstants = require( 'GRAVITY_FORCE_LAB/GravityForceLabConstants' );
+-  const GravityForceLabKeyboardHelpContent = require( 'GRAVITY_FORCE_LAB/view/GravityForceLabKeyboardHelpContent' );
+-  const GravityForceLabModel = require( 'GRAVITY_FORCE_LAB/model/GravityForceLabModel' );
+-  const GravityForceLabScreenView = require( 'GRAVITY_FORCE_LAB/view/GravityForceLabScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import GravityForceLabConstants from './GravityForceLabConstants.js';
++import GravityForceLabKeyboardHelpContent from './view/GravityForceLabKeyboardHelpContent.js';
++import GravityForceLabModel from './model/GravityForceLabModel.js';
++import GravityForceLabScreenView from './view/GravityForceLabScreenView.js';
++import Screen from '../../joist/js/Screen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import GravityForceLabStrings from './GravityForceLabStrings.js';
+ 
+   // constants
+   const tandem = Tandem.ROOT;
+ 
+   // strings
+-  const gravityForceLabTitleString = require( 'string!GRAVITY_FORCE_LAB/gravity-force-lab.title' );
+-  const keyboardHelpContent = new GravityForceLabKeyboardHelpContent();
++  const gravityForceLabTitleStringProperty = GravityForceLabStrings[ 'gravity-force-lab' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -35,17 +31,15 @@ define( require => {
+       graphicArts: 'Mariah Hermsmeyer',
+       soundDesign: 'Ashton Morris',
+       thanks: 'Thanks to Mobile Learner Labs for working with the PhET development team to convert this simulation to HTML5.'
+-    },
+-    keyboardHelpNode: keyboardHelpContent,
+-    accessibility: true
++    }
+   };
+ 
+-  SimLauncher.launch( function() {
++  simLauncher.launch( function() {
+ 
+     const gravityForceLabScreenTandem = tandem.createTandem( 'gravityForceLabScreen' );
+ 
+     // create and start the sim
+-    new Sim( gravityForceLabTitleString, [
++    new Sim( gravityForceLabTitleStringProperty, [
+       new Screen(
+         function() {
+           return new GravityForceLabModel( gravityForceLabScreenTandem.createTandem( 'model' ) );
+@@ -55,9 +49,9 @@ define( require => {
+         },
+         {
+           backgroundColorProperty: GravityForceLabConstants.BACKGROUND_COLOR_PROPERTY,
++          createKeyboardHelpNode: () => new GravityForceLabKeyboardHelpContent(),
+           tandem: gravityForceLabScreenTandem
+         }
+       )
+     ], simOptions ).start();
+   } );
+-} );
+diff --git a/js/gravityForceLab.js b/js/gravityForceLab.js
+index bb40c2e..e930c5e 100644
+--- a/js/gravityForceLab.js
++++ b/js/gravityForceLab.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Aadish Gupta (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
 -
--import getStringModule from '../../chipper/js/getStringModule.js';
--import gravityForceLab from './gravityForceLab.js';
--
--const gravityForceLabStrings = getStringModule( 'GRAVITY_FORCE_LAB' );
--
--gravityForceLab.register( 'gravityForceLabStrings', gravityForceLabStrings );
--
--export default gravityForceLabStrings;
+-  return new Namespace( 'gravityForceLab' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'gravityForceLab' );
 diff --git a/js/model/GravityForceLabModel.js b/js/model/GravityForceLabModel.js
-index 27951de..5c6ed5b 100644
+index e2f32da..216b511 100644
 --- a/js/model/GravityForceLabModel.js
 +++ b/js/model/GravityForceLabModel.js
-@@ -10,7 +10,7 @@
+@@ -8,21 +8,16 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Michael Kauzmann (PhET Interactive Simulations)
   */
- 
- import BooleanProperty from '../../../axon/js/BooleanProperty.js';
--import EnumerationProperty from '../../../axon/js/EnumerationProperty.js';
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const EnumerationProperty = require( 'AXON/EnumerationProperty' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabConstants = require( 'GRAVITY_FORCE_LAB/GravityForceLabConstants' );
+-  const inherit = require( 'PHET_CORE/inherit' );
+-  const ISLCModel = require( 'INVERSE_SQUARE_LAW_COMMON/model/ISLCModel' );
+-  const ForceValuesDisplayEnum = require( 'INVERSE_SQUARE_LAW_COMMON/model/ForceValuesDisplayEnum' );
+-  const Mass = require( 'GRAVITY_FORCE_LAB/model/Mass' );
+-  const PhysicalConstants = require( 'PHET_CORE/PhysicalConstants' );
+-  const Vector2 = require( 'DOT/Vector2' );
+-  const Vector2Property = require( 'DOT/Vector2Property' );
++import BooleanProperty from '../../../axon/js/BooleanProperty.js';
 +import EnumerationDeprecatedProperty from '../../../axon/js/EnumerationDeprecatedProperty.js';
- import Vector2 from '../../../dot/js/Vector2.js';
- import Vector2Property from '../../../dot/js/Vector2Property.js';
- import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
-@@ -71,7 +71,7 @@ class GravityForceLabModel extends ISLCModel {
-     } );
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabConstants from '../GravityForceLabConstants.js';
++import ISLCModel from '../../../inverse-square-law-common/js/model/ISLCModel.js';
++import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
++import Mass from './Mass.js';
++import PhysicalConstants from '../../../phet-core/js/PhysicalConstants.js';
++import Vector2 from '../../../dot/js/Vector2.js';
++import Vector2Property from '../../../dot/js/Vector2Property.js';
+ 
+   // constants
+   const MASS_OPTIONS = {
+@@ -34,67 +29,69 @@ define( require => {
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function GravityForceLabModel( tandem ) {
++  class GravityForceLabModel extends ISLCModel {
++    constructor( tandem ) {
+ 
+-    // @public
+-    this.rulerPositionProperty = new Vector2Property( new Vector2( 0, -1 ), {
+-      tandem: tandem.createTandem( 'rulerPositionProperty' ),
+-      phetioDocumentation: 'The position of the ruler in model coordinates'
+-    } );
+-
+-    // @public
+-    this.constantRadiusProperty = new BooleanProperty( false, {
+-      tandem: tandem.createTandem( 'constantRadiusProperty' ),
+-      phetioDocumentation: 'Use this to toggle if the masses have a constantly sized radius, even when the mass changes.'
+-    } );
++      // @public
++      const rulerPositionProperty = new Vector2Property( new Vector2( 0, -1 ), {
++        tandem: tandem.createTandem( 'rulerPositionProperty' ),
++        phetioDocumentation: 'The position of the ruler in model coordinates'
++      } );
+ 
+-    // pass initial masses and positions into the model
+-    const massValue1 = 100; // mass in kg
+-    const massValue2 = 400; // mass in kg
++      // @public
++      const constantRadiusProperty = new BooleanProperty( false, {
++        tandem: tandem.createTandem( 'constantRadiusProperty' ),
++        phetioDocumentation: 'Use this to toggle if the masses have a constantly sized radius, even when the mass changes.'
++      } );
+ 
+-    const position1 = -3; // in meters
+-    const position2 = 1; // in meters
++      // pass initial masses and positions into the model
++      const massValue1 = 100; // mass in kg
++      const massValue2 = 400; // mass in kg
+ 
+-    const baseColor1 = GravityForceLabConstants.MASS_BLUE_COLOR;
+-    const baseColor2 = GravityForceLabConstants.MASS_RED_COLOR;
++      const position1 = -3; // in meters
++      const position2 = 1; // in meters
+ 
+-    const density = 150; // in kg/m^3
++      const baseColor1 = GravityForceLabConstants.MASS_BLUE_COLOR;
++      const baseColor2 = GravityForceLabConstants.MASS_RED_COLOR;
+ 
+-    const mass1 = new Mass( massValue1, position1, GravityForceLabConstants.MASS_RANGE, density,
+-      this.constantRadiusProperty, baseColor1, tandem.createTandem( 'mass1' ), MASS_OPTIONS );
+-    const mass2 = new Mass( massValue2, position2, GravityForceLabConstants.MASS_RANGE, density,
+-      this.constantRadiusProperty, baseColor2, tandem.createTandem( 'mass2' ), MASS_OPTIONS );
++      const density = 150; // in kg/m^3
+ 
+-    // leverage ISLCModel, in "mass" mode
+-    ISLCModel.call( this, PhysicalConstants.GRAVITATIONAL_CONSTANT, mass1, mass2,
+-      GravityForceLabConstants.PULL_POSITION_RANGE, tandem, {
+-        snapObjectsToNearest: 0.1 // in meters
+-      } );
++      const mass1 = new Mass( massValue1, position1, GravityForceLabConstants.MASS_RANGE, density,
++        constantRadiusProperty, baseColor1, tandem.createTandem( 'mass1' ), MASS_OPTIONS );
++      const mass2 = new Mass( massValue2, position2, GravityForceLabConstants.MASS_RANGE, density,
++        constantRadiusProperty, baseColor2, tandem.createTandem( 'mass2' ), MASS_OPTIONS );
+ 
+-    // @public
+-    this.forceValuesDisplayProperty = new EnumerationProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
+-      tandem: tandem.createTandem( 'forceValuesDisplayProperty' ),
+-      phetioDocumentation: 'This determines the display type for the force values: in decimal or scientific ' +
+-                           'notation, and also hidden.'
+-    } );
+-
+-    // ISLC code listens substantially to showForceValuesProperty, so keep that in sync as the display type changes.
+-    this.forceValuesDisplayProperty.lazyLink( newValue => {
+-      this.showForceValuesProperty.value = newValue === ForceValuesDisplayEnum.DECIMAL ||
+-                                           newValue === ForceValuesDisplayEnum.SCIENTIFIC;
+-    } );
+-  }
++      // leverage ISLCModel, in "mass" mode
++      super( PhysicalConstants.GRAVITATIONAL_CONSTANT, mass1, mass2,
++        GravityForceLabConstants.PULL_POSITION_RANGE, tandem, {
++          snapObjectsToNearest: 0.1 // in meters
++        } );
++      this.rulerPositionProperty = rulerPositionProperty;
++      this.constantRadiusProperty = constantRadiusProperty;
+ 
+-  gravityForceLab.register( 'GravityForceLabModel', GravityForceLabModel );
++      // @public
++      this.forceValuesDisplayProperty = new EnumerationDeprecatedProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
++        tandem: tandem.createTandem( 'forceValuesDisplayProperty' ),
++        phetioDocumentation: 'This determines the display type for the force values: in decimal or scientific ' +
++                             'notation, and also hidden.'
++      } );
+ 
+-  return inherit( ISLCModel, GravityForceLabModel, {
++      // ISLC code listens substantially to showForceValuesProperty, so keep that in sync as the display type changes.
++      this.forceValuesDisplayProperty.lazyLink( newValue => {
++        this.showForceValuesProperty.value = newValue === ForceValuesDisplayEnum.DECIMAL ||
++                                             newValue === ForceValuesDisplayEnum.SCIENTIFIC;
++      } );
++    }
  
      // @public
--    this.forceValuesDisplayProperty = new EnumerationProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
-+    this.forceValuesDisplayProperty = new EnumerationDeprecatedProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
-       tandem: tandem.createTandem( 'forceValuesDisplayProperty' ),
-       phetioDocumentation: 'This determines the display type for the force values: in decimal or scientific ' +
-                            'notation, and also hidden.'
+-    reset: function() {
++    reset() {
+       this.rulerPositionProperty.reset();
+       this.forceValuesDisplayProperty.reset();
+       this.constantRadiusProperty.reset();
+-      ISLCModel.prototype.reset.call( this );
++      super.reset();
+     }
+-  } );
+-} );
++  }
++
++  gravityForceLab.register( 'GravityForceLabModel', GravityForceLabModel );
++
++export default GravityForceLabModel;
+diff --git a/js/model/Mass.js b/js/model/Mass.js
+index e17f015..09903d4 100644
+--- a/js/model/Mass.js
++++ b/js/model/Mass.js
+@@ -8,13 +8,9 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const ISLCObject = require( 'INVERSE_SQUARE_LAW_COMMON/model/ISLCObject' );
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import gravityForceLab from '../gravityForceLab.js';
++import ISLCObject from '../../../inverse-square-law-common/js/model/ISLCObject.js';
+ 
+   // constants
+   // scale to brighten the base color to achieve rgba(150, 150, 255) but still be red or blue
+@@ -41,7 +37,6 @@ define( require => {
+       // @private
+       this.density = density;
+ 
+-
+       // see ISLCObject, mass color is will change with value of constantRadiusProperty (set within sim)
+       this.baseColorProperty = new DerivedProperty( [ this.valueProperty, constantRadiusProperty ],
+         function( value, constantRadius ) {
+@@ -65,5 +60,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'Mass', Mass );
+-} );
++  gravityForceLab.register( 'Mass', Mass );
++export default Mass;
+diff --git a/js/view/ContinuousPropertySoundGenerator.js b/js/view/ContinuousPropertySoundGenerator.js
+new file mode 100644
+index 0000000..2638e18
+--- /dev/null
++++ b/js/view/ContinuousPropertySoundGenerator.js
+@@ -0,0 +1,140 @@
++// Copyright 2019, University of Colorado Boulder
++
++/**
++ * Sound generator that plays a pitch related to a Property value.  Fades out when the Property value is not changing.
++ * Generalized from GRAVITY_FORCE_LAB_BASICS/ForceSoundGenerator.
++ *
++ * Copied from Tambo (MIT) at the commit the Gravity Force Lab 2.2.22 release pins, as an ES module, because the newer
++ * common code no longer has it; registered with this simulation's namespace.
++ *
++ * @author John Blanco (PhET Interactive Simulations)
++ * @author Sam Reid (PhET Interactive Simulations)
++ */
++import merge from '../../../phet-core/js/merge.js';
++import SoundClip from '../../../tambo/js/sound-generators/SoundClip.js';
++import isSettingPhetioStateProperty from '../../../tandem/js/isSettingPhetioStateProperty.js';
++import gravityForceLab from '../gravityForceLab.js';
++
++  class ContinuousPropertySoundGenerator extends SoundClip {
++
++    /**
++     * @param {Property.<number>} property
++     * @param {Object} sound - returned by the sound! plugin, should be optimized for good continuous looping, which may
++     * require it to be a .wav file, since .mp3 files generally have a bit of silence at the beginning.
++     * @param {Range} range
++     * @param {Property.<boolean>} resetInProgressProperty
++     * @param {Object} [options]
++     * @constructor
++     */
++    constructor( property, sound, range, resetInProgressProperty, options ) {
++      assert && assert( !options || !options.hasOwnProperty( 'loop' ), 'loop option should be supplied by' +
++                                                                       ' ContinuousPropertySoundGenerator' );
++
++      options = merge( {
++        initialOutputLevel: 0.7,
++        loop: true,
++        trimSilence: false,
++        pitchRangeInSemitones: 36,
++        pitchCenterOffset: 2,
++        fadeStartDelay: 0.2, // in seconds, time to wait before starting fade
++        fadeTime: 0.15, // in seconds, duration of fade out
++        delayBeforeStop: 0.1, // in seconds, amount of time from full fade to stop of sound, done to avoid glitches
++
++        // {number} - number of octaves that the playback rate will span, larger numbers increase pitch range
++        playbackRateSpanOctaves: 2,
++
++        // {number} - Center offset of playback rate, positive numbers move the pitch range up, negative numbers move it
++        // down, and a value of zero indicates no offset, so the pitch range will center around the inherent pitch of
++        // the source loop.  This offset is added to the calculated playback rate, so a value of 1 would move the range
++        // up an octave, -1 would move it down an octave, 0.5 would move it up a perfect fifth, etc.
++        playbackRateCenterOffset: 0
++
++      }, options );
++
++      super( sound, options );
++
++      // @private {number} - see docs at options declaration
++      this.fadeTime = options.fadeTime;
++
++      // @private {number} - see docs at options declaration
++      this.delayBeforeStop = options.delayBeforeStop;
++
++      // @private {number} - the output level before fade out starts
++      this.nonFadedOutputLevel = options.initialOutputLevel;
++
++      // @private {number} - countdown time used for fade out
++      this.remainingFadeTime = 0;
++
++      // start with the output level at zero so that the initial sound generation has a bit of fade in
++      this.setOutputLevel( 0, 0 );
++
++      // function for starting the sound or adjusting the volume
++      const listener = value => {
++
++        if ( !resetInProgressProperty.value && !isSettingPhetioStateProperty.value ) {
++
++          // calculate the playback rate based on the amount of force, see the design document for detailed explanation
++          const normalizedValue = Math.log( value / range.min ) / Math.log( range.max / range.min );
++          const playbackRate = Math.pow( 2, ( normalizedValue - 0.5 ) * options.playbackRateSpanOctaves ) +
++                               options.playbackRateCenterOffset;
++
++          this.setPlaybackRate( playbackRate );
++          this.setOutputLevel( this.nonFadedOutputLevel );
++          if ( !this.isPlaying ) {
++            this.play();
++          }
++
++          // reset the fade countdown
++          this.remainingFadeTime = options.fadeStartDelay + options.fadeTime + this.delayBeforeStop;
++        }
++      };
++      property.lazyLink( listener );
++
++      // @private {function}
++      this.disposeContinuousPropertySoundGenerator = () => property.unlink( listener );
++    }
++
++    /**
++     * @public
++     */
++    dispose() {
++      this.disposeContinuousPropertySoundGenerator();
++      super.dispose();
++    }
++
++    /**
++     * Step this sound generator, used for fading out the sound in the absence change.
++     * @param {number} dt
++     * @public
++     */
++    step( dt ) {
++      if ( this.remainingFadeTime > 0 ) {
++        this.remainingFadeTime = Math.max( this.remainingFadeTime - dt, 0 );
++
++        if ( ( this.remainingFadeTime < this.fadeTime + this.delayBeforeStop ) && this.outputLevel > 0 ) {
++
++          // the sound is fading out, adjust the output level
++          const outputLevel = Math.max( ( this.remainingFadeTime - this.delayBeforeStop ) / this.fadeTime, 0 );
++          this.setOutputLevel( outputLevel * this.nonFadedOutputLevel );
++        }
++
++        // fade out complete, stop playback
++        if ( this.remainingFadeTime === 0 && this.isPlaying ) {
++          this.stop( 0 );
++        }
++      }
++    }
++
++    /**
++     * stop any in-progress sound generation
++     * @public
++     */
++    reset() {
++      this.stop( 0 );
++      this.remainingFadeTime = 0;
++    }
++  }
++
++  gravityForceLab.register( 'ContinuousPropertySoundGenerator', ContinuousPropertySoundGenerator );
++
++export default ContinuousPropertySoundGenerator;
 diff --git a/js/view/GravityForceLabAlertManager.js b/js/view/GravityForceLabAlertManager.js
-index 80f55ff..22a710f 100644
+index 88c82e9..744956d 100644
 --- a/js/view/GravityForceLabAlertManager.js
 +++ b/js/view/GravityForceLabAlertManager.js
-@@ -6,7 +6,7 @@
+@@ -5,19 +5,15 @@
+  *
   * @author Michael Kauzmann (PhET Interactive Simulations)
   */
- 
--import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
-+import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
- import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
- import ISLCAlertManager from '../../../inverse-square-law-common/js/view/ISLCAlertManager.js';
- import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
-@@ -18,17 +18,17 @@ import ActivationUtterance from '../../../utterance-queue/js/ActivationUtterance
- import Utterance from '../../../utterance-queue/js/Utterance.js';
- import ValueChangeUtterance from '../../../utterance-queue/js/ValueChangeUtterance.js';
- import gravityForceLab from '../gravityForceLab.js';
--import gravityForceLabStrings from '../gravityForceLabStrings.js';
-+import GravityForceLabStrings from '../GravityForceLabStrings.js';
- import GravityForceLabModel from '../model/GravityForceLabModel.js';
- 
--const constantRadiusThinkDensityPatternString = gravityForceLabStrings.a11y.controls.constantRadiusThinkDensityPattern;
--const massAndForceClausesPatternString = gravityForceLabStrings.a11y.qualitative.massAndForceClausesPattern;
--const sentencePatternString = gravityForceLabStrings.a11y.sentencePattern;
--const voicingBriefMassChangeForceAlertWithValuePatternString = gravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertWithValuePattern;
--const voicingBriefMassChangeForceAlertPatternString = gravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertPattern;
--const voicingBiggerString = inverseSquareLawCommonStrings.a11y.voicing.bigger;
--const voicingBriefMassPushAlertPatternString = gravityForceLabStrings.a11y.voicing.briefMassPushAlertPattern;
--const voicingBriefPositionChangeInteractionPatternString = gravityForceLabStrings.a11y.voicing.briefPositionChangeInteractionPattern;
-+const constantRadiusThinkDensityPatternString = GravityForceLabStrings.a11y.controls.constantRadiusThinkDensityPattern;
-+const massAndForceClausesPatternString = GravityForceLabStrings.a11y.qualitative.massAndForceClausesPattern;
-+const sentencePatternString = GravityForceLabStrings.a11y.sentencePattern;
-+const voicingBriefMassChangeForceAlertWithValuePatternString = GravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertWithValuePattern;
-+const voicingBriefMassChangeForceAlertPatternString = GravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertPattern;
-+const voicingBiggerString = InverseSquareLawCommonStrings.a11y.voicing.bigger;
-+const voicingBriefMassPushAlertPatternString = GravityForceLabStrings.a11y.voicing.briefMassPushAlertPattern;
-+const voicingBriefPositionChangeInteractionPatternString = GravityForceLabStrings.a11y.voicing.briefPositionChangeInteractionPattern;
- 
- class GravityForceLabAlertManager extends ISLCAlertManager {
- 
-@@ -64,7 +64,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
- 
-     model.constantRadiusProperty.lazyLink( constantRadius => {
-       constantRadiusUtterance.alert = this.getConstantRadiusAlert( constantRadius );
--      phet.joist.sim.utteranceQueue.addToBack( constantRadiusUtterance );
-+      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( constantRadiusUtterance );
-     } );
- 
-     // use an option to support REGULAR and BASICS
-@@ -112,7 +112,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
-    */
-   alertScientificNotation() {
-     this.scientificNotationUtterance.alert = this.forceDescriber.getScientificNotationAlertText();
--    phet.joist.sim.utteranceQueue.addToBack( this.scientificNotationUtterance );
-+    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.scientificNotationUtterance );
-   }
- 
-   /**
-@@ -124,7 +124,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
-    */
-   alertMassValueChanged( objectEnum, forceBiggerOverride ) {
-     const contextResponse = this.getMassValueChangedAlert( objectEnum, forceBiggerOverride );
--    phet.joist.sim.utteranceQueue.addToBack( contextResponse );
-+    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( contextResponse );
- 
-     // voicing - create the alert to be used with voicing, including both the context response and object response.
-     // It would be ideal if Voicing could be generated by the actual mass control, but we generate it in the
-@@ -231,7 +231,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
-    */
-   alertMassMinMaxEdge( thisObjectEnum ) {
-     this.massChangedUtterance.alert = this.massDescriber.getMassMaxMinText( thisObjectEnum );
--    phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
-+    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
-   }
- 
-   /**
-@@ -243,7 +243,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
-     } );
- 
-     this.massChangedUtterance.alert = contextResponse;
--    phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
-+    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
- 
-     // voicing - Create the alert to be used with voicing. Ideally this would be the context response for the
-     // UI component that controls whether masses are of constant size. But this alert needs information about
-diff --git a/js/view/GravityForceLabKeyboardHelpContent.js b/js/view/GravityForceLabKeyboardHelpContent.js
-index 3c1e180..6254246 100644
---- a/js/view/GravityForceLabKeyboardHelpContent.js
-+++ b/js/view/GravityForceLabKeyboardHelpContent.js
-@@ -9,51 +9,52 @@
-  */
- 
- import merge from '../../../phet-core/js/merge.js';
--import GeneralKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/GeneralKeyboardHelpSection.js';
-+import BasicActionsKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
-+import GrabReleaseKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/GrabReleaseKeyboardHelpSection.js';
- import KeyboardHelpIconFactory from '../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
- import KeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
-+import KeyboardHelpSectionRow from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
- import TwoColumnKeyboardHelpContent from '../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
-+import LetterKeyNode from '../../../scenery-phet/js/keyboard/LetterKeyNode.js';
- import TextKeyNode from '../../../scenery-phet/js/keyboard/TextKeyNode.js';
--import sceneryPhetStrings from '../../../scenery-phet/js/sceneryPhetStrings.js';
-+import SceneryPhetStrings from '../../../scenery-phet/js/SceneryPhetStrings.js';
- import Node from '../../../scenery/js/nodes/Node.js';
- import gravityForceLab from '../gravityForceLab.js';
--import gravityForceLabStrings from '../gravityForceLabStrings.js';
+-define( require => {
+-  'use strict';
 -
--const changeMassHeadingString = gravityForceLabStrings.changeMassHeading;
--const changeMassInLargerStepsString = gravityForceLabStrings.changeMassInLargerSteps;
--const changeMassInSmallerStepsString = gravityForceLabStrings.changeMassInSmallerSteps;
--const changeMassLabelString = gravityForceLabStrings.changeMassLabel;
--const jumpToLeftString = gravityForceLabStrings.jumpToLeft;
--const jumpToMaximumMassString = gravityForceLabStrings.jumpToMaximumMass;
--const jumpToMinimumMassString = gravityForceLabStrings.jumpToMinimumMass;
--const jumpToRightString = gravityForceLabStrings.jumpToRight;
--const moveInLargerStepsString = gravityForceLabStrings.moveInLargerSteps;
--const moveInSmallerStepsString = gravityForceLabStrings.moveInSmallerSteps;
--const moveSphereLabelString = gravityForceLabStrings.moveSphereLabel;
--const moveSpheresHeadingString = gravityForceLabStrings.moveSpheresHeading;
--
--const jumpHomeString = gravityForceLabStrings.jumpHome;
--const jumpStartOfSphereString = gravityForceLabStrings.jumpStartOfSphere;
--const moveGrabbedRulerString = gravityForceLabStrings.moveGrabbedRuler;
--const moveOrJumpGrabbedRulerString = gravityForceLabStrings.moveOrJumpGrabbedRuler;
--const rulerCapitalizedString = sceneryPhetStrings.rulerCapitalized;
--const rulerString = sceneryPhetStrings.ruler;
--
--const moveSphereDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveSphereDescription;
--const moveInSmallerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsDescription;
--const moveInLargerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveInLargerStepsDescription;
--const jumpToLeftDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToLeftDescription;
--const jumpToRightDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToRightDescription;
--const changeMassPDOMString = gravityForceLabStrings.a11y.keyboardHelp.changeMassPDOM;
--const changeMassBasicsPDOMString = gravityForceLabStrings.a11y.keyboardHelp.changeMassBasicsPDOM;
--const changeMassInLargerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.changeMassInLargerStepsDescription;
--const changeMassInSmallerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.changeMassInSmallerStepsDescription;
--const jumpToMaximumMassDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToMaximumMassDescription;
--const jumpToMinimumMassDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToMinimumMassDescription;
--const moveGrabbedRulerPDOMString = gravityForceLabStrings.a11y.keyboardHelp.moveGrabbedRulerPDOM;
--const moveInSmallerStepsPDOMString = gravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsPDOM;
--const jumpStartOfSpherePDOMString = gravityForceLabStrings.a11y.keyboardHelp.jumpStartOfSpherePDOM;
--const jumpHomePDOMString = gravityForceLabStrings.a11y.keyboardHelp.jumpHomePDOM;
-+import GravityForceLabStrings from '../GravityForceLabStrings.js';
-+
-+const changeMassHeadingString = GravityForceLabStrings.changeMassHeading;
-+const changeMassInLargerStepsString = GravityForceLabStrings.changeMassInLargerSteps;
-+const changeMassInSmallerStepsString = GravityForceLabStrings.changeMassInSmallerSteps;
-+const changeMassLabelString = GravityForceLabStrings.changeMassLabel;
-+const jumpToLeftString = GravityForceLabStrings.jumpToLeft;
-+const jumpToMaximumMassString = GravityForceLabStrings.jumpToMaximumMass;
-+const jumpToMinimumMassString = GravityForceLabStrings.jumpToMinimumMass;
-+const jumpToRightString = GravityForceLabStrings.jumpToRight;
-+const moveInLargerStepsString = GravityForceLabStrings.moveInLargerSteps;
-+const moveInSmallerStepsString = GravityForceLabStrings.moveInSmallerSteps;
-+const moveSphereLabelString = GravityForceLabStrings.moveSphereLabel;
-+const moveSpheresHeadingString = GravityForceLabStrings.moveSpheresHeading;
-+
-+const jumpHomeString = GravityForceLabStrings.jumpHome;
-+const jumpStartOfSphereString = GravityForceLabStrings.jumpStartOfSphere;
-+const moveGrabbedRulerString = GravityForceLabStrings.moveGrabbedRuler;
-+const moveOrJumpGrabbedRulerString = GravityForceLabStrings.moveOrJumpGrabbedRuler;
-+
-+const moveSphereDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveSphereDescription;
-+const moveInSmallerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsDescription;
-+const moveInLargerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveInLargerStepsDescription;
-+const jumpToLeftDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToLeftDescription;
-+const jumpToRightDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToRightDescription;
-+const changeMassPDOMString = GravityForceLabStrings.a11y.keyboardHelp.changeMassPDOM;
-+const changeMassBasicsPDOMString = GravityForceLabStrings.a11y.keyboardHelp.changeMassBasicsPDOM;
-+const changeMassInLargerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.changeMassInLargerStepsDescription;
-+const changeMassInSmallerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.changeMassInSmallerStepsDescription;
-+const jumpToMaximumMassDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToMaximumMassDescription;
-+const jumpToMinimumMassDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToMinimumMassDescription;
-+const moveGrabbedRulerPDOMString = GravityForceLabStrings.a11y.keyboardHelp.moveGrabbedRulerPDOM;
-+const moveInSmallerStepsPDOMString = GravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsPDOM;
-+const jumpStartOfSpherePDOMString = GravityForceLabStrings.a11y.keyboardHelp.jumpStartOfSpherePDOM;
-+const jumpHomePDOMString = GravityForceLabStrings.a11y.keyboardHelp.jumpHomePDOM;
+-  // modules
+-  const ActivationUtterance = require( 'UTTERANCE_QUEUE/ActivationUtterance' );
+-  const ForceValuesDisplayEnum = require( 'INVERSE_SQUARE_LAW_COMMON/model/ForceValuesDisplayEnum' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const GravityForceLabModel = require( 'GRAVITY_FORCE_LAB/model/GravityForceLabModel' );
+-  const ISLCAlertManager = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCAlertManager' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const ValueChangeUtterance = require( 'UTTERANCE_QUEUE/ValueChangeUtterance' );
++import ActivationUtterance from '../../../utterance-queue/js/ActivationUtterance.js';
++import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import GravityForceLabModel from '../model/GravityForceLabModel.js';
++import ISLCAlertManager from '../../../inverse-square-law-common/js/view/ISLCAlertManager.js';
++import merge from '../../../phet-core/js/merge.js';
++import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
++import ValueChangeUtterance from '../../../utterance-queue/js/ValueChangeUtterance.js';
  
- class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+   // a11y strings
+   const constantRadiusThinkDensityPatternString = GravityForceLabA11yStrings.constantRadiusThinkDensityPattern.value;
+@@ -65,7 +61,7 @@ define( require => {
+       model.constantRadiusProperty.lazyLink( constantRadius => {
+         constantRadiusUtterance.alert = constantRadius ? constantRadiusAlert :
+                                         massDescriber.getM1RelativeSize();
+-        phet.joist.sim.utteranceQueue.addToBack( constantRadiusUtterance );
++        phet.joist.sim.display.descriptionUtteranceQueue.addToBack( constantRadiusUtterance );
+       } );
  
-@@ -69,23 +70,22 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
- 
-     // Mass movement help dialog section
-     // move mass section
--    const moveMassRow = KeyboardHelpSection.labelWithIcon(
--      moveSphereLabelString, KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(), moveSphereDescriptionString );
-+    const moveMassRow = KeyboardHelpSectionRow.labelWithIcon(
-+      moveSphereLabelString, KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(), { labelInnerContent: moveSphereDescriptionString } );
- 
--    const moveSmallStepsRow = KeyboardHelpSection.labelWithIcon(
-+    const moveSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
-       moveInSmallerStepsString,
--      KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() ),
--      moveInSmallerStepsDescriptionString );
-+      KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() ), { labelInnerContent: moveInSmallerStepsDescriptionString } );
- 
-     // 'move in larger steps' section
--    const moveLargeStepsRow = KeyboardHelpSection.labelWithIcon(
--      moveInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), moveInLargerStepsDescriptionString );
-+    const moveLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
-+      moveInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: moveInLargerStepsDescriptionString } );
- 
-     // 'jump to left' section
--    const jumpLeftRow = KeyboardHelpSection.labelWithIcon( jumpToLeftString, TextKeyNode.home(), jumpToLeftDescriptionString );
-+    const jumpLeftRow = KeyboardHelpSectionRow.labelWithIcon( jumpToLeftString, TextKeyNode.home(), { labelInnerContent: jumpToLeftDescriptionString } );
- 
-     // 'jump to right' section
--    const jumpRightRow = KeyboardHelpSection.labelWithIcon( jumpToRightString, TextKeyNode.end(), jumpToRightDescriptionString );
-+    const jumpRightRow = KeyboardHelpSectionRow.labelWithIcon( jumpToRightString, TextKeyNode.end(), { labelInnerContent: jumpToRightDescriptionString } );
- 
-     const moveMassRows = [ moveMassRow, moveSmallStepsRow, moveLargeStepsRow, jumpLeftRow, jumpRightRow ];
-     const moveMassHelpSection = new KeyboardHelpSection( moveSpheresHeadingString, moveMassRows );
-@@ -95,16 +95,15 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
- 
-     // Surrounded in Node for DAG layout constraints. Otherwise changeMassIcon will be positioned overwritten.
-     const shiftPlusChangeMassIcon = KeyboardHelpIconFactory.shiftPlusIcon( new Node( { children: [ changeMassIcon ] } ) );
--    const changeMassRow = KeyboardHelpSection.labelWithIcon( changeMassLabelString, changeMassIcon,
--      options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString ); // up/down vs left/right
--    const changeMassSmallStepsRow = KeyboardHelpSection.labelWithIcon(
--      changeMassInSmallerStepsString, shiftPlusChangeMassIcon, changeMassInSmallerStepsDescriptionString );
--    const changeMassLargeStepsRow = KeyboardHelpSection.labelWithIcon(
--      changeMassInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), changeMassInLargerStepsDescriptionString );
--    const jumpToMinMassRow = KeyboardHelpSection.labelWithIcon(
--      jumpToMinimumMassString, TextKeyNode.home(), jumpToMinimumMassDescriptionString );
--    const jumpToMaxMassRow = KeyboardHelpSection.labelWithIcon(
--      jumpToMaximumMassString, TextKeyNode.end(), jumpToMaximumMassDescriptionString );
-+    const changeMassRow = KeyboardHelpSectionRow.labelWithIcon( changeMassLabelString, changeMassIcon, { labelInnerContent: options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString } ); // up/down vs left/right
-+    const changeMassSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
-+      changeMassInSmallerStepsString, shiftPlusChangeMassIcon, { labelInnerContent: changeMassInSmallerStepsDescriptionString } );
-+    const changeMassLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
-+      changeMassInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: changeMassInLargerStepsDescriptionString } );
-+    const jumpToMinMassRow = KeyboardHelpSectionRow.labelWithIcon(
-+      jumpToMinimumMassString, TextKeyNode.home(), { labelInnerContent: jumpToMinimumMassDescriptionString } );
-+    const jumpToMaxMassRow = KeyboardHelpSectionRow.labelWithIcon(
-+      jumpToMaximumMassString, TextKeyNode.end(), { labelInnerContent: jumpToMaximumMassDescriptionString } );
- 
-     const adjustMassRows = [
-       changeMassRow,
-@@ -124,16 +123,15 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
-     // align icons for the mass movement and adjustment sections
-     KeyboardHelpSection.alignHelpSectionIcons( [ moveMassHelpSection, adjustMassHelpSection ] );
- 
--    const generalNavigationHelpSection = new GeneralKeyboardHelpSection( {
-+    const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection( {
-       withCheckboxContent: true
-     } );
- 
--    const grabDragHelpContent = KeyboardHelpSection.getGrabReleaseHelpSection( rulerCapitalizedString, rulerString, {} );
--
-     const leftContent = [ moveMassHelpSection, adjustMassHelpSection ];
-     const rightContent = [ generalNavigationHelpSection ];
- 
-     if ( !options.isBasics ) {
-+      const grabDragHelpContent = new GrabReleaseKeyboardHelpSection( SceneryPhetStrings.rulerCapitalizedStringProperty, SceneryPhetStrings.rulerStringProperty );
-       rightContent.unshift( grabDragHelpContent, new MoveOrJumpGrabbedRulerHelpSection() );
+       // use an option to support REGULAR and BASICS
+@@ -113,7 +109,7 @@ define( require => {
+      */
+     alertScientificNotation() {
+       this.scientificNotationUtterance.alert = this.forceDescriber.getScientificNotationAlertText();
+-      phet.joist.sim.utteranceQueue.addToBack( this.scientificNotationUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.scientificNotationUtterance );
      }
  
-@@ -153,23 +151,33 @@ class MoveOrJumpGrabbedRulerHelpSection extends KeyboardHelpSection {
-   constructor( options ) {
+     /**
+@@ -139,7 +135,7 @@ define( require => {
+         massClause: massClause,
+         forceClause: this.forceDescriber.getVectorChangeClause( forceBiggerOverride, false )
+       } );
+-      phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
+     }
  
-     const moveRulerIcon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
--    const moveRulerRow = KeyboardHelpSection.labelWithIcon( moveGrabbedRulerString, moveRulerIcon,
--      moveGrabbedRulerPDOMString );
-+    const moveRulerRow = KeyboardHelpSectionRow.labelWithIcon( moveGrabbedRulerString, moveRulerIcon, { labelInnerContent: moveGrabbedRulerPDOMString } );
+     /**
+@@ -149,7 +145,7 @@ define( require => {
+      */
+     alertMassMinMaxEdge( thisObjectEnum ) {
+       this.massChangedUtterance.alert = this.massDescriber.getMassMaxMinText( thisObjectEnum );
+-      phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
+     }
  
-     const shiftPlusArrowKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.arrowKeysRowIcon() );
-     const shiftPlusWASDKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.wasdRowIcon() );
--    const moveInSmallerStepsRow = KeyboardHelpSection.labelWithIconList( moveInSmallerStepsString,
--      [ shiftPlusArrowKeys, shiftPlusWASDKeys ], moveInSmallerStepsPDOMString );
-+    const moveInSmallerStepsRow = KeyboardHelpSectionRow.labelWithIconList( moveInSmallerStepsString,
-+      [ shiftPlusArrowKeys, shiftPlusWASDKeys ], { labelInnerContent: moveInSmallerStepsPDOMString } );
- 
- 
--    const jumpStartRow = KeyboardHelpSection.createJumpKeyRow( 'C',
--      jumpStartOfSphereString, jumpStartOfSpherePDOMString );
-+    const jumpStartRow = createJumpKeyRow( 'C', jumpStartOfSphereString, jumpStartOfSpherePDOMString );
- 
--    const jumpHomeRow = KeyboardHelpSection.createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
-+    const jumpHomeRow = createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
- 
-     super( moveOrJumpGrabbedRulerString, [ jumpStartRow, jumpHomeRow, moveRulerRow, moveInSmallerStepsRow ], options );
+     /**
+@@ -159,9 +155,9 @@ define( require => {
+       this.massChangedUtterance.alert = StringUtils.fillIn( sentencePatternString, {
+         sentence: this.forceDescriber.getVectorChangeClause( false, true )
+       } );
+-      phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
+     }
    }
- }
  
-+/**
-+ * A row for the "J" + key hotkeys, which the newer KeyboardHelpSection no longer creates.
-+ * @param {string} keyString
-+ * @param {string} labelString
-+ * @param {string} labelInnerContent
-+ * @returns {KeyboardHelpSectionRow}
-+ */
-+function createJumpKeyRow( keyString, labelString, labelInnerContent ) {
-+  const jPlusOtherKey = KeyboardHelpIconFactory.iconPlusIcon( new LetterKeyNode( 'J' ), new LetterKeyNode( keyString ) );
-+  return KeyboardHelpSectionRow.labelWithIcon( labelString, jPlusOtherKey, { labelInnerContent: labelInnerContent } );
-+}
-+
- gravityForceLab.register( 'GravityForceLabKeyboardHelpContent', GravityForceLabKeyboardHelpContent );
- export default GravityForceLabKeyboardHelpContent;
+-  return gravityForceLab.register( 'GravityForceLabAlertManager', GravityForceLabAlertManager );
+-} );
 \ No newline at end of file
-diff --git a/js/view/GravityForceLabScreenSummaryNode.js b/js/view/GravityForceLabScreenSummaryNode.js
-index 4244f0e..21b0070 100644
---- a/js/view/GravityForceLabScreenSummaryNode.js
-+++ b/js/view/GravityForceLabScreenSummaryNode.js
-@@ -6,22 +6,23 @@
-  * @author Michael Barlow (PhET Interactive Simulations)
-  */
- 
-+import Multilink from '../../../axon/js/Multilink.js';
- import Property from '../../../axon/js/Property.js';
--import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
-+import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
- import merge from '../../../phet-core/js/merge.js';
- import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
- import Node from '../../../scenery/js/nodes/Node.js';
- import gravityForceLab from '../gravityForceLab.js';
--import gravityForceLabStrings from '../gravityForceLabStrings.js';
-+import GravityForceLabStrings from '../GravityForceLabStrings.js';
- 
--const screenSummaryPlayAreaOverviewString = gravityForceLabStrings.a11y.screenSummary.playAreaOverview;
--const screenSummaryPlayAreaControlsString = gravityForceLabStrings.a11y.screenSummary.playAreaControls;
--const screenSummarySecondaryDescriptionString = gravityForceLabStrings.a11y.screenSummary.secondaryDescription;
--const simStateListLabelString = gravityForceLabStrings.a11y.screenSummary.simStateListLabel;
--const massString = gravityForceLabStrings.a11y.mass;
-+const screenSummaryPlayAreaOverviewString = GravityForceLabStrings.a11y.screenSummary.playAreaOverview;
-+const screenSummaryPlayAreaControlsString = GravityForceLabStrings.a11y.screenSummary.playAreaControls;
-+const screenSummarySecondaryDescriptionString = GravityForceLabStrings.a11y.screenSummary.secondaryDescription;
-+const simStateListLabelString = GravityForceLabStrings.a11y.screenSummary.simStateListLabel;
-+const massString = GravityForceLabStrings.a11y.mass;
- 
- // import from ISLC so that coulombs-law can use it too
--const summaryInteractionHintPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
-+const summaryInteractionHintPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
- 
- class GravityForceLabScreenSummaryNode extends Node {
- 
-@@ -110,12 +111,12 @@ class GravityForceLabScreenSummaryNode extends Node {
-       interactionHintNode
-     ];
- 
--    Property.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
-+    Multilink.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
-       this.updateForceVectorSummary();
-       this.updateRobotEffort();
-     } );
- 
--    Property.multilink(
-+    Multilink.multilink(
-       [ model.object1.positionProperty,
-         model.object1.valueProperty,
-         model.object2.positionProperty,
-diff --git a/js/view/MassBoundarySoundGenerator.js b/js/view/MassBoundarySoundGenerator.js
-index fb6d298..5765d4d 100644
---- a/js/view/MassBoundarySoundGenerator.js
-+++ b/js/view/MassBoundarySoundGenerator.js
-@@ -9,7 +9,7 @@
- 
- import SoundClip from '../../../tambo/js/sound-generators/SoundClip.js';
- import SoundGenerator from '../../../tambo/js/sound-generators/SoundGenerator.js';
--import outerBoundarySound from '../../../tambo/sounds/boundary-reached_mp3.js';
-+import outerBoundarySound from '../../../tambo/sounds/boundaryReached_mp3.js';
- import innerBoundarySound from '../../sounds/scrunched-mass-collision-sonic-womp_mp3.js';
- import gravityForceLab from '../gravityForceLab.js';
- 
-diff --git a/js/view/MassDescriptionNode.js b/js/view/MassDescriptionNode.js
-index 06d3602..9ae88f7 100644
---- a/js/view/MassDescriptionNode.js
-+++ b/js/view/MassDescriptionNode.js
-@@ -1,6 +1,7 @@
- // Copyright 2018-2021, University of Colorado Boulder
- 
- 
-+import Multilink from '../../../axon/js/Multilink.js';
- import Property from '../../../axon/js/Property.js';
- import ISLCObjectDescriptionNode from '../../../inverse-square-law-common/js/view/ISLCObjectDescriptionNode.js';
- import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
-@@ -8,14 +9,14 @@ import Node from '../../../scenery/js/nodes/Node.js';
- import merge from '../../../phet-core/js/merge.js';
- import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
- import gravityForceLab from '../gravityForceLab.js';
--import gravityForceLabStrings from '../gravityForceLabStrings.js';
-+import GravityForceLabStrings from '../GravityForceLabStrings.js';
- 
--const mass1AbbreviatedString = gravityForceLabStrings.mass1Abbreviated;
--const mass2AbbreviatedString = gravityForceLabStrings.mass2Abbreviated;
--const sizePatternString = gravityForceLabStrings.a11y.sizePattern;
--const sizeAndDistancePatternString = gravityForceLabStrings.a11y.sizeAndDistancePattern;
--const redSpherePatternString = gravityForceLabStrings.a11y.redSpherePattern;
--const blueSpherePatternString = gravityForceLabStrings.a11y.blueSpherePattern;
-+const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
-+const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
-+const sizePatternString = GravityForceLabStrings.a11y.sizePattern;
-+const sizeAndDistancePatternString = GravityForceLabStrings.a11y.sizeAndDistancePattern;
-+const redSpherePatternString = GravityForceLabStrings.a11y.redSpherePattern;
-+const blueSpherePatternString = GravityForceLabStrings.a11y.blueSpherePattern;
- 
- class MassDescriptionNode extends ISLCObjectDescriptionNode {
- 
-@@ -54,7 +55,7 @@ class MassDescriptionNode extends ISLCObjectDescriptionNode {
-     this.addChild( this.massAndPositionNode );
- 
-     // update the mass and position Node content whenever these dependencies change.
--    Property.multilink( [
-+    Multilink.multilink( [
-       model.forceProperty,
-       model.constantRadiusProperty,
- 
-diff --git a/js/view/SpherePositionsDescriptionNode.js b/js/view/SpherePositionsDescriptionNode.js
-index c70a9b9..eabc4c4 100644
---- a/js/view/SpherePositionsDescriptionNode.js
-+++ b/js/view/SpherePositionsDescriptionNode.js
-@@ -5,14 +5,15 @@
++  gravityForceLab.register( 'GravityForceLabAlertManager', GravityForceLabAlertManager );
++export default GravityForceLabAlertManager;
+diff --git a/js/view/GravityForceLabControlPanel.js b/js/view/GravityForceLabControlPanel.js
+index fdd8eac..bede81b 100644
+--- a/js/view/GravityForceLabControlPanel.js
++++ b/js/view/GravityForceLabControlPanel.js
+@@ -7,24 +7,21 @@
   * @author Michael Kauzmann (PhET Interactive Simulations)
   */
  
-+import Multilink from '../../../axon/js/Multilink.js';
- import Property from '../../../axon/js/Property.js';
--import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
-+import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
- import merge from '../../../phet-core/js/merge.js';
- import Node from '../../../scenery/js/nodes/Node.js';
- import gravityForceLab from '../gravityForceLab.js';
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Checkbox = require( 'SUN/Checkbox' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const HSeparator = require( 'SUN/HSeparator' );
+-  const ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  const ISLCForceValuesDisplayControl = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCForceValuesDisplayControl' );
+-  const ISLCPanel = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCPanel' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const Tandem = require( 'TANDEM/Tandem' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import Checkbox from '../../../sun/js/Checkbox.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import HSeparator from '../../../scenery/js/layout/nodes/HSeparator.js';
++import ISLCConstants from '../../../inverse-square-law-common/js/ISLCConstants.js';
++import ISLCForceValuesDisplayControl from '../../../inverse-square-law-common/js/view/ISLCForceValuesDisplayControl.js';
++import ISLCPanel from '../../../inverse-square-law-common/js/view/ISLCPanel.js';
++import merge from '../../../phet-core/js/merge.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Text from '../../../scenery/js/nodes/Text.js';
++import VBox from '../../../scenery/js/layout/nodes/VBox.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
  
- // constants
--const spherePositionsString = inverseSquareLawCommonStrings.a11y.sphere.spherePositions;
-+const spherePositionsString = InverseSquareLawCommonStrings.a11y.sphere.spherePositions;
+   // strings
+-  const constantSizeString = require( 'string!GRAVITY_FORCE_LAB/constantSize' );
++  const constantSizeString = GravityForceLabStrings.constantSize;
  
- class SpherePositionsDescriptionNode extends Node {
+   // a11y strings
+   const constantSizeCheckboxHelpTextString = GravityForceLabA11yStrings.constantSizeCheckboxHelpText.value;
+@@ -41,7 +38,7 @@ define( require => {
+     constructor( model, options ) {
  
-@@ -32,7 +33,7 @@ class SpherePositionsDescriptionNode extends Node {
+       options = merge( {
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
  
-     super( options );
+       const forceValuesDisplayControl = new ISLCForceValuesDisplayControl( model.forceValuesDisplayProperty, {
+@@ -52,7 +49,7 @@ define( require => {
+       const constantSizeText = new Text( constantSizeString, merge( {}, ISLCConstants.UI_TEXT_OPTIONS, {
+         tandem: constantSizeCheckboxTandem.createTandem( 'labelText' )
+       } ) );
+-      const constantSizeCheckbox = new Checkbox( constantSizeText, model.constantRadiusProperty,
++      const constantSizeCheckbox = new Checkbox( model.constantRadiusProperty, constantSizeText,
+         merge( {}, ISLCConstants.CHECKBOX_OPTIONS, {
+           tandem: constantSizeCheckboxTandem,
+           accessibleName: constantSizeString,
+@@ -65,7 +62,7 @@ define( require => {
+       super( new VBox( {
+         children: [
+           forceValuesDisplayControl,
+-          new HSeparator( forceValuesDisplayControl.width ),
++          new HSeparator(),
+           constantSizeCheckbox
+         ],
+         spacing: 10,
+@@ -74,5 +71,5 @@ define( require => {
+     }
+   }
  
--    Property.multilink( [
-+    Multilink.multilink( [
+-  return gravityForceLab.register( 'GravityForceLabControlPanel', GravityForceLabControlPanel );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabControlPanel', GravityForceLabControlPanel );
++export default GravityForceLabControlPanel;
+diff --git a/js/view/GravityForceLabKeyboardHelpContent.js b/js/view/GravityForceLabKeyboardHelpContent.js
+index bc63f3a..b4afca4 100644
+--- a/js/view/GravityForceLabKeyboardHelpContent.js
++++ b/js/view/GravityForceLabKeyboardHelpContent.js
+@@ -7,40 +7,39 @@
+  * @author Michael Barlow
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const EndKeyNode = require( 'SCENERY_PHET/keyboard/EndKeyNode' );
+-  const GeneralKeyboardHelpSection = require( 'SCENERY_PHET/keyboard/help/GeneralKeyboardHelpSection' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const HomeKeyNode = require( 'SCENERY_PHET/keyboard/HomeKeyNode' );
+-  const KeyboardHelpSection = require( 'SCENERY_PHET/keyboard/help/KeyboardHelpSection' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const TwoColumnKeyboardHelpContent = require( 'SCENERY_PHET/keyboard/help/TwoColumnKeyboardHelpContent' );
++import BasicActionsKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
++import GrabReleaseKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/GrabReleaseKeyboardHelpSection.js';
++import KeyboardHelpIconFactory from '../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
++import KeyboardHelpSectionRow from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
++import LetterKeyNode from '../../../scenery-phet/js/keyboard/LetterKeyNode.js';
++import TextKeyNode from '../../../scenery-phet/js/keyboard/TextKeyNode.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import KeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
++import merge from '../../../phet-core/js/merge.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import TwoColumnKeyboardHelpContent from '../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
++import SceneryPhetStrings from '../../../scenery-phet/js/SceneryPhetStrings.js';
  
-         // Linking to `model.separationProperty` caused the same bug as in GFLB#103, so we are linking to
-         // both objects' positionProperty instead.
-diff --git a/js/view/describers/MassDescriber.js b/js/view/describers/MassDescriber.js
-index 13c432a..d58b2be 100644
---- a/js/view/describers/MassDescriber.js
-+++ b/js/view/describers/MassDescriber.js
-@@ -8,87 +8,87 @@
+   // strings
+-  const changeMassHeadingString = require( 'string!GRAVITY_FORCE_LAB/changeMassHeading' );
+-  const changeMassInLargerStepsString = require( 'string!GRAVITY_FORCE_LAB/changeMassInLargerSteps' );
+-  const changeMassInSmallerStepsString = require( 'string!GRAVITY_FORCE_LAB/changeMassInSmallerSteps' );
+-  const changeMassLabelString = require( 'string!GRAVITY_FORCE_LAB/changeMassLabel' );
+-  const jumpToLeftString = require( 'string!GRAVITY_FORCE_LAB/jumpToLeft' );
+-  const jumpToMaximumMassString = require( 'string!GRAVITY_FORCE_LAB/jumpToMaximumMass' );
+-  const jumpToMinimumMassString = require( 'string!GRAVITY_FORCE_LAB/jumpToMinimumMass' );
+-  const jumpToRightString = require( 'string!GRAVITY_FORCE_LAB/jumpToRight' );
+-  const moveInLargerStepsString = require( 'string!GRAVITY_FORCE_LAB/moveInLargerSteps' );
+-  const moveInSmallerStepsString = require( 'string!GRAVITY_FORCE_LAB/moveInSmallerSteps' );
+-  const moveSphereLabelString = require( 'string!GRAVITY_FORCE_LAB/moveSphereLabel' );
+-  const moveSpheresHeadingString = require( 'string!GRAVITY_FORCE_LAB/moveSpheresHeading' );
+-
+-  const jumpHomeString = require( 'string!GRAVITY_FORCE_LAB/jumpHome' );
+-  const jumpStartOfSphereString = require( 'string!GRAVITY_FORCE_LAB/jumpStartOfSphere' );
+-  const moveGrabbedRulerString = require( 'string!GRAVITY_FORCE_LAB/moveGrabbedRuler' );
+-  const moveOrJumpGrabbedRulerString = require( 'string!GRAVITY_FORCE_LAB/moveOrJumpGrabbedRuler' );
+-  const rulerCapitalizedString = require( 'string!SCENERY_PHET/rulerCapitalized' );
+-  const rulerString = require( 'string!SCENERY_PHET/ruler' );
++  const changeMassHeadingString = GravityForceLabStrings.changeMassHeading;
++  const changeMassInLargerStepsString = GravityForceLabStrings.changeMassInLargerSteps;
++  const changeMassInSmallerStepsString = GravityForceLabStrings.changeMassInSmallerSteps;
++  const changeMassLabelString = GravityForceLabStrings.changeMassLabel;
++  const jumpToLeftString = GravityForceLabStrings.jumpToLeft;
++  const jumpToMaximumMassString = GravityForceLabStrings.jumpToMaximumMass;
++  const jumpToMinimumMassString = GravityForceLabStrings.jumpToMinimumMass;
++  const jumpToRightString = GravityForceLabStrings.jumpToRight;
++  const moveInLargerStepsString = GravityForceLabStrings.moveInLargerSteps;
++  const moveInSmallerStepsString = GravityForceLabStrings.moveInSmallerSteps;
++  const moveSphereLabelString = GravityForceLabStrings.moveSphereLabel;
++  const moveSpheresHeadingString = GravityForceLabStrings.moveSpheresHeading;
++
++  const jumpHomeString = GravityForceLabStrings.jumpHome;
++  const jumpStartOfSphereString = GravityForceLabStrings.jumpStartOfSphere;
++  const moveGrabbedRulerString = GravityForceLabStrings.moveGrabbedRuler;
++  const moveOrJumpGrabbedRulerString = GravityForceLabStrings.moveOrJumpGrabbedRuler;
+ 
+   // a11y strings
+   const moveSphereDescriptionString = GravityForceLabA11yStrings.moveSphereDescription.value;
+@@ -73,42 +72,42 @@ define( require => {
+ 
+       // Mass movement help dialog section
+       // move mass section
+-      const moveMassRow = KeyboardHelpSection.labelWithIcon(
+-        moveSphereLabelString, KeyboardHelpSection.leftRightArrowKeysRowIcon(), moveSphereDescriptionString );
++      const moveMassRow = KeyboardHelpSectionRow.labelWithIcon(
++        moveSphereLabelString, KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(), { labelInnerContent: moveSphereDescriptionString } );
+ 
+-      const moveSmallStepsRow = KeyboardHelpSection.labelWithIcon(
++      const moveSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
+         moveInSmallerStepsString,
+-        KeyboardHelpSection.shiftPlusIcon( KeyboardHelpSection.leftRightArrowKeysRowIcon() ),
+-        moveInSmallerStepsDescriptionString );
++        KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() ),
++        { labelInnerContent: moveInSmallerStepsDescriptionString } );
+ 
+       // 'move in larger steps' section
+-      const moveLargeStepsRow = KeyboardHelpSection.labelWithIcon(
+-        moveInLargerStepsString, KeyboardHelpSection.pageUpPageDownRowIcon(), moveInLargerStepsDescriptionString );
++      const moveLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++        moveInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: moveInLargerStepsDescriptionString } );
+ 
+       // 'jump to left' section
+-      const jumpLeftRow = KeyboardHelpSection.labelWithIcon( jumpToLeftString, new HomeKeyNode(), jumpToLeftDescriptionString );
++      const jumpLeftRow = KeyboardHelpSectionRow.labelWithIcon( jumpToLeftString, TextKeyNode.home(), { labelInnerContent: jumpToLeftDescriptionString } );
+ 
+       // 'jump to right' section
+-      const jumpRightRow = KeyboardHelpSection.labelWithIcon( jumpToRightString, new EndKeyNode(), jumpToRightDescriptionString );
++      const jumpRightRow = KeyboardHelpSectionRow.labelWithIcon( jumpToRightString, TextKeyNode.end(), { labelInnerContent: jumpToRightDescriptionString } );
+ 
+       const moveMassRows = [ moveMassRow, moveSmallStepsRow, moveLargeStepsRow, jumpLeftRow, jumpRightRow ];
+       const moveMassHelpSection = new KeyboardHelpSection( moveSpheresHeadingString, moveMassRows );
+ 
+       // Mass adjustment help section
+-      const changeMassIcon = options.isBasics ? KeyboardHelpSection.upDownArrowKeysRowIcon() : KeyboardHelpSection.leftRightArrowKeysRowIcon();
++      const changeMassIcon = options.isBasics ? KeyboardHelpIconFactory.upDownArrowKeysRowIcon() : KeyboardHelpIconFactory.leftRightArrowKeysRowIcon();
+ 
+       // Surrounded in Node for DAG layout constraints. Otherwise changeMassIcon will be positioned overwritten.
+-      const shiftPlusChangeMassIcon = KeyboardHelpSection.shiftPlusIcon( new Node( { children: [ changeMassIcon ] } ) );
+-      const changeMassRow = KeyboardHelpSection.labelWithIcon( changeMassLabelString, changeMassIcon,
+-        options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString ); // up/down vs left/right
+-      const changeMassSmallStepsRow = KeyboardHelpSection.labelWithIcon(
+-        changeMassInSmallerStepsString, shiftPlusChangeMassIcon, changeMassInSmallerStepsDescriptionString );
+-      const changeMassLargeStepsRow = KeyboardHelpSection.labelWithIcon(
+-        changeMassInLargerStepsString, KeyboardHelpSection.pageUpPageDownRowIcon(), changeMassInLargerStepsDescriptionString );
+-      const jumpToMinMassRow = KeyboardHelpSection.labelWithIcon(
+-        jumpToMinimumMassString, new HomeKeyNode(), jumpToMinimumMassDescriptionString );
+-      const jumpToMaxMassRow = KeyboardHelpSection.labelWithIcon(
+-        jumpToMaximumMassString, new EndKeyNode(), jumpToMaximumMassDescriptionString );
++      const shiftPlusChangeMassIcon = KeyboardHelpIconFactory.shiftPlusIcon( new Node( { children: [ changeMassIcon ] } ) );
++      const changeMassRow = KeyboardHelpSectionRow.labelWithIcon( changeMassLabelString, changeMassIcon,
++        { labelInnerContent: options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString } ); // up/down vs left/right
++      const changeMassSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++        changeMassInSmallerStepsString, shiftPlusChangeMassIcon, { labelInnerContent: changeMassInSmallerStepsDescriptionString } );
++      const changeMassLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++        changeMassInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: changeMassInLargerStepsDescriptionString } );
++      const jumpToMinMassRow = KeyboardHelpSectionRow.labelWithIcon(
++        jumpToMinimumMassString, TextKeyNode.home(), { labelInnerContent: jumpToMinimumMassDescriptionString } );
++      const jumpToMaxMassRow = KeyboardHelpSectionRow.labelWithIcon(
++        jumpToMaximumMassString, TextKeyNode.end(), { labelInnerContent: jumpToMaximumMassDescriptionString } );
+ 
+       const adjustMassRows = [
+         changeMassRow,
+@@ -128,12 +127,11 @@ define( require => {
+       // align icons for the mass movement and adjustment sections
+       KeyboardHelpSection.alignHelpSectionIcons( [ moveMassHelpSection, adjustMassHelpSection ] );
+ 
+-      const generalNavigationHelpSection = new GeneralKeyboardHelpSection( {
+-        withCheckboxContent: true,
+-        withGroupContent: !options.isBasics
++      const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection( {
++        withCheckboxContent: true
+       } );
+ 
+-      const grabDragHelpContent = KeyboardHelpSection.getGrabReleaseHelpSection( rulerCapitalizedString, rulerString, {} );
++      const grabDragHelpContent = new GrabReleaseKeyboardHelpSection( SceneryPhetStrings.rulerCapitalizedStringProperty, SceneryPhetStrings.rulerStringProperty );
+ 
+       const leftContent = [ moveMassHelpSection, adjustMassHelpSection ];
+       const rightContent = [ generalNavigationHelpSection ];
+@@ -156,30 +154,34 @@ define( require => {
+      * @param {Object} [options]
+      */
+     constructor( options ) {
+-      options = merge( {
+-
+-        // icon options
+-        arrowKeysScale: 0.55
+-      }, options );
+-
+-      const moveRulerIcon = KeyboardHelpSection.arrowOrWasdKeysRowIcon();
+-      const moveRulerRow = KeyboardHelpSection.labelWithIcon( moveGrabbedRulerString, moveRulerIcon,
+-        moveGrabbedRulerPDOMString );
+-
+-      const shiftPlusArrowKeys = KeyboardHelpSection.shiftPlusIcon( KeyboardHelpSection.arrowKeysRowIcon() );
+-      const shiftPlusWASDKeys = KeyboardHelpSection.shiftPlusIcon( KeyboardHelpSection.wasdRowIcon() );
+-      const moveInSmallerStepsRow = KeyboardHelpSection.labelWithIconList( moveInSmallerStepsString,
+-        [ shiftPlusArrowKeys, shiftPlusWASDKeys ], moveInSmallerStepsPDOMString );
++      const moveRulerIcon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
++      const moveRulerRow = KeyboardHelpSectionRow.labelWithIcon( moveGrabbedRulerString, moveRulerIcon,
++        { labelInnerContent: moveGrabbedRulerPDOMString } );
+ 
++      const shiftPlusArrowKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.arrowKeysRowIcon() );
++      const shiftPlusWASDKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.wasdRowIcon() );
++      const moveInSmallerStepsRow = KeyboardHelpSectionRow.labelWithIconList( moveInSmallerStepsString,
++        [ shiftPlusArrowKeys, shiftPlusWASDKeys ], { labelInnerContent: moveInSmallerStepsPDOMString } );
+ 
+-      const jumpStartRow = KeyboardHelpSection.createJumpKeyRow( 'C',
+-        jumpStartOfSphereString, jumpStartOfSpherePDOMString );
++      const jumpStartRow = createJumpKeyRow( 'C', jumpStartOfSphereString, jumpStartOfSpherePDOMString );
+ 
+-      const jumpHomeRow = KeyboardHelpSection.createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
++      const jumpHomeRow = createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
+ 
+       super( moveOrJumpGrabbedRulerString, [ jumpStartRow, jumpHomeRow, moveRulerRow, moveInSmallerStepsRow ], options );
+     }
+   }
+ 
+-  return gravityForceLab.register( 'GravityForceLabKeyboardHelpContent', GravityForceLabKeyboardHelpContent );
+-} );
++  /**
++   * A row for the "J" + key hotkeys, which the newer KeyboardHelpSection no longer creates.
++   * @param {string} keyString
++   * @param {string} labelString
++   * @param {string} labelInnerContent
++   * @returns {KeyboardHelpSectionRow}
++   */
++  function createJumpKeyRow( keyString, labelString, labelInnerContent ) {
++    const jPlusOtherKey = KeyboardHelpIconFactory.iconPlusIcon( new LetterKeyNode( 'J' ), new LetterKeyNode( keyString ) );
++    return KeyboardHelpSectionRow.labelWithIcon( labelString, jPlusOtherKey, { labelInnerContent: labelInnerContent } );
++  }
++
++  gravityForceLab.register( 'GravityForceLabKeyboardHelpContent', GravityForceLabKeyboardHelpContent );
++export default GravityForceLabKeyboardHelpContent;
+diff --git a/js/view/GravityForceLabScreenSummaryNode.js b/js/view/GravityForceLabScreenSummaryNode.js
+index 9737417..b0fc252 100644
+--- a/js/view/GravityForceLabScreenSummaryNode.js
++++ b/js/view/GravityForceLabScreenSummaryNode.js
+@@ -6,17 +6,14 @@
   * @author Michael Barlow (PhET Interactive Simulations)
   */
  
--import inverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const ISLCA11yStrings = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCA11yStrings' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Property = require( 'AXON/Property' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
++import Multilink from '../../../axon/js/Multilink.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import ISLCA11yStrings from '../../../inverse-square-law-common/js/ISLCA11yStrings.js';
++import merge from '../../../phet-core/js/merge.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Property from '../../../axon/js/Property.js';
++import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+ 
+   // a11y strings
+   const screenSummaryPlayAreaOverviewString = GravityForceLabA11yStrings.screenSummaryPlayAreaOverview.value;
+@@ -109,12 +106,12 @@ define( require => {
+         interactionHintNode
+       ];
+ 
+-      Property.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
++      Multilink.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
+         this.updateForceVectorSummary();
+         this.updateRobotEffort();
+       } );
+ 
+-      Property.multilink(
++      Multilink.multilink(
+         [ model.object1.positionProperty,
+           model.object1.valueProperty,
+           model.object2.positionProperty,
+@@ -161,5 +158,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'GravityForceLabScreenSummaryNode', GravityForceLabScreenSummaryNode );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabScreenSummaryNode', GravityForceLabScreenSummaryNode );
++export default GravityForceLabScreenSummaryNode;
+diff --git a/js/view/GravityForceLabScreenView.js b/js/view/GravityForceLabScreenView.js
+index 070905d..3af5729 100644
+--- a/js/view/GravityForceLabScreenView.js
++++ b/js/view/GravityForceLabScreenView.js
+@@ -7,60 +7,56 @@
+  * @author Aadish Gupta (PhET Interactive Simulations)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Bounds2 = require( 'DOT/Bounds2' );
+-  const ContinuousPropertySoundGenerator = require( 'TAMBO/sound-generators/ContinuousPropertySoundGenerator' );
+-  const DefaultDirection = require( 'INVERSE_SQUARE_LAW_COMMON/view/DefaultDirection' );
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const GravityForceLabAlertManager = require( 'GRAVITY_FORCE_LAB/view/GravityForceLabAlertManager' );
+-  const GravityForceLabConstants = require( 'GRAVITY_FORCE_LAB/GravityForceLabConstants' );
+-  const GravityForceLabControlPanel = require( 'GRAVITY_FORCE_LAB/view/GravityForceLabControlPanel' );
+-  const GravityForceLabForceDescriber = require( 'GRAVITY_FORCE_LAB/view/describers/GravityForceLabForceDescriber' );
+-  const GravityForceLabPositionDescriber = require( 'GRAVITY_FORCE_LAB/view/describers/GravityForceLabPositionDescriber' );
+-  const GravityForceLabRulerDescriber = require( 'GRAVITY_FORCE_LAB/view/describers/GravityForceLabRulerDescriber' );
+-  const GravityForceLabScreenSummaryNode = require( 'GRAVITY_FORCE_LAB/view/GravityForceLabScreenSummaryNode' );
+-  const inherit = require( 'PHET_CORE/inherit' );
+-  const ISLCGridNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCGridNode' );
+-  const ISLCObjectEnum = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectEnum' );
+-  const ISLCQueryParameters = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCQueryParameters' );
+-  const ISLCRulerNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCRulerNode' );
+-  const ISLCRulerRegionsNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCRulerRegionsNode' );
+-  const MassBoundarySoundGenerator = require( 'GRAVITY_FORCE_LAB/view/MassBoundarySoundGenerator' );
+-  const MassControl = require( 'GRAVITY_FORCE_LAB/view/MassControl' );
+-  const MassDescriber = require( 'GRAVITY_FORCE_LAB/view/describers/MassDescriber' );
+-  const MassNode = require( 'GRAVITY_FORCE_LAB/view/MassNode' );
+-  const MassDescriptionNode = require( 'GRAVITY_FORCE_LAB/view/MassDescriptionNode' );
+-  const MassSoundGenerator = require( 'GRAVITY_FORCE_LAB/view/MassSoundGenerator' );
+-  const ModelViewTransform2 = require( 'PHETCOMMON/view/ModelViewTransform2' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Range = require( 'DOT/Range' );
+-  const ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  const ScreenView = require( 'JOIST/ScreenView' );
+-  const SoundLevelEnum = require( 'TAMBO/SoundLevelEnum' );
+-  const soundManager = require( 'TAMBO/soundManager' );
+-  const SpherePositionsDescriptionNode = require( 'GRAVITY_FORCE_LAB/view/SpherePositionsDescriptionNode' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import Bounds2 from '../../../dot/js/Bounds2.js';
++import ContinuousPropertySoundGenerator from './ContinuousPropertySoundGenerator.js';
++import DefaultDirection from '../../../inverse-square-law-common/js/view/DefaultDirection.js';
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import GravityForceLabAlertManager from './GravityForceLabAlertManager.js';
++import GravityForceLabConstants from '../GravityForceLabConstants.js';
++import GravityForceLabControlPanel from './GravityForceLabControlPanel.js';
++import GravityForceLabForceDescriber from './describers/GravityForceLabForceDescriber.js';
++import GravityForceLabPositionDescriber from './describers/GravityForceLabPositionDescriber.js';
++import GravityForceLabRulerDescriber from './describers/GravityForceLabRulerDescriber.js';
++import GravityForceLabScreenSummaryNode from './GravityForceLabScreenSummaryNode.js';
++import ISLCGridNode from '../../../inverse-square-law-common/js/view/ISLCGridNode.js';
++import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
++import ISLCQueryParameters from '../../../inverse-square-law-common/js/ISLCQueryParameters.js';
++import ISLCRulerNode from '../../../inverse-square-law-common/js/view/ISLCRulerNode.js';
++import ISLCRulerRegionsNode from '../../../inverse-square-law-common/js/view/ISLCRulerRegionsNode.js';
++import isResettingAllProperty from '../../../scenery-phet/js/isResettingAllProperty.js';
++import MassBoundarySoundGenerator from './MassBoundarySoundGenerator.js';
++import MassControl from './MassControl.js';
++import MassDescriber from './describers/MassDescriber.js';
++import MassNode from './MassNode.js';
++import MassDescriptionNode from './MassDescriptionNode.js';
++import MassSoundGenerator from './MassSoundGenerator.js';
++import ModelViewTransform2 from '../../../phetcommon/js/view/ModelViewTransform2.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Range from '../../../dot/js/Range.js';
++import ResetAllButton from '../../../scenery-phet/js/buttons/ResetAllButton.js';
++import ScreenView from '../../../joist/js/ScreenView.js';
++import SoundLevelEnum from '../../../tambo/js/SoundLevelEnum.js';
++import soundManager from '../../../tambo/js/soundManager.js';
++import SpherePositionsDescriptionNode from './SpherePositionsDescriptionNode.js';
++import Vector2 from '../../../dot/js/Vector2.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
++import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
++import forceSound from '../../sounds/saturated-sine-loop-trimmed_wav.js';
+ 
+   // strings
+-  const mass1AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass1Abbreviated' );
+-  const mass1String = require( 'string!GRAVITY_FORCE_LAB/mass1' );
+-  const mass2AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass2Abbreviated' );
+-  const mass2String = require( 'string!GRAVITY_FORCE_LAB/mass2' );
+-  const unitsMetersString = require( 'string!INVERSE_SQUARE_LAW_COMMON/units.meters' );
++  const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
++  const mass1String = GravityForceLabStrings.mass1;
++  const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
++  const mass2String = GravityForceLabStrings.mass2;
++  const unitsMetersString = InverseSquareLawCommonStrings.units.meters;
+ 
+   // a11y Strings
+   const massControlsLabelString = GravityForceLabA11yStrings.massControlsLabel.value;
+   const massControlsHelpTextString = GravityForceLabA11yStrings.massControlsHelpText.value;
+   const massControlsHelpTextDensityString = GravityForceLabA11yStrings.massControlsHelpTextDensity.value;
+ 
+-  // sounds
+-  const forceSound = require( 'sound!GRAVITY_FORCE_LAB/saturated-sine-loop-trimmed.wav' );
+-
+   // constants
+   const SHOW_GRID = ISLCQueryParameters.showGrid;
+   const SHOW_RULER_REGIONS = ISLCQueryParameters.showRulerRegions;
+@@ -70,293 +66,290 @@ define( require => {
+   const MASS_SOUND_LEVEL = 0.7;
+   const MASS_SOUND_THRESHOLDS = [ 10, 100, 200, 300, 400, 500, 600, 700, 800, 900, 1000 ];
+ 
+-  function GravityForceLabScreenView( model, tandem ) {
+-
+-    // force text isn't retrieved directly in the screenview, we simply initialize and access it in various Nodes
+-    const positionDescriber = new GravityForceLabPositionDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString );
+-    const forceDescriber = new GravityForceLabForceDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString, positionDescriber );
+-    const massDescriber = new MassDescriber( model, forceDescriber );
+-
+-    ScreenView.call( this, {
+-      layoutBounds: new Bounds2( 0, 0, 768, 464 ),
+-      screenSummaryContent: new GravityForceLabScreenSummaryNode( model, massDescriber, forceDescriber, positionDescriber ),
+-      tandem: tandem
+-    } );
+-
+-    const alertManager = new GravityForceLabAlertManager( model, massDescriber, forceDescriber );
+-
+-    // Create the model-view transform.  The primary units used in the model are meters, so significant zoom is used.
+-    // The multipliers for the 2nd parameter can be used to adjust where the point (0, 0) in the model, which is
+-    // between the two masses.
+-    const modelViewTransform = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
+-      Vector2.ZERO,
+-      new Vector2( this.layoutBounds.width / 2, this.layoutBounds.height / 2 ),
+-      50
+-    );
+-
+-    // add the mass nodes to the screen
+-    const mass1Node = new MassNode(
+-      model,
+-      model.object1,
+-      this.layoutBounds,
+-      modelViewTransform,
+-      alertManager,
+-      forceDescriber,
+-      positionDescriber,
+-      {
+-        label: mass1AbbreviatedString,
+-        otherObjectLabel: mass2AbbreviatedString,
+-        defaultDirection: DefaultDirection.LEFT,
+-        arrowColor: '#66f',
+-        forceArrowHeight: 85,
+-        tandem: tandem.createTandem( 'mass1Node' )
+-      }
+-    );
+-
+-    const mass2Node = new MassNode(
+-      model,
+-      model.object2,
+-      this.layoutBounds,
+-      modelViewTransform,
+-      alertManager,
+-      forceDescriber,
+-      positionDescriber,
+-      {
+-        label: mass2AbbreviatedString,
+-        otherObjectLabel: mass1AbbreviatedString,
+-        defaultDirection: DefaultDirection.RIGHT,
+-        arrowColor: '#f66',
+-        forceArrowHeight: 135,
+-        tandem: tandem.createTandem( 'mass2Node' )
+-      }
+-    );
+-
+-    const massPositionsNode = new SpherePositionsDescriptionNode( model, positionDescriber );
+-    massPositionsNode.addChild( mass1Node );
+-    massPositionsNode.addChild( mass2Node );
+-
+-    const massControlsNode = new Node( {
+-      labelTagName: 'h3',
+-      labelContent: massControlsLabelString,
+-      tagName: 'div',
+-      descriptionContent: massControlsHelpTextString
+-    } );
+-
+-    // a list of Properties to that, when changed, should trigger an update in descriptions in the MassControl
+-    const propertiesToMonitorForDescriptionChanges = [ model.forceProperty, model.constantRadiusProperty ];
+-
+-    // mass controls
+-    const massControl1 = new MassControl(
+-      mass1String,
+-      model.object1.valueProperty,
+-      GravityForceLabConstants.MASS_RANGE,
+-      GravityForceLabConstants.MASS_BLUE_COLOR,
+-      OBJECT_ONE,
+-      propertiesToMonitorForDescriptionChanges,
+-      alertManager,
+-      massDescriber,
+-      tandem.createTandem( 'massControl1' )
+-    );
+-    massControlsNode.addChild( massControl1 );
+-
+-    const massControl2 = new MassControl(
+-      mass2String,
+-      model.object2.valueProperty,
+-      GravityForceLabConstants.MASS_RANGE,
+-      GravityForceLabConstants.MASS_RED_COLOR,
+-      OBJECT_TWO,
+-      propertiesToMonitorForDescriptionChanges,
+-      alertManager,
+-      massDescriber,
+-      tandem.createTandem( 'massControl2' )
+-    );
+-    massControlsNode.addChild( massControl2 );
+-
+-    model.constantRadiusProperty.link( function( constantRadius ) {
+-      massControlsNode.descriptionContent = constantRadius ? massControlsHelpTextDensityString : massControlsHelpTextString;
+-    } );
+-
+-    const parameterControlPanel = new GravityForceLabControlPanel( model, {
+-      tandem: tandem.createTandem( 'parameterControlPanel' ),
+-      fill: '#FDF498',
+-      xMargin: 10,
+-      yMargin: 10,
+-      minWidth: 150,
+-      align: 'left'
+-    } );
+-
+-    const resetAllButton = new ResetAllButton( {
+-      listener: () => {
+-        model.reset();
+-        gravityForceLabRuler.reset();
+-        this.forceSoundGenerator.reset();
+-        rulerDescriber.reset();
+-      },
+-      scale: 0.81,
+-      tandem: tandem.createTandem( 'resetAllButton' )
+-    } );
+-
+-    // positioning the nodes
+-    // Do this before the ruler, so the ruler can have the correct region positions
+-    resetAllButton.bottom = this.layoutBounds.bottom - 7.4;
+-    resetAllButton.right = this.layoutBounds.width - 15;
+-    parameterControlPanel.right = resetAllButton.left - 15;
+-    parameterControlPanel.bottom = resetAllButton.bottom;
+-    massControl2.top = massControl1.top = parameterControlPanel.top;
+-    massControl2.right = parameterControlPanel.left - 35;
+-    massControl1.right = massControl2.left - 35;
+-
+-    // create down here because it needs positions of other items in the screen view
+-    const rulerRegionPositions = [
+-      mass2Node.top,
+-      mass1Node.top,
+-      mass1Node.localToGlobalPoint( mass1Node.centerPoint.center ).y - 20,
+-      mass1Node.localToGlobalPoint( mass1Node.centerPoint.center ).y + 20,
+-      mass1Node.localToGlobalPoint( new Vector2( 0, mass1Node.dragNode.bottom ) ).y,
+-      massControl1.top,
+-      this.layoutBounds.bottom
+-    ];
+-
+-    const rulerDescriber = new GravityForceLabRulerDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString,
+-      modelViewTransform, rulerRegionPositions, positionDescriber );
+-
+-    // ruler drag bounds (in model coordinate frame) - assumes a single point scale inverted Y mapping
+-    const minX = model.leftObjectBoundary;
+-    const minY = modelViewTransform.viewToModelY( massControl2.top + 10 ); // bottom bound because Y is inverted
+-    const maxX = model.rightObjectBoundary;
+-    const maxY = -modelViewTransform.viewToModelDeltaY( this.layoutBounds.height / 2 ); // top bound because Y is inverted
+-
+-    // @private - added to object for animation stepping
+-    const gravityForceLabRuler = new ISLCRulerNode(
+-      model.rulerPositionProperty,
+-      new Bounds2( minX, minY, maxX, maxY ),
+-      modelViewTransform,
+-      () => model.object1.positionProperty.value, // wrap this in a closure instead of exposing this all to the ruler.
+-      rulerDescriber,
+-      tandem.createTandem( 'ruler' ),
+-      {
+-        unitString: unitsMetersString,
+-        backgroundFill: 'rgb(236, 225, 113)',
+-        snapToNearest: GravityForceLabConstants.POSITION_SNAP_VALUE
+-      }
+-    );
+-
+-    // child order
+-    this.children = [
+-      massPositionsNode,
+-
+-      // the arrows and their labels should be above both masses (and their markers) but below
+-      // the ruler and control panels
+-      mass1Node.arrowNode,
+-      mass2Node.arrowNode,
+-      gravityForceLabRuler,
+-      massControlsNode,
+-      parameterControlPanel,
+-      resetAllButton
+-    ];
+-
+-    // PDOM Order
+-    // All Nodes must be added as children (accessibleOrder alone won't word), but these don't need to be in the
+-    // main scene graph
+-    this.pdomPlayAreaNode.children = [
+-      new MassDescriptionNode( model, model.object1, massDescriber, forceDescriber, positionDescriber ),
+-      new MassDescriptionNode( model, model.object2, massDescriber, forceDescriber, positionDescriber )
+-    ];
+-
+-    this.pdomPlayAreaNode.accessibleOrder = [
+-      null, // space for the MassDescriptionNodes above to live
+-      massPositionsNode,
+-      mass1Node.arrowNode,
+-      mass2Node.arrowNode,
+-      massControlsNode,
+-      gravityForceLabRuler
+-    ];
+-    this.pdomControlAreaNode.accessibleOrder = [
+-      parameterControlPanel,
+-      resetAllButton
+-    ];
+-
+-    if ( SHOW_GRID ) {
+-      const gridNode = new ISLCGridNode(
+-        GravityForceLabConstants.POSITION_SNAP_VALUE,
++  class GravityForceLabScreenView extends ScreenView {
++    constructor( model, tandem ) {
++
++      // force text isn't retrieved directly in the screenview, we simply initialize and access it in various Nodes
++      const positionDescriber = new GravityForceLabPositionDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString );
++      const forceDescriber = new GravityForceLabForceDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString, positionDescriber );
++      const massDescriber = new MassDescriber( model, forceDescriber );
++
++      super( {
++        layoutBounds: new Bounds2( 0, 0, 768, 464 ),
++        screenSummaryContent: new GravityForceLabScreenSummaryNode( model, massDescriber, forceDescriber, positionDescriber ),
++        tandem: tandem
++      } );
++
++      const alertManager = new GravityForceLabAlertManager( model, massDescriber, forceDescriber );
++
++      // Create the model-view transform.  The primary units used in the model are meters, so significant zoom is used.
++      // The multipliers for the 2nd parameter can be used to adjust where the point (0, 0) in the model, which is
++      // between the two masses.
++      const modelViewTransform = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
++        Vector2.ZERO,
++        new Vector2( this.layoutBounds.width / 2, this.layoutBounds.height / 2 ),
++        50
++      );
++
++      // add the mass nodes to the screen
++      const mass1Node = new MassNode(
++        model,
++        model.object1,
+         this.layoutBounds,
+         modelViewTransform,
+-        { stroke: 'rgba( 250, 100, 100, 0.6 )' } );
+-      this.addChild( gridNode );
+-    }
+-    if ( SHOW_RULER_REGIONS ) {
+-      const gridNode = new ISLCRulerRegionsNode( rulerRegionPositions, this.layoutBounds );
+-      this.addChild( gridNode );
+-    }
++        alertManager,
++        forceDescriber,
++        positionDescriber,
++        {
++          label: mass1AbbreviatedString,
++          otherObjectLabel: mass2AbbreviatedString,
++          defaultDirection: DefaultDirection.LEFT,
++          arrowColor: '#66f',
++          forceArrowHeight: 85,
++          tandem: tandem.createTandem( 'mass1Node' )
++        }
++      );
+ 
+-    mass1Node.addInputListener( {
+-      focus: function() {
+-        positionDescriber.lastMoveCloser = null;
+-      }
+-    } );
+-    mass2Node.addInputListener( {
+-      focus: function() {
+-        positionDescriber.lastMoveCloser = null;
+-      }
+-    } );
+-
+-    // @private - sound generation for the force sound
+-    this.forceSoundGenerator = new ContinuousPropertySoundGenerator(
+-      model.forceProperty,
+-      forceSound,
+-      new Range( model.getMinForce(), model.getMaxForce() ),
+-      resetAllButton.buttonModel.isFiringProperty,
+-      { initialOutputLevel: 0.15 }
+-    );
+-    soundManager.addSoundGenerator( this.forceSoundGenerator );
+-
+-    // sound generation for the mass values
+-    const massSliderDraggingViaPointer = new DerivedProperty(
+-      [ massControl1.sliderDragStateProperty, massControl2.sliderDragStateProperty ],
+-      ( massControl1SliderDragState, massControl2SliderDragState ) => {
+-        return ( massControl1SliderDragState === MassControl.SliderDragState.DRAGGING_VIA_POINTER ||
+-                 massControl2SliderDragState === MassControl.SliderDragState.DRAGGING_VIA_POINTER );
+-      }
+-    );
+-    soundManager.addSoundGenerator(
+-      new MassSoundGenerator(
+-        model.object1.valueProperty,
+-        GravityForceLabConstants.MASS_RANGE,
+-        resetAllButton.buttonModel.isFiringProperty,
++      const mass2Node = new MassNode(
++        model,
++        model.object2,
++        this.layoutBounds,
++        modelViewTransform,
++        alertManager,
++        forceDescriber,
++        positionDescriber,
+         {
+-          initialOutputLevel: MASS_SOUND_LEVEL,
+-          playBasedOnThresholdsProperty: massSliderDraggingViaPointer,
+-          thresholdValues: MASS_SOUND_THRESHOLDS
++          label: mass2AbbreviatedString,
++          otherObjectLabel: mass1AbbreviatedString,
++          defaultDirection: DefaultDirection.RIGHT,
++          arrowColor: '#f66',
++          forceArrowHeight: 135,
++          tandem: tandem.createTandem( 'mass2Node' )
+         }
+-      ),
+-      { sonificationLevel: SoundLevelEnum.ENHANCED }
+-    );
+-    soundManager.addSoundGenerator(
+-      new MassSoundGenerator(
++      );
++
++      const massPositionsNode = new SpherePositionsDescriptionNode( model, positionDescriber );
++      massPositionsNode.addChild( mass1Node );
++      massPositionsNode.addChild( mass2Node );
++
++      const massControlsNode = new Node( {
++        labelTagName: 'h3',
++        labelContent: massControlsLabelString,
++        tagName: 'div',
++        descriptionContent: massControlsHelpTextString
++      } );
++
++      // a list of Properties to that, when changed, should trigger an update in descriptions in the MassControl
++      const propertiesToMonitorForDescriptionChanges = [ model.forceProperty, model.constantRadiusProperty ];
++
++      // mass controls
++      const massControl1 = new MassControl(
++        mass1String,
++        model.object1.valueProperty,
++        GravityForceLabConstants.MASS_RANGE,
++        GravityForceLabConstants.MASS_BLUE_COLOR,
++        OBJECT_ONE,
++        propertiesToMonitorForDescriptionChanges,
++        alertManager,
++        massDescriber,
++        tandem.createTandem( 'massControl1' )
++      );
++      massControlsNode.addChild( massControl1 );
++
++      const massControl2 = new MassControl(
++        mass2String,
+         model.object2.valueProperty,
+         GravityForceLabConstants.MASS_RANGE,
+-        resetAllButton.buttonModel.isFiringProperty,
++        GravityForceLabConstants.MASS_RED_COLOR,
++        OBJECT_TWO,
++        propertiesToMonitorForDescriptionChanges,
++        alertManager,
++        massDescriber,
++        tandem.createTandem( 'massControl2' )
++      );
++      massControlsNode.addChild( massControl2 );
++
++      model.constantRadiusProperty.link( function( constantRadius ) {
++        massControlsNode.descriptionContent = constantRadius ? massControlsHelpTextDensityString : massControlsHelpTextString;
++      } );
++
++      const parameterControlPanel = new GravityForceLabControlPanel( model, {
++        tandem: tandem.createTandem( 'parameterControlPanel' ),
++        fill: '#FDF498',
++        xMargin: 10,
++        yMargin: 10,
++        minWidth: 150,
++        align: 'left'
++      } );
++
++      const resetAllButton = new ResetAllButton( {
++        listener: () => {
++          model.reset();
++          gravityForceLabRuler.reset();
++          this.forceSoundGenerator.reset();
++          rulerDescriber.reset();
++        },
++        scale: 0.81,
++        tandem: tandem.createTandem( 'resetAllButton' )
++      } );
++
++      // positioning the nodes
++      // Do this before the ruler, so the ruler can have the correct region positions
++      resetAllButton.bottom = this.layoutBounds.bottom - 7.4;
++      resetAllButton.right = this.layoutBounds.width - 15;
++      parameterControlPanel.right = resetAllButton.left - 15;
++      parameterControlPanel.bottom = resetAllButton.bottom;
++      massControl2.top = massControl1.top = parameterControlPanel.top;
++      massControl2.right = parameterControlPanel.left - 35;
++      massControl1.right = massControl2.left - 35;
++
++      // create down here because it needs positions of other items in the screen view
++      const rulerRegionPositions = [
++        mass2Node.top,
++        mass1Node.top,
++        mass1Node.localToGlobalPoint( mass1Node.centerPoint.center ).y - 20,
++        mass1Node.localToGlobalPoint( mass1Node.centerPoint.center ).y + 20,
++        mass1Node.localToGlobalPoint( new Vector2( 0, mass1Node.dragNode.bottom ) ).y,
++        massControl1.top,
++        this.layoutBounds.bottom
++      ];
++
++      const rulerDescriber = new GravityForceLabRulerDescriber( model, mass1AbbreviatedString, mass2AbbreviatedString,
++        modelViewTransform, rulerRegionPositions, positionDescriber );
++
++      // ruler drag bounds (in model coordinate frame) - assumes a single point scale inverted Y mapping
++      const minX = model.leftObjectBoundary;
++      const minY = modelViewTransform.viewToModelY( massControl2.top + 10 ); // bottom bound because Y is inverted
++      const maxX = model.rightObjectBoundary;
++      const maxY = -modelViewTransform.viewToModelDeltaY( this.layoutBounds.height / 2 ); // top bound because Y is inverted
++
++      // @private - added to object for animation stepping
++      const gravityForceLabRuler = new ISLCRulerNode(
++        model.rulerPositionProperty,
++        new Bounds2( minX, minY, maxX, maxY ),
++        modelViewTransform,
++        () => model.object1.positionProperty.value, // wrap this in a closure instead of exposing this all to the ruler.
++        rulerDescriber,
++        tandem.createTandem( 'ruler' ),
+         {
+-          initialOutputLevel: MASS_SOUND_LEVEL,
+-          playBasedOnThresholdsProperty: massSliderDraggingViaPointer,
+-          thresholdValues: MASS_SOUND_THRESHOLDS
++          unitString: unitsMetersString,
++          backgroundFill: 'rgb(236, 225, 113)',
++          snapToNearest: GravityForceLabConstants.POSITION_SNAP_VALUE
+         }
+-      ),
+-      { sonificationLevel: SoundLevelEnum.ENHANCED }
+-    );
+-
+-    // sound generation for masses reaching the inner or outer motion boundaries
+-    soundManager.addSoundGenerator( new MassBoundarySoundGenerator( model.object1, model, 'left', {
+-      initialOutputLevel: BOUNDARY_SOUNDS_LEVEL
+-    } ) );
+-    soundManager.addSoundGenerator( new MassBoundarySoundGenerator( model.object2, model, 'right', {
+-      initialOutputLevel: BOUNDARY_SOUNDS_LEVEL
+-    } ) );
+-  }
+-
+-  gravityForceLab.register( 'GravityForceLabScreenView', GravityForceLabScreenView );
++      );
++
++      // child order
++      this.children = [
++        massPositionsNode,
++
++        // the arrows and their labels should be above both masses (and their markers) but below
++        // the ruler and control panels
++        mass1Node.arrowNode,
++        mass2Node.arrowNode,
++        gravityForceLabRuler,
++        massControlsNode,
++        parameterControlPanel,
++        resetAllButton
++      ];
++
++      // PDOM Order
++      // All Nodes must be added as children (accessibleOrder alone won't word), but these don't need to be in the
++      // main scene graph
++      this.pdomPlayAreaNode.children = [
++        new MassDescriptionNode( model, model.object1, massDescriber, forceDescriber, positionDescriber ),
++        new MassDescriptionNode( model, model.object2, massDescriber, forceDescriber, positionDescriber )
++      ];
++
++      this.pdomPlayAreaNode.pdomOrder = [
++        null, // space for the MassDescriptionNodes above to live
++        massPositionsNode,
++        mass1Node.arrowNode,
++        mass2Node.arrowNode,
++        massControlsNode,
++        gravityForceLabRuler
++      ];
++      this.pdomControlAreaNode.pdomOrder = [
++        parameterControlPanel,
++        resetAllButton
++      ];
++
++      if ( SHOW_GRID ) {
++        const gridNode = new ISLCGridNode(
++          GravityForceLabConstants.POSITION_SNAP_VALUE,
++          this.layoutBounds,
++          modelViewTransform,
++          { stroke: 'rgba( 250, 100, 100, 0.6 )' } );
++        this.addChild( gridNode );
++      }
++      if ( SHOW_RULER_REGIONS ) {
++        const gridNode = new ISLCRulerRegionsNode( rulerRegionPositions, this.layoutBounds );
++        this.addChild( gridNode );
++      }
+ 
+-  return inherit( ScreenView, GravityForceLabScreenView, {
++      mass1Node.addInputListener( {
++        focus: function() {
++          positionDescriber.lastMoveCloser = null;
++        }
++      } );
++      mass2Node.addInputListener( {
++        focus: function() {
++          positionDescriber.lastMoveCloser = null;
++        }
++      } );
++
++      // @private - sound generation for the force sound
++      this.forceSoundGenerator = new ContinuousPropertySoundGenerator(
++        model.forceProperty,
++        forceSound,
++        new Range( model.getMinForce(), model.getMaxForce() ),
++        isResettingAllProperty,
++        { initialOutputLevel: 0.15 }
++      );
++      soundManager.addSoundGenerator( this.forceSoundGenerator );
++
++      // sound generation for the mass values
++      const massSliderDraggingViaPointer = new DerivedProperty(
++        [ massControl1.sliderDragStateProperty, massControl2.sliderDragStateProperty ],
++        ( massControl1SliderDragState, massControl2SliderDragState ) => {
++          return ( massControl1SliderDragState === MassControl.SliderDragState.DRAGGING_VIA_POINTER ||
++                   massControl2SliderDragState === MassControl.SliderDragState.DRAGGING_VIA_POINTER );
++        }
++      );
++      soundManager.addSoundGenerator(
++        new MassSoundGenerator(
++          model.object1.valueProperty,
++          GravityForceLabConstants.MASS_RANGE,
++          isResettingAllProperty,
++          {
++            initialOutputLevel: MASS_SOUND_LEVEL,
++            playBasedOnThresholdsProperty: massSliderDraggingViaPointer,
++            thresholdValues: MASS_SOUND_THRESHOLDS,
++            sonificationLevel: SoundLevelEnum.EXTRA
++          }
++        )
++      );
++      soundManager.addSoundGenerator(
++        new MassSoundGenerator(
++          model.object2.valueProperty,
++          GravityForceLabConstants.MASS_RANGE,
++          isResettingAllProperty,
++          {
++            initialOutputLevel: MASS_SOUND_LEVEL,
++            playBasedOnThresholdsProperty: massSliderDraggingViaPointer,
++            thresholdValues: MASS_SOUND_THRESHOLDS,
++            sonificationLevel: SoundLevelEnum.EXTRA
++          }
++        )
++      );
++
++      // sound generation for masses reaching the inner or outer motion boundaries
++      soundManager.addSoundGenerator( new MassBoundarySoundGenerator( model.object1, model, 'left', {
++        initialOutputLevel: BOUNDARY_SOUNDS_LEVEL
++      } ) );
++      soundManager.addSoundGenerator( new MassBoundarySoundGenerator( model.object2, model, 'right', {
++        initialOutputLevel: BOUNDARY_SOUNDS_LEVEL
++      } ) );
++    }
+ 
+     /**
+      * step the view
+@@ -366,5 +359,8 @@ define( require => {
+     step( dt ) {
+       this.forceSoundGenerator.step( dt );
+     }
+-  } );
+-} );
++  }
++
++  gravityForceLab.register( 'GravityForceLabScreenView', GravityForceLabScreenView );
++
++export default GravityForceLabScreenView;
+diff --git a/js/view/MassBoundarySoundGenerator.js b/js/view/MassBoundarySoundGenerator.js
+index 67ba26b..c8f2bfe 100644
+--- a/js/view/MassBoundarySoundGenerator.js
++++ b/js/view/MassBoundarySoundGenerator.js
+@@ -6,17 +6,11 @@
+  *
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const SoundClip = require( 'TAMBO/sound-generators/SoundClip' );
+-  const SoundGenerator = require( 'TAMBO/sound-generators/SoundGenerator' );
+-
+-  // sounds
+-  const innerBoundarySoundInfo = require( 'sound!GRAVITY_FORCE_LAB/scrunched-mass-collision-sonic-womp.mp3' );
+-  const outerBoundarySoundInfo = require( 'sound!TAMBO/boundary-reached.mp3' );
++import gravityForceLab from '../gravityForceLab.js';
++import SoundClip from '../../../tambo/js/sound-generators/SoundClip.js';
++import SoundGenerator from '../../../tambo/js/sound-generators/SoundGenerator.js';
++import innerBoundarySoundInfo from '../../sounds/scrunched-mass-collision-sonic-womp_mp3.js';
++import outerBoundarySoundInfo from '../../../tambo/sounds/boundaryReached_mp3.js';
+ 
+   class MassBoundarySoundGenerator extends SoundGenerator {
+ 
+@@ -34,9 +28,9 @@ define( require => {
+       assert && assert( massSidePosition === 'left' || massSidePosition === 'right' );
+ 
+       const innerBoundarySoundClip = new SoundClip( innerBoundarySoundInfo );
+-      innerBoundarySoundClip.connect( this.masterGainNode );
++      innerBoundarySoundClip.connect( this.mainGainNode );
+       const outerBoundarySoundClip = new SoundClip( outerBoundarySoundInfo );
+-      outerBoundarySoundClip.connect( this.masterGainNode );
++      outerBoundarySoundClip.connect( this.mainGainNode );
+ 
+       // function for playing the appropriate boundary sound
+       const positionListener = position => {
+@@ -66,5 +60,4 @@ define( require => {
+ 
+   gravityForceLab.register( 'MassBoundarySoundGenerator', MassBoundarySoundGenerator );
+ 
+-  return MassBoundarySoundGenerator;
+-} );
+\ No newline at end of file
++export default MassBoundarySoundGenerator;
+diff --git a/js/view/MassControl.js b/js/view/MassControl.js
+index f6cabd6..36c00a4 100644
+--- a/js/view/MassControl.js
++++ b/js/view/MassControl.js
+@@ -7,26 +7,23 @@
+  * @author Aadish Gupta (PhET Interactive Simulations)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const Enumeration = require( 'PHET_CORE/Enumeration' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const ISLCObjectControlPanel = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectControlPanel' );
+-  const PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  const Playable = require( 'TAMBO/Playable' );
+-  const Property = require( 'AXON/Property' );
+-  const Utils = require( 'DOT/Utils' );
++import Dimension2 from '../../../dot/js/Dimension2.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
++import gravityForceLab from '../gravityForceLab.js';
++import ISLCObjectControlPanel from '../../../inverse-square-law-common/js/view/ISLCObjectControlPanel.js';
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import nullSoundPlayer from '../../../tambo/js/nullSoundPlayer.js';
++import Property from '../../../axon/js/Property.js';
++import Utils from '../../../dot/js/Utils.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
+ 
+   // strings
+-  const unitsKgString = require( 'string!GRAVITY_FORCE_LAB/units.kg' );
++  const unitsKgString = GravityForceLabStrings.units.kg;
+ 
+   // constants
+   const TRACK_SIZE = new Dimension2( 170, 3 );
+   const THUMB_SIZE = new Dimension2( 22, 42 );
+-  const SliderDragState = Enumeration.byKeys( [ 'NOT_DRAGGING', 'DRAGGING_VIA_POINTER', 'DRAGGING_VIA_KEYBOARD' ] );
++  const SliderDragState = EnumerationDeprecated.byKeys( [ 'NOT_DRAGGING', 'DRAGGING_VIA_POINTER', 'DRAGGING_VIA_KEYBOARD' ] );
+   const CONTROL_SCALE = 0.72;
+ 
+   class MassControl extends ISLCObjectControlPanel {
+@@ -83,7 +80,7 @@ define( require => {
+             accessibleName: titleString,
+ 
+             // on end interaction, if alert a special alert if the mass started at the min/max and didnt' change.
+-            a11yCreateValueChangeAlert: () => {
++            createContextResponseAlert: () => {
+ 
+               // no change and at max or min
+               if ( currentMass === valueProperty.value && ( currentMass === massRange.max || currentMass === massRange.min ) ) {
+@@ -91,16 +88,16 @@ define( require => {
+               }
+               return null; // regular mass changed alerts come from model changes
+             },
+-            a11yCreateAriaValueText: () => massDescriber.getMassAndUnit( massEnum )
++            createAriaValueText: () => massDescriber.getMassAndUnit( massEnum )
+           },
+           titleNodeOptions: { font: new PhetFont( 24 ) },
+           numberDisplayOptions: {
+-            font: new PhetFont( 18 ),
++            textOptions: { font: new PhetFont( 18 ) },
+             xMargin: 20,
+             yMargin: 4
+           },
+           arrowButtonOptions: {
+-            soundPlayer: Playable.NO_SOUND
++            soundPlayer: nullSoundPlayer
+           }
+         },
+ 
+@@ -119,5 +116,5 @@ define( require => {
+   // statics
+   MassControl.SliderDragState = SliderDragState;
+ 
+-  return gravityForceLab.register( 'MassControl', MassControl );
+-} );
++  gravityForceLab.register( 'MassControl', MassControl );
++export default MassControl;
+diff --git a/js/view/MassDescriptionNode.js b/js/view/MassDescriptionNode.js
+index 9bf5ea9..6ef8387 100644
+--- a/js/view/MassDescriptionNode.js
++++ b/js/view/MassDescriptionNode.js
+@@ -1,21 +1,19 @@
+ // Copyright 2018-2019, University of Colorado Boulder
+ 
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const ISLCObjectEnum = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectEnum' );
+-  const ISLCObjectDescriptionNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectDescriptionNode' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Property = require( 'AXON/Property' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
++import Multilink from '../../../axon/js/Multilink.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../GravityForceLabA11yStrings.js';
++import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
++import ISLCObjectDescriptionNode from '../../../inverse-square-law-common/js/view/ISLCObjectDescriptionNode.js';
++import merge from '../../../phet-core/js/merge.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Property from '../../../axon/js/Property.js';
++import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
+ 
+   // strings
+-  const mass1AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass1Abbreviated' );
+-  const mass2AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass2Abbreviated' );
++  const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
++  const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
+ 
+   // a11y strings
+   const sizePatternString = GravityForceLabA11yStrings.sizePattern.value;
+@@ -60,7 +58,7 @@ define( require => {
+       this.addChild( this.massAndPositionNode );
+ 
+       // update the mass and position Node content whenever these dependencies change.
+-      Property.multilink( [
++      Multilink.multilink( [
+         model.forceProperty,
+         model.constantRadiusProperty,
+ 
+@@ -121,5 +119,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'MassDescriptionNode', MassDescriptionNode );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'MassDescriptionNode', MassDescriptionNode );
++export default MassDescriptionNode;
+diff --git a/js/view/MassNode.js b/js/view/MassNode.js
+index 58c5118..9e4354f 100644
+--- a/js/view/MassNode.js
++++ b/js/view/MassNode.js
+@@ -7,18 +7,14 @@
+  * @author Aadish Gupta (PhET Interactive Simulations)
+  */
+ 
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ForceValuesDisplayEnum = require( 'INVERSE_SQUARE_LAW_COMMON/model/ForceValuesDisplayEnum' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabConstants = require( 'GRAVITY_FORCE_LAB/GravityForceLabConstants' );
+-  const ISLCObjectNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectNode' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const RadialGradient = require( 'SCENERY/util/RadialGradient' );
+-  const Shape = require( 'KITE/Shape' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
++import gravityForceLab from '../gravityForceLab.js';
++import GravityForceLabConstants from '../GravityForceLabConstants.js';
++import ISLCObjectNode from '../../../inverse-square-law-common/js/view/ISLCObjectNode.js';
++import merge from '../../../phet-core/js/merge.js';
++import RadialGradient from '../../../scenery/js/util/RadialGradient.js';
++import Shape from '../../../kite/js/Shape.js';
++import Tandem from '../../../tandem/js/Tandem.js';
+ 
+   // constants
+   const ARROW_LABEL_COLOR_STRING = '#000';
+@@ -118,5 +114,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'MassNode', MassNode );
+-} );
++  gravityForceLab.register( 'MassNode', MassNode );
++export default MassNode;
+diff --git a/js/view/MassSoundGenerator.js b/js/view/MassSoundGenerator.js
+index 9ad82c9..bc71376 100644
+--- a/js/view/MassSoundGenerator.js
++++ b/js/view/MassSoundGenerator.js
+@@ -5,17 +5,11 @@
+  *
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const SoundClip = require( 'TAMBO/sound-generators/SoundClip' );
+-
+-  // sounds
+-  const massSound = require( 'sound!GRAVITY_FORCE_LAB/rubber-band-v3.mp3' );
++import BooleanProperty from '../../../axon/js/BooleanProperty.js';
++import merge from '../../../phet-core/js/merge.js';
++import gravityForceLab from '../gravityForceLab.js';
++import SoundClip from '../../../tambo/js/sound-generators/SoundClip.js';
++import massSound from '../../sounds/rubber-band-v3_mp3.js';
+ 
+   // constants
+   const PITCH_RANGE_IN_SEMI_TONES = 30;
+@@ -111,5 +105,4 @@ define( require => {
+ 
+   gravityForceLab.register( 'MassSoundGenerator', MassSoundGenerator );
+ 
+-  return MassSoundGenerator;
+-} );
+\ No newline at end of file
++export default MassSoundGenerator;
+diff --git a/js/view/SpherePositionsDescriptionNode.js b/js/view/SpherePositionsDescriptionNode.js
+index 4651d76..5b7f868 100644
+--- a/js/view/SpherePositionsDescriptionNode.js
++++ b/js/view/SpherePositionsDescriptionNode.js
+@@ -4,15 +4,12 @@
+  * Simple PDOM node to hold the two interactive mass spheres.
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const ISLCA11yStrings = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCA11yStrings' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Property = require( 'AXON/Property' );
++import Multilink from '../../../axon/js/Multilink.js';
++import gravityForceLab from '../gravityForceLab.js';
++import ISLCA11yStrings from '../../../inverse-square-law-common/js/ISLCA11yStrings.js';
++import merge from '../../../phet-core/js/merge.js';
++import Node from '../../../scenery/js/nodes/Node.js';
++import Property from '../../../axon/js/Property.js';
+ 
+   // a11y strings
+   const spherePositionsString = ISLCA11yStrings.spherePositions.value;
+@@ -35,7 +32,7 @@ define( require => {
+ 
+       super( options );
+ 
+-      Property.multilink( [
++      Multilink.multilink( [
+ 
+           // Linking to `model.separationProperty` caused the same bug as in GFLB#103, so we are linking to
+           // both objects' positionProperty instead.
+@@ -46,5 +43,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'SpherePositionsDescriptionNode', SpherePositionsDescriptionNode );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'SpherePositionsDescriptionNode', SpherePositionsDescriptionNode );
++export default SpherePositionsDescriptionNode;
+diff --git a/js/view/describers/GravityForceLabForceDescriber.js b/js/view/describers/GravityForceLabForceDescriber.js
+index 9c0a138..e7a79de 100644
+--- a/js/view/describers/GravityForceLabForceDescriber.js
++++ b/js/view/describers/GravityForceLabForceDescriber.js
+@@ -5,19 +5,16 @@
+  *
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const ForceDescriber = require( 'INVERSE_SQUARE_LAW_COMMON/view/describers/ForceDescriber' );
+-  const ForceValuesDisplayEnum = require( 'INVERSE_SQUARE_LAW_COMMON/model/ForceValuesDisplayEnum' );
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  const Utils = require( 'DOT/Utils' );
++import ForceDescriber from '../../../../inverse-square-law-common/js/view/describers/ForceDescriber.js';
++import ForceValuesDisplayEnum from '../../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
++import gravityForceLab from '../../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../../GravityForceLabA11yStrings.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
++import Utils from '../../../../dot/js/Utils.js';
 +import InverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
- import ISLCDescriber from '../../../../inverse-square-law-common/js/view/describers/ISLCDescriber.js';
- import ISLCObjectEnum from '../../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
- import merge from '../../../../phet-core/js/merge.js';
- import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
- import gravityForceLab from '../../gravityForceLab.js';
--import gravityForceLabStrings from '../../gravityForceLabStrings.js';
+ 
+   // strings
+-  const unitsNewtonsString = require( 'string!INVERSE_SQUARE_LAW_COMMON/units.newtons' );
++  const unitsNewtonsString = InverseSquareLawCommonStrings.units.newtons;
+ 
+   // a11y strings
+   const micronewtonsString = GravityForceLabA11yStrings.micronewtons.value;
+@@ -98,5 +95,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'GravityForceLabForceDescriber', GravityForceLabForceDescriber );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabForceDescriber', GravityForceLabForceDescriber );
++export default GravityForceLabForceDescriber;
+diff --git a/js/view/describers/GravityForceLabPositionDescriber.js b/js/view/describers/GravityForceLabPositionDescriber.js
+index 114629a..41e446b 100644
+--- a/js/view/describers/GravityForceLabPositionDescriber.js
++++ b/js/view/describers/GravityForceLabPositionDescriber.js
+@@ -5,14 +5,10 @@
+  *
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const PositionDescriber = require( 'INVERSE_SQUARE_LAW_COMMON/view/describers/PositionDescriber' );
+-  const Utils = require( 'DOT/Utils' );
++import gravityForceLab from '../../gravityForceLab.js';
++import merge from '../../../../phet-core/js/merge.js';
++import PositionDescriber from '../../../../inverse-square-law-common/js/view/describers/PositionDescriber.js';
++import Utils from '../../../../dot/js/Utils.js';
+ 
+   class GravityForceLabPositionDescriber extends PositionDescriber {
+ 
+@@ -73,5 +69,5 @@ define( require => {
+     }
+   }
+ 
+-  return gravityForceLab.register( 'GravityForceLabPositionDescriber', GravityForceLabPositionDescriber );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'GravityForceLabPositionDescriber', GravityForceLabPositionDescriber );
++export default GravityForceLabPositionDescriber;
+diff --git a/js/view/describers/GravityForceLabRulerDescriber.js b/js/view/describers/GravityForceLabRulerDescriber.js
+index 97f5eed..8bf8eb0 100644
+--- a/js/view/describers/GravityForceLabRulerDescriber.js
++++ b/js/view/describers/GravityForceLabRulerDescriber.js
+@@ -7,17 +7,13 @@
+  *
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const ISLCDescriber = require( 'INVERSE_SQUARE_LAW_COMMON/view/describers/ISLCDescriber' );
+-  const ISLCObjectEnum = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectEnum' );
+-  const ISLCQueryParameters = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCQueryParameters' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Utterance = require( 'UTTERANCE_QUEUE/Utterance' );
++import gravityForceLab from '../../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../../GravityForceLabA11yStrings.js';
++import ISLCDescriber from '../../../../inverse-square-law-common/js/view/describers/ISLCDescriber.js';
++import ISLCObjectEnum from '../../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
++import ISLCQueryParameters from '../../../../inverse-square-law-common/js/ISLCQueryParameters.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Utterance from '../../../../utterance-queue/js/Utterance.js';
+ 
+   // a11y strings
+   const grabbedAlertPatternString = GravityForceLabA11yStrings.grabbedAlertPattern.value;
+@@ -80,10 +76,15 @@ define( require => {
+ 
+       // @private - alerts for different ruler specific alerts
+       this.jumpCenterUtterance = new Utterance();
++
++      // @private - how often the jump to the center and the release hint were alerted; the release's Utterance
++      // counted that itself
++      this.jumpCenterAlertCount = 0;
++      this.releaseAndExploreAlertCount = 0;
+       this.movementUtterance = new Utterance(); // utterance to alert vertical and horizontal movement alerts
+       this.releaseAndExploreUtterance = new Utterance( {
+         alert: releaseAndExploreHintString,
+-        predicate: () => this.releaseAndExploreUtterance.numberOfTimesAlerted < 2 // only alert for the first two time.
++        predicate: () => this.releaseAndExploreAlertCount <= 2 // only alert for the first two time.
+       } );
+ 
+       // @private - This alert follows a change in focus (release of the ruler) and "Release" alert - give
+@@ -103,7 +104,8 @@ define( require => {
+ 
+       // if the previous drag triggered a movement alert, then alert the release hint now.
+       if ( this.justMovementAlerted ) {
+-        phet.joist.sim.utteranceQueue.addToBack( this.releaseAndExploreUtterance );
++        this.releaseAndExploreAlertCount++;
++        phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.releaseAndExploreUtterance );
+         this.justMovementAlerted = false;
+       }
+ 
+@@ -129,7 +131,7 @@ define( require => {
+      */
+     alertRulerMovement() {
+       this.movementUtterance.alert = this.getRegionAndDistance();
+-      phet.joist.sim.utteranceQueue.addToBack( this.movementUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.movementUtterance );
+       this.justMovementAlerted = true;
+     }
+ 
+@@ -200,7 +202,6 @@ define( require => {
+       this.horizontalDistanceThisGrab = 0; // reset
+     }
+ 
+-
+     /**
+      * @private
+      * @returns {number} - integer index of the region
+@@ -238,7 +239,7 @@ define( require => {
+      */
+     alertJumpHome() {
+       this.jumpHomeUtterance.alert = this.getHomePositionString();
+-      phet.joist.sim.utteranceQueue.addToBack( this.jumpHomeUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.jumpHomeUtterance );
+     }
+ 
+     /**
+@@ -249,7 +250,7 @@ define( require => {
+       return StringUtils.fillIn( jumpCenterMassAlertString, {
+         centersApart: this.getCentersApartDistance(),
+         object1: this.getObjectLabelFromEnum( ISLCObjectEnum.OBJECT_ONE ),
+-        supplementalHint: this.jumpCenterUtterance.numberOfTimesAlerted < 2 ? jumpCenterKeyboardHintString : ''
++        supplementalHint: this.jumpCenterAlertCount < 2 ? jumpCenterKeyboardHintString : ''
+       } );
+     }
+ 
+@@ -259,7 +260,8 @@ define( require => {
+      */
+     alertJumpCenterMass() {
+       this.jumpCenterUtterance.alert = this.getJumpCenterMassAlert();
+-      phet.joist.sim.utteranceQueue.addToBack( this.jumpCenterUtterance );
++      this.jumpCenterAlertCount++;
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.jumpCenterUtterance );
+     }
+ 
+     /**
+@@ -278,10 +280,12 @@ define( require => {
+       // reset utterances
+       this.releaseAndExploreUtterance.reset();
+       this.jumpCenterUtterance.reset();
++      this.jumpCenterAlertCount = 0;
++      this.releaseAndExploreAlertCount = 0;
+       this.jumpHomeUtterance.reset();
+       this.movementUtterance.reset();
+     }
+   }
+ 
+-  return gravityForceLab.register( 'GravityForceLabRulerDescriber', GravityForceLabRulerDescriber );
+-} );
++  gravityForceLab.register( 'GravityForceLabRulerDescriber', GravityForceLabRulerDescriber );
++export default GravityForceLabRulerDescriber;
+diff --git a/js/view/describers/MassDescriber.js b/js/view/describers/MassDescriber.js
+index 2f4c76f..b404232 100644
+--- a/js/view/describers/MassDescriber.js
++++ b/js/view/describers/MassDescriber.js
+@@ -7,22 +7,19 @@
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const gravityForceLab = require( 'GRAVITY_FORCE_LAB/gravityForceLab' );
+-  const GravityForceLabA11yStrings = require( 'GRAVITY_FORCE_LAB/GravityForceLabA11yStrings' );
+-  const ISLCA11yStrings = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCA11yStrings' );
+-  const ISLCDescriber = require( 'INVERSE_SQUARE_LAW_COMMON/view/describers/ISLCDescriber' );
+-  const ISLCObjectEnum = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectEnum' );
+-  const merge = require( 'PHET_CORE/merge' );
+-  const StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  const Utils = require( 'DOT/Utils' );
++import gravityForceLab from '../../gravityForceLab.js';
++import GravityForceLabA11yStrings from '../../GravityForceLabA11yStrings.js';
++import ISLCA11yStrings from '../../../../inverse-square-law-common/js/ISLCA11yStrings.js';
++import ISLCDescriber from '../../../../inverse-square-law-common/js/view/describers/ISLCDescriber.js';
++import ISLCObjectEnum from '../../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
++import merge from '../../../../phet-core/js/merge.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Utils from '../../../../dot/js/Utils.js';
 +import GravityForceLabStrings from '../../GravityForceLabStrings.js';
  
- // constants
--const mass1AbbreviatedString = gravityForceLabStrings.mass1Abbreviated;
--const mass2AbbreviatedString = gravityForceLabStrings.mass2Abbreviated;
-+const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
-+const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
+   // strings
+-  const mass1AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass1Abbreviated' );
+-  const mass2AbbreviatedString = require( 'string!GRAVITY_FORCE_LAB/mass2Abbreviated' );
++  const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
++  const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
  
--const valuePatternString = inverseSquareLawCommonStrings.a11y.valuePattern;
--const massValuesAndComparisonSummaryPatternString = gravityForceLabStrings.a11y.screenSummary.massValuesAndComparisonSummaryPattern;
--const massAndUnitPatternString = gravityForceLabStrings.a11y.qualitative.massAndUnitPattern;
--const objectsRelativeSizePatternString = gravityForceLabStrings.a11y.qualitative.objectsRelativeSizePattern;
--const massMaxMinBorderTextWithForceString = gravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithForce;
--const massMaxMinBorderTextWithoutForceString = gravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithoutForce;
-+const valuePatternString = InverseSquareLawCommonStrings.a11y.valuePattern;
-+const massValuesAndComparisonSummaryPatternString = GravityForceLabStrings.a11y.screenSummary.massValuesAndComparisonSummaryPattern;
-+const massAndUnitPatternString = GravityForceLabStrings.a11y.qualitative.massAndUnitPattern;
-+const objectsRelativeSizePatternString = GravityForceLabStrings.a11y.qualitative.objectsRelativeSizePattern;
-+const massMaxMinBorderTextWithForceString = GravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithForce;
-+const massMaxMinBorderTextWithoutForceString = GravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithoutForce;
+   // a11y strings
+   const valuePatternString = ISLCA11yStrings.valuePattern.value;
+@@ -241,7 +238,7 @@ define( require => {
+      */
+     getMassSize( massValue ) {
+       const massIndex = getMassSizeIndex( massValue, SIZE_STRINGS.length );
+-      assert && assert( Utils.isInteger( massIndex ) && massIndex < SIZE_STRINGS.length, 'wrong index for size strings' );
++      assert && assert( Number.isInteger( massIndex ) && massIndex < SIZE_STRINGS.length, 'wrong index for size strings' );
+       return SIZE_STRINGS[ massIndex ];
+     }
  
- // size
--const tinyString = inverseSquareLawCommonStrings.a11y.qualitative.tiny;
--const verySmallString = inverseSquareLawCommonStrings.a11y.qualitative.verySmall;
--const smallString = inverseSquareLawCommonStrings.a11y.qualitative.small;
--const mediumSizeString = inverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
--const largeString = inverseSquareLawCommonStrings.a11y.qualitative.large;
--const veryLargeString = inverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
--const hugeString = inverseSquareLawCommonStrings.a11y.qualitative.huge;
-+const tinyString = InverseSquareLawCommonStrings.a11y.qualitative.tiny;
-+const verySmallString = InverseSquareLawCommonStrings.a11y.qualitative.verySmall;
-+const smallString = InverseSquareLawCommonStrings.a11y.qualitative.small;
-+const mediumSizeString = InverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
-+const largeString = InverseSquareLawCommonStrings.a11y.qualitative.large;
-+const veryLargeString = InverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
-+const hugeString = InverseSquareLawCommonStrings.a11y.qualitative.huge;
+@@ -371,7 +368,7 @@ define( require => {
+    */
+   const getRelativeSizeFromIndex = ( index, capitalized ) => {
+     const array = capitalized ? RELATIVE_SIZE_CAPITALIZED_STRINGS : RELATIVE_SIZE_STRINGS;
+-    assert && assert( Utils.isInteger( index ) && index < array.length );
++    assert && assert( Number.isInteger( index ) && index < array.length );
+     return array[ index ];
+   };
  
- // relative size
--const muchMuchSmallerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchMuchSmallerThan;
--const halfTheSizeOfString = gravityForceLabStrings.a11y.relativeMassSize.halfTheSizeOf;
--const muchSmallerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchSmallerThan;
--const smallerButComparableToString = gravityForceLabStrings.a11y.relativeMassSize.smallerButComparableTo;
--const comparableToString = gravityForceLabStrings.a11y.relativeMassSize.sameSizeAs;
--const largerButComparableToString = gravityForceLabStrings.a11y.relativeMassSize.largerButComparableTo;
--const muchLargerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchLargerThan;
--const twiceTheSizeOfString = gravityForceLabStrings.a11y.relativeMassSize.twiceTheSizeOf;
--const muchMuchLargerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchMuchLargerThan;
-+const muchMuchSmallerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchMuchSmallerThan;
-+const halfTheSizeOfString = GravityForceLabStrings.a11y.relativeMassSize.halfTheSizeOf;
-+const muchSmallerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchSmallerThan;
-+const smallerButComparableToString = GravityForceLabStrings.a11y.relativeMassSize.smallerButComparableTo;
-+const comparableToString = GravityForceLabStrings.a11y.relativeMassSize.sameSizeAs;
-+const largerButComparableToString = GravityForceLabStrings.a11y.relativeMassSize.largerButComparableTo;
-+const muchLargerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchLargerThan;
-+const twiceTheSizeOfString = GravityForceLabStrings.a11y.relativeMassSize.twiceTheSizeOf;
-+const muchMuchLargerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchMuchLargerThan;
+@@ -382,7 +379,7 @@ define( require => {
+    */
+   const getRelativeDensityFromIndex = ( index, capitalized ) => {
+     const array = capitalized ? RELATIVE_DENSITY_CAPITALIZED_STRINGS : RELATIVE_DENSITY_STRINGS;
+-    assert && assert( Utils.isInteger( index ) && index < array.length );
++    assert && assert( Number.isInteger( index ) && index < array.length );
+     return array[ index ];
+   };
  
- // relative size capitalized
--const muchMuchSmallerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchSmallerThan;
--const halfTheSizeOfCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.halfTheSizeOf;
--const muchSmallerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchSmallerThan;
--const smallerButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.smallerButComparableTo;
--const comparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.sameSizeAs;
--const largerButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.largerButComparableTo;
--const muchLargerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchLargerThan;
--const twiceTheSizeOfCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.twiceTheSizeOf;
--const muchMuchLargerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchLargerThan;
-+const muchMuchSmallerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchSmallerThan;
-+const halfTheSizeOfCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.halfTheSizeOf;
-+const muchSmallerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchSmallerThan;
-+const smallerButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.smallerButComparableTo;
-+const comparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.sameSizeAs;
-+const largerButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.largerButComparableTo;
-+const muchLargerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchLargerThan;
-+const twiceTheSizeOfCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.twiceTheSizeOf;
-+const muchMuchLargerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchLargerThan;
+@@ -462,5 +459,5 @@ define( require => {
+     assert && assert( false, 'Invalid mass value.' );
+   };
  
- // relative density
--const notDenseComparedToString = gravityForceLabStrings.a11y.relativeMassDensity.notDenseComparedTo;
--const halfAsDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.halfAsDenseAs;
--const muchLessDenseThanString = gravityForceLabStrings.a11y.relativeMassDensity.muchLessDenseThan;
--const lessDenseButComparableToString = gravityForceLabStrings.a11y.relativeMassDensity.lessDenseButComparableTo;
--const asDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.asDenseAs;
--const denseButComparableToString = gravityForceLabStrings.a11y.relativeMassDensity.denseButComparableTo;
--const muchDenseThanString = gravityForceLabStrings.a11y.relativeMassDensity.muchDenseThan;
--const twiceAsDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.twiceAsDenseAs;
--const extremelyDenseComparedToString = gravityForceLabStrings.a11y.relativeMassDensity.extremelyDenseComparedTo;
-+const notDenseComparedToString = GravityForceLabStrings.a11y.relativeMassDensity.notDenseComparedTo;
-+const halfAsDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.halfAsDenseAs;
-+const muchLessDenseThanString = GravityForceLabStrings.a11y.relativeMassDensity.muchLessDenseThan;
-+const lessDenseButComparableToString = GravityForceLabStrings.a11y.relativeMassDensity.lessDenseButComparableTo;
-+const asDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.asDenseAs;
-+const denseButComparableToString = GravityForceLabStrings.a11y.relativeMassDensity.denseButComparableTo;
-+const muchDenseThanString = GravityForceLabStrings.a11y.relativeMassDensity.muchDenseThan;
-+const twiceAsDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.twiceAsDenseAs;
-+const extremelyDenseComparedToString = GravityForceLabStrings.a11y.relativeMassDensity.extremelyDenseComparedTo;
- 
- // relative density capitalized
--const notDenseComparedToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.notDenseComparedTo;
--const halfAsDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.halfAsDenseAs;
--const muchLessDenseThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchLessDenseThan;
--const lessDenseButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.lessDenseButComparableTo;
--const asDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.asDenseAs;
--const denseButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.denseButComparableTo;
--const muchDenseThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchDenseThan;
--const twiceAsDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.twiceAsDenseAs;
--const extremelyDenseComparedToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.extremelyDenseComparedTo;
--
--const massChangeClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangeClausePattern;
--const massChangesAndMovesClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangesAndMovesClausePattern;
--const massChangesMovesOtherClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangesMovesOtherClausePattern;
--const massGetsBiggerString = gravityForceLabStrings.a11y.propertyChange.massGetsBigger;
--const massGetsSmallerString = gravityForceLabStrings.a11y.propertyChange.massGetsSmaller;
--const densityIncreasesString = gravityForceLabStrings.a11y.propertyChange.densityIncreases;
--const densityDecreasesString = gravityForceLabStrings.a11y.propertyChange.densityDecreases;
--const leftString = inverseSquareLawCommonStrings.a11y.qualitative.left;
--const rightString = inverseSquareLawCommonStrings.a11y.qualitative.right;
-+const notDenseComparedToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.notDenseComparedTo;
-+const halfAsDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.halfAsDenseAs;
-+const muchLessDenseThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchLessDenseThan;
-+const lessDenseButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.lessDenseButComparableTo;
-+const asDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.asDenseAs;
-+const denseButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.denseButComparableTo;
-+const muchDenseThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchDenseThan;
-+const twiceAsDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.twiceAsDenseAs;
-+const extremelyDenseComparedToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.extremelyDenseComparedTo;
-+
-+const massChangeClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangeClausePattern;
-+const massChangesAndMovesClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangesAndMovesClausePattern;
-+const massChangesMovesOtherClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangesMovesOtherClausePattern;
-+const massGetsBiggerString = GravityForceLabStrings.a11y.propertyChange.massGetsBigger;
-+const massGetsSmallerString = GravityForceLabStrings.a11y.propertyChange.massGetsSmaller;
-+const densityIncreasesString = GravityForceLabStrings.a11y.propertyChange.densityIncreases;
-+const densityDecreasesString = GravityForceLabStrings.a11y.propertyChange.densityDecreases;
-+const leftString = InverseSquareLawCommonStrings.a11y.qualitative.left;
-+const rightString = InverseSquareLawCommonStrings.a11y.qualitative.right;
- 
- const SIZE_STRINGS = [
-   tinyString,
+-  return gravityForceLab.register( 'MassDescriber', MassDescriber );
+-} );
+\ No newline at end of file
++  gravityForceLab.register( 'MassDescriber', MassDescriber );
++export default MassDescriber;
+diff --git a/package.json b/package.json
+index e6ed0d0..8ab22fa 100644
+--- a/package.json
++++ b/package.json
+@@ -20,12 +20,11 @@
+       "phet-io",
+       "adapted-from-phet"
+     ],
+-    "accessible": true,
+-    "supportsSound": true,
+-    "supportsEnhancedSound": true,
+-    "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
++    "simulation": true,
++    "simFeatures": {
++      "supportsInteractiveDescription": true,
++      "supportsSound": true,
++      "supportsEnhancedSound": true
++    }
+   }
+-}
+\ No newline at end of file
++}

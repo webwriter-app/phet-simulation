@@ -140,7 +140,7 @@
               "type": {
                 "text": "\"default\" | \"projector\""
               },
-              "description": "\"projector\" uses light backgrounds, in atomic-interactions, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: \"default\".",
+              "description": "\"projector\" uses light backgrounds, in atomic-interactions, charges-and-fields, coulombs-law, diffusion, faradays-electromagnetic-lab, gas-properties, gases-intro, generator, gravity-and-orbits, keplers-laws, magnet-and-compass, magnets-and-electromagnets, models-of-the-hydrogen-atom, molecule-shapes, molecule-shapes-basics, my-solar-system, rutherford-scattering, states-of-matter and states-of-matter-basics only; other simulations ignore it. Missing: \"default\".",
               "name": "color-profile"
             },
             {

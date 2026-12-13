@@ -89,6 +89,7 @@ export default {
   "forces-and-motion-basics": "Forces and Motion: Basics",
   "john-travoltage": "John Travoltage",
   "concentration": "Concentration",
+  "gravity-force-lab": "Gravity Force Lab",
   "balloons-and-static-electricity": "Balloons and Static Electricity",
   "beers-law-lab": "Beer's Law Lab",
   "molarity": "Molarity",

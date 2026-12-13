@@ -39,6 +39,7 @@ const controls = {
   "energy-skate-park-basics": ["playground", "controls", "grid"],
   "faradays-law": ["induction", "fieldLines"],
   "graphing-quadratics": ["explore", "controls", "graphVisible"],
+  "gravity-force-lab": ["gravity-force", "constantSize"],
   "gravity-force-lab-basics": ["gravity-force", "distance"],
   "hookes-law": ["intro", "valuesVisible"],
   "isotopes-and-atomic-mass": ["isotopes", "symbolExpanded"],

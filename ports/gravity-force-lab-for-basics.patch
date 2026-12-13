@@ -1,0 +1,655 @@
+diff --git a/js/GravityForceLabStrings.js b/js/GravityForceLabStrings.js
+new file mode 100644
+index 0000000..d37f2bf
+--- /dev/null
++++ b/js/GravityForceLabStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import gravityForceLab from './gravityForceLab.js';
++
++const GravityForceLabStrings = getStringModule( 'GRAVITY_FORCE_LAB' );
++
++gravityForceLab.register( 'GravityForceLabStrings', GravityForceLabStrings );
++
++export default GravityForceLabStrings;
+diff --git a/js/gravityForceLabStrings.js b/js/gravityForceLabStrings.js
+deleted file mode 100644
+index 1dd4e0a..0000000
+--- a/js/gravityForceLabStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import gravityForceLab from './gravityForceLab.js';
+-
+-const gravityForceLabStrings = getStringModule( 'GRAVITY_FORCE_LAB' );
+-
+-gravityForceLab.register( 'gravityForceLabStrings', gravityForceLabStrings );
+-
+-export default gravityForceLabStrings;
+diff --git a/js/model/GravityForceLabModel.js b/js/model/GravityForceLabModel.js
+index 27951de..5c6ed5b 100644
+--- a/js/model/GravityForceLabModel.js
++++ b/js/model/GravityForceLabModel.js
+@@ -10,7 +10,7 @@
+  */
+ 
+ import BooleanProperty from '../../../axon/js/BooleanProperty.js';
+-import EnumerationProperty from '../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../axon/js/EnumerationDeprecatedProperty.js';
+ import Vector2 from '../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../dot/js/Vector2Property.js';
+ import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
+@@ -71,7 +71,7 @@ class GravityForceLabModel extends ISLCModel {
+     } );
+ 
+     // @public
+-    this.forceValuesDisplayProperty = new EnumerationProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
++    this.forceValuesDisplayProperty = new EnumerationDeprecatedProperty( ForceValuesDisplayEnum, ForceValuesDisplayEnum.DECIMAL, {
+       tandem: tandem.createTandem( 'forceValuesDisplayProperty' ),
+       phetioDocumentation: 'This determines the display type for the force values: in decimal or scientific ' +
+                            'notation, and also hidden.'
+diff --git a/js/view/GravityForceLabAlertManager.js b/js/view/GravityForceLabAlertManager.js
+index 80f55ff..22a710f 100644
+--- a/js/view/GravityForceLabAlertManager.js
++++ b/js/view/GravityForceLabAlertManager.js
+@@ -6,7 +6,7 @@
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+ 
+-import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import ForceValuesDisplayEnum from '../../../inverse-square-law-common/js/model/ForceValuesDisplayEnum.js';
+ import ISLCAlertManager from '../../../inverse-square-law-common/js/view/ISLCAlertManager.js';
+ import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
+@@ -18,17 +18,17 @@ import ActivationUtterance from '../../../utterance-queue/js/ActivationUtterance
+ import Utterance from '../../../utterance-queue/js/Utterance.js';
+ import ValueChangeUtterance from '../../../utterance-queue/js/ValueChangeUtterance.js';
+ import gravityForceLab from '../gravityForceLab.js';
+-import gravityForceLabStrings from '../gravityForceLabStrings.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
+ import GravityForceLabModel from '../model/GravityForceLabModel.js';
+ 
+-const constantRadiusThinkDensityPatternString = gravityForceLabStrings.a11y.controls.constantRadiusThinkDensityPattern;
+-const massAndForceClausesPatternString = gravityForceLabStrings.a11y.qualitative.massAndForceClausesPattern;
+-const sentencePatternString = gravityForceLabStrings.a11y.sentencePattern;
+-const voicingBriefMassChangeForceAlertWithValuePatternString = gravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertWithValuePattern;
+-const voicingBriefMassChangeForceAlertPatternString = gravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertPattern;
+-const voicingBiggerString = inverseSquareLawCommonStrings.a11y.voicing.bigger;
+-const voicingBriefMassPushAlertPatternString = gravityForceLabStrings.a11y.voicing.briefMassPushAlertPattern;
+-const voicingBriefPositionChangeInteractionPatternString = gravityForceLabStrings.a11y.voicing.briefPositionChangeInteractionPattern;
++const constantRadiusThinkDensityPatternString = GravityForceLabStrings.a11y.controls.constantRadiusThinkDensityPattern;
++const massAndForceClausesPatternString = GravityForceLabStrings.a11y.qualitative.massAndForceClausesPattern;
++const sentencePatternString = GravityForceLabStrings.a11y.sentencePattern;
++const voicingBriefMassChangeForceAlertWithValuePatternString = GravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertWithValuePattern;
++const voicingBriefMassChangeForceAlertPatternString = GravityForceLabStrings.a11y.voicing.briefMassChangeForceAlertPattern;
++const voicingBiggerString = InverseSquareLawCommonStrings.a11y.voicing.bigger;
++const voicingBriefMassPushAlertPatternString = GravityForceLabStrings.a11y.voicing.briefMassPushAlertPattern;
++const voicingBriefPositionChangeInteractionPatternString = GravityForceLabStrings.a11y.voicing.briefPositionChangeInteractionPattern;
+ 
+ class GravityForceLabAlertManager extends ISLCAlertManager {
+ 
+@@ -64,7 +64,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
+ 
+     model.constantRadiusProperty.lazyLink( constantRadius => {
+       constantRadiusUtterance.alert = this.getConstantRadiusAlert( constantRadius );
+-      phet.joist.sim.utteranceQueue.addToBack( constantRadiusUtterance );
++      phet.joist.sim.display.descriptionUtteranceQueue.addToBack( constantRadiusUtterance );
+     } );
+ 
+     // use an option to support REGULAR and BASICS
+@@ -112,7 +112,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
+    */
+   alertScientificNotation() {
+     this.scientificNotationUtterance.alert = this.forceDescriber.getScientificNotationAlertText();
+-    phet.joist.sim.utteranceQueue.addToBack( this.scientificNotationUtterance );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.scientificNotationUtterance );
+   }
+ 
+   /**
+@@ -124,7 +124,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
+    */
+   alertMassValueChanged( objectEnum, forceBiggerOverride ) {
+     const contextResponse = this.getMassValueChangedAlert( objectEnum, forceBiggerOverride );
+-    phet.joist.sim.utteranceQueue.addToBack( contextResponse );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( contextResponse );
+ 
+     // voicing - create the alert to be used with voicing, including both the context response and object response.
+     // It would be ideal if Voicing could be generated by the actual mass control, but we generate it in the
+@@ -231,7 +231,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
+    */
+   alertMassMinMaxEdge( thisObjectEnum ) {
+     this.massChangedUtterance.alert = this.massDescriber.getMassMaxMinText( thisObjectEnum );
+-    phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
+   }
+ 
+   /**
+@@ -243,7 +243,7 @@ class GravityForceLabAlertManager extends ISLCAlertManager {
+     } );
+ 
+     this.massChangedUtterance.alert = contextResponse;
+-    phet.joist.sim.utteranceQueue.addToBack( this.massChangedUtterance );
++    phet.joist.sim.display.descriptionUtteranceQueue.addToBack( this.massChangedUtterance );
+ 
+     // voicing - Create the alert to be used with voicing. Ideally this would be the context response for the
+     // UI component that controls whether masses are of constant size. But this alert needs information about
+diff --git a/js/view/GravityForceLabKeyboardHelpContent.js b/js/view/GravityForceLabKeyboardHelpContent.js
+index 3c1e180..6254246 100644
+--- a/js/view/GravityForceLabKeyboardHelpContent.js
++++ b/js/view/GravityForceLabKeyboardHelpContent.js
+@@ -9,51 +9,52 @@
+  */
+ 
+ import merge from '../../../phet-core/js/merge.js';
+-import GeneralKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/GeneralKeyboardHelpSection.js';
++import BasicActionsKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
++import GrabReleaseKeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/GrabReleaseKeyboardHelpSection.js';
+ import KeyboardHelpIconFactory from '../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
+ import KeyboardHelpSection from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
++import KeyboardHelpSectionRow from '../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
+ import TwoColumnKeyboardHelpContent from '../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
++import LetterKeyNode from '../../../scenery-phet/js/keyboard/LetterKeyNode.js';
+ import TextKeyNode from '../../../scenery-phet/js/keyboard/TextKeyNode.js';
+-import sceneryPhetStrings from '../../../scenery-phet/js/sceneryPhetStrings.js';
++import SceneryPhetStrings from '../../../scenery-phet/js/SceneryPhetStrings.js';
+ import Node from '../../../scenery/js/nodes/Node.js';
+ import gravityForceLab from '../gravityForceLab.js';
+-import gravityForceLabStrings from '../gravityForceLabStrings.js';
+-
+-const changeMassHeadingString = gravityForceLabStrings.changeMassHeading;
+-const changeMassInLargerStepsString = gravityForceLabStrings.changeMassInLargerSteps;
+-const changeMassInSmallerStepsString = gravityForceLabStrings.changeMassInSmallerSteps;
+-const changeMassLabelString = gravityForceLabStrings.changeMassLabel;
+-const jumpToLeftString = gravityForceLabStrings.jumpToLeft;
+-const jumpToMaximumMassString = gravityForceLabStrings.jumpToMaximumMass;
+-const jumpToMinimumMassString = gravityForceLabStrings.jumpToMinimumMass;
+-const jumpToRightString = gravityForceLabStrings.jumpToRight;
+-const moveInLargerStepsString = gravityForceLabStrings.moveInLargerSteps;
+-const moveInSmallerStepsString = gravityForceLabStrings.moveInSmallerSteps;
+-const moveSphereLabelString = gravityForceLabStrings.moveSphereLabel;
+-const moveSpheresHeadingString = gravityForceLabStrings.moveSpheresHeading;
+-
+-const jumpHomeString = gravityForceLabStrings.jumpHome;
+-const jumpStartOfSphereString = gravityForceLabStrings.jumpStartOfSphere;
+-const moveGrabbedRulerString = gravityForceLabStrings.moveGrabbedRuler;
+-const moveOrJumpGrabbedRulerString = gravityForceLabStrings.moveOrJumpGrabbedRuler;
+-const rulerCapitalizedString = sceneryPhetStrings.rulerCapitalized;
+-const rulerString = sceneryPhetStrings.ruler;
+-
+-const moveSphereDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveSphereDescription;
+-const moveInSmallerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsDescription;
+-const moveInLargerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.moveInLargerStepsDescription;
+-const jumpToLeftDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToLeftDescription;
+-const jumpToRightDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToRightDescription;
+-const changeMassPDOMString = gravityForceLabStrings.a11y.keyboardHelp.changeMassPDOM;
+-const changeMassBasicsPDOMString = gravityForceLabStrings.a11y.keyboardHelp.changeMassBasicsPDOM;
+-const changeMassInLargerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.changeMassInLargerStepsDescription;
+-const changeMassInSmallerStepsDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.changeMassInSmallerStepsDescription;
+-const jumpToMaximumMassDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToMaximumMassDescription;
+-const jumpToMinimumMassDescriptionString = gravityForceLabStrings.a11y.keyboardHelp.jumpToMinimumMassDescription;
+-const moveGrabbedRulerPDOMString = gravityForceLabStrings.a11y.keyboardHelp.moveGrabbedRulerPDOM;
+-const moveInSmallerStepsPDOMString = gravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsPDOM;
+-const jumpStartOfSpherePDOMString = gravityForceLabStrings.a11y.keyboardHelp.jumpStartOfSpherePDOM;
+-const jumpHomePDOMString = gravityForceLabStrings.a11y.keyboardHelp.jumpHomePDOM;
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
++
++const changeMassHeadingString = GravityForceLabStrings.changeMassHeading;
++const changeMassInLargerStepsString = GravityForceLabStrings.changeMassInLargerSteps;
++const changeMassInSmallerStepsString = GravityForceLabStrings.changeMassInSmallerSteps;
++const changeMassLabelString = GravityForceLabStrings.changeMassLabel;
++const jumpToLeftString = GravityForceLabStrings.jumpToLeft;
++const jumpToMaximumMassString = GravityForceLabStrings.jumpToMaximumMass;
++const jumpToMinimumMassString = GravityForceLabStrings.jumpToMinimumMass;
++const jumpToRightString = GravityForceLabStrings.jumpToRight;
++const moveInLargerStepsString = GravityForceLabStrings.moveInLargerSteps;
++const moveInSmallerStepsString = GravityForceLabStrings.moveInSmallerSteps;
++const moveSphereLabelString = GravityForceLabStrings.moveSphereLabel;
++const moveSpheresHeadingString = GravityForceLabStrings.moveSpheresHeading;
++
++const jumpHomeString = GravityForceLabStrings.jumpHome;
++const jumpStartOfSphereString = GravityForceLabStrings.jumpStartOfSphere;
++const moveGrabbedRulerString = GravityForceLabStrings.moveGrabbedRuler;
++const moveOrJumpGrabbedRulerString = GravityForceLabStrings.moveOrJumpGrabbedRuler;
++
++const moveSphereDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveSphereDescription;
++const moveInSmallerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsDescription;
++const moveInLargerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.moveInLargerStepsDescription;
++const jumpToLeftDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToLeftDescription;
++const jumpToRightDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToRightDescription;
++const changeMassPDOMString = GravityForceLabStrings.a11y.keyboardHelp.changeMassPDOM;
++const changeMassBasicsPDOMString = GravityForceLabStrings.a11y.keyboardHelp.changeMassBasicsPDOM;
++const changeMassInLargerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.changeMassInLargerStepsDescription;
++const changeMassInSmallerStepsDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.changeMassInSmallerStepsDescription;
++const jumpToMaximumMassDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToMaximumMassDescription;
++const jumpToMinimumMassDescriptionString = GravityForceLabStrings.a11y.keyboardHelp.jumpToMinimumMassDescription;
++const moveGrabbedRulerPDOMString = GravityForceLabStrings.a11y.keyboardHelp.moveGrabbedRulerPDOM;
++const moveInSmallerStepsPDOMString = GravityForceLabStrings.a11y.keyboardHelp.moveInSmallerStepsPDOM;
++const jumpStartOfSpherePDOMString = GravityForceLabStrings.a11y.keyboardHelp.jumpStartOfSpherePDOM;
++const jumpHomePDOMString = GravityForceLabStrings.a11y.keyboardHelp.jumpHomePDOM;
+ 
+ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+@@ -69,23 +70,22 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+     // Mass movement help dialog section
+     // move mass section
+-    const moveMassRow = KeyboardHelpSection.labelWithIcon(
+-      moveSphereLabelString, KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(), moveSphereDescriptionString );
++    const moveMassRow = KeyboardHelpSectionRow.labelWithIcon(
++      moveSphereLabelString, KeyboardHelpIconFactory.leftRightArrowKeysRowIcon(), { labelInnerContent: moveSphereDescriptionString } );
+ 
+-    const moveSmallStepsRow = KeyboardHelpSection.labelWithIcon(
++    const moveSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
+       moveInSmallerStepsString,
+-      KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() ),
+-      moveInSmallerStepsDescriptionString );
++      KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() ), { labelInnerContent: moveInSmallerStepsDescriptionString } );
+ 
+     // 'move in larger steps' section
+-    const moveLargeStepsRow = KeyboardHelpSection.labelWithIcon(
+-      moveInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), moveInLargerStepsDescriptionString );
++    const moveLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++      moveInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: moveInLargerStepsDescriptionString } );
+ 
+     // 'jump to left' section
+-    const jumpLeftRow = KeyboardHelpSection.labelWithIcon( jumpToLeftString, TextKeyNode.home(), jumpToLeftDescriptionString );
++    const jumpLeftRow = KeyboardHelpSectionRow.labelWithIcon( jumpToLeftString, TextKeyNode.home(), { labelInnerContent: jumpToLeftDescriptionString } );
+ 
+     // 'jump to right' section
+-    const jumpRightRow = KeyboardHelpSection.labelWithIcon( jumpToRightString, TextKeyNode.end(), jumpToRightDescriptionString );
++    const jumpRightRow = KeyboardHelpSectionRow.labelWithIcon( jumpToRightString, TextKeyNode.end(), { labelInnerContent: jumpToRightDescriptionString } );
+ 
+     const moveMassRows = [ moveMassRow, moveSmallStepsRow, moveLargeStepsRow, jumpLeftRow, jumpRightRow ];
+     const moveMassHelpSection = new KeyboardHelpSection( moveSpheresHeadingString, moveMassRows );
+@@ -95,16 +95,15 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+     // Surrounded in Node for DAG layout constraints. Otherwise changeMassIcon will be positioned overwritten.
+     const shiftPlusChangeMassIcon = KeyboardHelpIconFactory.shiftPlusIcon( new Node( { children: [ changeMassIcon ] } ) );
+-    const changeMassRow = KeyboardHelpSection.labelWithIcon( changeMassLabelString, changeMassIcon,
+-      options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString ); // up/down vs left/right
+-    const changeMassSmallStepsRow = KeyboardHelpSection.labelWithIcon(
+-      changeMassInSmallerStepsString, shiftPlusChangeMassIcon, changeMassInSmallerStepsDescriptionString );
+-    const changeMassLargeStepsRow = KeyboardHelpSection.labelWithIcon(
+-      changeMassInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), changeMassInLargerStepsDescriptionString );
+-    const jumpToMinMassRow = KeyboardHelpSection.labelWithIcon(
+-      jumpToMinimumMassString, TextKeyNode.home(), jumpToMinimumMassDescriptionString );
+-    const jumpToMaxMassRow = KeyboardHelpSection.labelWithIcon(
+-      jumpToMaximumMassString, TextKeyNode.end(), jumpToMaximumMassDescriptionString );
++    const changeMassRow = KeyboardHelpSectionRow.labelWithIcon( changeMassLabelString, changeMassIcon, { labelInnerContent: options.isBasics ? changeMassBasicsPDOMString : changeMassPDOMString } ); // up/down vs left/right
++    const changeMassSmallStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++      changeMassInSmallerStepsString, shiftPlusChangeMassIcon, { labelInnerContent: changeMassInSmallerStepsDescriptionString } );
++    const changeMassLargeStepsRow = KeyboardHelpSectionRow.labelWithIcon(
++      changeMassInLargerStepsString, KeyboardHelpIconFactory.pageUpPageDownRowIcon(), { labelInnerContent: changeMassInLargerStepsDescriptionString } );
++    const jumpToMinMassRow = KeyboardHelpSectionRow.labelWithIcon(
++      jumpToMinimumMassString, TextKeyNode.home(), { labelInnerContent: jumpToMinimumMassDescriptionString } );
++    const jumpToMaxMassRow = KeyboardHelpSectionRow.labelWithIcon(
++      jumpToMaximumMassString, TextKeyNode.end(), { labelInnerContent: jumpToMaximumMassDescriptionString } );
+ 
+     const adjustMassRows = [
+       changeMassRow,
+@@ -124,16 +123,15 @@ class GravityForceLabKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+     // align icons for the mass movement and adjustment sections
+     KeyboardHelpSection.alignHelpSectionIcons( [ moveMassHelpSection, adjustMassHelpSection ] );
+ 
+-    const generalNavigationHelpSection = new GeneralKeyboardHelpSection( {
++    const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection( {
+       withCheckboxContent: true
+     } );
+ 
+-    const grabDragHelpContent = KeyboardHelpSection.getGrabReleaseHelpSection( rulerCapitalizedString, rulerString, {} );
+-
+     const leftContent = [ moveMassHelpSection, adjustMassHelpSection ];
+     const rightContent = [ generalNavigationHelpSection ];
+ 
+     if ( !options.isBasics ) {
++      const grabDragHelpContent = new GrabReleaseKeyboardHelpSection( SceneryPhetStrings.rulerCapitalizedStringProperty, SceneryPhetStrings.rulerStringProperty );
+       rightContent.unshift( grabDragHelpContent, new MoveOrJumpGrabbedRulerHelpSection() );
+     }
+ 
+@@ -153,23 +151,33 @@ class MoveOrJumpGrabbedRulerHelpSection extends KeyboardHelpSection {
+   constructor( options ) {
+ 
+     const moveRulerIcon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
+-    const moveRulerRow = KeyboardHelpSection.labelWithIcon( moveGrabbedRulerString, moveRulerIcon,
+-      moveGrabbedRulerPDOMString );
++    const moveRulerRow = KeyboardHelpSectionRow.labelWithIcon( moveGrabbedRulerString, moveRulerIcon, { labelInnerContent: moveGrabbedRulerPDOMString } );
+ 
+     const shiftPlusArrowKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.arrowKeysRowIcon() );
+     const shiftPlusWASDKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.wasdRowIcon() );
+-    const moveInSmallerStepsRow = KeyboardHelpSection.labelWithIconList( moveInSmallerStepsString,
+-      [ shiftPlusArrowKeys, shiftPlusWASDKeys ], moveInSmallerStepsPDOMString );
++    const moveInSmallerStepsRow = KeyboardHelpSectionRow.labelWithIconList( moveInSmallerStepsString,
++      [ shiftPlusArrowKeys, shiftPlusWASDKeys ], { labelInnerContent: moveInSmallerStepsPDOMString } );
+ 
+ 
+-    const jumpStartRow = KeyboardHelpSection.createJumpKeyRow( 'C',
+-      jumpStartOfSphereString, jumpStartOfSpherePDOMString );
++    const jumpStartRow = createJumpKeyRow( 'C', jumpStartOfSphereString, jumpStartOfSpherePDOMString );
+ 
+-    const jumpHomeRow = KeyboardHelpSection.createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
++    const jumpHomeRow = createJumpKeyRow( 'H', jumpHomeString, jumpHomePDOMString );
+ 
+     super( moveOrJumpGrabbedRulerString, [ jumpStartRow, jumpHomeRow, moveRulerRow, moveInSmallerStepsRow ], options );
+   }
+ }
+ 
++/**
++ * A row for the "J" + key hotkeys, which the newer KeyboardHelpSection no longer creates.
++ * @param {string} keyString
++ * @param {string} labelString
++ * @param {string} labelInnerContent
++ * @returns {KeyboardHelpSectionRow}
++ */
++function createJumpKeyRow( keyString, labelString, labelInnerContent ) {
++  const jPlusOtherKey = KeyboardHelpIconFactory.iconPlusIcon( new LetterKeyNode( 'J' ), new LetterKeyNode( keyString ) );
++  return KeyboardHelpSectionRow.labelWithIcon( labelString, jPlusOtherKey, { labelInnerContent: labelInnerContent } );
++}
++
+ gravityForceLab.register( 'GravityForceLabKeyboardHelpContent', GravityForceLabKeyboardHelpContent );
+ export default GravityForceLabKeyboardHelpContent;
+\ No newline at end of file
+diff --git a/js/view/GravityForceLabScreenSummaryNode.js b/js/view/GravityForceLabScreenSummaryNode.js
+index 4244f0e..21b0070 100644
+--- a/js/view/GravityForceLabScreenSummaryNode.js
++++ b/js/view/GravityForceLabScreenSummaryNode.js
+@@ -6,22 +6,23 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+-import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+ import Node from '../../../scenery/js/nodes/Node.js';
+ import gravityForceLab from '../gravityForceLab.js';
+-import gravityForceLabStrings from '../gravityForceLabStrings.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
+ 
+-const screenSummaryPlayAreaOverviewString = gravityForceLabStrings.a11y.screenSummary.playAreaOverview;
+-const screenSummaryPlayAreaControlsString = gravityForceLabStrings.a11y.screenSummary.playAreaControls;
+-const screenSummarySecondaryDescriptionString = gravityForceLabStrings.a11y.screenSummary.secondaryDescription;
+-const simStateListLabelString = gravityForceLabStrings.a11y.screenSummary.simStateListLabel;
+-const massString = gravityForceLabStrings.a11y.mass;
++const screenSummaryPlayAreaOverviewString = GravityForceLabStrings.a11y.screenSummary.playAreaOverview;
++const screenSummaryPlayAreaControlsString = GravityForceLabStrings.a11y.screenSummary.playAreaControls;
++const screenSummarySecondaryDescriptionString = GravityForceLabStrings.a11y.screenSummary.secondaryDescription;
++const simStateListLabelString = GravityForceLabStrings.a11y.screenSummary.simStateListLabel;
++const massString = GravityForceLabStrings.a11y.mass;
+ 
+ // import from ISLC so that coulombs-law can use it too
+-const summaryInteractionHintPatternString = inverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
++const summaryInteractionHintPatternString = InverseSquareLawCommonStrings.a11y.screenSummary.summaryInteractionHintPattern;
+ 
+ class GravityForceLabScreenSummaryNode extends Node {
+ 
+@@ -110,12 +111,12 @@ class GravityForceLabScreenSummaryNode extends Node {
+       interactionHintNode
+     ];
+ 
+-    Property.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
++    Multilink.multilink( [ model.forceProperty, model.showForceValuesProperty ], () => {
+       this.updateForceVectorSummary();
+       this.updateRobotEffort();
+     } );
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ model.object1.positionProperty,
+         model.object1.valueProperty,
+         model.object2.positionProperty,
+diff --git a/js/view/MassBoundarySoundGenerator.js b/js/view/MassBoundarySoundGenerator.js
+index fb6d298..5765d4d 100644
+--- a/js/view/MassBoundarySoundGenerator.js
++++ b/js/view/MassBoundarySoundGenerator.js
+@@ -9,7 +9,7 @@
+ 
+ import SoundClip from '../../../tambo/js/sound-generators/SoundClip.js';
+ import SoundGenerator from '../../../tambo/js/sound-generators/SoundGenerator.js';
+-import outerBoundarySound from '../../../tambo/sounds/boundary-reached_mp3.js';
++import outerBoundarySound from '../../../tambo/sounds/boundaryReached_mp3.js';
+ import innerBoundarySound from '../../sounds/scrunched-mass-collision-sonic-womp_mp3.js';
+ import gravityForceLab from '../gravityForceLab.js';
+ 
+diff --git a/js/view/MassDescriptionNode.js b/js/view/MassDescriptionNode.js
+index 06d3602..9ae88f7 100644
+--- a/js/view/MassDescriptionNode.js
++++ b/js/view/MassDescriptionNode.js
+@@ -1,6 +1,7 @@
+ // Copyright 2018-2021, University of Colorado Boulder
+ 
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+ import ISLCObjectDescriptionNode from '../../../inverse-square-law-common/js/view/ISLCObjectDescriptionNode.js';
+ import ISLCObjectEnum from '../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
+@@ -8,14 +9,14 @@ import Node from '../../../scenery/js/nodes/Node.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import StringUtils from '../../../phetcommon/js/util/StringUtils.js';
+ import gravityForceLab from '../gravityForceLab.js';
+-import gravityForceLabStrings from '../gravityForceLabStrings.js';
++import GravityForceLabStrings from '../GravityForceLabStrings.js';
+ 
+-const mass1AbbreviatedString = gravityForceLabStrings.mass1Abbreviated;
+-const mass2AbbreviatedString = gravityForceLabStrings.mass2Abbreviated;
+-const sizePatternString = gravityForceLabStrings.a11y.sizePattern;
+-const sizeAndDistancePatternString = gravityForceLabStrings.a11y.sizeAndDistancePattern;
+-const redSpherePatternString = gravityForceLabStrings.a11y.redSpherePattern;
+-const blueSpherePatternString = gravityForceLabStrings.a11y.blueSpherePattern;
++const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
++const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
++const sizePatternString = GravityForceLabStrings.a11y.sizePattern;
++const sizeAndDistancePatternString = GravityForceLabStrings.a11y.sizeAndDistancePattern;
++const redSpherePatternString = GravityForceLabStrings.a11y.redSpherePattern;
++const blueSpherePatternString = GravityForceLabStrings.a11y.blueSpherePattern;
+ 
+ class MassDescriptionNode extends ISLCObjectDescriptionNode {
+ 
+@@ -54,7 +55,7 @@ class MassDescriptionNode extends ISLCObjectDescriptionNode {
+     this.addChild( this.massAndPositionNode );
+ 
+     // update the mass and position Node content whenever these dependencies change.
+-    Property.multilink( [
++    Multilink.multilink( [
+       model.forceProperty,
+       model.constantRadiusProperty,
+ 
+diff --git a/js/view/SpherePositionsDescriptionNode.js b/js/view/SpherePositionsDescriptionNode.js
+index c70a9b9..eabc4c4 100644
+--- a/js/view/SpherePositionsDescriptionNode.js
++++ b/js/view/SpherePositionsDescriptionNode.js
+@@ -5,14 +5,15 @@
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../axon/js/Multilink.js';
+ import Property from '../../../axon/js/Property.js';
+-import inverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import merge from '../../../phet-core/js/merge.js';
+ import Node from '../../../scenery/js/nodes/Node.js';
+ import gravityForceLab from '../gravityForceLab.js';
+ 
+ // constants
+-const spherePositionsString = inverseSquareLawCommonStrings.a11y.sphere.spherePositions;
++const spherePositionsString = InverseSquareLawCommonStrings.a11y.sphere.spherePositions;
+ 
+ class SpherePositionsDescriptionNode extends Node {
+ 
+@@ -32,7 +33,7 @@ class SpherePositionsDescriptionNode extends Node {
+ 
+     super( options );
+ 
+-    Property.multilink( [
++    Multilink.multilink( [
+ 
+         // Linking to `model.separationProperty` caused the same bug as in GFLB#103, so we are linking to
+         // both objects' positionProperty instead.
+diff --git a/js/view/describers/MassDescriber.js b/js/view/describers/MassDescriber.js
+index 13c432a..d58b2be 100644
+--- a/js/view/describers/MassDescriber.js
++++ b/js/view/describers/MassDescriber.js
+@@ -8,87 +8,87 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
+-import inverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/inverseSquareLawCommonStrings.js';
++import InverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ import ISLCDescriber from '../../../../inverse-square-law-common/js/view/describers/ISLCDescriber.js';
+ import ISLCObjectEnum from '../../../../inverse-square-law-common/js/view/ISLCObjectEnum.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import gravityForceLab from '../../gravityForceLab.js';
+-import gravityForceLabStrings from '../../gravityForceLabStrings.js';
++import GravityForceLabStrings from '../../GravityForceLabStrings.js';
+ 
+ // constants
+-const mass1AbbreviatedString = gravityForceLabStrings.mass1Abbreviated;
+-const mass2AbbreviatedString = gravityForceLabStrings.mass2Abbreviated;
++const mass1AbbreviatedString = GravityForceLabStrings.mass1Abbreviated;
++const mass2AbbreviatedString = GravityForceLabStrings.mass2Abbreviated;
+ 
+-const valuePatternString = inverseSquareLawCommonStrings.a11y.valuePattern;
+-const massValuesAndComparisonSummaryPatternString = gravityForceLabStrings.a11y.screenSummary.massValuesAndComparisonSummaryPattern;
+-const massAndUnitPatternString = gravityForceLabStrings.a11y.qualitative.massAndUnitPattern;
+-const objectsRelativeSizePatternString = gravityForceLabStrings.a11y.qualitative.objectsRelativeSizePattern;
+-const massMaxMinBorderTextWithForceString = gravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithForce;
+-const massMaxMinBorderTextWithoutForceString = gravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithoutForce;
++const valuePatternString = InverseSquareLawCommonStrings.a11y.valuePattern;
++const massValuesAndComparisonSummaryPatternString = GravityForceLabStrings.a11y.screenSummary.massValuesAndComparisonSummaryPattern;
++const massAndUnitPatternString = GravityForceLabStrings.a11y.qualitative.massAndUnitPattern;
++const objectsRelativeSizePatternString = GravityForceLabStrings.a11y.qualitative.objectsRelativeSizePattern;
++const massMaxMinBorderTextWithForceString = GravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithForce;
++const massMaxMinBorderTextWithoutForceString = GravityForceLabStrings.a11y.controls.massMaxMinBorderTextWithoutForce;
+ 
+ // size
+-const tinyString = inverseSquareLawCommonStrings.a11y.qualitative.tiny;
+-const verySmallString = inverseSquareLawCommonStrings.a11y.qualitative.verySmall;
+-const smallString = inverseSquareLawCommonStrings.a11y.qualitative.small;
+-const mediumSizeString = inverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
+-const largeString = inverseSquareLawCommonStrings.a11y.qualitative.large;
+-const veryLargeString = inverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
+-const hugeString = inverseSquareLawCommonStrings.a11y.qualitative.huge;
++const tinyString = InverseSquareLawCommonStrings.a11y.qualitative.tiny;
++const verySmallString = InverseSquareLawCommonStrings.a11y.qualitative.verySmall;
++const smallString = InverseSquareLawCommonStrings.a11y.qualitative.small;
++const mediumSizeString = InverseSquareLawCommonStrings.a11y.qualitative.mediumSize;
++const largeString = InverseSquareLawCommonStrings.a11y.qualitative.large;
++const veryLargeString = InverseSquareLawCommonStrings.a11y.qualitative.veryLarge;
++const hugeString = InverseSquareLawCommonStrings.a11y.qualitative.huge;
+ 
+ // relative size
+-const muchMuchSmallerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchMuchSmallerThan;
+-const halfTheSizeOfString = gravityForceLabStrings.a11y.relativeMassSize.halfTheSizeOf;
+-const muchSmallerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchSmallerThan;
+-const smallerButComparableToString = gravityForceLabStrings.a11y.relativeMassSize.smallerButComparableTo;
+-const comparableToString = gravityForceLabStrings.a11y.relativeMassSize.sameSizeAs;
+-const largerButComparableToString = gravityForceLabStrings.a11y.relativeMassSize.largerButComparableTo;
+-const muchLargerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchLargerThan;
+-const twiceTheSizeOfString = gravityForceLabStrings.a11y.relativeMassSize.twiceTheSizeOf;
+-const muchMuchLargerThanString = gravityForceLabStrings.a11y.relativeMassSize.muchMuchLargerThan;
++const muchMuchSmallerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchMuchSmallerThan;
++const halfTheSizeOfString = GravityForceLabStrings.a11y.relativeMassSize.halfTheSizeOf;
++const muchSmallerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchSmallerThan;
++const smallerButComparableToString = GravityForceLabStrings.a11y.relativeMassSize.smallerButComparableTo;
++const comparableToString = GravityForceLabStrings.a11y.relativeMassSize.sameSizeAs;
++const largerButComparableToString = GravityForceLabStrings.a11y.relativeMassSize.largerButComparableTo;
++const muchLargerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchLargerThan;
++const twiceTheSizeOfString = GravityForceLabStrings.a11y.relativeMassSize.twiceTheSizeOf;
++const muchMuchLargerThanString = GravityForceLabStrings.a11y.relativeMassSize.muchMuchLargerThan;
+ 
+ // relative size capitalized
+-const muchMuchSmallerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchSmallerThan;
+-const halfTheSizeOfCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.halfTheSizeOf;
+-const muchSmallerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchSmallerThan;
+-const smallerButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.smallerButComparableTo;
+-const comparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.sameSizeAs;
+-const largerButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.largerButComparableTo;
+-const muchLargerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchLargerThan;
+-const twiceTheSizeOfCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.twiceTheSizeOf;
+-const muchMuchLargerThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchLargerThan;
++const muchMuchSmallerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchSmallerThan;
++const halfTheSizeOfCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.halfTheSizeOf;
++const muchSmallerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchSmallerThan;
++const smallerButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.smallerButComparableTo;
++const comparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.sameSizeAs;
++const largerButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.largerButComparableTo;
++const muchLargerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchLargerThan;
++const twiceTheSizeOfCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.twiceTheSizeOf;
++const muchMuchLargerThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassSizeCapitalized.muchMuchLargerThan;
+ 
+ // relative density
+-const notDenseComparedToString = gravityForceLabStrings.a11y.relativeMassDensity.notDenseComparedTo;
+-const halfAsDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.halfAsDenseAs;
+-const muchLessDenseThanString = gravityForceLabStrings.a11y.relativeMassDensity.muchLessDenseThan;
+-const lessDenseButComparableToString = gravityForceLabStrings.a11y.relativeMassDensity.lessDenseButComparableTo;
+-const asDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.asDenseAs;
+-const denseButComparableToString = gravityForceLabStrings.a11y.relativeMassDensity.denseButComparableTo;
+-const muchDenseThanString = gravityForceLabStrings.a11y.relativeMassDensity.muchDenseThan;
+-const twiceAsDenseAsString = gravityForceLabStrings.a11y.relativeMassDensity.twiceAsDenseAs;
+-const extremelyDenseComparedToString = gravityForceLabStrings.a11y.relativeMassDensity.extremelyDenseComparedTo;
++const notDenseComparedToString = GravityForceLabStrings.a11y.relativeMassDensity.notDenseComparedTo;
++const halfAsDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.halfAsDenseAs;
++const muchLessDenseThanString = GravityForceLabStrings.a11y.relativeMassDensity.muchLessDenseThan;
++const lessDenseButComparableToString = GravityForceLabStrings.a11y.relativeMassDensity.lessDenseButComparableTo;
++const asDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.asDenseAs;
++const denseButComparableToString = GravityForceLabStrings.a11y.relativeMassDensity.denseButComparableTo;
++const muchDenseThanString = GravityForceLabStrings.a11y.relativeMassDensity.muchDenseThan;
++const twiceAsDenseAsString = GravityForceLabStrings.a11y.relativeMassDensity.twiceAsDenseAs;
++const extremelyDenseComparedToString = GravityForceLabStrings.a11y.relativeMassDensity.extremelyDenseComparedTo;
+ 
+ // relative density capitalized
+-const notDenseComparedToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.notDenseComparedTo;
+-const halfAsDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.halfAsDenseAs;
+-const muchLessDenseThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchLessDenseThan;
+-const lessDenseButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.lessDenseButComparableTo;
+-const asDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.asDenseAs;
+-const denseButComparableToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.denseButComparableTo;
+-const muchDenseThanCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchDenseThan;
+-const twiceAsDenseAsCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.twiceAsDenseAs;
+-const extremelyDenseComparedToCapitalizedString = gravityForceLabStrings.a11y.relativeMassDensityCapitalized.extremelyDenseComparedTo;
+-
+-const massChangeClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangeClausePattern;
+-const massChangesAndMovesClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangesAndMovesClausePattern;
+-const massChangesMovesOtherClausePatternString = gravityForceLabStrings.a11y.qualitative.massChangesMovesOtherClausePattern;
+-const massGetsBiggerString = gravityForceLabStrings.a11y.propertyChange.massGetsBigger;
+-const massGetsSmallerString = gravityForceLabStrings.a11y.propertyChange.massGetsSmaller;
+-const densityIncreasesString = gravityForceLabStrings.a11y.propertyChange.densityIncreases;
+-const densityDecreasesString = gravityForceLabStrings.a11y.propertyChange.densityDecreases;
+-const leftString = inverseSquareLawCommonStrings.a11y.qualitative.left;
+-const rightString = inverseSquareLawCommonStrings.a11y.qualitative.right;
++const notDenseComparedToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.notDenseComparedTo;
++const halfAsDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.halfAsDenseAs;
++const muchLessDenseThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchLessDenseThan;
++const lessDenseButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.lessDenseButComparableTo;
++const asDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.asDenseAs;
++const denseButComparableToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.denseButComparableTo;
++const muchDenseThanCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.muchDenseThan;
++const twiceAsDenseAsCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.twiceAsDenseAs;
++const extremelyDenseComparedToCapitalizedString = GravityForceLabStrings.a11y.relativeMassDensityCapitalized.extremelyDenseComparedTo;
++
++const massChangeClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangeClausePattern;
++const massChangesAndMovesClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangesAndMovesClausePattern;
++const massChangesMovesOtherClausePatternString = GravityForceLabStrings.a11y.qualitative.massChangesMovesOtherClausePattern;
++const massGetsBiggerString = GravityForceLabStrings.a11y.propertyChange.massGetsBigger;
++const massGetsSmallerString = GravityForceLabStrings.a11y.propertyChange.massGetsSmaller;
++const densityIncreasesString = GravityForceLabStrings.a11y.propertyChange.densityIncreases;
++const densityDecreasesString = GravityForceLabStrings.a11y.propertyChange.densityDecreases;
++const leftString = InverseSquareLawCommonStrings.a11y.qualitative.left;
++const rightString = InverseSquareLawCommonStrings.a11y.qualitative.right;
+ 
+ const SIZE_STRINGS = [
+   tinyString,

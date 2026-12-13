@@ -1835,6 +1835,49 @@
         "utterance-queue": "388e1950fbba71718e903b9abf6e6b5aab706721"
       }
     },
+    "gravity-force-lab": {
+      "version": "2.2.22",
+      "branch": "2.2",
+      "date": "2025-06-11T10:26:05-06:00",
+      "dependenciesCommit": "e37cb14a74811fa17e35d3d26f5cec1a04c7cf7c",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "inverse-square-law-common": "gravity-force-lab"
+        },
+        "libraries": {
+          "inverse-square-law-common": "inverse-square-law-common-for-gravity-force-lab"
+        },
+        "modulify": [
+          "gravity-force-lab",
+          "inverse-square-law-common"
+        ]
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "gravity-force-lab": "d92b6f5d23a44d015cae8f68146856e77add7dcc",
+        "inverse-square-law-common": "1db038a6c293a0695562f67a67d18d2ab2739217",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
     "gravity-force-lab-basics": {
       "version": "1.1.23",
       "branch": "1.1",
@@ -1847,7 +1890,7 @@
           "inverse-square-law-common": "gravity-force-lab-basics"
         },
         "libraries": {
-          "gravity-force-lab": "gravity-force-lab",
+          "gravity-force-lab": "gravity-force-lab-for-basics",
           "inverse-square-law-common": "inverse-square-law-common"
         }
       },

@@ -55,6 +55,7 @@ export default {
   "graphing-quadratics": () => import("./graphing-quadratics.js"),
   "graphing-slope-intercept": () => import("./graphing-slope-intercept.js"),
   "gravity-and-orbits": () => import("./gravity-and-orbits.js"),
+  "gravity-force-lab": () => import("./gravity-force-lab.js"),
   "gravity-force-lab-basics": () => import("./gravity-force-lab-basics.js"),
   "greenhouse-effect": () => import("./greenhouse-effect.js"),
   "hookes-law": () => import("./hookes-law.js"),

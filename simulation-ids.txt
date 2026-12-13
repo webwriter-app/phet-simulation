@@ -53,6 +53,7 @@ graphing-lines
 graphing-quadratics
 graphing-slope-intercept
 gravity-and-orbits
+gravity-force-lab
 gravity-force-lab-basics
 greenhouse-effect
 hookes-law
