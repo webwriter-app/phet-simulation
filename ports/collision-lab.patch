@@ -1,0 +1,1421 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 830b25a..b4b02b9 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/CollisionLabStrings.js b/js/CollisionLabStrings.js
+new file mode 100644
+index 0000000..d999bcb
+--- /dev/null
++++ b/js/CollisionLabStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import collisionLab from './collisionLab.js';
++
++const CollisionLabStrings = getStringModule( 'COLLISION_LAB' );
++
++collisionLab.register( 'CollisionLabStrings', CollisionLabStrings );
++
++export default CollisionLabStrings;
+diff --git a/js/collision-lab-main.js b/js/collision-lab-main.js
+index d31ad67..d746d0e 100644
+--- a/js/collision-lab-main.js
++++ b/js/collision-lab-main.js
+@@ -9,7 +9,7 @@
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import collisionLabStrings from './collisionLabStrings.js';
++import CollisionLabStrings from './CollisionLabStrings.js';
+ import Explore1DScreen from './explore1D/Explore1DScreen.js';
+ import Explore2DScreen from './explore2D/Explore2DScreen.js';
+ import InelasticScreen from './inelastic/InelasticScreen.js';
+@@ -29,7 +29,7 @@ const simOptions = {
+ 
+ // Launch the 'Collision Lab' simulation.
+ simLauncher.launch( () => {
+-  const sim = new Sim( collisionLabStrings[ 'collision-lab' ].title, [
++  const sim = new Sim( CollisionLabStrings[ 'collision-lab' ].titleStringProperty, [
+     new IntroScreen( Tandem.ROOT.createTandem( 'introScreen' ) ),
+     new Explore1DScreen( Tandem.ROOT.createTandem( 'explore1DScreen' ) ),
+     new Explore2DScreen( Tandem.ROOT.createTandem( 'explore2DScreen' ) ),
+diff --git a/js/collisionLabStrings.js b/js/collisionLabStrings.js
+deleted file mode 100644
+index b4525b5..0000000
+--- a/js/collisionLabStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import collisionLab from './collisionLab.js';
+-
+-const collisionLabStrings = getStringModule( 'COLLISION_LAB' );
+-
+-collisionLab.register( 'collisionLabStrings', collisionLabStrings );
+-
+-export default collisionLabStrings;
+diff --git a/js/common/model/BallSystem.js b/js/common/model/BallSystem.js
+index 5afd9cd..deb9dbf 100644
+--- a/js/common/model/BallSystem.js
++++ b/js/common/model/BallSystem.js
+@@ -20,6 +20,7 @@
+  * @author Brandon Li
+  */
+ 
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+@@ -350,10 +351,10 @@ class BallSystem {
+       // a random direction.
+       if ( bumpedAwayFromBalls.length > 5 ) {
+         if ( ball.positionProperty.value.y === 0 ) {
+-          directionVector.setXY( phet.joist.random.nextBoolean() ? 1 : -1, 0 );
++          directionVector.setXY( dotRandom.nextBoolean() ? 1 : -1, 0 );
+         }
+         else {
+-          directionVector.rotate( 2 * Math.PI * phet.joist.random.nextDouble() );
++          directionVector.rotate( 2 * Math.PI * dotRandom.nextDouble() );
+         }
+       }
+ 
+diff --git a/js/common/model/CollisionEngine.js b/js/common/model/CollisionEngine.js
+index 5098bcb..6b04221 100644
+--- a/js/common/model/CollisionEngine.js
++++ b/js/common/model/CollisionEngine.js
+@@ -35,6 +35,7 @@
+  * @author Martin Veillette
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Utils from '../../../../dot/js/Utils.js';
+@@ -80,7 +81,7 @@ class CollisionEngine {
+     // Ball is user-controlled, when the number of Balls in the system changes, when the 'Constant' size checkbox is
+     // toggled, or when the 'direction' of time progression changes. In all of these scenarios, existing Collisions may
+     // be incorrect and collisions should be re-detected. Multilink persists for the lifetime of the simulation.
+-    Property.lazyMultilink( [
++    Multilink.lazyMultilink( [
+       ballSystem.ballSystemUserControlledProperty,
+       ballSystem.numberOfBallsProperty,
+       ballSystem.ballsConstantSizeProperty,
+diff --git a/js/common/model/CollisionLabModel.js b/js/common/model/CollisionLabModel.js
+index 06fb114..2d598a5 100644
+--- a/js/common/model/CollisionLabModel.js
++++ b/js/common/model/CollisionLabModel.js
+@@ -41,7 +41,7 @@ class CollisionLabModel {
+     this.elapsedTimeProperty = new NumberProperty( 0, { isValidValue: value => value >= 0 } );
+ 
+     // @public {Property.<TimeSpeed>} - the speed rate of the simulation. Set externally in the view.
+-    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed, TimeSpeed.NORMAL );
++    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed.NORMAL );
+ 
+     //----------------------------------------------------------------------------------------
+ 
+diff --git a/js/common/model/MomentaDiagram.js b/js/common/model/MomentaDiagram.js
+index d92d370..e5c18e9 100644
+--- a/js/common/model/MomentaDiagram.js
++++ b/js/common/model/MomentaDiagram.js
+@@ -23,6 +23,7 @@
+  * @author Brandon Li
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+@@ -110,7 +111,7 @@ class MomentaDiagram {
+     //  - this.zoomProperty, since changing the zoom changes the vertical spacing between vectors for 1D screens.
+     //
+     // This Multilink is never disposed and lasts for the lifetime of the sim.
+-    Property.multilink(
++    Multilink.multilink(
+       [ this.expandedProperty, ...prepopulatedBalls.map( ball => ball.momentumProperty ), balls.lengthProperty, this.zoomProperty ],
+       expanded => {
+         expanded && this.updateVectors(); // Only update if the MomentaDiagram is visible (expanded).
+diff --git a/js/common/model/PlayArea.js b/js/common/model/PlayArea.js
+index 1be3773..f015b70 100644
+--- a/js/common/model/PlayArea.js
++++ b/js/common/model/PlayArea.js
+@@ -21,7 +21,7 @@ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Utils from '../../../../dot/js/Utils.js';
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import collisionLab from '../../collisionLab.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+@@ -201,7 +201,7 @@ class PlayArea {
+ PlayArea.DEFAULT_BOUNDS = new Bounds2( -2, -1, 2, 1 );
+ 
+ // @public (read-only) {Enumeration} - Enumeration of the possible 'dimension' of a PlayArea.
+-PlayArea.Dimension = Enumeration.byKeys( [ 'ONE', 'TWO' ] );
++PlayArea.Dimension = EnumerationDeprecated.byKeys( [ 'ONE', 'TWO' ] );
+ 
+ collisionLab.register( 'PlayArea', PlayArea );
+ export default PlayArea;
+\ No newline at end of file
+diff --git a/js/common/view/BallNode.js b/js/common/view/BallNode.js
+index 0128679..bba7b2c 100644
+--- a/js/common/view/BallNode.js
++++ b/js/common/view/BallNode.js
+@@ -22,6 +22,7 @@
+  * @author Martin Veillette
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Range from '../../../../dot/js/Range.js';
+@@ -37,7 +38,7 @@ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import CollisionLabUtils from '../CollisionLabUtils.js';
+@@ -127,18 +128,18 @@ class BallNode extends Node {
+     // Create the number display for the speed of the Ball, which appears above the ball. To be positioned later.
+     const speedNumberDisplay = new PlayAreaNumberDisplay( ball.speedProperty, {
+       visibleProperty: valuesVisibleProperty,
+-      valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
+-        symbol: collisionLabStrings.symbol.velocity,
+-        units: collisionLabStrings.units.metersPerSecond
++      valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
++        symbol: CollisionLabStrings.symbol.velocity,
++        units: CollisionLabStrings.units.metersPerSecond
+       } )
+     } );
+ 
+     // Create the number display for the momentum of the Ball, which appears below the ball. To be positioned later.
+     const momentumNumberDisplay = new PlayAreaNumberDisplay( ball.momentumMagnitudeProperty, {
+       visibleProperty: valuesVisibleProperty,
+-      valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
+-        symbol: collisionLabStrings.symbol.momentum,
+-        units: collisionLabStrings.units.kilogramMetersPerSecond
++      valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
++        symbol: CollisionLabStrings.symbol.momentum,
++        units: CollisionLabStrings.units.kilogramMetersPerSecond
+       } )
+     } );
+ 
+@@ -180,7 +181,7 @@ class BallNode extends Node {
+     // Listen to when the when the Ball's radius changes and update the radius of the ballCircle. It was decided
+     // to decrease the line-width with elasticity; a thicker stroke could indicate a rubbery coating which would be
+     // inelastic. See https://github.com/phetsims/collision-lab/issues/38. Link persists for the lifetime of the sim.
+-    Property.multilink( [ ball.radiusProperty, elasticityPercentProperty ], ( radius, elasticity ) => {
++    Multilink.multilink( [ ball.radiusProperty, elasticityPercentProperty ], ( radius, elasticity ) => {
+ 
+       // Update the line-width based on the elasticity using a linear mapping.
+       ballCircle.lineWidth = Utils.linear( ELASTICITY_PERCENT_RANGE.min,
+@@ -256,7 +257,7 @@ class BallNode extends Node {
+ 
+     // Observe when either the position of the Ball changes or when the radius of the Ball changes, which changes
+     // the positioning of the speed and momentum NumberDisplays. Link persists for the lifetime of the simulation.
+-    Property.multilink( [ valuesVisibleProperty, ball.positionProperty, ball.radiusProperty ], valuesVisible => {
++    Multilink.multilink( [ valuesVisibleProperty, ball.positionProperty, ball.radiusProperty ], valuesVisible => {
+ 
+       if ( valuesVisible ) { // Only update positioning if the NumberDisplays are visible.
+ 
+diff --git a/js/common/view/BallValuesPanel.js b/js/common/view/BallValuesPanel.js
+index 4003ed6..a433a48 100644
+--- a/js/common/view/BallValuesPanel.js
++++ b/js/common/view/BallValuesPanel.js
+@@ -26,13 +26,13 @@
+ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+-import AlignGroup from '../../../../scenery/js/nodes/AlignGroup.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import BallSystem from '../model/BallSystem.js';
+ import PlayArea from '../model/PlayArea.js';
+@@ -110,7 +110,7 @@ class BallValuesPanel extends Panel {
+ 
+     // Convenience function to create the title-label that appears above each column group.
+     const createTitleLabel = ( label, units, maxWidth = options.componentGroupTitleMaxWidth ) => {
+-      const titleString = StringUtils.fillIn( collisionLabStrings.pattern.labelParenthesesUnits, {
++      const titleString = StringUtils.fillIn( CollisionLabStrings.pattern.labelParenthesesUnits, {
+         label: label,
+         units: units
+       } );
+@@ -123,10 +123,10 @@ class BallValuesPanel extends Panel {
+     };
+ 
+     // Create the Title Labels for each section of the BallValuesPanel.
+-    const massTitleNode = createTitleLabel( collisionLabStrings.mass, collisionLabStrings.units.kilograms, options.massTitleMaxWidth );
+-    const momentumTitleNode = createTitleLabel( collisionLabStrings.momentum, collisionLabStrings.units.kilogramMetersPerSecond );
+-    const positionTitleNode = createTitleLabel( collisionLabStrings.position, collisionLabStrings.units.meters );
+-    const velocityTitleNode = createTitleLabel( collisionLabStrings.velocity, collisionLabStrings.units.metersPerSecond );
++    const massTitleNode = createTitleLabel( CollisionLabStrings.mass, CollisionLabStrings.units.kilograms, options.massTitleMaxWidth );
++    const momentumTitleNode = createTitleLabel( CollisionLabStrings.momentum, CollisionLabStrings.units.kilogramMetersPerSecond );
++    const positionTitleNode = createTitleLabel( CollisionLabStrings.position, CollisionLabStrings.units.meters );
++    const velocityTitleNode = createTitleLabel( CollisionLabStrings.velocity, CollisionLabStrings.units.metersPerSecond );
+ 
+     //----------------------------------------------------------------------------------------
+ 
+diff --git a/js/common/view/BallValuesPanelColumnNode.js b/js/common/view/BallValuesPanelColumnNode.js
+index 0d0b77c..df1929d 100644
+--- a/js/common/view/BallValuesPanelColumnNode.js
++++ b/js/common/view/BallValuesPanelColumnNode.js
+@@ -22,11 +22,11 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+-import AlignGroup from '../../../../scenery/js/nodes/AlignGroup.js';
++import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
+ import RichText from '../../../../scenery/js/nodes/RichText.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import Ball from '../model/Ball.js';
+ import BallSystem from '../model/BallSystem.js';
+@@ -149,28 +149,28 @@ class BallValuesPanelColumnNode extends VBox {
+     assert && assert( BallValuesPanelColumnTypes.includes( columnType ), `invalid columnType: ${columnType}` );
+ 
+     // Convenience function that gets the label for a component BallValuesPanelColumnType.
+-    const getComponentLabel = ( label, component ) => StringUtils.fillIn( collisionLabStrings.pattern.symbolSubSymbol, {
++    const getComponentLabel = ( label, component ) => StringUtils.fillIn( CollisionLabStrings.pattern.symbolSubSymbol, {
+       symbol1: label,
+       symbol2: component
+     } );
+ 
+     if ( columnType === BallValuesPanelColumnTypes.X_POSITION ) {
+-      return collisionLabStrings.symbol.x;
++      return CollisionLabStrings.symbol.x;
+     }
+     else if ( columnType === BallValuesPanelColumnTypes.Y_POSITION ) {
+-      return collisionLabStrings.symbol.y;
++      return CollisionLabStrings.symbol.y;
+     }
+     else if ( columnType === BallValuesPanelColumnTypes.X_VELOCITY ) {
+-      return getComponentLabel( collisionLabStrings.symbol.velocity, collisionLabStrings.symbol.x );
++      return getComponentLabel( CollisionLabStrings.symbol.velocity, CollisionLabStrings.symbol.x );
+     }
+     else if ( columnType === BallValuesPanelColumnTypes.Y_VELOCITY ) {
+-      return getComponentLabel( collisionLabStrings.symbol.velocity, collisionLabStrings.symbol.y );
++      return getComponentLabel( CollisionLabStrings.symbol.velocity, CollisionLabStrings.symbol.y );
+     }
+     else if ( columnType === BallValuesPanelColumnTypes.X_MOMENTUM ) {
+-      return getComponentLabel( collisionLabStrings.symbol.momentum, collisionLabStrings.symbol.x );
++      return getComponentLabel( CollisionLabStrings.symbol.momentum, CollisionLabStrings.symbol.x );
+     }
+     else if ( columnType === BallValuesPanelColumnTypes.Y_MOMENTUM ) {
+-      return getComponentLabel( collisionLabStrings.symbol.momentum, collisionLabStrings.symbol.y );
++      return getComponentLabel( CollisionLabStrings.symbol.momentum, CollisionLabStrings.symbol.y );
+     }
+     else {
+       // At this point, the column doesn't have a specific label, so return the empty string.
+diff --git a/js/common/view/BallValuesPanelColumnTypes.js b/js/common/view/BallValuesPanelColumnTypes.js
+index bedb1ba..ae0c6bb 100644
+--- a/js/common/view/BallValuesPanelColumnTypes.js
++++ b/js/common/view/BallValuesPanelColumnTypes.js
+@@ -10,9 +10,9 @@
+  */
+ 
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import BallUtils from '../model/BallUtils.js';
+ 
+@@ -53,7 +53,7 @@ class BallValuesPanelColumnType {
+   }
+ }
+ 
+-const BallValuesPanelColumnTypes = Enumeration.byMap( {
++const BallValuesPanelColumnTypes = EnumerationDeprecated.byMap( {
+ 
+   // Column of Ball Icons. For displaying purposes only.
+   'BALL_ICONS': new BallValuesPanelColumnType( null, null ),
+@@ -62,7 +62,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'MASS': new BallValuesPanelColumnType( _.property( 'massProperty' ), {
+     editValue: ( ball, mass ) => { ball.massProperty.value = mass; },
+     getEditingRange: () => CollisionLabConstants.MASS_RANGE,
+-    editingUnit: collisionLabStrings.units.kilograms,
++    editingUnit: CollisionLabStrings.units.kilograms,
+     getUserControlledProperty: _.property( 'massUserControlledProperty' )
+   } ),
+ 
+@@ -70,7 +70,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'MASS_SLIDERS': new BallValuesPanelColumnType( _.property( 'massProperty' ), {
+     editValue: ( ball, mass ) => { ball.massProperty.value = mass; },
+     getEditingRange: () => CollisionLabConstants.MASS_RANGE,
+-    editingUnit: collisionLabStrings.units.kilograms,
++    editingUnit: CollisionLabStrings.units.kilograms,
+     getUserControlledProperty: _.property( 'massUserControlledProperty' )
+   } ),
+ 
+@@ -78,7 +78,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'X_POSITION': new BallValuesPanelColumnType( ball => new DerivedProperty( [ ball.positionProperty ], _.property( 'x' ) ), {
+     editValue: ( ball, xPosition ) => ball.setXPosition( xPosition ),
+     getEditingRange: ball => BallUtils.getKeypadXPositionRange( ball ),
+-    editingUnit: collisionLabStrings.units.meters,
++    editingUnit: CollisionLabStrings.units.meters,
+     getUserControlledProperty: _.property( 'xPositionUserControlledProperty' )
+   } ),
+ 
+@@ -86,7 +86,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'Y_POSITION': new BallValuesPanelColumnType( ball => new DerivedProperty( [ ball.positionProperty ], _.property( 'y' ) ), {
+     editValue: ( ball, yPosition ) => ball.setYPosition( yPosition ),
+     getEditingRange: ball => BallUtils.getKeypadYPositionRange( ball ),
+-    editingUnit: collisionLabStrings.units.meters,
++    editingUnit: CollisionLabStrings.units.meters,
+     getUserControlledProperty: _.property( 'yPositionUserControlledProperty' )
+   } ),
+ 
+@@ -94,7 +94,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'X_VELOCITY': new BallValuesPanelColumnType( ball => new DerivedProperty( [ ball.velocityProperty ], _.property( 'x' ) ), {
+     editValue: ( ball, xVelocity ) => ball.setXVelocity( xVelocity ),
+     getEditingRange: () => CollisionLabConstants.VELOCITY_RANGE,
+-    editingUnit: collisionLabStrings.units.metersPerSecond,
++    editingUnit: CollisionLabStrings.units.metersPerSecond,
+     getUserControlledProperty: _.property( 'xVelocityUserControlledProperty' )
+   } ),
+ 
+@@ -102,7 +102,7 @@ const BallValuesPanelColumnTypes = Enumeration.byMap( {
+   'Y_VELOCITY': new BallValuesPanelColumnType( ball => new DerivedProperty( [ ball.velocityProperty ], _.property( 'y' ) ), {
+     editValue: ( ball, yVelocity ) => ball.setYVelocity( yVelocity ),
+     getEditingRange: () => CollisionLabConstants.VELOCITY_RANGE,
+-    editingUnit: collisionLabStrings.units.metersPerSecond,
++    editingUnit: CollisionLabStrings.units.metersPerSecond,
+     getUserControlledProperty: _.property( 'yVelocityUserControlledProperty' )
+   } ),
+ 
+diff --git a/js/common/view/BallValuesPanelNumberDisplay.js b/js/common/view/BallValuesPanelNumberDisplay.js
+index c34a1fb..5de0a62 100644
+--- a/js/common/view/BallValuesPanelNumberDisplay.js
++++ b/js/common/view/BallValuesPanelNumberDisplay.js
+@@ -29,7 +29,7 @@ import NumberDisplay from '../../../../scenery-phet/js/NumberDisplay.js';
+ import FireListener from '../../../../scenery/js/listeners/FireListener.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import Ball from '../model/Ball.js';
+@@ -88,7 +88,7 @@ class BallValuesPanelNumberDisplay extends NumberDisplay {
+            columnType !== BallValuesPanelColumnTypes.Y_POSITION &&
+            absValue > 1e-9 &&
+            absValue < 0.005 ) {
+-        numberString = StringUtils.fillIn( collisionLabStrings.approximatePattern, {
++        numberString = StringUtils.fillIn( CollisionLabStrings.approximatePattern, {
+           value: '0.00'
+         } );
+       }
+diff --git a/js/common/view/BallVelocityVectorNode.js b/js/common/view/BallVelocityVectorNode.js
+index f297898..6521bc8 100644
+--- a/js/common/view/BallVelocityVectorNode.js
++++ b/js/common/view/BallVelocityVectorNode.js
+@@ -28,7 +28,7 @@ import Circle from '../../../../scenery/js/nodes/Circle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import CollisionLabUtils from '../CollisionLabUtils.js';
+@@ -79,7 +79,7 @@ class BallVelocityVectorNode extends BallVectorNode {
+     //----------------------------------------------------------------------------------------
+ 
+     // Create the Text instance that displays the velocity symbol. Position to be updated later.
+-    const velocitySymbolText = new Text( collisionLabStrings.symbol.velocity, {
++    const velocitySymbolText = new Text( CollisionLabStrings.symbol.velocity, {
+       pickable: false,
+       font: CollisionLabConstants.CONTROL_FONT,
+       maxWidth: 15 // constrain width for i18n, determined empirically.
+diff --git a/js/common/view/CenterOfMassNode.js b/js/common/view/CenterOfMassNode.js
+index 20dfe78..70023f3 100644
+--- a/js/common/view/CenterOfMassNode.js
++++ b/js/common/view/CenterOfMassNode.js
+@@ -18,6 +18,7 @@
+  * @author Alex Schor
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+@@ -26,7 +27,7 @@ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import CenterOfMass from '../model/CenterOfMass.js';
+ import PlayAreaNumberDisplay from './PlayAreaNumberDisplay.js';
+@@ -65,9 +66,9 @@ class CenterOfMassNode extends Node {
+     // Create the number display for the speed of the CenterOfMass, which appears above the xNode. Position set later.
+     const speedNumberDisplay = new PlayAreaNumberDisplay( centerOfMass.speedProperty, {
+       visibleProperty: valuesVisibleProperty,
+-      valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
+-        symbol: collisionLabStrings.symbol.velocity,
+-        units: collisionLabStrings.units.metersPerSecond
++      valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.vectorSymbolEqualsValueSpaceUnits, {
++        symbol: CollisionLabStrings.symbol.velocity,
++        units: CollisionLabStrings.units.metersPerSecond
+       } )
+     } );
+ 
+@@ -90,7 +91,7 @@ class CenterOfMassNode extends Node {
+     // positioning of the xNode and speedNumberDisplay and the visibility of this Node. This Node is only visible if the
+     // CenterOfMass is visible AND the position is inside the PlayArea's Bounds. Link is never unlinked since
+     // CenterOfMassNodes are never disposed.
+-    Property.multilink(
++    Multilink.multilink(
+       [ centerOfMassVisibleProperty, centerOfMass.positionProperty ],
+       ( centerOfMassVisible, position ) => {
+         this.visible = centerOfMassVisible && playAreaBounds.containsPoint( position );
+diff --git a/js/common/view/CollisionLabCheckbox.js b/js/common/view/CollisionLabCheckbox.js
+index 2485a89..7a67421 100644
+--- a/js/common/view/CollisionLabCheckbox.js
++++ b/js/common/view/CollisionLabCheckbox.js
+@@ -68,7 +68,11 @@ class CollisionLabCheckbox extends Checkbox {
+       labelText.maxWidth = options.maxWidth - options.boxWidth - options.spacing;
+     }
+ 
+-    super( contentNode, checkboxProperty, options );
++    super( checkboxProperty, contentNode, options );
++
++    // @public (read-only) {Property.<boolean>} - the Property this checkbox toggles. The Checkbox of the newer common
++    // code no longer exposes it; the WebWriter adapter reads it.
++    this.property = checkboxProperty;
+ 
+     // Dilate 'touch area', if provided.
+     if ( options.touchAreaXDilation || options.touchAreaYDilation ) {
+diff --git a/js/common/view/CollisionLabControlPanel.js b/js/common/view/CollisionLabControlPanel.js
+index c844e93..48ff8e3 100644
+--- a/js/common/view/CollisionLabControlPanel.js
++++ b/js/common/view/CollisionLabControlPanel.js
+@@ -22,12 +22,12 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import Line from '../../../../scenery/js/nodes/Line.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+-import HSeparator from '../../../../sun/js/HSeparator.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import CollisionLabCheckbox from './CollisionLabCheckbox.js';
+ import CollisionLabIconFactory from './CollisionLabIconFactory.js';
+@@ -97,31 +97,31 @@ class CollisionLabControlPanel extends Panel {
+     //----------------------------------------------------------------------------------------
+ 
+     // 'Velocity' visibility Checkbox
+-    const velocityCheckbox = new CollisionLabCheckbox( viewProperties.velocityVectorVisibleProperty, collisionLabStrings.velocity, {
++    const velocityCheckbox = new CollisionLabCheckbox( viewProperties.velocityVectorVisibleProperty, CollisionLabStrings.velocity, {
+       icon: CollisionLabIconFactory.createVelocityVectorIcon()
+     } );
+ 
+     // 'Momentum' visibility Checkbox
+-    const momentumCheckbox = new CollisionLabCheckbox( viewProperties.momentumVectorVisibleProperty, collisionLabStrings.momentum, {
++    const momentumCheckbox = new CollisionLabCheckbox( viewProperties.momentumVectorVisibleProperty, CollisionLabStrings.momentum, {
+       icon: CollisionLabIconFactory.createMomentumVectorIcon()
+     } );
+ 
+     // @protected {Checkbox} - 'Center of Mass' visibility Checkbox. This is referenced for ordering in sub-classes.
+-    this.centerOfMassCheckbox = new CollisionLabCheckbox( centerOfMassVisibleProperty, collisionLabStrings.centerOfMass, {
++    this.centerOfMassCheckbox = new CollisionLabCheckbox( centerOfMassVisibleProperty, CollisionLabStrings.centerOfMass, {
+       icon: CollisionLabIconFactory.createCenterOfMassIcon()
+     } );
+ 
+     // 'Kinetic Energy' visibility Checkbox
+-    const kineticEnergyCheckbox = new CollisionLabCheckbox( viewProperties.kineticEnergyVisibleProperty, collisionLabStrings.kineticEnergy );
++    const kineticEnergyCheckbox = new CollisionLabCheckbox( viewProperties.kineticEnergyVisibleProperty, CollisionLabStrings.kineticEnergy );
+ 
+     // 'Values' visibility Checkbox. This is referenced for ordering in sub-classes.
+-    const valuesCheckbox = new CollisionLabCheckbox( viewProperties.valuesVisibleProperty, collisionLabStrings.values );
++    const valuesCheckbox = new CollisionLabCheckbox( viewProperties.valuesVisibleProperty, CollisionLabStrings.values );
+ 
+     // @protected {Checkbox} - 'Constant Size' Checkbox. Exposed to sub-classes for layouting.
+-    this.constantSizeCheckbox = new CollisionLabCheckbox( ballsConstantSizeProperty, collisionLabStrings.constantSize );
++    this.constantSizeCheckbox = new CollisionLabCheckbox( ballsConstantSizeProperty, CollisionLabStrings.constantSize );
+ 
+     // HSeparator
+-    const hSeparator = new HSeparator( CollisionLabConstants.CONTROL_PANEL_CONTENT_WIDTH, { stroke: Color.BLACK } );
++    const hSeparator = new Line( 0, 0, CollisionLabConstants.CONTROL_PANEL_CONTENT_WIDTH, 0, { stroke: Color.BLACK } );
+ 
+     //----------------------------------------------------------------------------------------
+ 
+@@ -139,7 +139,7 @@ class CollisionLabControlPanel extends Panel {
+ 
+       // 'Reflecting Border' Checkbox
+       const reflectingBorderCheckbox = new CollisionLabCheckbox( reflectingBorderProperty,
+-        collisionLabStrings.reflectingBorder );
++        CollisionLabStrings.reflectingBorder );
+ 
+       // Add the Reflecting Border Checkbox after the values Checkbox.
+       contentNode.addChild( reflectingBorderCheckbox );
+@@ -149,7 +149,7 @@ class CollisionLabControlPanel extends Panel {
+     if ( options.includePathCheckbox ) {
+ 
+       // Create the 'Path' visibility Checkbox.
+-      const pathCheckbox = new CollisionLabCheckbox( pathsVisibleProperty, collisionLabStrings.path );
++      const pathCheckbox = new CollisionLabCheckbox( pathsVisibleProperty, CollisionLabStrings.path );
+ 
+       // Add the 'Path' Checkbox after the 'Values' Checkbox.
+       contentNode.addChild( pathCheckbox );
+diff --git a/js/common/view/CollisionLabIconFactory.js b/js/common/view/CollisionLabIconFactory.js
+index fc3cc62..9ca9723 100644
+--- a/js/common/view/CollisionLabIconFactory.js
++++ b/js/common/view/CollisionLabIconFactory.js
+@@ -24,13 +24,14 @@ import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Circle from '../../../../scenery/js/nodes/Circle.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
+ import Spacer from '../../../../scenery/js/nodes/Spacer.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import PaintDef from '../../../../scenery/js/util/PaintDef.js';
+-import FontAwesomeNode from '../../../../sun/js/FontAwesomeNode.js';
++import undoSolidShape from '../../../../sherpa/js/fontawesome-5/undoSolidShape.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import Explore2DBallSystem from '../../explore2D/model/Explore2DBallSystem.js';
+ import InelasticPreset from '../../inelastic/model/InelasticPreset.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+@@ -40,6 +41,9 @@ import BallState from '../model/BallState.js';
+ import BallUtils from '../model/BallUtils.js';
+ import XNode from './XNode.js';
+ 
++// Width of the Font Awesome 4 undo icon of the release's common code at scale 1.
++const FA4_UNDO_WIDTH = 38.4;
++
+ const CollisionLabIconFactory = {
+ 
+   /*———————————————————————————————— Screen Icons ————————————————————————————————————————*/
+@@ -177,7 +181,8 @@ const CollisionLabIconFactory = {
+ 
+     // A solution using common-code components was investigated, and it was decided to use the FontAwesomeNode 'undo'
+     // character. See https://github.com/phetsims/collision-lab/issues/54
+-    return new FontAwesomeNode( 'undo', { scale: 0.5 } );
++    // Font Awesome 5's undo icon, scaled to the width of the Font Awesome 4 icon at the release's scale of 0.5.
++    return new Path( undoSolidShape, { fill: '#000', scale: 0.5 * FA4_UNDO_WIDTH / undoSolidShape.bounds.width } );
+   },
+ 
+   /*————————————————————————————— Inelastic Preset Icons —————————————————————————————————*/
+@@ -194,7 +199,7 @@ const CollisionLabIconFactory = {
+ 
+     // For the 'Custom' preset, the icon is just a Text instance that displays 'Custom'.
+     if ( inelasticPreset === InelasticPreset.CUSTOM ) {
+-      return new Text( collisionLabStrings.custom, {
++      return new Text( CollisionLabStrings.custom, {
+         font: CollisionLabConstants.CONTROL_FONT,
+         maxWidth: 120 // constrain width for i18n, determined empirically
+       } );
+diff --git a/js/common/view/CollisionLabTimeControlNode.js b/js/common/view/CollisionLabTimeControlNode.js
+index c3477b4..69b40c4 100644
+--- a/js/common/view/CollisionLabTimeControlNode.js
++++ b/js/common/view/CollisionLabTimeControlNode.js
+@@ -45,7 +45,7 @@ class CollisionLabTimeControlNode extends TimeControlNode {
+                elasticityProperty,
+                options ) {
+     assert && AssertUtils.assertPropertyOf( isPlayingProperty, 'boolean' );
+-    assert && AssertUtils.assertEnumerationPropertyOf( timeSpeedProperty, TimeSpeed );
++    assert && AssertUtils.assertPropertyOf( timeSpeedProperty, TimeSpeed );
+     assert && AssertUtils.assertPropertyOf( elapsedTimeProperty, 'number' );
+     assert && AssertUtils.assertPropertyOf( ballSystemUserControlledProperty, 'boolean' );
+     assert && AssertUtils.assertPropertyOf( elasticityProperty, 'number' );
+@@ -56,31 +56,30 @@ class CollisionLabTimeControlNode extends TimeControlNode {
+           font: new PhetFont( 13 ),
+           maxWidth: 120
+         },
+-        radioButtonGroupOptions: { spacing: 5 }
++        spacing: 5
+       },
+       playPauseStepButtonOptions: {
+         includeStepBackwardButton: true
+       },
+-      buttonGroupXSpacing: 20
++      flowBoxSpacing: 20
+     }, options );
+ 
+     //----------------------------------------------------------------------------------------
+ 
+     assert && assert( !options.timeSpeedProperty, 'CollisionLabTimeControlNode sets options.timeSpeedProperty' );
+     assert && assert( !options.enabledProperty, 'CollisionLabTimeControlNode sets options.enabledProperty' );
+-    assert && assert( !options.playPauseStepButtonOptions.stepBackwardButtonOptions.isPlayingProperty, 'CollisionLabTimeControlNode sets stepBackwardButtonOptions.isPlayingProperty' );
++    assert && assert( !options.playPauseStepButtonOptions.stepBackwardButtonOptions.enabledProperty, 'CollisionLabTimeControlNode sets stepBackwardButtonOptions.enabledProperty' );
+ 
+     // Set options that cannot be overridden.
+     options.timeSpeedProperty = timeSpeedProperty;
+ 
+     // The step-backward button is only enabled when the sim is paused, the elasticity is 100%, and the total elapsed
+-    // time isn't 0. There isn't any support to provide a custom enabledProperty to step-buttons. So, we use a
+-    // a workaround. See https://github.com/phetsims/scenery-phet/issues/606 and
++    // time isn't 0. See https://github.com/phetsims/scenery-phet/issues/606 and
+     // https://github.com/phetsims/collision-lab/issues/66. DerivedProperty never disposed since
+     // CollisionLabTimeControlNode persists for the lifetime of simulation.
+-    options.playPauseStepButtonOptions.stepBackwardButtonOptions.isPlayingProperty = new DerivedProperty(
++    options.playPauseStepButtonOptions.stepBackwardButtonOptions.enabledProperty = new DerivedProperty(
+       [ isPlayingProperty, elapsedTimeProperty, elasticityProperty ], ( isPlaying, elapsedTime, elasticity ) => {
+-        return isPlaying || elapsedTime === 0 || elasticity < CollisionLabConstants.ELASTICITY_PERCENT_RANGE.max;
++        return !( isPlaying || elapsedTime === 0 || elasticity < CollisionLabConstants.ELASTICITY_PERCENT_RANGE.max );
+       }, {
+         valueType: 'boolean'
+       } );
+@@ -95,6 +94,20 @@ class CollisionLabTimeControlNode extends TimeControlNode {
+ 
+     super( isPlayingProperty, options );
+   }
++
++  /**
++   * Moves this Node so that the center of its play/pause button is at the given point in the parent coordinate frame.
++   * The common code of the release provided this as TimeControlNode.setPlayPauseButtonCenter.
++   * @public
++   *
++   * @param {Vector2} center
++   */
++  setPlayPauseButtonCenter( center ) {
++    const playPauseButton = this.pushButtonGroup.playPauseButton;
++    const buttonCenter = this.globalToLocalPoint( playPauseButton.parentToGlobalPoint( playPauseButton.center ) );
++    const distanceToCenter = this.localToParentPoint( buttonCenter ).minus( this.center );
++    this.center = center.minus( distanceToCenter );
++  }
+ }
+ 
+ collisionLab.register( 'CollisionLabTimeControlNode', CollisionLabTimeControlNode );
+diff --git a/js/common/view/ElapsedTimeNumberDisplay.js b/js/common/view/ElapsedTimeNumberDisplay.js
+index 2eeefe0..131bbd6 100644
+--- a/js/common/view/ElapsedTimeNumberDisplay.js
++++ b/js/common/view/ElapsedTimeNumberDisplay.js
+@@ -20,7 +20,7 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import StopwatchNode from '../../../../scenery-phet/js/StopwatchNode.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+ class ElapsedTimeNumberDisplay extends NumberDisplay {
+@@ -41,8 +41,8 @@ class ElapsedTimeNumberDisplay extends NumberDisplay {
+       yMargin: 6,
+       xMargin: 6,
+       backgroundStroke: Color.BLACK,
+-      valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.valueSpaceUnits, {
+-        units: collisionLabStrings.units.seconds
++      valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.valueSpaceUnits, {
++        units: CollisionLabStrings.units.seconds
+       } ),
+       textOptions: {
+         maxWidth: 70, // constrain width for i18n, determined empirically
+diff --git a/js/common/view/ElasticityNumberControl.js b/js/common/view/ElasticityNumberControl.js
+index e10272f..7fd44e7 100644
+--- a/js/common/view/ElasticityNumberControl.js
++++ b/js/common/view/ElasticityNumberControl.js
+@@ -23,7 +23,7 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+ // constants
+@@ -60,8 +60,8 @@ class ElasticityNumberControl extends NumberControl {
+         thumbSize: new Dimension2( 14, 24 )
+       },
+       numberDisplayOptions: {
+-        valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.valueUnits, {
+-          units: collisionLabStrings.units.percent
++        valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.valueUnits, {
++          units: CollisionLabStrings.units.percent
+         } ),
+         textOptions: { font: CollisionLabConstants.DISPLAY_FONT, maxWidth: 90 },
+         backgroundStroke: Color.BLACK,
+@@ -79,8 +79,8 @@ class ElasticityNumberControl extends NumberControl {
+     assert && assert( !options.sliderOptions.trackSize, 'ElasticityNumberControl sets trackSize' );
+ 
+     // Create the 'Inelastic' and 'Elastic' tick labels.
+-    const inelasticLabel = new Text( collisionLabStrings.inelastic, options.tickTextOptions );
+-    const elasticLabel = new Text( collisionLabStrings.elastic, options.tickTextOptions );
++    const inelasticLabel = new Text( CollisionLabStrings.inelastic, options.tickTextOptions );
++    const elasticLabel = new Text( CollisionLabStrings.elastic, options.tickTextOptions );
+ 
+     // Compute the width of the track to ensure the NumberControl fits in control-panels.
+     const trackWidth = CollisionLabConstants.CONTROL_PANEL_CONTENT_WIDTH
+@@ -93,7 +93,7 @@ class ElasticityNumberControl extends NumberControl {
+       { value: ELASTICITY_PERCENT_RANGE.max, label: elasticLabel }
+     ];
+ 
+-    super( collisionLabStrings.elasticity, elasticityPercentProperty, ELASTICITY_PERCENT_RANGE, options );
++    super( CollisionLabStrings.elasticity, elasticityPercentProperty, ELASTICITY_PERCENT_RANGE, options );
+   }
+ }
+ 
+diff --git a/js/common/view/KeypadDialog.js b/js/common/view/KeypadDialog.js
+index 23dcaa7..7e5fed0 100644
+--- a/js/common/view/KeypadDialog.js
++++ b/js/common/view/KeypadDialog.js
+@@ -23,12 +23,12 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
+ import Dialog from '../../../../sun/js/Dialog.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+@@ -106,7 +106,7 @@ class KeypadDialog extends Dialog {
+     const enterButton = new RectangularPushButton( {
+       listener: this.submitEdit.bind( this ),
+       baseColor: CollisionLabColors.KEYPAD_ENTER_BUTTON,
+-      content: new Text( collisionLabStrings.enter, {
++      content: new Text( CollisionLabStrings.enter, {
+         font: options.font,
+         maxWidth: this.keypad.width // constrain width for i18n
+       } )
+@@ -160,12 +160,12 @@ class KeypadDialog extends Dialog {
+     this.editFinishedCallback = editFinishedCallback;
+ 
+     // Update the rangeText message.
+-    const rangeMessage = StringUtils.fillIn( collisionLabStrings.pattern.range, {
++    const rangeMessage = StringUtils.fillIn( CollisionLabStrings.pattern.range, {
+       min: valueRange.min,
+       max: valueRange.max,
+       units: unitsString ? unitsString : ''
+     } ).trim();
+-    this.rangeText.setText( rangeMessage );
++    this.rangeText.setString( rangeMessage );
+ 
+     // Display the KeypadDialog.
+     this.show();
+diff --git a/js/common/view/KineticEnergyNumberDisplay.js b/js/common/view/KineticEnergyNumberDisplay.js
+index 34d47c8..6568e64 100644
+--- a/js/common/view/KineticEnergyNumberDisplay.js
++++ b/js/common/view/KineticEnergyNumberDisplay.js
+@@ -16,7 +16,7 @@ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ import PlayAreaNumberDisplay from './PlayAreaNumberDisplay.js';
+ 
+@@ -31,9 +31,9 @@ class KineticEnergyNumberDisplay extends PlayAreaNumberDisplay {
+ 
+     options = merge( {
+ 
+-      valuePattern: StringUtils.fillIn( collisionLabStrings.pattern.labelEqualsValueSpaceUnits, {
+-        label: collisionLabStrings.kineticEnergy,
+-        units: collisionLabStrings.units.joules
++      valuePattern: StringUtils.fillIn( CollisionLabStrings.pattern.labelEqualsValueSpaceUnits, {
++        label: CollisionLabStrings.kineticEnergy,
++        units: CollisionLabStrings.units.joules
+       } ),
+       textOptions: {
+         font: CollisionLabConstants.DISPLAY_FONT
+diff --git a/js/common/view/MomentaDiagramAccordionBox.js b/js/common/view/MomentaDiagramAccordionBox.js
+index 8f2b77a..c3ef773 100644
+--- a/js/common/view/MomentaDiagramAccordionBox.js
++++ b/js/common/view/MomentaDiagramAccordionBox.js
+@@ -29,7 +29,7 @@ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../../common/CollisionLabConstants.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import Ball from '../model/Ball.js';
+@@ -67,7 +67,7 @@ class MomentaDiagramAccordionBox extends AccordionBox {
+       contentWidth: CollisionLabConstants.CONTROL_PANEL_CONTENT_WIDTH,
+ 
+       // superclass options
+-      titleNode: new Text( collisionLabStrings.momentaDiagram, { font: CollisionLabConstants.DISPLAY_FONT } ),
++      titleNode: new Text( CollisionLabStrings.momentaDiagram, { font: CollisionLabConstants.DISPLAY_FONT } ),
+       expandedProperty: momentaDiagram.expandedProperty,
+       cornerRadius: PANEL_CORNER_RADIUS,
+       contentXMargin: PANEL_X_MARGIN,
+@@ -153,7 +153,7 @@ class MomentaDiagramAccordionBox extends AccordionBox {
+ 
+     // Create the Momenta Vector Node for the 'total' sum of the momenta Vectors and add it to the container.
+     const sumMomentaVectorNode = new MomentaDiagramVectorNode( momentaDiagram.totalMomentumVector,
+-      collisionLabStrings.total,
++      CollisionLabStrings.total,
+       modelViewTransformProperty, {
+         dimension: options.dimension,
+         isTotalMomentaVector: true,
+diff --git a/js/common/view/MomentaDiagramVectorNode.js b/js/common/view/MomentaDiagramVectorNode.js
+index 7251207..561197d 100644
+--- a/js/common/view/MomentaDiagramVectorNode.js
++++ b/js/common/view/MomentaDiagramVectorNode.js
+@@ -15,6 +15,7 @@
+  * @author Brandon Li
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+@@ -88,7 +89,7 @@ class MomentaDiagramVectorNode extends Node {
+ 
+     // Observe changes to the tail/tip of the Momenta Vector, or when the modelViewTransformProperty changes,
+     // and mirror the positioning of the arrow and label in the view.
+-    Property.multilink( [ momentaDiagramVector.tailPositionProperty,
++    Multilink.multilink( [ momentaDiagramVector.tailPositionProperty,
+       momentaDiagramVector.tipPositionProperty,
+       modelViewTransformProperty ], ( tailPosition, tipPosition, modelViewTransform ) => {
+ 
+diff --git a/js/common/view/MomentaDiagramZoomControlSet.js b/js/common/view/MomentaDiagramZoomControlSet.js
+index 9b38d07..9d60e6c 100644
+--- a/js/common/view/MomentaDiagramZoomControlSet.js
++++ b/js/common/view/MomentaDiagramZoomControlSet.js
+@@ -13,7 +13,7 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import ZoomButton from '../../../../scenery-phet/js/buttons/ZoomButton.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import ColorConstants from '../../../../sun/js/ColorConstants.js';
+ import collisionLab from '../../collisionLab.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+diff --git a/js/common/view/MoreDataCheckbox.js b/js/common/view/MoreDataCheckbox.js
+index 3281a0d..cb3671b 100644
+--- a/js/common/view/MoreDataCheckbox.js
++++ b/js/common/view/MoreDataCheckbox.js
+@@ -13,7 +13,7 @@
+ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabCheckbox from './CollisionLabCheckbox.js';
+ 
+ class MoreDataCheckbox extends CollisionLabCheckbox {
+@@ -34,7 +34,7 @@ class MoreDataCheckbox extends CollisionLabCheckbox {
+ 
+     }, options );
+ 
+-    super( moreDataVisibleProperty, collisionLabStrings.moreData, options );
++    super( moreDataVisibleProperty, CollisionLabStrings.moreData, options );
+   }
+ }
+ 
+diff --git a/js/common/view/PlayAreaNumberDisplay.js b/js/common/view/PlayAreaNumberDisplay.js
+index 5f02cff..52d9a27 100644
+--- a/js/common/view/PlayAreaNumberDisplay.js
++++ b/js/common/view/PlayAreaNumberDisplay.js
+@@ -25,7 +25,7 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import PaintDef from '../../../../scenery/js/util/PaintDef.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+ class PlayAreaNumberDisplay extends NumberDisplay {
+@@ -70,7 +70,7 @@ class PlayAreaNumberDisplay extends NumberDisplay {
+       // For non-position columns, show approximates, see https://github.com/phetsims/collision-lab/issues/182
+       if ( absValue > 1e-9 &&
+            absValue < 0.005 ) {
+-        numberString = StringUtils.fillIn( collisionLabStrings.approximatePattern, {
++        numberString = StringUtils.fillIn( CollisionLabStrings.approximatePattern, {
+           value: '0.00'
+         } );
+       }
+diff --git a/js/common/view/PlayAreaScaleBarNode.js b/js/common/view/PlayAreaScaleBarNode.js
+index 6c236f5..59acaea 100644
+--- a/js/common/view/PlayAreaScaleBarNode.js
++++ b/js/common/view/PlayAreaScaleBarNode.js
+@@ -20,12 +20,12 @@ import Orientation from '../../../../phet-core/js/Orientation.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
+ import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
+-import LayoutBox from '../../../../scenery/js/nodes/LayoutBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import LayoutBox from '../../../../scenery/js/layout/nodes/FlowBox.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+@@ -76,9 +76,9 @@ class PlayAreaScaleBarNode extends LayoutBox {
+     //----------------------------------------------------------------------------------------
+ 
+     // Concatenate the label string. Looks like '0.5 m'
+-    const labelString = StringUtils.fillIn( collisionLabStrings.pattern.valueSpaceUnits, {
++    const labelString = StringUtils.fillIn( CollisionLabStrings.pattern.valueSpaceUnits, {
+       value: length,
+-      units: collisionLabStrings.units.meters
++      units: CollisionLabStrings.units.meters
+     } );
+ 
+     // Create the Label of the scale-bar.
+diff --git a/js/common/view/PlayAreaTopRightControls.js b/js/common/view/PlayAreaTopRightControls.js
+index bcb10e2..311a2d6 100644
+--- a/js/common/view/PlayAreaTopRightControls.js
++++ b/js/common/view/PlayAreaTopRightControls.js
+@@ -23,10 +23,10 @@ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import GridCheckbox from '../../../../scenery-phet/js/GridCheckbox.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import NumberSpinner from '../../../../sun/js/NumberSpinner.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+ class PlayAreaTopRightControls extends VBox {
+@@ -94,7 +94,7 @@ class PlayAreaTopRightControls extends VBox {
+     if ( options.includeNumberOfBallsSpinner ) {
+ 
+       // Create the title Text of the PlayAreaTopRightControls.
+-      const ballsText = new Text( collisionLabStrings.balls, options.titleTextOptions );
++      const ballsText = new Text( CollisionLabStrings.balls, options.titleTextOptions );
+ 
+       // Create the NumberSpinner of the PlayAreaTopRightControls to allow the user to change the number of balls.
+       const numberOfBallsSpinner = new NumberSpinner( numberOfBallsProperty,
+diff --git a/js/common/view/ReturnBallsButton.js b/js/common/view/ReturnBallsButton.js
+index f6abe0f..fa4fbf3 100644
+--- a/js/common/view/ReturnBallsButton.js
++++ b/js/common/view/ReturnBallsButton.js
+@@ -16,7 +16,7 @@ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabColors from '../CollisionLabColors.js';
+ import CollisionLabConstants from '../CollisionLabConstants.js';
+ 
+@@ -45,7 +45,7 @@ class ReturnBallsButton extends RectangularPushButton {
+     //----------------------------------------------------------------------------------------
+ 
+     assert && assert( !options.content, 'ReturnBallsButton sets content' );
+-    options.content = new Text( collisionLabStrings.returnBalls, {
++    options.content = new Text( CollisionLabStrings.returnBalls, {
+       font: options.labelFont,
+       maxWidth: 150 // constrain width for i18n. determined empirically
+     } );
+diff --git a/js/explore1D/Explore1DScreen.js b/js/explore1D/Explore1DScreen.js
+index e64f2ac..23c8553 100644
+--- a/js/explore1D/Explore1DScreen.js
++++ b/js/explore1D/Explore1DScreen.js
+@@ -10,7 +10,7 @@ import Property from '../../../axon/js/Property.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+ import collisionLab from '../collisionLab.js';
+-import collisionLabStrings from '../collisionLabStrings.js';
++import CollisionLabStrings from '../CollisionLabStrings.js';
+ import CollisionLabColors from '../common/CollisionLabColors.js';
+ import CollisionLabIconFactory from '../common/view/CollisionLabIconFactory.js';
+ import Explore1DModel from './model/Explore1DModel.js';
+@@ -28,7 +28,7 @@ class Explore1DScreen extends Screen {
+     const createView = model => new Explore1DScreenView( model, tandem.createTandem( 'explore1DScreenView' ) );
+ 
+     super( createModel, createView, {
+-      name: collisionLabStrings.screen.explore1D,
++      name: CollisionLabStrings.screen.explore1DStringProperty,
+       backgroundColorProperty: new Property( CollisionLabColors.SCREEN_BACKGROUND ),
+       homeScreenIcon: CollisionLabIconFactory.createExplore1DScreenIcon(),
+       tandem: tandem
+diff --git a/js/explore2D/Explore2DScreen.js b/js/explore2D/Explore2DScreen.js
+index 430d522..5f0111e 100644
+--- a/js/explore2D/Explore2DScreen.js
++++ b/js/explore2D/Explore2DScreen.js
+@@ -10,7 +10,7 @@ import Property from '../../../axon/js/Property.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+ import collisionLab from '../collisionLab.js';
+-import collisionLabStrings from '../collisionLabStrings.js';
++import CollisionLabStrings from '../CollisionLabStrings.js';
+ import CollisionLabColors from '../common/CollisionLabColors.js';
+ import CollisionLabIconFactory from '../common/view/CollisionLabIconFactory.js';
+ import Explore2DModel from './model/Explore2DModel.js';
+@@ -28,7 +28,7 @@ class Explore2DScreen extends Screen {
+     const createView = model => new Explore2DScreenView( model, tandem.createTandem( 'explore2DScreenView' ) );
+ 
+     super( createModel, createView, {
+-      name: collisionLabStrings.screen.explore2D,
++      name: CollisionLabStrings.screen.explore2DStringProperty,
+       backgroundColorProperty: new Property( CollisionLabColors.SCREEN_BACKGROUND ),
+       homeScreenIcon: CollisionLabIconFactory.createExplore2DScreenIcon(),
+       tandem: tandem
+diff --git a/js/inelastic/InelasticScreen.js b/js/inelastic/InelasticScreen.js
+index f44bcec..6f404e4 100644
+--- a/js/inelastic/InelasticScreen.js
++++ b/js/inelastic/InelasticScreen.js
+@@ -10,7 +10,7 @@ import Property from '../../../axon/js/Property.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+ import collisionLab from '../collisionLab.js';
+-import collisionLabStrings from '../collisionLabStrings.js';
++import CollisionLabStrings from '../CollisionLabStrings.js';
+ import CollisionLabColors from '../common/CollisionLabColors.js';
+ import CollisionLabIconFactory from '../common/view/CollisionLabIconFactory.js';
+ import InelasticModel from './model/InelasticModel.js';
+@@ -28,7 +28,7 @@ class InelasticScreen extends Screen {
+     const createView = model => new InelasticScreenView( model, tandem.createTandem( 'inslasticScreenView' ) );
+ 
+     super( createModel, createView, {
+-      name: collisionLabStrings.screen.inelastic,
++      name: CollisionLabStrings.screen.inelasticStringProperty,
+       backgroundColorProperty: new Property( CollisionLabColors.SCREEN_BACKGROUND ),
+       homeScreenIcon: CollisionLabIconFactory.createInelasticScreenIcon(),
+       tandem: tandem
+diff --git a/js/inelastic/model/InelasticBallSystem.js b/js/inelastic/model/InelasticBallSystem.js
+index a7d4d0d..53cf181 100644
+--- a/js/inelastic/model/InelasticBallSystem.js
++++ b/js/inelastic/model/InelasticBallSystem.js
+@@ -15,7 +15,7 @@
+  * @author Brandon Li
+  */
+ 
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import RangeWithValue from '../../../../dot/js/RangeWithValue.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+@@ -70,7 +70,7 @@ class InelasticBallSystem extends BallSystem {
+     }
+ 
+     // @public {Property.<InelasticPreset>} - the current InelasticPreset.
+-    this.inelasticPresetProperty = new EnumerationProperty( InelasticPreset, InelasticPreset.CUSTOM );
++    this.inelasticPresetProperty = new EnumerationDeprecatedProperty( InelasticPreset, InelasticPreset.CUSTOM );
+ 
+     //----------------------------------------------------------------------------------------
+ 
+diff --git a/js/inelastic/model/InelasticCollisionType.js b/js/inelastic/model/InelasticCollisionType.js
+index d1b3e57..7369917 100644
+--- a/js/inelastic/model/InelasticCollisionType.js
++++ b/js/inelastic/model/InelasticCollisionType.js
+@@ -8,10 +8,10 @@
+  * @author Brandon Li
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import collisionLab from '../../collisionLab.js';
+ 
+-const InelasticCollisionType = Enumeration.byKeys( [
++const InelasticCollisionType = EnumerationDeprecated.byKeys( [
+ 
+   // Perfectly inelastic collisions that 'slip' follow the standard collision-response algorithm, where the component of
+   // velocity along the 'Plane of Contact' is exactly equal before and after the collision. This is described more in
+diff --git a/js/inelastic/model/InelasticPlayArea.js b/js/inelastic/model/InelasticPlayArea.js
+index bdbe4cc..b2d72ee 100644
+--- a/js/inelastic/model/InelasticPlayArea.js
++++ b/js/inelastic/model/InelasticPlayArea.js
+@@ -6,7 +6,7 @@
+  * @author Brandon Li
+  */
+ 
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import collisionLab from '../../collisionLab.js';
+ import PlayArea from '../../common/model/PlayArea.js';
+@@ -31,7 +31,7 @@ class InelasticPlayArea extends PlayArea {
+ 
+     // @public {Property.<InelasticCollisionType>} - the type of perfectly inelastic collision. Ignored
+     //                                                           if the elasticity isn't 0.
+-    this.inelasticCollisionTypeProperty = new EnumerationProperty( InelasticCollisionType,
++    this.inelasticCollisionTypeProperty = new EnumerationDeprecatedProperty( InelasticCollisionType,
+       InelasticCollisionType.STICK );
+ 
+ 
+diff --git a/js/inelastic/model/InelasticPreset.js b/js/inelastic/model/InelasticPreset.js
+index 4e1b60b..13c6da9 100644
+--- a/js/inelastic/model/InelasticPreset.js
++++ b/js/inelastic/model/InelasticPreset.js
+@@ -13,7 +13,7 @@
+  */
+ 
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import collisionLab from '../../collisionLab.js';
+ import Ball from '../../common/model/Ball.js';
+@@ -63,7 +63,7 @@ class InelasticPresetValue {
+   }
+ }
+ 
+-const InelasticPreset = Enumeration.byMap( {
++const InelasticPreset = EnumerationDeprecated.byMap( {
+ 
+   // The custom preset, which indicates that the user can set up a 'custom' collision scenario. When the preset
+   // is set to CUSTOM, none of the balls are changed, so there are no BallStates that are associated with this Preset.
+diff --git a/js/inelastic/view/InelasticControlPanel.js b/js/inelastic/view/InelasticControlPanel.js
+index bdbe43a..19cd9fa 100644
+--- a/js/inelastic/view/InelasticControlPanel.js
++++ b/js/inelastic/view/InelasticControlPanel.js
+@@ -17,9 +17,9 @@ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../../common/CollisionLabConstants.js';
+ import CollisionLabControlPanel from '../../common/view/CollisionLabControlPanel.js';
+ import CollisionLabViewProperties from '../../common/view/CollisionLabViewProperties.js';
+@@ -69,14 +69,14 @@ class InelasticControlPanel extends CollisionLabControlPanel {
+     //----------------------------------------------------------------------------------------
+ 
+ 
+-    const inelasticCollisionTitle = new Text( collisionLabStrings.inelasticCollision, {
++    const inelasticCollisionTitle = new Text( CollisionLabStrings.inelasticCollision, {
+       font: CollisionLabConstants.PANEL_TITLE_FONT,
+       maxWidth: CollisionLabConstants.CONTROL_PANEL_CONTENT_WIDTH // constrain width for i18n
+     } );
+ 
+-    const elasticityReadout = new Text( StringUtils.fillIn( collisionLabStrings.pattern.labelEqualsValueUnits, {
+-      label: collisionLabStrings.elasticity,
+-      units: collisionLabStrings.units.percent,
++    const elasticityReadout = new Text( StringUtils.fillIn( CollisionLabStrings.pattern.labelEqualsValueUnits, {
++      label: CollisionLabStrings.elasticity,
++      units: CollisionLabStrings.units.percent,
+       value: elasticityPercentProperty.value
+     } ), {
+       font: new PhetFont( 12 ),
+diff --git a/js/inelastic/view/PresetRadioButtonGroup.js b/js/inelastic/view/PresetRadioButtonGroup.js
+index 6f3ab25..6298c0c 100644
+--- a/js/inelastic/view/PresetRadioButtonGroup.js
++++ b/js/inelastic/view/PresetRadioButtonGroup.js
+@@ -26,7 +26,7 @@ class PresetRadioButtonGroup extends RectangularRadioButtonGroup {
+    * @param {Object} [options]
+    */
+   constructor( presetProperty, options ) {
+-    assert && AssertUtils.assertEnumerationPropertyOf( presetProperty, InelasticPreset );
++    assert && AssertUtils.assertPropertyOf( presetProperty, InelasticPreset );
+ 
+     options = merge( {
+ 
+@@ -48,7 +48,7 @@ class PresetRadioButtonGroup extends RectangularRadioButtonGroup {
+     const content = InelasticPreset.VALUES.map( preset => {
+       return {
+         value: preset,
+-        node: CollisionLabIconFactory.createInelasticPresetIcon( preset )
++        createNode: () => CollisionLabIconFactory.createInelasticPresetIcon( preset )
+       };
+     } );
+ 
+diff --git a/js/inelastic/view/StickSlipABSwitch.js b/js/inelastic/view/StickSlipABSwitch.js
+index 686a4ba..026ac3c 100644
+--- a/js/inelastic/view/StickSlipABSwitch.js
++++ b/js/inelastic/view/StickSlipABSwitch.js
+@@ -13,11 +13,11 @@
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+-import AlignGroup from '../../../../scenery/js/nodes/AlignGroup.js';
++import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import ABSwitch from '../../../../sun/js/ABSwitch.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../../common/CollisionLabConstants.js';
+ import InelasticCollisionType from '../model/InelasticCollisionType.js';
+ 
+@@ -28,7 +28,7 @@ class StickSlipABSwitch extends ABSwitch {
+    * @param {Object} [options]
+    */
+   constructor( inelasticCollisionTypeProperty, options ) {
+-    assert && AssertUtils.assertEnumerationPropertyOf( inelasticCollisionTypeProperty, InelasticCollisionType );
++    assert && AssertUtils.assertPropertyOf( inelasticCollisionTypeProperty, InelasticCollisionType );
+ 
+     options = merge( {
+ 
+@@ -51,8 +51,8 @@ class StickSlipABSwitch extends ABSwitch {
+     const labelAlignGroup = new AlignGroup( { matchHorizontal: true, matchVertical: false } );
+ 
+     // Create the Labels of the ABSwitch.
+-    const stickLabel = labelAlignGroup.createBox( new Text( collisionLabStrings.stick, options.textOptions ) );
+-    const slipLabel = labelAlignGroup.createBox( new Text( collisionLabStrings.slip, options.textOptions ) );
++    const stickLabel = labelAlignGroup.createBox( new Text( CollisionLabStrings.stick, options.textOptions ) );
++    const slipLabel = labelAlignGroup.createBox( new Text( CollisionLabStrings.slip, options.textOptions ) );
+ 
+     // Create the 'Stick' vs 'Slip' ABSwitch.
+     super( inelasticCollisionTypeProperty,
+diff --git a/js/intro/IntroScreen.js b/js/intro/IntroScreen.js
+index 109477b..204ca39 100644
+--- a/js/intro/IntroScreen.js
++++ b/js/intro/IntroScreen.js
+@@ -10,7 +10,7 @@ import Property from '../../../axon/js/Property.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import Tandem from '../../../tandem/js/Tandem.js';
+ import collisionLab from '../collisionLab.js';
+-import collisionLabStrings from '../collisionLabStrings.js';
++import CollisionLabStrings from '../CollisionLabStrings.js';
+ import CollisionLabColors from '../common/CollisionLabColors.js';
+ import CollisionLabIconFactory from '../common/view/CollisionLabIconFactory.js';
+ import IntroModel from './model/IntroModel.js';
+@@ -28,7 +28,7 @@ class IntroScreen extends Screen {
+     const createView = model => new IntroScreenView( model, tandem.createTandem( 'introScreenView' ) );
+ 
+     super( createModel, createView, {
+-      name: collisionLabStrings.screen.intro,
++      name: CollisionLabStrings.screen.introStringProperty,
+       backgroundColorProperty: new Property( CollisionLabColors.SCREEN_BACKGROUND ),
+       homeScreenIcon: CollisionLabIconFactory.createIntroScreenIcon(),
+       tandem: tandem
+diff --git a/js/intro/model/IntroBallSystem.js b/js/intro/model/IntroBallSystem.js
+index c013fa9..10d4c34 100644
+--- a/js/intro/model/IntroBallSystem.js
++++ b/js/intro/model/IntroBallSystem.js
+@@ -24,6 +24,7 @@
+  * @author Brandon Li
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+@@ -127,7 +128,7 @@ class IntroBallSystem extends BallSystem {
+     // Observe when the collision-point is set or when the elapsedTimeProperty changes. If the collision-time is
+     // defined, meaning that a collision between the two balls has occurred, the changeInMomentumOpacityProperty
+     // is degraded based on how far the total elapsed time has passed the time of collision. Multilink never disposed.
+-    Property.multilink( [ this.collisionPointProperty, elapsedTimeProperty ], ( collisionPoint, elapsedTime ) => {
++    Multilink.multilink( [ this.collisionPointProperty, elapsedTimeProperty ], ( collisionPoint, elapsedTime ) => {
+       if ( Number.isFinite( this.collisionContactTime ) ) {
+ 
+         // Compute the time since the collision.
+diff --git a/js/intro/view/ChangeInMomentumVectorNode.js b/js/intro/view/ChangeInMomentumVectorNode.js
+index 9a6ec72..38d3515 100644
+--- a/js/intro/view/ChangeInMomentumVectorNode.js
++++ b/js/intro/view/ChangeInMomentumVectorNode.js
+@@ -15,6 +15,7 @@
+  * @author Brandon Li
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+@@ -90,7 +91,7 @@ class ChangeInMomentumVectorNode extends Node {
+     // Observe when either the position of the Ball changes or when the components of the Change in Momentum vector
+     // changes and update the arrow and the connecting line. This Multilink is never disposed since
+     // ChangeInMomentumVectorNodes and Balls are never disposed.
+-    Property.multilink( [ ballPositionProperty, changeInMomentumProperty ], ( ballPosition, changeInMomentum ) => {
++    Multilink.multilink( [ ballPositionProperty, changeInMomentumProperty ], ( ballPosition, changeInMomentum ) => {
+ 
+       // Get the position of the Ball in view coordinates.
+       const ballViewPosition = modelViewTransform.modelToViewPosition( ballPosition );
+diff --git a/js/intro/view/IntroBallSystemNode.js b/js/intro/view/IntroBallSystemNode.js
+index fee1d58..8b79518 100644
+--- a/js/intro/view/IntroBallSystemNode.js
++++ b/js/intro/view/IntroBallSystemNode.js
+@@ -23,7 +23,7 @@ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransfo
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabConstants from '../../common/CollisionLabConstants.js';
+ import PlayArea from '../../common/model/PlayArea.js';
+ import BallSystemNode from '../../common/view/BallSystemNode.js';
+@@ -98,7 +98,7 @@ class IntroBallSystemNode extends BallSystemNode {
+     //----------------------------------------------------------------------------------------
+ 
+     // Create the 'Change in Momentum' text, which is displayed above the collision point.
+-    const changeInMomentumText = new Text( collisionLabStrings.changeInMomentum, {
++    const changeInMomentumText = new Text( CollisionLabStrings.changeInMomentum, {
+       font: CollisionLabConstants.DISPLAY_FONT,
+       maxWidth: 160, // Constrain width for i18n. Determined empirically.
+       top: modelViewTransform.modelToViewY( playArea.bounds.centerY )
+diff --git a/js/intro/view/IntroControlPanel.js b/js/intro/view/IntroControlPanel.js
+index 50632b0..8666f5c 100644
+--- a/js/intro/view/IntroControlPanel.js
++++ b/js/intro/view/IntroControlPanel.js
+@@ -14,7 +14,7 @@
+ import merge from '../../../../phet-core/js/merge.js';
+ import AssertUtils from '../../../../phetcommon/js/AssertUtils.js';
+ import collisionLab from '../../collisionLab.js';
+-import collisionLabStrings from '../../collisionLabStrings.js';
++import CollisionLabStrings from '../../CollisionLabStrings.js';
+ import CollisionLabCheckbox from '../../common/view/CollisionLabCheckbox.js';
+ import CollisionLabControlPanel from '../../common/view/CollisionLabControlPanel.js';
+ import CollisionLabViewProperties from '../../common/view/CollisionLabViewProperties.js';
+@@ -65,7 +65,7 @@ class IntroControlPanel extends CollisionLabControlPanel {
+     //----------------------------------------------------------------------------------------
+ 
+     // 'Change in Momentum' visibility Checkbox.
+-    const changeInMomentumCheckbox = new CollisionLabCheckbox( changeInMomentumVisibleProperty, collisionLabStrings.changeInMomentum );
++    const changeInMomentumCheckbox = new CollisionLabCheckbox( changeInMomentumVisibleProperty, CollisionLabStrings.changeInMomentum );
+ 
+     // Add the Change in Momentum Checkbox before the Center of Mass Checkbox.
+     this.contentNode.insertChild( this.contentNode.indexOfChild( this.centerOfMassCheckbox ), changeInMomentumCheckbox );
+diff --git a/package.json b/package.json
+index 6b05d40..63437d2 100644
+--- a/package.json
++++ b/package.json
+@@ -26,11 +26,5 @@
+       "COLLISION_LAB/screen.explore2D",
+       "COLLISION_LAB/screen.inelastic"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_es6_eslintrc.js",
+-    "globals": {
+-      "sceneryLog": false
+-    }
+   }
+-}
+\ No newline at end of file
++}

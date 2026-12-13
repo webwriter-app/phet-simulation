@@ -84,6 +84,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("intro" | "equations" | "game")[]} balancing-chemical-equations-screens - balancing-chemical-equations: screens learners can open.
  * @attr {("concentration" | "beers-law")[]} beers-law-lab-screens - beers-law-lab: screens learners can open.
  * @attr {("intro" | "prisms" | "more-tools")[]} bending-light-screens - bending-light: screens learners can open.
+ * @attr {("single" | "multiple" | "playground")[]} build-a-molecule-screens - build-a-molecule: screens learners can open.
  * @attr {("decay" | "chart-intro")[]} build-a-nucleus-screens - build-a-nucleus: screens learners can open.
  * @attr {("atom" | "symbol" | "game")[]} build-an-atom-screens - build-an-atom: screens learners can open.
  * @attr {("compare" | "explore" | "lab" | "shapes" | "applications")[]} buoyancy-screens - buoyancy: screens learners can open.
@@ -92,6 +93,7 @@ function frameSource(document, simulation, locale) {
  * @attr {("median" | "mean-and-median" | "variability")[]} center-and-variability-screens - center-and-variability: screens learners can open.
  * @attr {("ac-voltage" | "rlc" | "lab")[]} circuit-construction-kit-ac-screens - circuit-construction-kit-ac: screens learners can open.
  * @attr {("intro" | "lab")[]} circuit-construction-kit-dc-screens - circuit-construction-kit-dc: screens learners can open.
+ * @attr {("intro" | "explore-1d" | "explore-2d" | "inelastic")[]} collision-lab-screens - collision-lab: screens learners can open.
  * @attr {("single-bulb" | "rgb-bulbs")[]} color-vision-screens - color-vision: screens learners can open.
  * @attr {("intro" | "compare" | "mystery")[]} density-screens - density: screens learners can open.
  * @attr {("intro" | "systems")[]} energy-forms-and-changes-screens - energy-forms-and-changes: screens learners can open.

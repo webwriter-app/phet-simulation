@@ -10,6 +10,7 @@ balancing-chemical-equations
 balloons-and-static-electricity
 beers-law-lab
 bending-light
+build-a-molecule
 build-a-nucleus
 build-an-atom
 buoyancy
@@ -20,6 +21,7 @@ circuit-construction-kit-ac
 circuit-construction-kit-ac-virtual-lab
 circuit-construction-kit-dc
 circuit-construction-kit-dc-virtual-lab
+collision-lab
 color-vision
 concentration
 density
@@ -30,6 +32,7 @@ equality-explorer
 equality-explorer-basics
 equality-explorer-two-variables
 faradays-electromagnetic-lab
+faradays-law
 forces-and-motion-basics
 fourier-making-waves
 friction

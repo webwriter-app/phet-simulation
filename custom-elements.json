@@ -222,6 +222,13 @@
             },
             {
               "type": {
+                "text": "(\"single\" | \"multiple\" | \"playground\")[]"
+              },
+              "description": "build-a-molecule: screens learners can open.",
+              "name": "build-a-molecule-screens"
+            },
+            {
+              "type": {
                 "text": "(\"decay\" | \"chart-intro\")[]"
               },
               "description": "build-a-nucleus: screens learners can open.",
@@ -275,6 +282,13 @@
               },
               "description": "circuit-construction-kit-dc: screens learners can open.",
               "name": "circuit-construction-kit-dc-screens"
+            },
+            {
+              "type": {
+                "text": "(\"intro\" | \"explore-1d\" | \"explore-2d\" | \"inelastic\")[]"
+              },
+              "description": "collision-lab: screens learners can open.",
+              "name": "collision-lab-screens"
             },
             {
               "type": {

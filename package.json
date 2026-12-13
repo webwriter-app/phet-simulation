@@ -144,6 +144,7 @@
         "./sims/balloons-and-static-electricity.js": "./sims/balloons-and-static-electricity.js",
         "./sims/beers-law-lab.js": "./sims/beers-law-lab.js",
         "./sims/bending-light.js": "./sims/bending-light.js",
+        "./sims/build-a-molecule.js": "./sims/build-a-molecule.js",
         "./sims/build-a-nucleus.js": "./sims/build-a-nucleus.js",
         "./sims/build-an-atom.js": "./sims/build-an-atom.js",
         "./sims/bundled.js": "./sims/bundled.js",
@@ -155,6 +156,7 @@
         "./sims/circuit-construction-kit-ac.js": "./sims/circuit-construction-kit-ac.js",
         "./sims/circuit-construction-kit-dc-virtual-lab.js": "./sims/circuit-construction-kit-dc-virtual-lab.js",
         "./sims/circuit-construction-kit-dc.js": "./sims/circuit-construction-kit-dc.js",
+        "./sims/collision-lab.js": "./sims/collision-lab.js",
         "./sims/color-vision.js": "./sims/color-vision.js",
         "./sims/concentration.js": "./sims/concentration.js",
         "./sims/density.js": "./sims/density.js",
@@ -165,6 +167,7 @@
         "./sims/equality-explorer-two-variables.js": "./sims/equality-explorer-two-variables.js",
         "./sims/equality-explorer.js": "./sims/equality-explorer.js",
         "./sims/faradays-electromagnetic-lab.js": "./sims/faradays-electromagnetic-lab.js",
+        "./sims/faradays-law.js": "./sims/faradays-law.js",
         "./sims/forces-and-motion-basics.js": "./sims/forces-and-motion-basics.js",
         "./sims/fourier-making-waves.js": "./sims/fourier-making-waves.js",
         "./sims/friction.js": "./sims/friction.js",
@@ -223,6 +226,7 @@
         "./sims/shared-3fac1dab7778190e.js": "./sims/shared-3fac1dab7778190e.js",
         "./sims/shared-45c0d990584540af.js": "./sims/shared-45c0d990584540af.js",
         "./sims/shared-46f7ef23472e8cbd.js": "./sims/shared-46f7ef23472e8cbd.js",
+        "./sims/shared-4e30635d8e3fb379.js": "./sims/shared-4e30635d8e3fb379.js",
         "./sims/shared-553589ce1e17452f.js": "./sims/shared-553589ce1e17452f.js",
         "./sims/shared-5599254fc7995963.js": "./sims/shared-5599254fc7995963.js",
         "./sims/shared-7473fd7b68c033ce.js": "./sims/shared-7473fd7b68c033ce.js",
@@ -233,21 +237,21 @@
         "./sims/shared-93db835122a2aafc.js": "./sims/shared-93db835122a2aafc.js",
         "./sims/shared-95be70f1972b9b56.js": "./sims/shared-95be70f1972b9b56.js",
         "./sims/shared-9916935335a7328e.js": "./sims/shared-9916935335a7328e.js",
+        "./sims/shared-9be13279b93385ed.js": "./sims/shared-9be13279b93385ed.js",
         "./sims/shared-a3895422d6ca67fa.js": "./sims/shared-a3895422d6ca67fa.js",
         "./sims/shared-a418603c7b3eeec3.js": "./sims/shared-a418603c7b3eeec3.js",
-        "./sims/shared-a68da0d4c511bf6c.js": "./sims/shared-a68da0d4c511bf6c.js",
         "./sims/shared-aba9690d57b0a673.js": "./sims/shared-aba9690d57b0a673.js",
         "./sims/shared-ad6ca3caf40e0a0f.js": "./sims/shared-ad6ca3caf40e0a0f.js",
+        "./sims/shared-cc22bb992e6ebf14.js": "./sims/shared-cc22bb992e6ebf14.js",
         "./sims/shared-ce44e0832f7942d4.js": "./sims/shared-ce44e0832f7942d4.js",
-        "./sims/shared-cf09da3ebc6760f4.js": "./sims/shared-cf09da3ebc6760f4.js",
         "./sims/shared-d344a3352fbac4b8.js": "./sims/shared-d344a3352fbac4b8.js",
         "./sims/shared-d4b16b36fdee91ca.js": "./sims/shared-d4b16b36fdee91ca.js",
         "./sims/shared-d5eb8eadef7c2506.js": "./sims/shared-d5eb8eadef7c2506.js",
+        "./sims/shared-daf2627b48e9ca46.js": "./sims/shared-daf2627b48e9ca46.js",
         "./sims/shared-e3f2b79301ca7ee5.js": "./sims/shared-e3f2b79301ca7ee5.js",
-        "./sims/shared-e83e1dfaeb807566.js": "./sims/shared-e83e1dfaeb807566.js",
+        "./sims/shared-f45aedb127b93e0f.js": "./sims/shared-f45aedb127b93e0f.js",
         "./sims/shared-f5d6929fc312b426.js": "./sims/shared-f5d6929fc312b426.js",
         "./sims/shared-fb00c82019242850.js": "./sims/shared-fb00c82019242850.js",
-        "./sims/shared-fb1f227170e39bc4.js": "./sims/shared-fb1f227170e39bc4.js",
         "./sims/sound-waves.js": "./sims/sound-waves.js",
         "./sims/states-of-matter-basics.js": "./sims/states-of-matter-basics.js",
         "./sims/states-of-matter.js": "./sims/states-of-matter.js",
@@ -275,8 +279,10 @@
         "./snippets/fourier-making-waves.html": "./snippets/fourier-making-waves.html",
         "./snippets/number-line-distance.html": "./snippets/number-line-distance.html",
         "./snippets/ratio-and-proportion.html": "./snippets/ratio-and-proportion.html",
+        "./snippets/collision-lab.html": "./snippets/collision-lab.html",
         "./snippets/number-line-operations.html": "./snippets/number-line-operations.html",
         "./snippets/energy-skate-park.html": "./snippets/energy-skate-park.html",
+        "./snippets/build-a-molecule.html": "./snippets/build-a-molecule.html",
         "./snippets/natural-selection.html": "./snippets/natural-selection.html",
         "./snippets/number-line-integers.html": "./snippets/number-line-integers.html",
         "./snippets/vector-addition-equations.html": "./snippets/vector-addition-equations.html",
@@ -313,6 +319,7 @@
         "./snippets/molecule-shapes.html": "./snippets/molecule-shapes.html",
         "./snippets/molecule-shapes-basics.html": "./snippets/molecule-shapes-basics.html",
         "./snippets/reactants-products-and-leftovers.html": "./snippets/reactants-products-and-leftovers.html",
+        "./snippets/faradays-law.html": "./snippets/faradays-law.html",
         "./snippets/ph-scale-basics.html": "./snippets/ph-scale-basics.html",
         "./snippets/wave-on-a-string.html": "./snippets/wave-on-a-string.html",
         "./snippets/color-vision.html": "./snippets/color-vision.html",
@@ -634,6 +641,18 @@
                 "en-IN": "Ratio and Proportion"
             }
         },
+        "./snippets/collision-lab": {
+            "category": "Physics",
+            "label": {
+                "_": "Collision Lab",
+                "en": "Collision Lab",
+                "en-US": "Collision Lab",
+                "en-GB": "Collision Lab",
+                "en-CA": "Collision Lab",
+                "en-AU": "Collision Lab",
+                "en-IN": "Collision Lab"
+            }
+        },
         "./snippets/number-line-operations": {
             "category": "Math & Statistics",
             "label": {
@@ -656,6 +675,18 @@
                 "en-CA": "Energy Skate Park",
                 "en-AU": "Energy Skate Park",
                 "en-IN": "Energy Skate Park"
+            }
+        },
+        "./snippets/build-a-molecule": {
+            "category": "Chemistry",
+            "label": {
+                "_": "Build a Molecule",
+                "en": "Build a Molecule",
+                "en-US": "Build a Molecule",
+                "en-GB": "Build a Molecule",
+                "en-CA": "Build a Molecule",
+                "en-AU": "Build a Molecule",
+                "en-IN": "Build a Molecule"
             }
         },
         "./snippets/natural-selection": {
@@ -1088,6 +1119,18 @@
                 "en-CA": "Reactants, Products and Leftovers",
                 "en-AU": "Reactants, Products and Leftovers",
                 "en-IN": "Reactants, Products and Leftovers"
+            }
+        },
+        "./snippets/faradays-law": {
+            "category": "Physics",
+            "label": {
+                "_": "Faraday's Law",
+                "en": "Faraday's Law",
+                "en-US": "Faraday's Law",
+                "en-GB": "Faraday's Law",
+                "en-CA": "Faraday's Law",
+                "en-AU": "Faraday's Law",
+                "en-IN": "Faraday's Law"
             }
         },
         "./snippets/ph-scale-basics": {
