@@ -2028,6 +2028,50 @@
         "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
       }
     },
+    "masses-and-springs-basics": {
+      "version": "1.0.26",
+      "branch": "1.0",
+      "date": "2025-06-11T11:50:47-06:00",
+      "dependenciesCommit": "103f95f1d36ccfcc84875fcb1a8710e2d41a1f41",
+      "port": {
+        "commonCode": "vector-addition",
+        "extra": {
+          "griddle": "circuit-construction-kit-dc-virtual-lab",
+          "masses-and-springs": "masses-and-springs-basics"
+        },
+        "libraries": {
+          "masses-and-springs": "masses-and-springs-for-basics"
+        },
+        "modulify": [
+          "masses-and-springs-basics"
+        ]
+      },
+      "dependencies": {
+        "assert": "1a4637cfff70e7e8b0844dc43848a86ae89b4cf5",
+        "axon": "eb375db9e99ab4b104e99badc492059c5a1c6ccf",
+        "brand": "0017406b43899b7acc9b4b2d942d71b72568b514",
+        "chipper": "2b65779fc15e72b9895db2b1b959427f671b065a",
+        "dot": "9d39bd282a981bbb05b19c99d7286f4814803e05",
+        "griddle": "1f540c23955c1703460f3591dffa62139a81c695",
+        "joist": "2e0a8aaf6a1e18403f61e73f688f2c4c14129af1",
+        "kite": "c2247535a060fcc9cf5d3b82f76d8a65ee451d37",
+        "masses-and-springs": "2a7251f752bfbe81e9b9e5f9656a0421f7e68b22",
+        "masses-and-springs-basics": "a2f512e689d5e54114e4dcc8852b1926de2d5947",
+        "perennial-alias": "ff332d80b9406a11677826e7428f56dc1a4c8ab5",
+        "phet-core": "baf98423a2d17dd7993bc502f21bc12658c0dca6",
+        "phetcommon": "6343150359f1fafb499144c7ea35abc465ebf47b",
+        "phetmarks": "1ea943a9f23a38646e764ed7cb679c7381c2df8b",
+        "query-string-machine": "e0b764e61a19a08a747c0b2152656bac5420a0b1",
+        "scenery": "e061f0cc28be8ee7667878bda53106e48dac2b11",
+        "scenery-phet": "de9e6533541b874326b540099a677c6e0eedf197",
+        "sherpa": "c1f6b01a53a0caa02f4d5e09303d078772db2050",
+        "sun": "e3bbc3858a43268bc273d673916a1a9ee9816f67",
+        "tambo": "691b39440cac26e562137a052fc27629d2d5897c",
+        "tandem": "b3f06bccf16ca8ee28bb6bd977d6d9ecdbe130f5",
+        "twixt": "49b9b291339b3474036568ac6eddf71c973958cb",
+        "utterance-queue": "59d9482d013886c8560f6e5702385a6f776c4c97"
+      }
+    },
     "mean-share-and-balance": {
       "version": "1.1.5",
       "branch": "1.1",

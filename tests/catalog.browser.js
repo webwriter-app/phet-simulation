@@ -40,6 +40,7 @@ const controls = {
   "hookes-law": ["intro", "valuesVisible"],
   "make-a-ten": ["explore", "hideSum"],
   "masses-and-springs": ["lab", "naturalLength"],
+  "masses-and-springs-basics": ["stretch", "rulerVisible"],
   "molecules-and-light": ["molecules", "emitter"],
   "plinko-probability": ["lab", "showTheoretical"],
   "projectile-motion": ["intro", "airResistance"],

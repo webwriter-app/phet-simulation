@@ -1,0 +1,588 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index f04d6dc..a9b89ce 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2018, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/MassesAndSpringsBasicsStrings.js b/js/MassesAndSpringsBasicsStrings.js
+new file mode 100644
+index 0000000..559b84b
+--- /dev/null
++++ b/js/MassesAndSpringsBasicsStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of masses-and-springs-basics, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import massesAndSpringsBasics from './massesAndSpringsBasics.js';
++
++const MassesAndSpringsBasicsStrings = getStringModule( 'MASSES_AND_SPRINGS_BASICS' );
++
++massesAndSpringsBasics.register( 'MassesAndSpringsBasicsStrings', MassesAndSpringsBasicsStrings );
++
++export default MassesAndSpringsBasicsStrings;
+diff --git a/js/bounce/BounceScreen.js b/js/bounce/BounceScreen.js
+index a8c066e..6f36b5c 100644
+--- a/js/bounce/BounceScreen.js
++++ b/js/bounce/BounceScreen.js
+@@ -5,22 +5,16 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BounceScreenView = require( 'MASSES_AND_SPRINGS_BASICS/bounce/view/BounceScreenView' );
+-  const Image = require( 'SCENERY/nodes/Image' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const MassesAndSpringsModel = require( 'MASSES_AND_SPRINGS/common/model/MassesAndSpringsModel' );
+-  const Screen = require( 'JOIST/Screen' );
++import BounceScreenView from './view/BounceScreenView.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import massesAndSpringsBasics from '../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import MassesAndSpringsModel from '../../../masses-and-springs/js/common/model/MassesAndSpringsModel.js';
++import Screen from '../../../joist/js/Screen.js';
++import MassesAndSpringsBasicsStrings from '../MassesAndSpringsBasicsStrings.js';
++import bounceHomeScreenImage from '../../images/bounce_screen_icon_png.js';
+ 
+   // strings
+-  const screenBounceString = require( 'string!MASSES_AND_SPRINGS_BASICS/screen.bounce' );
+-
+-  // images
+-  const bounceHomeScreenImage = require( 'image!MASSES_AND_SPRINGS_BASICS/bounce_screen_icon.png' );
+ 
+   class BounceScreen extends Screen {
+ 
+@@ -31,7 +25,7 @@ define( require => {
+     constructor( tandem, options ) {
+ 
+       options = _.extend( {
+-        name: screenBounceString,
++        name: MassesAndSpringsBasicsStrings.screen.bounceStringProperty,
+         backgroundColorProperty: MassesAndSpringsColorProfile.backgroundProperty,
+         homeScreenIcon: new Image( bounceHomeScreenImage ),
+         tandem: tandem
+@@ -55,5 +49,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'BounceScreen', BounceScreen );
+-} );
++  massesAndSpringsBasics.register( 'BounceScreen', BounceScreen );
++export default BounceScreen;
+diff --git a/js/bounce/view/BounceScreenView.js b/js/bounce/view/BounceScreenView.js
+index 3f5f4d5..3e08820 100644
+--- a/js/bounce/view/BounceScreenView.js
++++ b/js/bounce/view/BounceScreenView.js
+@@ -5,20 +5,16 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const LineOptionsNode = require( 'MASSES_AND_SPRINGS_BASICS/common/view/LineOptionsNode' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const MassesAndSpringsConstants = require( 'MASSES_AND_SPRINGS/common/MassesAndSpringsConstants' );
+-  const ReferenceLineNode = require( 'MASSES_AND_SPRINGS/common/view/ReferenceLineNode' );
+-  const ShelfNode = require( 'MASSES_AND_SPRINGS/common/view/ShelfNode' );
+-  const TwoSpringScreenView = require( 'MASSES_AND_SPRINGS/common/view/TwoSpringScreenView' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import LineOptionsNode from '../../common/view/LineOptionsNode.js';
++import massesAndSpringsBasics from '../../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import MassesAndSpringsConstants from '../../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
++import ReferenceLineNode from '../../../../masses-and-springs/js/common/view/ReferenceLineNode.js';
++import ShelfNode from '../../../../masses-and-springs/js/common/view/ShelfNode.js';
++import TwoSpringScreenView from '../../../../masses-and-springs/js/common/view/TwoSpringScreenView.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   class BounceScreenView extends TwoSpringScreenView {
+     /**
+@@ -88,7 +84,6 @@ define( require => {
+         rightPanelsVBox.rightTop = new Vector2( this.panelRightSpacing, this.spacing );
+       } );
+ 
+-
+       // Shelves used for masses
+       const labeledMassesShelf = new ShelfNode( tandem, {
+         rectHeight: 7,
+@@ -109,5 +104,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'BounceScreenView', BounceScreenView );
+-} );
+\ No newline at end of file
++  massesAndSpringsBasics.register( 'BounceScreenView', BounceScreenView );
++export default BounceScreenView;
+diff --git a/js/common/view/LineOptionsNode.js b/js/common/view/LineOptionsNode.js
+index 6a04b65..c1412cf 100644
+--- a/js/common/view/LineOptionsNode.js
++++ b/js/common/view/LineOptionsNode.js
+@@ -5,24 +5,22 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const AlignBox = require( 'SCENERY/nodes/AlignBox' );
+-  const AlignGroup = require( 'SCENERY/nodes/AlignGroup' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsConstants = require( 'MASSES_AND_SPRINGS/common/MassesAndSpringsConstants' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
+-  const VerticalCheckboxGroup = require( 'SUN/VerticalCheckboxGroup' );
++import AlignBox from '../../../../scenery/js/layout/nodes/AlignBox.js';
++import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import massesAndSpringsBasics from '../../massesAndSpringsBasics.js';
++import MassesAndSpringsConstants from '../../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import VerticalCheckboxGroup from '../../../../sun/js/VerticalCheckboxGroup.js';
++import MassesAndSpringsStrings from '../../../../masses-and-springs/js/MassesAndSpringsStrings.js';
++import MassesAndSpringsBasicsStrings from '../../MassesAndSpringsBasicsStrings.js';
+ 
+   // strings
+-  const movableLineString = require( 'string!MASSES_AND_SPRINGS/movableLine' );
+-  const restingPositionString = require( 'string!MASSES_AND_SPRINGS_BASICS/restingPosition' );
+-  const unstretchedLengthString = require( 'string!MASSES_AND_SPRINGS_BASICS/unstretchedLength' );
++  const movableLineString = MassesAndSpringsStrings.movableLine;
++  const restingPositionString = MassesAndSpringsBasicsStrings.restingPosition;
++  const unstretchedLengthString = MassesAndSpringsBasicsStrings.unstretchedLength;
+ 
+   // constants
+   const CONTENT_MAX_WIDTH = 122;
+@@ -80,13 +78,13 @@ define( require => {
+ 
+       // Checkbox group for line options
+       const lineOptionsCheckboxGroup = new VerticalCheckboxGroup( [ {
+-        node: new HBox( { children: [ unstretchedLengthAlignBox, blueLine ], spacing: contentSpacing } ),
++        createNode: () => new HBox( { children: [ unstretchedLengthAlignBox, blueLine ], spacing: contentSpacing } ),
+         property: model.naturalLengthVisibleProperty
+       }, {
+-        node: new HBox( { children: [ restingPositionAlignBox, greenLine ], spacing: contentSpacing } ),
++        createNode: () => new HBox( { children: [ restingPositionAlignBox, greenLine ], spacing: contentSpacing } ),
+         property: model.equilibriumPositionVisibleProperty
+       }, {
+-        node: new HBox( { children: [ movableLineAlignBox, redLine ], spacing: contentSpacing } ),
++        createNode: () => new HBox( { children: [ movableLineAlignBox, redLine ], spacing: contentSpacing } ),
+         property: model.movableLineVisibleProperty
+       } ], {
+         checkboxOptions: {
+@@ -108,5 +106,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'LineOptionsNode', LineOptionsNode );
+-} );
+\ No newline at end of file
++  massesAndSpringsBasics.register( 'LineOptionsNode', LineOptionsNode );
++export default LineOptionsNode;
+diff --git a/js/lab/LabScreen.js b/js/lab/LabScreen.js
+index b34cf8d..47a4b19 100644
+--- a/js/lab/LabScreen.js
++++ b/js/lab/LabScreen.js
+@@ -5,22 +5,18 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Image = require( 'SCENERY/nodes/Image' );
+-  const LabModel = require( 'MASSES_AND_SPRINGS/lab/model/LabModel' );
+-  const LabScreenView = require( 'MASSES_AND_SPRINGS_BASICS/lab/view/LabScreenView' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const Screen = require( 'JOIST/Screen' );
++import Image from '../../../scenery/js/nodes/Image.js';
++import LabModel from '../../../masses-and-springs/js/lab/model/LabModel.js';
++import LabScreenView from './view/LabScreenView.js';
++import massesAndSpringsBasics from '../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import Screen from '../../../joist/js/Screen.js';
++import MassesAndSpringsBasicsStrings from '../MassesAndSpringsBasicsStrings.js';
++import labHomeScreenImage from '../../images/lab_screen_icon_png.js';
+ 
+   // strings
+-  const screenLabString = require( 'string!MASSES_AND_SPRINGS_BASICS/screen.lab' );
+ 
+   // image
+-  const labHomeScreenImage = require( 'image!MASSES_AND_SPRINGS_BASICS/lab_screen_icon.png' );
+ 
+   class LabScreen extends Screen {
+ 
+@@ -33,7 +29,7 @@ define( require => {
+ 
+       options = _.extend( {
+         basicsVersion: true,
+-        name: screenLabString,
++        name: MassesAndSpringsBasicsStrings.screen.labStringProperty,
+         backgroundColorProperty: MassesAndSpringsColorProfile.backgroundProperty,
+         homeScreenIcon: new Image( labHomeScreenImage ),
+         tandem: tandem
+@@ -47,5 +43,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'LabScreen', LabScreen );
+-} );
++  massesAndSpringsBasics.register( 'LabScreen', LabScreen );
++export default LabScreen;
+diff --git a/js/lab/view/GravityAccordionBox.js b/js/lab/view/GravityAccordionBox.js
+index 3971390..67fad81 100644
+--- a/js/lab/view/GravityAccordionBox.js
++++ b/js/lab/view/GravityAccordionBox.js
+@@ -5,27 +5,24 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const AccordionBox = require( 'SUN/AccordionBox' );
+-  const AlignBox = require( 'SCENERY/nodes/AlignBox' );
+-  const Body = require( 'MASSES_AND_SPRINGS/common/model/Body' );
+-  const GravityComboBox = require( 'MASSES_AND_SPRINGS/common/view/GravityComboBox' );
+-  const BooleanProperty = require( 'AXON/BooleanProperty' );
+-  const Dimension2 = require( 'DOT/Dimension2' );
+-  const HSlider = require( 'SUN/HSlider' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsConstants = require( 'MASSES_AND_SPRINGS/common/MassesAndSpringsConstants' );
+-  const Node = require( 'SCENERY/nodes/Node' );
+-  const Text = require( 'SCENERY/nodes/Text' );
++import AccordionBox from '../../../../sun/js/AccordionBox.js';
++import AlignBox from '../../../../scenery/js/layout/nodes/AlignBox.js';
++import Body from '../../../../masses-and-springs/js/common/model/Body.js';
++import GravityComboBox from '../../../../masses-and-springs/js/common/view/GravityComboBox.js';
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import HSlider from '../../../../sun/js/HSlider.js';
++import massesAndSpringsBasics from '../../massesAndSpringsBasics.js';
++import MassesAndSpringsConstants from '../../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import MassesAndSpringsStrings from '../../../../masses-and-springs/js/MassesAndSpringsStrings.js';
+ 
+   // strings
+-  const gravityString = require( 'string!MASSES_AND_SPRINGS/gravity' );
+-  const lotsString = require( 'string!MASSES_AND_SPRINGS/lots' );
+-  const noneString = require( 'string!MASSES_AND_SPRINGS/none' );
+-  const whatIsTheValueOfGravityString = require( 'string!MASSES_AND_SPRINGS/whatIsTheValueOfGravity' );
++  const gravityString = MassesAndSpringsStrings.gravity;
++  const lotsString = MassesAndSpringsStrings.lots;
++  const noneString = MassesAndSpringsStrings.none;
++  const whatIsTheValueOfGravityString = MassesAndSpringsStrings.whatIsTheValueOfGravity;
+ 
+   // constants
+   const MAX_WIDTH = 100;
+@@ -58,7 +55,7 @@ define( require => {
+         minorTickLength: 5,
+         trackSize: new Dimension2( 165, 0.1 ),
+         thumbSize: new Dimension2( 13, 22 ),
+-        thumbFillEnabled: '#00C4DF',
++        thumbFill: '#00C4DF',
+         thumbFillHighlighted: MassesAndSpringsConstants.THUMB_HIGHLIGHT,
+         thumbTouchAreaYDilation: 9
+       } );
+@@ -132,5 +129,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'GravityAccordionBox', GravityAccordionBox );
+-} );
++  massesAndSpringsBasics.register( 'GravityAccordionBox', GravityAccordionBox );
++export default GravityAccordionBox;
+diff --git a/js/lab/view/LabScreenView.js b/js/lab/view/LabScreenView.js
+index 20aaf2a..25552ec 100644
+--- a/js/lab/view/LabScreenView.js
++++ b/js/lab/view/LabScreenView.js
+@@ -5,28 +5,25 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const GravityAccordionBox = require( 'MASSES_AND_SPRINGS_BASICS/lab/view/GravityAccordionBox' );
+-  const LineOptionsNode = require( 'MASSES_AND_SPRINGS_BASICS/common/view/LineOptionsNode' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const MassesAndSpringsConstants = require( 'MASSES_AND_SPRINGS/common/MassesAndSpringsConstants' );
+-  const MassValueControlPanel = require( 'MASSES_AND_SPRINGS/common/view/MassValueControlPanel' );
+-  const OneSpringScreenView = require( 'MASSES_AND_SPRINGS/common/view/OneSpringScreenView' );
+-  const PeriodTraceNode = require( 'MASSES_AND_SPRINGS/lab/view/PeriodTraceNode' );
+-  const ReferenceLineNode = require( 'MASSES_AND_SPRINGS/common/view/ReferenceLineNode' );
+-  const ShelfNode = require( 'MASSES_AND_SPRINGS/common/view/ShelfNode' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
+-  const Vector2 = require( 'DOT/Vector2' );
+-  const VectorVisibilityControlNode = require( 'MASSES_AND_SPRINGS/vectors/view/VectorVisibilityControlNode' );
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import GravityAccordionBox from './GravityAccordionBox.js';
++import LineOptionsNode from '../../common/view/LineOptionsNode.js';
++import massesAndSpringsBasics from '../../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import MassesAndSpringsConstants from '../../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
++import MassValueControlPanel from '../../../../masses-and-springs/js/common/view/MassValueControlPanel.js';
++import OneSpringScreenView from '../../../../masses-and-springs/js/common/view/OneSpringScreenView.js';
++import PeriodTraceNode from '../../../../masses-and-springs/js/lab/view/PeriodTraceNode.js';
++import ReferenceLineNode from '../../../../masses-and-springs/js/common/view/ReferenceLineNode.js';
++import ShelfNode from '../../../../masses-and-springs/js/common/view/ShelfNode.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import VectorVisibilityControlNode from '../../../../masses-and-springs/js/vectors/view/VectorVisibilityControlNode.js';
++import MassesAndSpringsBasicsStrings from '../../MassesAndSpringsBasicsStrings.js';
+ 
+   // strings
+-  const centerOfOscillationString = require( 'string!MASSES_AND_SPRINGS_BASICS/centerOfOscillation' );
++  const centerOfOscillationString = MassesAndSpringsBasicsStrings.centerOfOscillation;
+ 
+   class LabScreenView extends OneSpringScreenView {
+     /**
+@@ -173,5 +170,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'LabScreenView', LabScreenView );
+-} );
+\ No newline at end of file
++  massesAndSpringsBasics.register( 'LabScreenView', LabScreenView );
++export default LabScreenView;
+diff --git a/js/masses-and-springs-basics-main.js b/js/masses-and-springs-basics-main.js
+index 2c13f6b..a546b9d 100644
+--- a/js/masses-and-springs-basics-main.js
++++ b/js/masses-and-springs-basics-main.js
+@@ -5,23 +5,19 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BounceScreen = require( 'MASSES_AND_SPRINGS_BASICS/bounce/BounceScreen' );
+-  const LabScreen = require( 'MASSES_AND_SPRINGS_BASICS/lab/LabScreen' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
+-  const StretchScreen = require( 'MASSES_AND_SPRINGS_BASICS/stretch/StretchScreen' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import BounceScreen from './bounce/BounceScreen.js';
++import LabScreen from './lab/LabScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import StretchScreen from './stretch/StretchScreen.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import MassesAndSpringsBasicsStrings from './MassesAndSpringsBasicsStrings.js';
+ 
+   // strings
+-  const massesAndSpringsBasicsTitleString = require( 'string!MASSES_AND_SPRINGS_BASICS/masses-and-springs-basics.title' );
++  const massesAndSpringsBasicsTitleStringProperty = MassesAndSpringsBasicsStrings[ 'masses-and-springs-basics' ].titleStringProperty;
+ 
+   // constants
+-  const tandem = Tandem.rootTandem;
++  const tandem = Tandem.ROOT;
+   const simOptions = {
+     credits: {
+       leadDesign: 'Amy Rouinfar, Mike Dubson',
+@@ -30,15 +26,13 @@ define( require => {
+       qualityAssurance: 'Megan Lai, Liam Mulhall, Laura Rea, Jacob Romero, Kathryn Woessner'
+     }
+   };
+-  // Set the profile name for the ColorProfile used in this sim
+-  MassesAndSpringsColorProfile.profileNameProperty.set( 'basics' );
++  // The sim's only color profile, 'basics', is set in package.json.
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( massesAndSpringsBasicsTitleString, [
++  simLauncher.launch( () => {
++    const sim = new Sim( massesAndSpringsBasicsTitleStringProperty, [
+       new StretchScreen( tandem.createTandem( 'stretchScreen' ) ),
+       new BounceScreen( tandem.createTandem( 'bounceScreen' ) ),
+       new LabScreen( tandem.createTandem( 'labScreen' ) )
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/massesAndSpringsBasics.js b/js/massesAndSpringsBasics.js
+index a9ec7ea..35784ef 100644
+--- a/js/massesAndSpringsBasics.js
++++ b/js/massesAndSpringsBasics.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'massesAndSpringsBasics' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'massesAndSpringsBasics' );
+diff --git a/js/stretch/StretchScreen.js b/js/stretch/StretchScreen.js
+index 20f9dac..3330419 100644
+--- a/js/stretch/StretchScreen.js
++++ b/js/stretch/StretchScreen.js
+@@ -5,22 +5,18 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const Image = require( 'SCENERY/nodes/Image' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const MassesAndSpringsModel = require( 'MASSES_AND_SPRINGS/common/model/MassesAndSpringsModel' );
+-  const Screen = require( 'JOIST/Screen' );
+-  const StretchScreenView = require( 'MASSES_AND_SPRINGS_BASICS/stretch/view/StretchScreenView' );
++import Image from '../../../scenery/js/nodes/Image.js';
++import massesAndSpringsBasics from '../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import MassesAndSpringsModel from '../../../masses-and-springs/js/common/model/MassesAndSpringsModel.js';
++import Screen from '../../../joist/js/Screen.js';
++import StretchScreenView from './view/StretchScreenView.js';
++import MassesAndSpringsBasicsStrings from '../MassesAndSpringsBasicsStrings.js';
++import stretchHomeScreenImage from '../../images/stretch_screen_icon_png.js';
+ 
+   // strings
+-  const screenStretchString = require( 'string!MASSES_AND_SPRINGS_BASICS/screen.stretch' );
+ 
+   // image
+-  const stretchHomeScreenImage = require( 'image!MASSES_AND_SPRINGS_BASICS/stretch_screen_icon.png' );
+ 
+   class StretchScreen extends Screen {
+     /**
+@@ -31,7 +27,7 @@ define( require => {
+     constructor( tandem, options ) {
+ 
+       options = _.extend( {
+-        name: screenStretchString,
++        name: MassesAndSpringsBasicsStrings.screen.stretchStringProperty,
+         backgroundColorProperty: MassesAndSpringsColorProfile.backgroundProperty,
+         homeScreenIcon: new Image( stretchHomeScreenImage ),
+         tandem: tandem
+@@ -57,5 +53,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'StretchScreen', StretchScreen );
+-} );
++  massesAndSpringsBasics.register( 'StretchScreen', StretchScreen );
++export default StretchScreen;
+diff --git a/js/stretch/view/StretchScreenView.js b/js/stretch/view/StretchScreenView.js
+index 9cdc2d9..4490bcc 100644
+--- a/js/stretch/view/StretchScreenView.js
++++ b/js/stretch/view/StretchScreenView.js
+@@ -5,22 +5,18 @@
+  *
+  * @author Denzell Barnett (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const DerivedProperty = require( 'AXON/DerivedProperty' );
+-  const DraggableRulerNode = require( 'MASSES_AND_SPRINGS/common/view/DraggableRulerNode' );
+-  const LineOptionsNode = require( 'MASSES_AND_SPRINGS_BASICS/common/view/LineOptionsNode' );
+-  const massesAndSpringsBasics = require( 'MASSES_AND_SPRINGS_BASICS/massesAndSpringsBasics' );
+-  const MassesAndSpringsColorProfile = require( 'MASSES_AND_SPRINGS/common/view/MassesAndSpringsColorProfile' );
+-  const MassesAndSpringsConstants = require( 'MASSES_AND_SPRINGS/common/MassesAndSpringsConstants' );
+-  const PaintColorProperty = require( 'SCENERY/util/PaintColorProperty' );
+-  const Property = require( 'AXON/Property' );
+-  const ReferenceLineNode = require( 'MASSES_AND_SPRINGS/common/view/ReferenceLineNode' );
+-  const ShelfNode = require( 'MASSES_AND_SPRINGS/common/view/ShelfNode' );
+-  const TwoSpringScreenView = require( 'MASSES_AND_SPRINGS/common/view/TwoSpringScreenView' );
+-  const Vector2 = require( 'DOT/Vector2' );
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import DraggableRulerNode from '../../../../masses-and-springs/js/common/view/DraggableRulerNode.js';
++import LineOptionsNode from '../../common/view/LineOptionsNode.js';
++import massesAndSpringsBasics from '../../massesAndSpringsBasics.js';
++import MassesAndSpringsColorProfile from '../../../../masses-and-springs/js/common/view/MassesAndSpringsColorProfile.js';
++import MassesAndSpringsConstants from '../../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
++import PaintColorProperty from '../../../../scenery/js/util/PaintColorProperty.js';
++import Property from '../../../../axon/js/Property.js';
++import ReferenceLineNode from '../../../../masses-and-springs/js/common/view/ReferenceLineNode.js';
++import ShelfNode from '../../../../masses-and-springs/js/common/view/ShelfNode.js';
++import TwoSpringScreenView from '../../../../masses-and-springs/js/common/view/TwoSpringScreenView.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   class StretchScreenView extends TwoSpringScreenView {
+     /**
+@@ -134,5 +130,5 @@ define( require => {
+     }
+   }
+ 
+-  return massesAndSpringsBasics.register( 'StretchScreenView', StretchScreenView );
+-} );
+\ No newline at end of file
++  massesAndSpringsBasics.register( 'StretchScreenView', StretchScreenView );
++export default StretchScreenView;
+diff --git a/package.json b/package.json
+index 7cec6b6..b6b3542 100644
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,6 @@
+     "grunt": "~1.0.0"
+   },
+   "phet": {
+-    "colorProfile": true,
+     "requirejsNamespace": "MASSES_AND_SPRINGS_BASICS",
+     "runnable": true,
+     "phetLibs": [
+@@ -27,9 +26,11 @@
+       "MASSES_AND_SPRINGS_BASICS/screen.stretch",
+       "MASSES_AND_SPRINGS_BASICS/screen.bounce",
+       "MASSES_AND_SPRINGS_BASICS/screen.lab"
+-    ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
++    ],
++    "simFeatures": {
++      "colorProfiles": [
++        "basics"
++      ]
++    }
+   }
+-}
+\ No newline at end of file
++}

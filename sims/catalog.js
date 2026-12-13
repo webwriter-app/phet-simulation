@@ -34,6 +34,7 @@ export default {
   "gases-intro": "Gases Intro",
   "gas-properties": "Gas Properties",
   "blackbody-spectrum": "Blackbody Spectrum",
+  "masses-and-springs-basics": "Masses and Springs: Basics",
   "energy-forms-and-changes": "Energy Forms and Changes",
   "graphing-quadratics": "Graphing Quadratics",
   "masses-and-springs": "Masses and Springs",

@@ -1,4 +1,4 @@
-// Masses and Springs family state bindings for the 2018 releases. Distributed under GPL-3.0.
+// State bindings for the 2018 and 2019 releases of Masses and Springs and its Basics version. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type { AnyScreen } from '../Screen.js';
 import MassesAndSpringsConstants from '../../../masses-and-springs/js/common/MassesAndSpringsConstants.js';
@@ -129,7 +129,6 @@ function massState( mass: Mass ) {
   };
 }
 
-// The release keeps the Lab screen's period trace in the model, for its only spring.
 function springState( spring: Spring, model: MassesAndSpringsModel, massList: Mass[] ) {
   const fields = {
     ...springParameters( spring ),
@@ -138,8 +137,10 @@ function springState( spring: Spring, model: MassesAndSpringsModel, massList: Ma
     animating: boolean( spring.animatingProperty ),
     traceVisible: boolean( spring.periodTraceVisibilityProperty )
   };
+  // The release keeps the Lab screen's period trace in the model, the library Masses and Springs: Basics pins on the spring.
   const periodTrace = ( model as MassesAndSpringsModel & { periodTrace?: PeriodTrace } ).periodTrace;
-  const trace = periodTrace && periodTrace.spring === spring ? periodTrace : null;
+  const trace = ( spring as Spring & { periodTrace?: PeriodTrace } ).periodTrace ??
+                ( periodTrace && periodTrace.spring === spring ? periodTrace : null );
   const traceFields = trace && {
     direction: field( trace.directionProperty, value => value, input =>
       input === null || input === -1 || input === 1 ? input : undefined ),
@@ -198,8 +199,10 @@ export default function springScreenState( screen: AnyScreen, massOrder?: readon
   const fields = {
     ...( model instanceof IntroModel ? {
       scene: enumeration( model.sceneModeProperty ),
-      constantMode: field( model.constantParameterProperty, value => value,
-        value => constantModes.find( mode => mode === value ) )
+      // The release's modes are strings; the library Masses and Springs: Basics pins names them in an enumeration.
+      constantMode: field( model.constantParameterProperty, value => String( value ), value =>
+        constantModes.includes( value as string ) ? model.constantParameterProperty.validValues!.find( mode =>
+          mode !== undefined && mode !== null && String( mode ) === value ) : undefined )
     } : {} ),
     damping: number( model.dampingProperty, false, value => dampingRange.contains( value ) ),
     body: field( model.bodyProperty, value => bodyNames[ Body.BODIES.indexOf( value ) ],
@@ -208,8 +211,8 @@ export default function springScreenState( screen: AnyScreen, massOrder?: readon
     timeSpeed: enumeration( model.simSpeedProperty ),
     rulerVisible: boolean( model.rulerVisibleProperty ),
     rulerPosition: vector( view.rulerNode.positionProperty ),
-    // Version 2 recorded whether the ruler had been dragged; the release's ruler doesn't distinguish.
-    rulerDragged: kept( false ),
+    // Version 2 recorded whether the ruler had been dragged; the ruler of the 2018 release doesn't distinguish.
+    rulerDragged: view.rulerNode.draggedProperty ? boolean( view.rulerNode.draggedProperty ) : kept( false ),
     movableLine: boolean( model.movableLineVisibleProperty ),
     movableLinePosition: vector( view.movableLineNode.positionProperty ),
     equilibrium: boolean( model.equilibriumPositionVisibleProperty ),
@@ -219,6 +222,9 @@ export default function springScreenState( screen: AnyScreen, massOrder?: readon
     gravityVector: boolean( model.gravityVectorVisibilityProperty ),
     springVector: boolean( model.springVectorVisibilityProperty ),
     forcesMode: enumeration( model.forcesModeProperty ),
+    ...( model.gravityAccordionBoxExpandedProperty ? {
+      gravityExpanded: boolean( model.gravityAccordionBoxExpandedProperty )
+    } : {} ),
     ...( view.energyGraphNode ? {
       energyExpanded: boolean( view.energyGraphNode.expandedProperty ),
       energyZoom: number( view.energyGraphNode.zoomLevelProperty, true, value => Math.abs( value ) <= 30 )

@@ -61,6 +61,7 @@ export default {
   "magnets-and-electromagnets": () => import("./magnets-and-electromagnets.js"),
   "make-a-ten": () => import("./make-a-ten.js"),
   "masses-and-springs": () => import("./masses-and-springs.js"),
+  "masses-and-springs-basics": () => import("./masses-and-springs-basics.js"),
   "mean-share-and-balance": () => import("./mean-share-and-balance.js"),
   "membrane-transport": () => import("./membrane-transport.js"),
   "models-of-the-hydrogen-atom": () => import("./models-of-the-hydrogen-atom.js"),
