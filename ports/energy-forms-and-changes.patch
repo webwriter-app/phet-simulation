@@ -181,7 +181,7 @@ index a993933..88b3c00 100644
      BeakerType.getTandemName = beakerType => {
        return _.camelCase( beakerType.toString() ) + 'Beaker';
 diff --git a/js/common/model/Burner.js b/js/common/model/Burner.js
-index 9f4cf20..47183dc 100644
+index 9f4cf20..d6eed11 100644
 --- a/js/common/model/Burner.js
 +++ b/js/common/model/Burner.js
 @@ -9,8 +9,7 @@
@@ -233,6 +233,38 @@ index 9f4cf20..47183dc 100644
      } );
  
      // @private {EnergyChunkWanderControllerGroup|null}
+@@ -230,10 +229,14 @@ class Burner extends ModelElement {
+         }
+       } );
+ 
+-      this.energyChunkList.remove( closestEnergyChunk );
++      if ( this.energyChunkList.includes( closestEnergyChunk ) ) {
++        this.energyChunkList.remove( closestEnergyChunk );
++      }
+       this.energyChunkWanderControllers.forEach( energyChunkWanderController => {
+         if ( energyChunkWanderController.energyChunk === closestEnergyChunk ) {
+-          this.energyChunkWanderControllers.remove( energyChunkWanderController );
++          if ( this.energyChunkWanderControllers.includes( energyChunkWanderController ) ) {
++            this.energyChunkWanderControllers.remove( energyChunkWanderController );
++          }
+           this.energyChunkWanderControllerGroup.disposeElement( energyChunkWanderController );
+         }
+       } );
+@@ -332,8 +335,12 @@ class Burner extends ModelElement {
+       controller.updatePosition( dt );
+ 
+       if ( controller.isDestinationReached() ) {
+-        this.energyChunkList.remove( controller.energyChunk );
+-        this.energyChunkWanderControllers.remove( controller );
++        if ( this.energyChunkList.includes( controller.energyChunk ) ) {
++          this.energyChunkList.remove( controller.energyChunk );
++        }
++        if ( this.energyChunkWanderControllers.includes( controller ) ) {
++          this.energyChunkWanderControllers.remove( controller );
++        }
+         this.energyChunkGroup.disposeElement( controller.energyChunk );
+         this.energyChunkWanderControllerGroup.disposeElement( controller );
+       }
 diff --git a/js/common/model/EnergyChunk.js b/js/common/model/EnergyChunk.js
 index 4f63aae..212bce5 100644
 --- a/js/common/model/EnergyChunk.js
@@ -748,7 +780,7 @@ index 9a091ce..7b7ae5d 100644
      } );
  
 diff --git a/js/common/model/RectangularThermalMovableModelElement.js b/js/common/model/RectangularThermalMovableModelElement.js
-index 7876878..b8dcae5 100644
+index 7876878..e41440c 100644
 --- a/js/common/model/RectangularThermalMovableModelElement.js
 +++ b/js/common/model/RectangularThermalMovableModelElement.js
 @@ -8,8 +8,7 @@
@@ -818,7 +850,18 @@ index 7876878..b8dcae5 100644
  
          // find the wander controller that is controlling the motion of this energy chunk
          const wanderController = this.energyChunkWanderControllers.find( wanderController => {
-@@ -188,9 +186,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+@@ -176,7 +174,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+ 
+         assert && assert( wanderController, 'there should always be a wander controller for each approaching EC' );
+ 
+-        this.energyChunkWanderControllers.remove( wanderController );
++        if ( this.energyChunkWanderControllers.includes( wanderController ) ) {
++          this.energyChunkWanderControllers.remove( wanderController );
++        }
+ 
+         // dispose the wander controller
+         this.energyChunkWanderControllerGroup.disposeElement( wanderController );
+@@ -188,9 +188,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
  
      // @public (read-only) {ObservableArray.<EnergyChunkContainerSlice>} 2D "slices" of the container, used for 3D layering of energy
      // chunks in the view
@@ -830,6 +873,28 @@ index 7876878..b8dcae5 100644
      } );
  
      // add the slices
+@@ -453,7 +453,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+    * @protected
+    */
+   moveEnergyChunkToSlices( energyChunk ) {
+-    this.approachingEnergyChunks.remove( energyChunk );
++    if ( this.approachingEnergyChunks.includes( energyChunk ) ) {
++      this.approachingEnergyChunks.remove( energyChunk );
++    }
+     this.addEnergyChunkToSlice( energyChunk );
+   }
+ 
+@@ -467,7 +469,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+   removeEnergyChunk( energyChunk ) {
+     this.slices.forEach( slice => {
+       if ( slice.energyChunkList.indexOf( energyChunk ) >= 0 ) {
+-        slice.energyChunkList.remove( energyChunk );
++        if ( slice.energyChunkList.includes( energyChunk ) ) {
++          slice.energyChunkList.remove( energyChunk );
++        }
+         this.resetECDistributionCountdown();
+         return true;
+       }
 diff --git a/js/common/model/TemperatureAndColorSensor.js b/js/common/model/TemperatureAndColorSensor.js
 index 7920739..7107767 100644
 --- a/js/common/model/TemperatureAndColorSensor.js
@@ -1112,7 +1177,7 @@ index 45b172e..5903682 100644
        homeScreenIcon: new ScreenIcon( new Image( introScreenIcon ), {
          maxIconWidthProportion: 1,
 diff --git a/js/intro/model/Air.js b/js/intro/model/Air.js
-index b3b1589..6731dc5 100644
+index b3b1589..b0f4e4d 100644
 --- a/js/intro/model/Air.js
 +++ b/js/intro/model/Air.js
 @@ -6,15 +6,13 @@
@@ -1164,6 +1229,21 @@ index b3b1589..6731dc5 100644
      } );
  
      // @private {number} - total energy of the air, accessible through getters/setters defined below
+@@ -102,8 +101,12 @@ class Air {
+ 
+         // The energy chuck has reached its destination, which for the air means it has risen out of view, so remove
+         // it from the model.
+-        this.energyChunkList.remove( wanderController.energyChunk );
+-        this.energyChunkWanderControllers.remove( wanderController );
++        if ( this.energyChunkList.includes( wanderController.energyChunk ) ) {
++          this.energyChunkList.remove( wanderController.energyChunk );
++        }
++        if ( this.energyChunkWanderControllers.includes( wanderController ) ) {
++          this.energyChunkWanderControllers.remove( wanderController );
++        }
+         this.energyChunkGroup.disposeElement( wanderController.energyChunk );
+         this.energyChunkWanderControllerGroup.disposeElement( wanderController );
+       }
 diff --git a/js/intro/model/BeakerContainer.js b/js/intro/model/BeakerContainer.js
 index 4ee8039..71d559f 100644
 --- a/js/intro/model/BeakerContainer.js
@@ -1669,7 +1749,7 @@ index adf6a4e..5502979 100644
        homeScreenIcon: new ScreenIcon( new Image( systemsScreenIcon ), {
          maxIconWidthProportion: 1,
 diff --git a/js/systems/model/BeakerHeater.js b/js/systems/model/BeakerHeater.js
-index 95a628a..43937a9 100644
+index 95a628a..c53980d 100644
 --- a/js/systems/model/BeakerHeater.js
 +++ b/js/systems/model/BeakerHeater.js
 @@ -7,14 +7,12 @@
@@ -1768,8 +1848,49 @@ index 95a628a..43937a9 100644
        const ec = this.beaker.extractEnergyChunkClosestToPoint( extractionPoint );
  
        if ( ec ) {
+@@ -308,8 +307,12 @@ class BeakerHeater extends EnergyUser {
+       if ( mover.pathFullyTraversed ) {
+ 
+         // remove this energy chunk entirely
+-        this.radiatedEnergyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.radiatedEnergyChunkList.includes( mover.energyChunk ) ) {
++          this.radiatedEnergyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -331,8 +334,12 @@ class BeakerHeater extends EnergyUser {
+         // This chunk is ready to move to the beaker.  We remove it from here, and the beaker takes over management of
+         // the chunk.
+         this.beaker.addEnergyChunk( mover.energyChunk );
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.heatingElementEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.heatingElementEnergyChunkMovers.includes( mover ) ) {
++          this.heatingElementEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+     } );
+@@ -351,7 +358,9 @@ class BeakerHeater extends EnergyUser {
+       if ( mover.pathFullyTraversed ) {
+ 
+         // the electrical energy chunk has reached the burner, so it needs to change into thermal energy
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         mover.energyChunk.energyTypeProperty.set( EnergyType.THERMAL );
+ 
+         // have the thermal energy move a little on the element before moving into the beaker
 diff --git a/js/systems/model/Biker.js b/js/systems/model/Biker.js
-index dc059f0..7908a55 100644
+index dc059f0..4a3ff7f 100644
 --- a/js/systems/model/Biker.js
 +++ b/js/systems/model/Biker.js
 @@ -8,22 +8,23 @@
@@ -1856,7 +1977,85 @@ index dc059f0..7908a55 100644
          return;
        }
  
-@@ -508,7 +508,7 @@ class Biker extends EnergySource {
+@@ -164,15 +164,21 @@ class Biker extends EnergySource {
+           if ( energyChunk.positionProperty.get().x > hubPosition.x ) {
+ 
+             // remove this energy chunk
+-            this.energyChunkMovers.remove( mover );
+-            this.energyChunkList.remove( energyChunk );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
++            if ( this.energyChunkList.includes( energyChunk ) ) {
++              this.energyChunkList.remove( energyChunk );
++            }
+             this.energyChunkGroup.disposeElement( energyChunk );
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+           }
+           else {
+ 
+             // make sure that this energy chunk turns into thermal energy
+-            this.energyChunkMovers.remove( mover );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+             this.energyChunkMovers.push( this.energyChunkPathMoverGroup.createNextElement(
+@@ -304,7 +310,9 @@ class Biker extends EnergySource {
+ 
+         // turn this into mechanical energy
+         chunk.energyTypeProperty.set( EnergyType.MECHANICAL );
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         // add new mover for the mechanical energy chunk
+@@ -340,7 +348,9 @@ class Biker extends EnergySource {
+                 chunk.positionProperty.get().distance( this.positionProperty.value.plus( CENTER_OF_BACK_WHEEL_OFFSET ) ) < 1E-6 ) {
+ 
+         // this is a mechanical energy chunk that has traveled to the hub and should now become thermal energy
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         chunk.energyTypeProperty.set( EnergyType.THERMAL );
+@@ -354,8 +364,12 @@ class Biker extends EnergySource {
+       else if ( chunk.energyTypeProperty.get() === EnergyType.THERMAL ) {
+ 
+         // this is a radiating thermal energy chunk that has reached the end of its route - delete it
+-        this.energyChunkMovers.remove( mover );
+-        this.energyChunkList.remove( chunk );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -364,9 +378,13 @@ class Biker extends EnergySource {
+       else {
+ 
+         // must be mechanical energy that is being passed to the next energy system element
+-        this.energyChunkList.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
+         this.outgoingEnergyChunks.push( chunk );
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+     } );
+@@ -508,7 +526,7 @@ class Biker extends EnergySource {
     */
    addEnergyChunkToBiker() {
      const nominalInitialOffset = new Vector2( 0.019, 0.055 );
@@ -1865,7 +2064,7 @@ index dc059f0..7908a55 100644
      const position = this.positionProperty.value.plus( nominalInitialOffset ).plus( displacement );
  
      const newEnergyChunk = this.energyChunkGroup.createNextElement(
-@@ -556,27 +556,6 @@ class Biker extends EnergySource {
+@@ -556,27 +574,6 @@ class Biker extends EnergySource {
      return nonMovingEnergyChunk;
    }
  
@@ -2035,7 +2234,7 @@ index a4013a5..cfbb6de 100644
  
    // @public
 diff --git a/js/systems/model/EnergyConverter.js b/js/systems/model/EnergyConverter.js
-index 15ad709..56aef58 100644
+index 15ad709..3616a9f 100644
 --- a/js/systems/model/EnergyConverter.js
 +++ b/js/systems/model/EnergyConverter.js
 @@ -8,14 +8,13 @@
@@ -2073,17 +2272,21 @@ index 15ad709..56aef58 100644
      } );
    }
  
-@@ -47,7 +46,7 @@ class EnergyConverter extends EnergySystemElement {
+@@ -47,7 +46,11 @@ class EnergyConverter extends EnergySystemElement {
     * @public
     */
    extractOutgoingEnergyChunks() {
 -    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArray() );
-+    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArrayCopy() );
++    this.outgoingEnergyChunks.getArrayCopy().forEach( item => {
++      if ( this.energyChunkList.includes( item ) ) {
++        this.energyChunkList.remove( item );
++      }
++    } );
  
      const outgoingEnergyChunksCopy = this.outgoingEnergyChunks.getArrayCopy();
      this.outgoingEnergyChunks.clear();
 diff --git a/js/systems/model/EnergySource.js b/js/systems/model/EnergySource.js
-index e345340..6110771 100644
+index e345340..0079479 100644
 --- a/js/systems/model/EnergySource.js
 +++ b/js/systems/model/EnergySource.js
 @@ -9,14 +9,13 @@
@@ -2115,12 +2318,16 @@ index e345340..6110771 100644
      } );
  
      assert && this.outgoingEnergyChunks.addItemAddedListener( chunk => {
-@@ -50,7 +49,7 @@ class EnergySource extends EnergySystemElement {
+@@ -50,7 +49,11 @@ class EnergySource extends EnergySystemElement {
    extractOutgoingEnergyChunks() {
  
      // remove all outgoing chunks from this.energyChunkList
 -    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArray() );
-+    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArrayCopy() );
++    this.outgoingEnergyChunks.getArrayCopy().forEach( item => {
++      if ( this.energyChunkList.includes( item ) ) {
++        this.energyChunkList.remove( item );
++      }
++    } );
  
      const outgoingEnergyChunksCopy = this.outgoingEnergyChunks.getArrayCopy();
      this.outgoingEnergyChunks.clear();
@@ -2292,7 +2499,7 @@ index 5c71709..8795baa 100644
    }
  
 diff --git a/js/systems/model/Fan.js b/js/systems/model/Fan.js
-index 79d3e77..5a176ed 100644
+index 79d3e77..379c126 100644
 --- a/js/systems/model/Fan.js
 +++ b/js/systems/model/Fan.js
 @@ -8,20 +8,20 @@
@@ -2366,7 +2573,48 @@ index 79d3e77..5a176ed 100644
        tandem: options.tandem.createTandem( 'targetVelocityProperty' ),
        phetioReadOnly: true,
        phetioHighFrequency: true,
-@@ -411,23 +410,6 @@ class Fan extends EnergyUser {
+@@ -237,7 +236,9 @@ class Fan extends EnergyUser {
+         const chunk = mover.energyChunk;
+ 
+         // the electrical energy chunk has reached the motor, so it needs to change into mechanical or thermal energy
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         this.hasEnergy = true;
+@@ -288,8 +289,12 @@ class Fan extends EnergyUser {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+ 
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -311,8 +316,12 @@ class Fan extends EnergyUser {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.mechanicalEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.mechanicalEnergyChunkMovers.includes( mover ) ) {
++          this.mechanicalEnergyChunkMovers.remove( mover );
++        }
+ 
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -411,23 +420,6 @@ class Fan extends EnergyUser {
      }
    }
  
@@ -2390,7 +2638,7 @@ index 79d3e77..5a176ed 100644
  }
  
  /**
-@@ -448,7 +430,7 @@ const createBlownEnergyChunkPath = startingPoint => {
+@@ -448,7 +440,7 @@ const createBlownEnergyChunkPath = startingPoint => {
  
    // add the remaining points in the path
    for ( let i = 0; i < numberOfDirectionChanges - 1; i++ ) {
@@ -2400,7 +2648,7 @@ index 79d3e77..5a176ed 100644
      path.push( currentPosition );
    }
 diff --git a/js/systems/model/FaucetAndWater.js b/js/systems/model/FaucetAndWater.js
-index 5411c32..69becba 100644
+index 5411c32..8fab00f 100644
 --- a/js/systems/model/FaucetAndWater.js
 +++ b/js/systems/model/FaucetAndWater.js
 @@ -9,8 +9,7 @@
@@ -2464,7 +2712,7 @@ index 5411c32..69becba 100644
  
      const initialPosition = this.positionProperty.value
        .plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN )
-@@ -191,7 +190,7 @@ class FaucetAndWater extends EnergySource {
+@@ -191,13 +190,15 @@ class FaucetAndWater extends EnergySource {
        const yPosition = this.positionProperty.get().plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN ).y -
                          chunk.positionProperty.value.y;
        const chunkInRange = ENERGY_CHUNK_TRANSFER_DISTANCE_RANGE.contains( yPosition );
@@ -2473,7 +2721,31 @@ index 5411c32..69becba 100644
  
        if ( this.waterPowerableElementInPlaceProperty.value && chunkInRange && !chunkExempt ) {
          if ( this.transferNextAvailableChunk ) {
-@@ -272,7 +271,7 @@ class FaucetAndWater extends EnergySource {
+ 
+           // send this chunk to the next energy system
+-          this.energyChunkList.remove( chunk );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
+           this.outgoingEnergyChunks.push( chunk );
+ 
+           // alternate sending or keeping chunks
+@@ -217,8 +218,12 @@ class FaucetAndWater extends EnergySource {
+       const chunkDistance = this.positionProperty.get()
+         .plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN ).distance( chunk.positionProperty.value );
+       if ( chunkDistance > MAX_DISTANCE_FROM_FAUCET_TO_BOTTOM_OF_WATER ) {
+-        this.energyChunkList.remove( chunk );
+-        this.exemptFromTransferEnergyChunks.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.exemptFromTransferEnergyChunks.includes( chunk ) ) {
++          this.exemptFromTransferEnergyChunks.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+       }
+     } );
+@@ -272,7 +277,7 @@ class FaucetAndWater extends EnergySource {
            0.5 * ACCELERATION_DUE_TO_GRAVITY.y * dropTime * dropTime
          );
          const initialWidth = this.flowProportionProperty.value * MAX_WATER_WIDTH *
@@ -2482,7 +2754,7 @@ index 5411c32..69becba 100644
          const initialSize = new Dimension2( initialWidth, initialWidth );
          this.waterDrops.push( new WaterDrop(
            initialPosition,
-@@ -432,29 +431,6 @@ class FaucetAndWater extends EnergySource {
+@@ -432,29 +437,6 @@ class FaucetAndWater extends EnergySource {
      this.exemptFromTransferEnergyChunks.clear(); // Disposal is done when energyChunkList is cleared
    }
  
@@ -2535,7 +2807,7 @@ index 0f4e379..e80e7ca 100644
  }
  
 diff --git a/js/systems/model/Generator.js b/js/systems/model/Generator.js
-index 9e51e37..b30413b 100644
+index 9e51e37..d241f6c 100644
 --- a/js/systems/model/Generator.js
 +++ b/js/systems/model/Generator.js
 @@ -9,25 +9,24 @@
@@ -2613,6 +2885,64 @@ index 9e51e37..b30413b 100644
      } );
    }
  
+@@ -258,8 +257,12 @@ class Generator extends EnergyConverter {
+           // This mechanical energy chunk has traveled to the end of its path, so change it to electrical and send it
+           // on its way.  Also add a "hidden" chunk so that the movement through the generator can be seen by the
+           // user.
+-          this.energyChunkList.remove( chunk );
+-          this.energyChunkMovers.remove( mover );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
+ 
+           chunk.energyTypeProperty.set( EnergyType.ELECTRICAL );
+           this.electricalEnergyChunks.push( chunk );
+@@ -289,8 +292,12 @@ class Generator extends EnergyConverter {
+ 
+           // This electrical energy chunk has traveled to the end of its path, so transfer it to the next energy
+           // system.
+-          this.energyChunkMovers.remove( mover );
+-          this.electricalEnergyChunks.remove( chunk );
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
++          if ( this.electricalEnergyChunks.includes( chunk ) ) {
++            this.electricalEnergyChunks.remove( chunk );
++          }
+           this.outgoingEnergyChunks.push( chunk );
+           this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -299,8 +306,12 @@ class Generator extends EnergyConverter {
+ 
+           // This hidden energy chunk has traveled to the end of its path, so just remove it, because the electrical
+           // energy chunk to which is corresponds should now be visible to the user.
+-          this.hiddenEnergyChunks.remove( chunk );
+-          this.energyChunkMovers.remove( mover );
++          if ( this.hiddenEnergyChunks.includes( chunk ) ) {
++            this.hiddenEnergyChunks.remove( chunk );
++          }
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
+           this.energyChunkGroup.disposeElement( chunk );
+           this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -422,7 +433,11 @@ class Generator extends EnergyConverter {
+     const chunks = this.outgoingEnergyChunks.getArrayCopy();
+ 
+     // Remove outgoing chunks from electrical energy chunks list
+-    this.electricalEnergyChunks.removeAll( chunks );
++    chunks.forEach( item => {
++      if ( this.electricalEnergyChunks.includes( item ) ) {
++        this.electricalEnergyChunks.remove( item );
++      }
++    } );
+     this.outgoingEnergyChunks.clear();
+ 
+     return chunks;
 diff --git a/js/systems/model/IncandescentBulb.js b/js/systems/model/IncandescentBulb.js
 index 3715aa7..df451ac 100644
 --- a/js/systems/model/IncandescentBulb.js
@@ -2636,7 +2966,7 @@ index 3715aa7..df451ac 100644
  }
  
 diff --git a/js/systems/model/LightBulb.js b/js/systems/model/LightBulb.js
-index 33db530..391f7d1 100644
+index 33db530..eaabed8 100644
 --- a/js/systems/model/LightBulb.js
 +++ b/js/systems/model/LightBulb.js
 @@ -8,19 +8,19 @@
@@ -2686,7 +3016,44 @@ index 33db530..391f7d1 100644
      } );
      this.goRightNextTime = true;
    }
-@@ -321,7 +321,7 @@ class LightBulb extends EnergyUser {
+@@ -196,8 +196,12 @@ class LightBulb extends EnergyUser {
+ 
+       // remove the chunk and its mover
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -218,7 +222,9 @@ class LightBulb extends EnergyUser {
+ 
+       // cause this energy chunk to be radiated from the bulb
+       if ( mover.pathFullyTraversed ) {
+-        this.filamentEnergyChunkMovers.remove( mover );
++        if ( this.filamentEnergyChunkMovers.includes( mover ) ) {
++          this.filamentEnergyChunkMovers.remove( mover );
++        }
+         this.radiateEnergyChunk( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -239,7 +245,9 @@ class LightBulb extends EnergyUser {
+       mover.moveAlongPath( dt );
+ 
+       if ( mover.pathFullyTraversed ) {
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         // turn this energy chunk into thermal energy on the filament
+@@ -321,7 +329,7 @@ class LightBulb extends EnergyUser {
     * @private
     */
    radiateEnergyChunk( energyChunk ) {
@@ -2695,7 +3062,7 @@ index 33db530..391f7d1 100644
        energyChunk.energyTypeProperty.set( EnergyType.LIGHT );
      }
      else {
-@@ -345,7 +345,7 @@ class LightBulb extends EnergyUser {
+@@ -345,7 +353,7 @@ class LightBulb extends EnergyUser {
    createPathOnFilament( startingPoint ) {
      const path = [];
      const filamentWidth = 0.03;
@@ -2704,7 +3071,7 @@ index 33db530..391f7d1 100644
  
      path.push( startingPoint.plus( new Vector2( x, 0 ) ) );
      this.goRightNextTime = !this.goRightNextTime;
-@@ -377,29 +377,6 @@ class LightBulb extends EnergyUser {
+@@ -377,29 +385,6 @@ class LightBulb extends EnergyUser {
      this.radiatedEnergyChunkMovers.clear();
    }
  
@@ -2734,7 +3101,7 @@ index 33db530..391f7d1 100644
  }
  
  /**
-@@ -408,7 +385,7 @@ class LightBulb extends EnergyUser {
+@@ -408,7 +393,7 @@ class LightBulb extends EnergyUser {
   */
  const generateThermalChunkTimeOnFilament = () => {
    return THERMAL_ENERGY_CHUNK_TIME_ON_FILAMENT.min +
@@ -2744,7 +3111,7 @@ index 33db530..391f7d1 100644
  
  /**
 diff --git a/js/systems/model/SolarPanel.js b/js/systems/model/SolarPanel.js
-index 92f20aa..a388e43 100644
+index 92f20aa..0fbb611 100644
 --- a/js/systems/model/SolarPanel.js
 +++ b/js/systems/model/SolarPanel.js
 @@ -11,8 +11,7 @@
@@ -2798,7 +3165,44 @@ index 92f20aa..a388e43 100644
      } );
      this.latestChunkArrivalTime = 0;
      this.numberOfConvertedChunks = 0;
-@@ -314,7 +314,7 @@ class SolarPanel extends EnergyConverter {
+@@ -220,7 +220,9 @@ class SolarPanel extends EnergyConverter {
+ 
+       if ( mover.pathFullyTraversed ) {
+ 
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         const pathThroughConverterOffsets = [
+           WIRE_CURVE_POINT_1_OFFSET,
+           WIRE_CURVE_POINT_2_OFFSET,
+@@ -240,7 +242,9 @@ class SolarPanel extends EnergyConverter {
+           // the energy chunk has traveled across the panel and through the converter, so pass it off to the next
+         // element in the system
+         else {
+-          this.energyChunkList.remove( mover.energyChunk );
++          if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++            this.energyChunkList.remove( mover.energyChunk );
++          }
+           this.outgoingEnergyChunks.push( mover.energyChunk );
+         }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -263,8 +267,12 @@ class SolarPanel extends EnergyConverter {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.lightEnergyChunkMovers.remove( mover );
+-        this.energyChunkList.remove( mover.energyChunk );
++        if ( this.lightEnergyChunkMovers.includes( mover ) ) {
++          this.lightEnergyChunkMovers.remove( mover );
++        }
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -314,7 +322,7 @@ class SolarPanel extends EnergyConverter {
  
            // choose a random position along the center portion of the cross line
            initialPosition = lowerLeftOfPanel.plus(
@@ -2807,7 +3211,7 @@ index 92f20aa..a388e43 100644
            );
          }
  
-@@ -438,29 +438,6 @@ class SolarPanel extends EnergyConverter {
+@@ -438,29 +446,6 @@ class SolarPanel extends EnergyConverter {
      return this.absorptionShape;
    }
  
@@ -2838,7 +3242,7 @@ index 92f20aa..a388e43 100644
  
  // statics
 diff --git a/js/systems/model/SunEnergySource.js b/js/systems/model/SunEnergySource.js
-index 77758ea..146a3e5 100644
+index 77758ea..6af99f9 100644
 --- a/js/systems/model/SunEnergySource.js
 +++ b/js/systems/model/SunEnergySource.js
 @@ -8,27 +8,26 @@
@@ -2919,7 +3323,37 @@ index 77758ea..146a3e5 100644
      } );
  
      // @private
-@@ -206,7 +203,7 @@ class SunEnergySource extends EnergySource {
+@@ -180,8 +177,12 @@ class SunEnergySource extends EnergySource {
+ 
+       // this energy chunk was absorbed by the solar panel, so put it on the list of outgoing chunks
+       if ( this.solarPanel.activeProperty.value && this.solarPanel.getAbsorptionShape().containsPoint( chunk.positionProperty.value ) ) {
+-        this.energyChunkList.remove( chunk );
+-        this.energyChunksPassingThroughClouds.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.energyChunksPassingThroughClouds.includes( chunk ) ) {
++          this.energyChunksPassingThroughClouds.remove( chunk );
++        }
+         this.outgoingEnergyChunks.push( chunk );
+       }
+ 
+@@ -190,8 +191,12 @@ class SunEnergySource extends EnergySource {
+                 chunk.positionProperty.value.x < -0.35 || // empirically determined
+                 chunk.positionProperty.value.y > EFACConstants.SYSTEMS_SCREEN_ENERGY_CHUNK_MAX_TRAVEL_HEIGHT
+       ) {
+-        this.energyChunkList.remove( chunk );
+-        this.energyChunksPassingThroughClouds.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.energyChunksPassingThroughClouds.includes( chunk ) ) {
++          this.energyChunksPassingThroughClouds.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+       }
+ 
+@@ -206,7 +211,7 @@ class SunEnergySource extends EnergySource {
            if ( inClouds && !inList && Math.abs( deltaPhi ) < Math.PI / 10 ) {
  
              // decide whether this energy chunk should pass through the clouds or be reflected
@@ -2928,7 +3362,7 @@ index 77758ea..146a3e5 100644
  
                // Reflect the energy chunk.  It looks a little weird if they go back to the sun, so the code below
                // tries to avoid that.
-@@ -215,12 +212,12 @@ class SunEnergySource extends EnergySource {
+@@ -215,12 +220,12 @@ class SunEnergySource extends EnergySource {
  
                if ( reflectionAngle < angleTowardsSun ) {
                  chunk.setVelocity( chunk.velocity.rotated(
@@ -2943,7 +3377,7 @@ index 77758ea..146a3e5 100644
                  );
                }
  
-@@ -304,7 +301,7 @@ class SunEnergySource extends EnergySource {
+@@ -304,7 +309,7 @@ class SunEnergySource extends EnergySource {
  
      // angle is a function of the selected sector and a random offset within the sector
      return sector * EMISSION_SECTOR_SPAN +
@@ -2952,7 +3386,7 @@ index 77758ea..146a3e5 100644
             EMISSION_SECTOR_OFFSET;
    }
  
-@@ -319,7 +316,7 @@ class SunEnergySource extends EnergySource {
+@@ -319,7 +324,7 @@ class SunEnergySource extends EnergySource {
  
      // Don't move the EnergyChunks from their position if setting state.
      // Don't step if not playing, this makes sure that PhET-iO state maintains exact EnergyChunk positions.
@@ -2961,7 +3395,7 @@ index 77758ea..146a3e5 100644
  
        // step a few times to get some energy chunks out
        for ( let i = 0; i < 100; i++ ) {
-@@ -347,33 +344,6 @@ class SunEnergySource extends EnergySource {
+@@ -347,33 +352,6 @@ class SunEnergySource extends EnergySource {
      this.energyChunksPassingThroughClouds.clear();
    }
  
@@ -3051,7 +3485,7 @@ index 8bef8ca..945b839 100644
        }
      } );
 diff --git a/js/systems/model/TeaKettle.js b/js/systems/model/TeaKettle.js
-index a26fce5..5138af2 100644
+index a26fce5..e959326 100644
 --- a/js/systems/model/TeaKettle.js
 +++ b/js/systems/model/TeaKettle.js
 @@ -9,23 +9,23 @@
@@ -3123,7 +3557,16 @@ index a26fce5..5138af2 100644
          const y0 = this.positionProperty.value.y + THERMAL_ENERGY_CHUNK_Y_ORIGIN;
          const initialPosition = new Vector2( x0, y0 );
  
-@@ -196,7 +196,7 @@ class TeaKettle extends EnergySource {
+@@ -190,13 +190,15 @@ class TeaKettle extends EnergySource {
+ 
+       if ( mover.pathFullyTraversed ) {
+ 
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
          // This is a thermal chunk that is coming out of the water.
          if ( chunk.energyTypeProperty.get() === EnergyType.THERMAL &&
               chunk.positionProperty.get().y === this.positionProperty.value.y + WATER_SURFACE_HEIGHT_OFFSET ) {
@@ -3132,7 +3575,39 @@ index a26fce5..5138af2 100644
  
              // Turn the chunk into mechanical energy.
              chunk.energyTypeProperty.set( EnergyType.MECHANICAL );
-@@ -306,7 +306,7 @@ class TeaKettle extends EnergySource {
+@@ -220,8 +222,12 @@ class TeaKettle extends EnergySource {
+ 
+         // This chunk is out of view, and we are done with it.
+         else {
+-          this.energyChunkList.remove( chunk );
+-          this.exemptFromTransferEnergyChunks.remove( chunk );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
++          if ( this.exemptFromTransferEnergyChunks.includes( chunk ) ) {
++            this.exemptFromTransferEnergyChunks.remove( chunk );
++          }
+           this.energyChunkGroup.disposeElement( chunk );
+         }
+       }
+@@ -238,10 +244,14 @@ class TeaKettle extends EnergySource {
+ 
+           // Send this chunk to the next energy system.
+           if ( this.transferNextAvailableChunk ) {
+-            this.energyChunkList.remove( chunk );
++            if ( this.energyChunkList.includes( chunk ) ) {
++              this.energyChunkList.remove( chunk );
++            }
+             this.outgoingEnergyChunks.push( chunk );
+ 
+-            this.energyChunkMovers.remove( mover );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+             // Alternate sending or keeping chunks.
+@@ -306,7 +316,7 @@ class TeaKettle extends EnergySource {
  
            // Create a thermal chunk inside the burner.
            initialPosition = new Vector2(
@@ -3141,7 +3616,7 @@ index a26fce5..5138af2 100644
              this.positionProperty.value.y + THERMAL_ENERGY_CHUNK_Y_ORIGIN
            );
          }
-@@ -377,27 +377,6 @@ class TeaKettle extends EnergySource {
+@@ -377,27 +387,6 @@ class TeaKettle extends EnergySource {
      this.energyChunkMovers.clear();
    }
  

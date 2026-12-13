@@ -1209,7 +1209,7 @@ index 2321801..b46ca57 100644
  
  export default MoleculesAndLightScreenView;
 diff --git a/js/moleculesandlight/view/ObservationWindow.js b/js/moleculesandlight/view/ObservationWindow.js
-index 3825118..7bda18d 100644
+index 3825118..e5d6bb8 100644
 --- a/js/moleculesandlight/view/ObservationWindow.js
 +++ b/js/moleculesandlight/view/ObservationWindow.js
 @@ -12,7 +12,6 @@
@@ -1604,7 +1604,7 @@ index 3825118..7bda18d 100644
      } );
 -    geometryDescriptionItem.accessibleName = MoleculeUtils.getGeometryDescription( targetMolecule );
 -  } );
- 
+-
 -  const descriptionList = new Node( {
 -    tagName: 'ul',
 -    children: [ phaseItem, geometryLabelItem, geometryDescriptionItem ]
@@ -1614,7 +1614,7 @@ index 3825118..7bda18d 100644
 -  // PDOM - description list first
 -  this.accessibleOrder = [ descriptionList, photonEmitterNode ];
 -}
--
+ 
 -moleculesAndLight.register( 'ObservationWindow', ObservationWindow );
 +    const descriptionList = new Node( {
 +      tagName: 'ul',
@@ -1637,11 +1637,17 @@ index 3825118..7bda18d 100644
  
      const moleculesToRemove = [];
      for ( let molecule = 0; molecule < this.photonAbsorptionModel.activeMolecules.length; molecule++ ) {
-@@ -273,14 +269,14 @@ inherit( Rectangle, ObservationWindow, {
+@@ -272,15 +268,19 @@ inherit( Rectangle, ObservationWindow, {
+         break;
        }
      }
-     this.photonAbsorptionModel.activeMolecules.removeAll( moleculesToRemove );
+-    this.photonAbsorptionModel.activeMolecules.removeAll( moleculesToRemove );
 -  },
++    moleculesToRemove.forEach( item => {
++      if ( this.photonAbsorptionModel.activeMolecules.includes( item ) ) {
++        this.photonAbsorptionModel.activeMolecules.remove( item );
++      }
++    } );
 +  }
  
    /**
@@ -1654,7 +1660,18 @@ index 3825118..7bda18d 100644
  
      const photonsToRemove = [];
      for ( let photon = 0; photon < this.photonAbsorptionModel.photons.length; photon++ ) {
-@@ -294,7 +290,7 @@ inherit( Rectangle, ObservationWindow, {
+@@ -288,13 +288,17 @@ inherit( Rectangle, ObservationWindow, {
+         photonsToRemove.push( this.photonAbsorptionModel.photons.get( photon ) );
+       }
+     }
+-    this.photonAbsorptionModel.photons.removeAll( photonsToRemove );
++    photonsToRemove.forEach( item => {
++      if ( this.photonAbsorptionModel.photons.includes( item ) ) {
++        this.photonAbsorptionModel.photons.remove( item );
++      }
++    } );
+ 
+     // dispose all photons that leave the observation window
      for ( let i = 0; i < photonsToRemove.length; i++ ) {
        photonsToRemove[ i ].dispose();
      }
@@ -1663,7 +1680,7 @@ index 3825118..7bda18d 100644
  
    /**
     * Step the describer, as some descriptions are time dependent.
-@@ -305,6 +301,8 @@ inherit( Rectangle, ObservationWindow, {
+@@ -305,6 +309,8 @@ inherit( Rectangle, ObservationWindow, {
    step( dt ) {
      this.describer.step( dt );
    }
@@ -3970,7 +3987,7 @@ index 40ffc47..25f0747 100644
  
  export default Photon;
 diff --git a/js/photon-absorption/model/PhotonAbsorptionModel.js b/js/photon-absorption/model/PhotonAbsorptionModel.js
-index 66d74f1..a6f947f 100644
+index 66d74f1..92bd181 100644
 --- a/js/photon-absorption/model/PhotonAbsorptionModel.js
 +++ b/js/photon-absorption/model/PhotonAbsorptionModel.js
 @@ -20,18 +20,12 @@ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
@@ -4176,12 +4193,12 @@ index 66d74f1..a6f947f 100644
 +
 +    // @public - Emits an event when the user manually steps forward one frame
 +    this.manualStepEmitter = new Emitter();
- 
--inherit( PhetioObject, PhotonAbsorptionModel, {
++
 +    // Link the model's active molecule to the photon target property.  Note that this wiring must be done after the
 +    // listeners for the activeMolecules observable array have been implemented.
 +    self.photonTargetProperty.link( photonTarget => self.updateActiveMolecule( photonTarget, tandem ) );
-+
+ 
+-inherit( PhetioObject, PhotonAbsorptionModel, {
 +    // when the photon emitter is on, set to default "on" and "off" period
 +    this.photonEmitterOnProperty.link( emitterOn => {
 +      this.setPhotonEmissionPeriod( emitterOn ? EMITTER_ON_EMISSION_PERIOD : EMITTER_OFF_EMISSION_PERIOD );
@@ -4271,7 +4288,16 @@ index 66d74f1..a6f947f 100644
      const self = this;
      const photonsToRemove = [];
  
-@@ -292,26 +280,26 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -288,30 +276,34 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+     } );
+ 
+     // Remove any photons that were marked for removal.
+-    this.photons.removeAll( photonsToRemove );
++    photonsToRemove.forEach( item => {
++      if ( this.photons.includes( item ) ) {
++        this.photons.remove( item );
++      }
++    } );
      for ( let i = 0; i < photonsToRemove.length; i++ ) {
        photonsToRemove[ i ].dispose();
      }
@@ -4304,7 +4330,7 @@ index 66d74f1..a6f947f 100644
  
    /**
     * Step one frame manually.
-@@ -319,7 +307,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -319,7 +311,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
     *
     * @param {number} dt - time to step forward the model by, in seconds
     */
@@ -4313,7 +4339,7 @@ index 66d74f1..a6f947f 100644
  
      // Check if it is time to emit any photons.
      this.checkEmissionTimer( dt );
-@@ -331,7 +319,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -331,7 +323,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
      this.stepMolecules( dt );
  
      this.manualStepEmitter.emit();
@@ -4322,7 +4348,7 @@ index 66d74f1..a6f947f 100644
  
    /**
     * Cause a photon to be emitted from the emission point.  Emitted photons will travel toward the photon target,
-@@ -340,7 +328,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -340,7 +332,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
     * makes it possible to make the emission stream look more constant in cases where there was a long delay between
     * frames.
     */
@@ -4331,7 +4357,7 @@ index 66d74f1..a6f947f 100644
      const photon = new Photon( this.photonWavelengthProperty.get(), this.photonGroupTandem.createNextTandem() );
      photon.positionProperty.set( new Vector2( PHOTON_EMISSION_POSITION.x + PHOTON_VELOCITY * advanceAmount, PHOTON_EMISSION_POSITION.y ) );
      const emissionAngle = 0; // Straight to the right.
-@@ -349,35 +337,35 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -349,35 +341,35 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
  
      // indicate that a photon has been emitted from the initial emission point
      this.photonEmittedEmitter.emit( photon );
@@ -4373,7 +4399,7 @@ index 66d74f1..a6f947f 100644
  
      assert && assert( photonEmissionPeriod >= 0 );
      if ( this.photonEmissionPeriodTarget !== photonEmissionPeriod ) {
-@@ -404,7 +392,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -404,7 +396,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
        }
        this.photonEmissionPeriodTarget = photonEmissionPeriod;
      }
@@ -4382,7 +4408,7 @@ index 66d74f1..a6f947f 100644
  
    /**
     * Update the active molecule to the current photon target.  Clear the old array of active molecules, create a new
-@@ -414,7 +402,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -414,7 +406,7 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
     * @param {PhotonTarget} photonTarget - The string constant which represents the desired photon target.
     * @param {Tandem} tandem
     */
@@ -4391,7 +4417,16 @@ index 66d74f1..a6f947f 100644
      const self = this;
  
      this.activeMolecules.forEach( function( molecule ) { molecule.dispose(); } );
-@@ -458,16 +446,16 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -452,22 +444,24 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+       newMolecule.dispose();
+       self.targetMolecule = null;
+ 
+-      self.activeMolecules.remove( newMolecule );
++      if ( self.activeMolecules.includes( newMolecule ) ) {
++        self.activeMolecules.remove( newMolecule );
++      }
+       // Add the constituent molecules to the photonAbsorptionModel.
+       self.activeMolecules.add( constituentMolecule1 );
        self.activeMolecules.add( constituentMolecule2 );
  
      } );
@@ -4412,7 +4447,7 @@ index 66d74f1..a6f947f 100644
  
    /**
     * Returns true if this model still contains both of the constituent molecules provided after a break apart.
-@@ -479,18 +467,19 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
+@@ -479,18 +473,19 @@ inherit( PhetioObject, PhotonAbsorptionModel, {
     */
    hasBothConstituentMolecules( moleculeA, moleculeB ) {
      return this.activeMolecules.includes( moleculeA ) && this.activeMolecules.includes( moleculeB );
