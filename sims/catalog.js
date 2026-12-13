@@ -63,6 +63,7 @@ export default {
   "plinko-probability": "Plinko Probability",
   "atomic-interactions": "Atomic Interactions",
   "charges-and-fields": "Charges and Fields",
+  "rutherford-scattering": "Rutherford Scattering",
   "function-builder": "Function Builder",
   "isotopes-and-atomic-mass": "Isotopes and Atomic Mass",
   "trig-tour": "Trig Tour",

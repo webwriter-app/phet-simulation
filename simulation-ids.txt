@@ -96,6 +96,7 @@ quantum-measurement
 ratio-and-proportion
 reactants-products-and-leftovers
 resistance-in-a-wire
+rutherford-scattering
 sound-waves
 states-of-matter
 states-of-matter-basics

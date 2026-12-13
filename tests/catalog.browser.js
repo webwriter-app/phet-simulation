@@ -51,6 +51,7 @@ const controls = {
   "plinko-probability": ["lab", "showTheoretical"],
   "projectile-motion": ["intro", "airResistance"],
   "proportion-playground": ["explore", "scenes", "necklace", "both"],
+  "rutherford-scattering": ["rutherford-atom", "traces"],
   "states-of-matter": ["atomic-interactions", "forcesExpanded"],
   "states-of-matter-basics": ["phase-changes", "diagram"],
   "waves-intro": ["water", "controls", "showGraph"],

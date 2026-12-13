@@ -98,6 +98,7 @@ export default {
   "ratio-and-proportion": () => import("./ratio-and-proportion.js"),
   "reactants-products-and-leftovers": () => import("./reactants-products-and-leftovers.js"),
   "resistance-in-a-wire": () => import("./resistance-in-a-wire.js"),
+  "rutherford-scattering": () => import("./rutherford-scattering.js"),
   "sound-waves": () => import("./sound-waves.js"),
   "states-of-matter": () => import("./states-of-matter.js"),
   "states-of-matter-basics": () => import("./states-of-matter-basics.js"),
