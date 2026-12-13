@@ -28,9 +28,6 @@ const preferences = {
   "balancing-chemical-equations": {
     initialCoefficient: select("Initial coefficient", "bce-initial-coefficient", [[0, "0"], [1, "1"]]),
   },
-  "build-an-atom": {
-    chargeNotation: select("Charge notation", "atom-charge-notation", [["signFirst", "Sign first"], ["signLast", "Sign last"]]),
-  },
   "calculus-grapher": {
     functionVariable: select("Function variable", "calculus-function-variable", [["x", "x"], ["t", "t"]]),
     derivativeNotation: select("Derivative notation", "calculus-derivative-notation",
@@ -96,9 +93,6 @@ const preferences = {
     soundDesign: select("Sound design", "quadrilateral-sound-design", [["shapeLayer", "Layered"], ["shapeUnique", "Unique per shape"]]),
     tracksPlayForever: flag("Keep sound tracks playing", "quadrilateral-loop-sound-tracks"),
   },
-  "quantum-bound-states": {
-    phaseCheckbox: select("Phase checkbox", "quantum-phase-checkbox", [["shown", "Shown"], ["hidden", "Hidden"]]),
-  },
 }
 
 for (const type of ["faradays-electromagnetic-lab", "generator", "magnet-and-compass", "magnets-and-electromagnets"]) {
@@ -122,19 +116,15 @@ for (const type of ["buoyancy", "buoyancy-basics", "density"]) {
     }),
   }
 }
-for (const type of ["circuit-construction-kit-ac", "circuit-construction-kit-ac-virtual-lab",
-  "circuit-construction-kit-dc", "circuit-construction-kit-dc-virtual-lab"]) {
+for (const type of ["circuit-construction-kit-dc", "circuit-construction-kit-dc-virtual-lab"]) {
   preferences[type] = {
     schematicStandard: select("Schematic standard", `${type}-schematic-standard`, [["IEEE", "IEEE"], ["IEC", "IEC"], ["BRITISH", "British"]]),
     ammeterReadout: select("Ammeter readout", `${type}-ammeter-readout`, [["MAGNITUDE", "Magnitude"], ["SIGNED", "Signed"]]),
   }
 }
-for (const type of ["energy-skate-park", "energy-skate-park-basics"]) {
-  preferences[type] = {
-    accelerationUnits: select("Acceleration units", `${type}-acceleration-units`,
-      [["METERS_PER_SECOND_SQUARED", "m/s²"], ["NEWTONS_PER_KILOGRAM", "N/kg"]]),
-    showPatterns: flag("Show patterns", `${type}-show-patterns`),
-  }
+preferences["energy-skate-park"] = {
+  accelerationUnits: select("Acceleration units", "energy-skate-park-acceleration-units",
+    [["METERS_PER_SECOND_SQUARED", "m/s²"], ["NEWTONS_PER_KILOGRAM", "N/kg"]]),
 }
 for (const type of ["gas-properties", "gases-intro"]) {
   preferences[type] = {pressureNoise: toggle("Pressure noise", `${type}-pressure-noise`)}

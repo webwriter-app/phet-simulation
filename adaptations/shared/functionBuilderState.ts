@@ -1,21 +1,22 @@
-// Function Builder family state bindings. Distributed under GPL-3.0.
+// Function Builder family state bindings for releases 1.2.16 and 1.2.17, ported to newer common code.
+// Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type FBModel from '../../../function-builder/js/common/model/FBModel.js';
-import type FBScene from '../../../function-builder/js/common/model/FBScene.js';
+import type Scene from '../../../function-builder/js/common/model/Scene.js';
 import MathFunction from '../../../function-builder/js/common/model/functions/MathFunction.js';
-import FBSceneNode from '../../../function-builder/js/common/view/FBSceneNode.js';
+import SceneNode from '../../../function-builder/js/common/view/SceneNode.js';
 import type Node from '../../../scenery/js/nodes/Node.js';
 import type { AnyScreen } from '../Screen.js';
 import { boolean, number, object, prepareFields, readFields } from './stateFields.js';
 
-type MysteryScene = FBScene & {
+type MysteryScene = Scene & {
   challengePool: unknown[];
   challengeProperty: { value: unknown; notifyListenersStatic: () => void };
   availableChallenges: unknown[];
 };
-type MysteryNode = FBSceneNode & { revealProperties: { value: boolean }[] };
+type MysteryNode = SceneNode & { revealProperties: { value: boolean }[] };
 
-function sceneState( scene: FBScene, node: FBSceneNode ) {
+function sceneState( scene: Scene, node: SceneNode ) {
   const mystery = 'challengeProperty' in scene ? scene as MysteryScene : null;
   const reveal = mystery ? ( node as MysteryNode ).revealProperties.map( property => boolean( property ) ) : [];
   const controls = {
@@ -139,7 +140,7 @@ function sceneState( scene: FBScene, node: FBSceneNode ) {
 
 export default function functionBuilderState( screen: AnyScreen ) {
   const model = screen.model as FBModel;
-  const findSceneNodes = ( node: Node ): FBSceneNode[] => node instanceof FBSceneNode ?
+  const findSceneNodes = ( node: Node ): SceneNode[] => node instanceof SceneNode ?
     [ node ] : node.children.flatMap( findSceneNodes );
   const sceneNodes = findSceneNodes( screen.view );
   const states = model.scenes.map( scene => {

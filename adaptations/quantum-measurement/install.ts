@@ -281,7 +281,8 @@ export default function install( sim: Sim ) {
     const preferences = quantumPreferences( true );
     return {
       bridge: 'webwriter-quantum-measurement/v1',
-      build: 'quantum-measurement@1.1.0-dev.0-webwriter.1',
+      build: 'quantum-measurement@1.0.3-webwriter.1',
+      compatibleBuilds: [ 'quantum-measurement@1.1.0-dev.0-webwriter.1' ],
       screens: [ coinsState( sim.simScreens[ 0 ] ), photonsState( sim.simScreens[ 1 ] ),
         spinState( sim.simScreens[ 2 ] ), blochState( sim.simScreens[ 3 ] ) ],
       readPreferences: () => readFields( preferences ),

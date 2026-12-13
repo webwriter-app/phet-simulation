@@ -1,6 +1,6 @@
 // Build a Nucleus WebWriter adapter. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
-import AtomInfoUtils from '../../../shred/js/AtomInfoUtils.js';
+import AtomIdentifier from '../../../shred/js/AtomIdentifier.js';
 import BANConstants from '../common/BANConstants.js';
 import type ChartIntroModel from '../chart-intro/model/ChartIntroModel.js';
 import ChartIntroScreenView from '../chart-intro/view/ChartIntroScreenView.js';
@@ -47,7 +47,7 @@ function screenState( screen: Sim[ 'simScreens' ][ number ] ) {
       }
       const applyFields = prepareFields( fields, state );
       const previousExists = ( previousProtons === 0 && previousNeutrons === 0 ) ||
-                             AtomInfoUtils.doesExist( previousProtons as number, previousNeutrons as number );
+                             AtomIdentifier.doesExist( previousProtons as number, previousNeutrons as number );
       return () => {
         view.interruptSubtreeInput();
         model.reset();
@@ -66,7 +66,8 @@ function screenState( screen: Sim[ 'simScreens' ][ number ] ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-build-a-nucleus/v1',
-    build: 'build-a-nucleus@1.2.0-dev.1-webwriter.1',
+    build: 'build-a-nucleus@1.1.8-webwriter.1',
+    compatibleBuilds: [ 'build-a-nucleus@1.2.0-dev.1-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( { id: screenIds[ index ], screen, ...screenState( screen ) } ) )
   } ) );
 }

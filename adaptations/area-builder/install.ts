@@ -39,6 +39,17 @@ function integer( value: unknown, min: number, max = Number.MAX_SAFE_INTEGER ) {
   return result;
 }
 
+type CarouselState = {
+  pageNumberProperty: { value: number };
+  numberOfPagesProperty: { value: number };
+};
+
+function getCarousel( view: AreaBuilderGameView ): CarouselState | null {
+  return view.shapeCarouselLayer.children.find( child =>
+    'pageNumberProperty' in child && 'numberOfPagesProperty' in child
+  ) as CarouselState | undefined ?? null;
+}
+
 function list( value: unknown, min: number, max = min ): unknown[] {
   if ( !Array.isArray( value ) || value.length < min || value.length > max ) {
     throw new Error( 'Invalid Area Builder list.' );
@@ -308,8 +319,8 @@ function gameState( screen: AnyScreen ) {
       bestScores: model.bestScoreProperties.map( score => score.value ),
       newBestTime: model.newBestTime ?? false,
       running: !!model.gameTimerId,
-      keypad: view.numberEntryControl.keypad.valueStringProperty.value,
-      carouselPage: view.carousel?.pageNumberProperty.value ?? null,
+      keypad: view.numberEntryControl.keypad.digitStringProperty.value,
+      carouselPage: getCarousel( view )?.pageNumberProperty.value ?? null,
       areaGuess: Number.isFinite( specific.areaGuess ) ? specific.areaGuess : null,
       answerArea: typeof view.areaOfUserCreatedShape === 'number' ? view.areaOfUserCreatedShape : null,
       answerPerimeter: typeof view.perimeterOfUserCreatedShape === 'number' ? view.perimeterOfUserCreatedShape : null,
@@ -351,11 +362,13 @@ function gameState( screen: AnyScreen ) {
           model.gameTimerId = null;
         }
         model.gameStateProperty.value = GameState.CHOOSING_LEVEL;
-        view[ 'disposeCurrentCarousel' ]();
         board.updatesSuspended = false;
         specific.reset();
         model.challengeList = challenges;
         model.currentChallengeProperty.value = challenge;
+        // The release view rebuilds the challenge controls when it enters the
+        // presenting state. Reset first so presentChallenge clears the old
+        // carousel and installs the controls for the restored challenge.
         model.incorrectGuessesOnCurrentChallenge = 0;
         if ( challenge && phase !== GameState.CHOOSING_LEVEL ) {
           model.gameStateProperty.value = GameState.PRESENTING_INTERACTIVE_CHALLENGE;
@@ -369,9 +382,10 @@ function gameState( screen: AnyScreen ) {
         }
         applyFields();
         applyBoard();
-        view.numberEntryControl.keypad.valueStringProperty.value = keypad;
-        if ( view.carousel && carouselPage !== null && carouselPage < view.carousel.numberOfPagesProperty.value ) {
-          view.carousel.pageNumberProperty.value = carouselPage;
+        view.numberEntryControl.keypad.digitStringProperty.value = keypad;
+        const carousel = getCarousel( view );
+        if ( carousel && carouselPage !== null && carouselPage < carousel.numberOfPagesProperty.value ) {
+          carousel.pageNumberProperty.value = carouselPage;
         }
         specific.areaGuess = areaGuess;
         ( view as { areaOfUserCreatedShape: number | string } ).areaOfUserCreatedShape = answerArea;
@@ -387,7 +401,8 @@ function gameState( screen: AnyScreen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-area-builder/v1',
-    build: 'area-builder@1.2.0-dev.0-webwriter.1',
+    build: 'area-builder@1.1.36-webwriter.1',
+    compatibleBuilds: [ 'area-builder@1.2.0-dev.0-webwriter.1' ],
     screens: [
       { id: 'explore', screen: sim.simScreens[ 0 ], ...exploreState( sim.simScreens[ 0 ] ) },
       { id: 'game', screen: sim.simScreens[ 1 ], ...gameState( sim.simScreens[ 1 ] ) }

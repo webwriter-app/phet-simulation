@@ -140,13 +140,14 @@ function bindScreen( sim: Sim, index: number, basics: boolean ) {
   };
 }
 
-export default function installMoleculeShapesState( sim: Sim, basics: boolean ) {
+export default function installMoleculeShapesState( sim: Sim, basics: boolean, version: string, compatibleBuilds: readonly string[] = [] ) {
   const id = basics ? 'molecule-shapes-basics' : 'molecule-shapes';
   installSimulationBridge( sim, () => {
     const preferences = { showOuterLonePairs: boolean( MoleculeShapesGlobals.showOuterLonePairsProperty ) };
     return {
       bridge: `webwriter-${id}/v1`,
-      build: `${id}@1.7.0-dev.0-webwriter.1`,
+      build: `${id}@${version}-webwriter.1`,
+      compatibleBuilds,
       screens: [ bindScreen( sim, 0, basics ), bindScreen( sim, 1, basics ) ],
       ...( basics ? {} : {
         readPreferences: () => readFields( preferences ),

@@ -1,10 +1,9 @@
-// Make a Ten WebWriter state adapter. Distributed under GPL-3.0.
+// Make a Ten WebWriter adapter for release 1.0.32, ported to newer common code. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import Vector2 from '../../../dot/js/Vector2.js';
-import CountingObject from '../../../counting-common/js/common/model/CountingObject.js';
 import ActiveTerm from '../make-a-ten/adding/model/ActiveTerm.js';
 import type MakeATenAddingModel from '../make-a-ten/adding/model/MakeATenAddingModel.js';
-import MakeATenConstants from '../make-a-ten/common/MakeATenConstants.js';
+import PaperNumber from '../make-a-ten/common/model/PaperNumber.js';
 import type MakeATenExploreModel from '../make-a-ten/explore/model/MakeATenExploreModel.js';
 import type MakeATenExploreScreenView from '../make-a-ten/explore/view/MakeATenExploreScreenView.js';
 import GameState from '../make-a-ten/game/model/GameState.js';
@@ -15,8 +14,11 @@ import { boolean, field, number, object, prepareFields, readFields } from './sta
 
 type CountingModel = MakeATenExploreModel | MakeATenAddingModel | MakeATenGameModel;
 
+// The release's paper numbers range up to 9999, the largest sum of its Explore screen.
+const MAX_SUM = 9999;
+
 function readNumbers( model: CountingModel ) {
-  return model.countingObjects.filter( item => item.includeInSumProperty.value ).map( item => {
+  return model.paperNumbers.map( item => {
     const position = item.destination ?? item.positionProperty.value;
     return { value: item.numberValueProperty.value, position: [ position.x, position.y ] };
   } );
@@ -27,30 +29,30 @@ function validInteger( value: unknown, min: number, max = Number.MAX_SAFE_INTEGE
 }
 
 function prepareNumbers( model: CountingModel, input: unknown, keepInteractive = false ): () => void {
-  if ( !Array.isArray( input ) || input.length > MakeATenConstants.MAX_SUM ) {
+  if ( !Array.isArray( input ) || input.length > MAX_SUM ) {
     throw new Error( 'Invalid number cards.' );
   }
   const numbers = input.map( entry => {
     const { value, position } = object( entry );
-    if ( !validInteger( value, 1, MakeATenConstants.MAX_SUM * 2 ) || !Array.isArray( position ) ||
+    if ( !validInteger( value, 1, MAX_SUM ) || !Array.isArray( position ) ||
          position.length !== 2 || !position.every( coordinate => Number.isFinite( coordinate ) && Math.abs( coordinate ) < 100000 ) ) {
       throw new Error( 'Invalid number card.' );
     }
     return { value, position: new Vector2( position[ 0 ], position[ 1 ] ) };
   } );
   return () => {
-    const previous = keepInteractive ? [ ...model.countingObjects ] : [];
-    if ( !keepInteractive ) { model.removeAllCountingObjects(); }
-    numbers.forEach( item => model.addCountingObject( new CountingObject( item.value, item.position ) ) );
-    previous.forEach( item => model.removeCountingObject( item ) );
+    const previous = keepInteractive ? [ ...model.paperNumbers ] : [];
+    if ( !keepInteractive ) { model.removeAllPaperNumbers(); }
+    numbers.forEach( item => model.addPaperNumber( new PaperNumber( item.value, item.position ) ) );
+    previous.forEach( item => model.removePaperNumber( item ) );
   };
 }
 
 function readTerms( model: MakeATenAddingModel | MakeATenGameModel ) {
   const terms = model.additionTerms;
   return {
-    left: number( terms.leftTermProperty, true, value => value >= 0 && value <= MakeATenConstants.MAX_SUM ),
-    right: number( terms.rightTermProperty, true, value => value >= 0 && value <= MakeATenConstants.MAX_SUM ),
+    left: number( terms.leftTermProperty, true, value => value >= 0 && value <= MAX_SUM ),
+    right: number( terms.rightTermProperty, true, value => value >= 0 && value <= MAX_SUM ),
     editing: field( terms.activeTermProperty, String, value => Object.values( ActiveTerm ).find( item => item === value ) )
   };
 }
@@ -70,7 +72,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-make-a-ten/v1',
-      build: 'make-a-ten@1.1.0-dev.0-webwriter.1',
+      build: 'make-a-ten@1.0.32-webwriter.1',
+      compatibleBuilds: [ 'make-a-ten@1.1.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'explore',
         screen: exploreScreen,
@@ -127,7 +130,7 @@ export default function installWebWriter( sim: Sim ): void {
                !scores.every( score => validInteger( score, 0 ) ) ||
                ( terms === null ? stage !== GameState.CHOOSING_LEVEL :
                  !Array.isArray( terms ) || terms.length !== 2 ||
-                 !terms.every( term => validInteger( term, 1, MakeATenConstants.MAX_SUM ) ) ) ) {
+                 !terms.every( term => validInteger( term, 1, MAX_SUM ) ) ) ) {
             throw new Error( 'Invalid Make a Ten game.' );
           }
           const challenge = Array.isArray( terms ) ? new NumberChallenge( terms[ 0 ], terms[ 1 ] ) : null;

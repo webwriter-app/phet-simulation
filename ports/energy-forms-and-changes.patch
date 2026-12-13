@@ -1,0 +1,3977 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 59%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 5a8b1d0..9fbc929 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/EnergyFormsAndChangesStrings.js b/js/EnergyFormsAndChangesStrings.js
+new file mode 100644
+index 0000000..e1e7d2a
+--- /dev/null
++++ b/js/EnergyFormsAndChangesStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import energyFormsAndChanges from './energyFormsAndChanges.js';
++
++const EnergyFormsAndChangesStrings = getStringModule( 'ENERGY_FORMS_AND_CHANGES' );
++
++energyFormsAndChanges.register( 'EnergyFormsAndChangesStrings', EnergyFormsAndChangesStrings );
++
++export default EnergyFormsAndChangesStrings;
+diff --git a/js/common/EFACConstants.js b/js/common/EFACConstants.js
+index 312bec1..02b52cb 100644
+--- a/js/common/EFACConstants.js
++++ b/js/common/EFACConstants.js
+@@ -104,10 +104,10 @@ const EFACConstants = {
+   SIGNIFICANT_TEMPERATURE_DIFFERENCE: 1E-3, // in degrees Kelvin
+ 
+   ENERGY_TO_NUM_CHUNKS_MAPPER: energy => {
+-    return Math.max( Utils.roundSymmetric( MAP_ENERGY_TO_NUM_CHUNKS( energy ) ), 0 );
++    return Math.max( Utils.roundSymmetric( MAP_ENERGY_TO_NUM_CHUNKS.evaluate( energy ) ), 0 );
+   },
+ 
+-  ENERGY_PER_CHUNK: MAP_NUM_CHUNKS_TO_ENERGY( 2 ) - MAP_NUM_CHUNKS_TO_ENERGY( 1 ),
++  ENERGY_PER_CHUNK: MAP_NUM_CHUNKS_TO_ENERGY.evaluate( 2 ) - MAP_NUM_CHUNKS_TO_ENERGY.evaluate( 1 ),
+ 
+   // threshold for deciding when two temperatures can be considered equal
+   TEMPERATURES_EQUAL_THRESHOLD: 1E-6, // in degrees Kelvin
+diff --git a/js/common/model/Beaker.js b/js/common/model/Beaker.js
+index 51440cf..3764f63 100644
+--- a/js/common/model/Beaker.js
++++ b/js/common/model/Beaker.js
+@@ -20,7 +20,6 @@ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACConstants from '../EFACConstants.js';
+ import EFACQueryParameters from '../EFACQueryParameters.js';
+-import BeakerIO from './BeakerIO.js';
+ import BeakerType from './BeakerType.js';
+ import EnergyChunkContainerSlice from './EnergyChunkContainerSlice.js';
+ import energyChunkDistributor from './energyChunkDistributor.js';
+@@ -29,6 +28,7 @@ import EnergyType from './EnergyType.js';
+ import HorizontalSurface from './HorizontalSurface.js';
+ import RectangularThermalMovableModelElement from './RectangularThermalMovableModelElement.js';
+ import ThermalContactArea from './ThermalContactArea.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const MATERIAL_THICKNESS = 0.001; // In meters.
+@@ -76,7 +76,6 @@ class Beaker extends RectangularThermalMovableModelElement {
+ 
+       // phet-io
+       tandem: Tandem.REQUIRED,
+-      phetioType: BeakerIO,
+       phetioDocumentation: 'beaker that contains either water or olive oil, and may also contain blocks'
+     }, options );
+ 
+@@ -212,7 +211,7 @@ class Beaker extends RectangularThermalMovableModelElement {
+ 
+       // update the bounds of the energy chunk slices
+       // When setting PhET-iO state, the slices' height is already updated
+-      if ( oldFluidProportion && !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( oldFluidProportion && !isSettingPhetioStateProperty.value ) {
+         const multiplier = newFluidProportion / oldFluidProportion;
+         this.slices.forEach( slice => {
+           slice.updateHeight( multiplier );
+@@ -250,7 +249,7 @@ class Beaker extends RectangularThermalMovableModelElement {
+   addAndDistributeInitialEnergyChunks( targetNumberOfEnergyChunks ) {
+ 
+     // make a copy of the slice array sorted such that the smallest is first
+-    let sortedSliceArray = _.sortBy( this.slices.getArray(), slice => {
++    let sortedSliceArray = _.sortBy( this.slices.getArrayCopy(), slice => {
+       return slice.bounds.width * slice.bounds.height;
+     } );
+ 
+@@ -360,7 +359,7 @@ class Beaker extends RectangularThermalMovableModelElement {
+       this.temperatureProperty.value,
+       EFACConstants.ROOM_TEMPERATURE
+     );
+-    return Math.max( mappingFunction( heightAboveWater ), EFACConstants.ROOM_TEMPERATURE );
++    return Math.max( mappingFunction.evaluate( heightAboveWater ), EFACConstants.ROOM_TEMPERATURE );
+   }
+ 
+   /**
+diff --git a/js/common/model/BeakerIO.js b/js/common/model/BeakerIO.js
+deleted file mode 100644
+index d45bffc..0000000
+--- a/js/common/model/BeakerIO.js
++++ /dev/null
+@@ -1,52 +0,0 @@
+-// Copyright 2019-2020, University of Colorado Boulder
+-
+-/**
+- * BeakerIO uses the Enumeration BeakerType for toStateObject
+- *
+- * @author Chris Klusendorf (PhET Interactive Simulations)
+- */
+-
+-import validate from '../../../../axon/js/validate.js';
+-import EnumerationIO from '../../../../phet-core/js/EnumerationIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import BeakerType from './BeakerType.js';
+-
+-// constants
+-const BeakerTypeEnumerationIO = EnumerationIO( BeakerType );
+-
+-class BeakerIO extends ObjectIO {
+-
+-  /**
+-   * Return the json that BeakerIO is wrapping.  This can be overridden by subclasses, or types can use BeakerIO type
+-   * directly to use this implementation.
+-   * @param {Object} o
+-   * @returns {Object}
+-   * @public
+-   */
+-  static toStateObject( o ) {
+-    validate( o, this.validator );
+-    return {
+-      beakerType: BeakerTypeEnumerationIO.toStateObject( o.beakerType )
+-    };
+-  }
+-}
+-
+-/**
+- * A validator object to be used to validate the core types that IOTypes wrap.
+- * @type {ValidatorDef}
+- * @public
+- * @override
+- */
+-BeakerIO.validator = ObjectIO.validator;
+-
+-/**
+- * Documentation that appears in PhET-iO Studio, supports HTML markup.
+- * @public
+- */
+-BeakerIO.documentation = 'Uses BeakerType for toStateObject';
+-BeakerIO.typeName = 'BeakerIO';
+-ObjectIO.validateSubtype( BeakerIO );
+-
+-energyFormsAndChanges.register( 'BeakerIO', BeakerIO );
+-export default BeakerIO;
+\ No newline at end of file
+diff --git a/js/common/model/BeakerType.js b/js/common/model/BeakerType.js
+index a993933..88b3c00 100644
+--- a/js/common/model/BeakerType.js
++++ b/js/common/model/BeakerType.js
+@@ -6,11 +6,11 @@
+  * @author Chris Klusendorf
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+ // @public
+-const BeakerType = Enumeration.byKeys( [ 'WATER', 'OLIVE_OIL' ], {
++const BeakerType = EnumerationDeprecated.byKeys( [ 'WATER', 'OLIVE_OIL' ], {
+   beforeFreeze: BeakerType => {
+     BeakerType.getTandemName = beakerType => {
+       return _.camelCase( beakerType.toString() ) + 'Beaker';
+diff --git a/js/common/model/Burner.js b/js/common/model/Burner.js
+index 9f4cf20..d6eed11 100644
+--- a/js/common/model/Burner.js
++++ b/js/common/model/Burner.js
+@@ -9,8 +9,7 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Rectangle from '../../../../dot/js/Rectangle.js';
+@@ -18,7 +17,6 @@ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACConstants from '../EFACConstants.js';
+ import EnergyChunk from './EnergyChunk.js';
+@@ -26,6 +24,7 @@ import EnergyChunkWanderController from './EnergyChunkWanderController.js';
+ import EnergyType from './EnergyType.js';
+ import HorizontalSurface from './HorizontalSurface.js';
+ import ModelElement from './ModelElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ // constants
+ const SIDE_LENGTH = 0.075; // in meters
+@@ -73,18 +72,18 @@ class Burner extends ModelElement {
+     } );
+ 
+     // @public (read-only) {ObservableArray.<EnergyChunk>}
+-    this.energyChunkList = new ObservableArray( {
++    this.energyChunkList = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkList' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private {Vector2}
+     this.position = position;
+ 
+     // @private {Object[]} - motion strategies that control the movement of the energy chunks owned by this burner
+-    this.energyChunkWanderControllers = new ObservableArray( {
++    this.energyChunkWanderControllers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkWanderControllers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkWanderController.EnergyChunkWanderControllerIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private {EnergyChunkWanderControllerGroup|null}
+@@ -230,10 +229,14 @@ class Burner extends ModelElement {
+         }
+       } );
+ 
+-      this.energyChunkList.remove( closestEnergyChunk );
++      if ( this.energyChunkList.includes( closestEnergyChunk ) ) {
++        this.energyChunkList.remove( closestEnergyChunk );
++      }
+       this.energyChunkWanderControllers.forEach( energyChunkWanderController => {
+         if ( energyChunkWanderController.energyChunk === closestEnergyChunk ) {
+-          this.energyChunkWanderControllers.remove( energyChunkWanderController );
++          if ( this.energyChunkWanderControllers.includes( energyChunkWanderController ) ) {
++            this.energyChunkWanderControllers.remove( energyChunkWanderController );
++          }
+           this.energyChunkWanderControllerGroup.disposeElement( energyChunkWanderController );
+         }
+       } );
+@@ -332,8 +335,12 @@ class Burner extends ModelElement {
+       controller.updatePosition( dt );
+ 
+       if ( controller.isDestinationReached() ) {
+-        this.energyChunkList.remove( controller.energyChunk );
+-        this.energyChunkWanderControllers.remove( controller );
++        if ( this.energyChunkList.includes( controller.energyChunk ) ) {
++          this.energyChunkList.remove( controller.energyChunk );
++        }
++        if ( this.energyChunkWanderControllers.includes( controller ) ) {
++          this.energyChunkWanderControllers.remove( controller );
++        }
+         this.energyChunkGroup.disposeElement( controller.energyChunk );
+         this.energyChunkWanderControllerGroup.disposeElement( controller );
+       }
+diff --git a/js/common/model/EnergyChunk.js b/js/common/model/EnergyChunk.js
+index 4f63aae..212bce5 100644
+--- a/js/common/model/EnergyChunk.js
++++ b/js/common/model/EnergyChunk.js
+@@ -6,21 +6,17 @@
+  * @author John Blanco
+  */
+ 
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import PropertyIO from '../../../../axon/js/PropertyIO.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Vector2IO from '../../../../dot/js/Vector2IO.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import EventType from '../../../../tandem/js/EventType.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import BooleanIO from '../../../../tandem/js/types/BooleanIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyType from './EnergyType.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // static data
+ let instanceCount = 0; // counter for creating unique IDs
+@@ -41,7 +37,6 @@ class EnergyChunk extends PhetioObject {
+ 
+       // phet-io
+       tandem: Tandem.REQUIRED,
+-      phetioType: EnergyChunkIO,
+       phetioDynamicElement: true
+     }, options );
+ 
+@@ -49,7 +44,7 @@ class EnergyChunk extends PhetioObject {
+ 
+     // @public
+     this.positionProperty = new Vector2Property( initialPosition, {
+-      useDeepEquality: true,
++      valueComparisonStrategy: 'equalsFunction',
+       tandem: options.tandem.createTandem( 'positionProperty' ),
+       phetioEventType: EventType.OPT_OUT
+     } );
+@@ -60,7 +55,7 @@ class EnergyChunk extends PhetioObject {
+     } );
+ 
+     // @public
+-    this.energyTypeProperty = new EnumerationProperty( EnergyType, initialEnergyType, {
++    this.energyTypeProperty = new EnumerationDeprecatedProperty( EnergyType, initialEnergyType, {
+       tandem: options.tandem.createTandem( 'energyTypeProperty' )
+     } );
+ 
+@@ -77,21 +72,6 @@ class EnergyChunk extends PhetioObject {
+     this.velocity = new Vector2( initialVelocity.x, initialVelocity.y );
+   }
+ 
+-  // @public (EnergyChunkIO)
+-  toStateObject() {
+-    return {
+-      id: this.id,
+-      velocity: Vector2IO.toStateObject( this.velocity ),
+-      visiblePropertyPhetioID: this.visibleProperty.tandem.phetioID
+-    };
+-  }
+-
+-  // @public (EnergyChunkIO)
+-  static stateToArgsForConstructor( stateObject ) {
+-    const visibleProperty = ReferenceIO( PropertyIO( BooleanIO ) ).fromStateObject( stateObject.visiblePropertyPhetioID );
+-    return [ EnergyType.HIDDEN, Vector2.ZERO, Vector2IO.fromStateObject( stateObject.velocity ), visibleProperty, { id: stateObject.id } ];
+-  }
+-
+   /**
+    * set the position
+    * @param {number} x
+@@ -121,7 +101,7 @@ class EnergyChunk extends PhetioObject {
+ 
+     // When setting PhET-iO state, the EnergyChunk is already in its correct spot, so don't alter that based on Property
+     // listeners, see https://github.com/phetsims/energy-forms-and-changes/issues/362
+-    if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++    if ( !isSettingPhetioStateProperty.value ) {
+       this.translate( this.velocity.x * dt, this.velocity.y * dt );
+     }
+   }
+@@ -167,21 +147,5 @@ class EnergyChunk extends PhetioObject {
+   }
+ }
+ 
+-class EnergyChunkIO extends ObjectIO {
+-
+-  // @public @override
+-  static toStateObject( energyChunk ) { return energyChunk.toStateObject(); }
+-
+-  // @public @override
+-  static stateToArgsForConstructor( state ) { return EnergyChunk.stateToArgsForConstructor( state ); }
+-}
+-
+-EnergyChunkIO.documentation = 'IO Type for EnergyChunk';
+-EnergyChunkIO.typeName = 'EnergyChunkIO';
+-EnergyChunkIO.validator = { valueType: EnergyChunk };
+-
+-// @public
+-EnergyChunk.EnergyChunkIO = EnergyChunkIO;
+-
+ energyFormsAndChanges.register( 'EnergyChunk', EnergyChunk );
+ export default EnergyChunk;
+\ No newline at end of file
+diff --git a/js/common/model/EnergyChunkContainerSlice.js b/js/common/model/EnergyChunkContainerSlice.js
+index 0dbc2e8..146a9cf 100644
+--- a/js/common/model/EnergyChunkContainerSlice.js
++++ b/js/common/model/EnergyChunkContainerSlice.js
+@@ -15,16 +15,14 @@
+  * @author Martin Veillette
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
+-import Bounds2IO from '../../../../dot/js/Bounds2IO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunk from './EnergyChunk.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ class EnergyChunkContainerSlice extends PhetioObject {
+ 
+@@ -37,8 +35,7 @@ class EnergyChunkContainerSlice extends PhetioObject {
+   constructor( bounds, zPosition, anchorPointProperty, options ) {
+ 
+     options = merge( {
+-      tandem: Tandem.REQUIRED, // must instrument the energyChunkList to support state
+-      phetioType: EnergyChunkContainerSliceIO
++      tandem: Tandem.REQUIRED // must instrument the energyChunkList to support state
+     }, options );
+ 
+     super( options );
+@@ -56,9 +53,9 @@ class EnergyChunkContainerSlice extends PhetioObject {
+     this.zPosition = zPosition;
+ 
+     // @private {ObservableArray.<EnergyChunk>} - list of energy chunks owned by this slice
+-    this.energyChunkList = new ObservableArray( {
++    this.energyChunkList = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkList' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     assert && this.isPhetioInstrumented() && this.energyChunkList.addItemAddedListener( energyChunk => {
+@@ -71,12 +68,12 @@ class EnergyChunkContainerSlice extends PhetioObject {
+       // Don't let the PhET-iO state engine call this (as the second time) when the anchorPointProperty changes. This line of
+       // code could be replaced with altering the for-loop below to be based on each EnergyChunk's position, but that
+       // would be too slow, and performance is important here. See https://github.com/phetsims/energy-forms-and-changes/issues/353
+-      if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( !isSettingPhetioStateProperty.value ) {
+ 
+         const xTranslation = newPosition.x - oldPosition.x;
+         const yTranslation = newPosition.y - oldPosition.y;
+ 
+-        this.bounds.shift( xTranslation, yTranslation );
++        this.bounds.shiftXY( xTranslation, yTranslation );
+ 
+         // c-style loop for best performance
+         for ( let i = 0; i < this.energyChunkList.length; i++ ) {
+@@ -94,24 +91,6 @@ class EnergyChunkContainerSlice extends PhetioObject {
+     };
+   }
+ 
+-  /**
+-   * @public (EnergyChunkContainerSliceIO)
+-   * @returns {{bounds: Bounds2}}
+-   */
+-  toStateObject() {
+-    return {
+-      bounds: Bounds2IO.toStateObject( this.bounds )
+-    };
+-  }
+-
+-  /**
+-   * @public (EnergyChunkContainerSliceIO)
+-   * @param {Object} stateObject
+-   */
+-  applyState( stateObject ) {
+-    this.bounds = Bounds2IO.fromStateObject( stateObject.bounds );
+-  }
+-
+   /**
+    * @param {EnergyChunk} energyChunk
+    * @public
+@@ -147,22 +126,5 @@ class EnergyChunkContainerSlice extends PhetioObject {
+   }
+ }
+ 
+-
+-class EnergyChunkContainerSliceIO extends ObjectIO {
+-
+-  // @public @override
+-  static toStateObject( energyChunkContainerSlice ) { return energyChunkContainerSlice.toStateObject(); }
+-
+-  // @public @override
+-  static applyState( energyChunkContainerSlice, stateObject ) { energyChunkContainerSlice.applyState( stateObject ); }
+-}
+-
+-EnergyChunkContainerSliceIO.documentation = 'IO Type for EnergyChunkContainerSlice';
+-EnergyChunkContainerSliceIO.typeName = 'EnergyChunkContainerSliceIO';
+-EnergyChunkContainerSliceIO.validator = { valueType: EnergyChunkContainerSlice };
+-
+-// @public
+-EnergyChunkContainerSlice.EnergyChunkContainerSliceIO = EnergyChunkContainerSliceIO;
+-
+ energyFormsAndChanges.register( 'EnergyChunkContainerSlice', EnergyChunkContainerSlice );
+ export default EnergyChunkContainerSlice;
+\ No newline at end of file
+diff --git a/js/common/model/EnergyChunkGroup.js b/js/common/model/EnergyChunkGroup.js
+index 1a1d22f..f31299b 100644
+--- a/js/common/model/EnergyChunkGroup.js
++++ b/js/common/model/EnergyChunkGroup.js
+@@ -10,11 +10,11 @@
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioGroup from '../../../../tandem/js/PhetioGroup.js';
+-import PhetioGroupIO from '../../../../tandem/js/PhetioGroupIO.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunk from './EnergyChunk.js';
+ import EnergyType from './EnergyType.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergyChunkGroup extends PhetioGroup {
+ 
+@@ -22,7 +22,7 @@ class EnergyChunkGroup extends PhetioGroup {
+ 
+     options = merge( {
+       tandem: Tandem.REQUIRED,
+-      phetioType: PhetioGroupIO( EnergyChunk.EnergyChunkIO )
++      phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO )
+     }, options );
+ 
+     super( EnergyChunkGroup.createEnergyChunk,
+diff --git a/js/common/model/EnergyChunkWanderController.js b/js/common/model/EnergyChunkWanderController.js
+index 00c31c5..4a2c473 100644
+--- a/js/common/model/EnergyChunkWanderController.js
++++ b/js/common/model/EnergyChunkWanderController.js
+@@ -1,26 +1,13 @@
+-// Copyright 2014-2020, University of Colorado Boulder
+-
+-/**
+- * This type is used to make an energy chunk wander, i.e. to perform somewhat of a random walk while moving towards a
+- * destination.
+- *
+- * @author John Blanco
+- */
+-
+-import PropertyIO from '../../../../axon/js/PropertyIO.js';
+ import Range from '../../../../dot/js/Range.js';
+-import RangeIO from '../../../../dot/js/RangeIO.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Vector2IO from '../../../../dot/js/Vector2IO.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import NullableIO from '../../../../tandem/js/types/NullableIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunk from './EnergyChunk.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const DEFAULT_MIN_SPEED = 0.06; // In m/s.
+@@ -56,7 +43,6 @@ class EnergyChunkWanderController extends PhetioObject {
+ 
+       // phet-io
+       tandem: Tandem.REQUIRED,
+-      phetioType: EnergyChunkWanderControllerIO,
+       phetioDynamicElement: true
+     }, options );
+ 
+@@ -114,7 +100,7 @@ class EnergyChunkWanderController extends PhetioObject {
+ 
+       // Short circuit this if state is being set - otherwise approaching energy chunks that are part of the state can
+       // get moved around, messing up their state.
+-      if ( phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( isSettingPhetioStateProperty.value ) {
+         return;
+       }
+ 
+@@ -156,58 +142,6 @@ class EnergyChunkWanderController extends PhetioObject {
+     };
+   }
+ 
+-  // @public (EnergyChunkWanderControllerIO)
+-  toStateObject() {
+-
+-    const stateObject = {
+-      minSpeed: this.minSpeed,
+-      maxSpeed: this.maxSpeed,
+-      wanderAngleVariation: this.wanderAngleVariation,
+-      translateXWithDestination: this.translateXWithDestination,
+-      countdownTimer: this.countdownTimer,
+-      wandering: this.wandering,
+-      horizontalWanderConstraint: NullableIO( RangeIO ).toStateObject( this.horizontalWanderConstraint ),
+-      energyChunkPhetioID: this.energyChunk.tandem.phetioID
+-    };
+-
+-    // NOTE: destinationProperty does not need to be instrumented to support this, as some Properties just wrap single
+-    // values that don't change.
+-    if ( this.destinationProperty.isPhetioInstrumented() ) {
+-      stateObject.destinationPropertyPhetioID = this.destinationProperty.tandem.phetioID;
+-    }
+-    else {
+-      stateObject.destinationVector2 = Vector2IO.toStateObject( this.destinationProperty.value );
+-    }
+-    return stateObject;
+-  }
+-
+-  // @public (EnergyChunkWanderControllerIO)
+-  static stateToArgsForConstructor( stateObject ) {
+-    const energyChunk = ReferenceIO( EnergyChunk.EnergyChunkIO ).fromStateObject( stateObject.energyChunkPhetioID );
+-
+-    let destinationProperty = null;
+-    if ( stateObject.destinationPropertyPhetioID ) {
+-
+-      destinationProperty = ReferenceIO( PropertyIO( Vector2IO ) ).fromStateObject( stateObject.destinationPropertyPhetioID );
+-    }
+-    else if ( stateObject.destinationVector2 ) {
+-      destinationProperty = new Vector2Property( Vector2IO.fromStateObject( stateObject.destinationVector2 ) );
+-    }
+-    return [ energyChunk, destinationProperty, {} ];
+-  }
+-
+-  // @public (EnergyChunkWanderControllerIO)
+-  applyState( stateObject ) {
+-    this.minSpeed = stateObject.minSpeed;
+-    this.maxSpeed = stateObject.maxSpeed;
+-    this.wanderAngleVariation = stateObject.wanderAngleVariation;
+-    this.translateXWithDestination = stateObject.translateXWithDestination;
+-    this.countdownTimer = stateObject.countdownTimer;
+-    this.wandering = stateObject.wandering;
+-    this.horizontalWanderConstraint = NullableIO( RangeIO ).fromStateObject( stateObject.horizontalWanderConstraint );
+-  }
+-
+-
+   /**
+    * dispose function
+    * @public
+@@ -277,9 +211,9 @@ class EnergyChunkWanderController extends PhetioObject {
+     if ( vectorToDestination.magnitude > DISTANCE_AT_WHICH_TO_STOP_WANDERING && this.wandering ) {
+ 
+       // add some randomness to the direction of travel
+-      angle = angle + ( ( phet.joist.random.nextDouble() - 0.5 ) * 2 ) * this.wanderAngleVariation;
++      angle = angle + ( ( dotRandom.nextDouble() - 0.5 ) * 2 ) * this.wanderAngleVariation;
+     }
+-    const speed = this.minSpeed + ( this.maxSpeed - this.minSpeed ) * phet.joist.random.nextDouble();
++    const speed = this.minSpeed + ( this.maxSpeed - this.minSpeed ) * dotRandom.nextDouble();
+     this.velocity.setXY( speed * Math.cos( angle ), speed * Math.sin( angle ) );
+   }
+ 
+@@ -289,7 +223,7 @@ class EnergyChunkWanderController extends PhetioObject {
+    */
+   resetCountdownTimer() {
+     this.countdownTimer = MIN_TIME_IN_ONE_DIRECTION + ( MAX_TIME_IN_ONE_DIRECTION - MIN_TIME_IN_ONE_DIRECTION ) *
+-                          phet.joist.random.nextDouble();
++                          dotRandom.nextDouble();
+   }
+ 
+   /**
+@@ -311,25 +245,5 @@ class EnergyChunkWanderController extends PhetioObject {
+   }
+ }
+ 
+-
+-class EnergyChunkWanderControllerIO extends ObjectIO {
+-
+-  // @public @override
+-  static toStateObject( energyChunkWanderController ) { return energyChunkWanderController.toStateObject(); }
+-
+-  // @public @override
+-  static stateToArgsForConstructor( state ) { return EnergyChunkWanderController.stateToArgsForConstructor( state ); }
+-
+-  // @public @override
+-  static applyState( energyChunkWanderController, stateObject ) { energyChunkWanderController.applyState( stateObject ); }
+-}
+-
+-EnergyChunkWanderControllerIO.documentation = 'IO Type for EnergyChunkWanderController';
+-EnergyChunkWanderControllerIO.typeName = 'EnergyChunkWanderControllerIO';
+-EnergyChunkWanderControllerIO.validator = { valueType: EnergyChunkWanderController };
+-
+-// @public
+-EnergyChunkWanderController.EnergyChunkWanderControllerIO = EnergyChunkWanderControllerIO;
+-
+ energyFormsAndChanges.register( 'EnergyChunkWanderController', EnergyChunkWanderController );
+ export default EnergyChunkWanderController;
+\ No newline at end of file
+diff --git a/js/common/model/EnergyChunkWanderControllerGroup.js b/js/common/model/EnergyChunkWanderControllerGroup.js
+index 24a6316..ca43888 100644
+--- a/js/common/model/EnergyChunkWanderControllerGroup.js
++++ b/js/common/model/EnergyChunkWanderControllerGroup.js
+@@ -9,10 +9,10 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioGroup from '../../../../tandem/js/PhetioGroup.js';
+-import PhetioGroupIO from '../../../../tandem/js/PhetioGroupIO.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunkWanderController from './EnergyChunkWanderController.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergyChunkWanderControllerGroup extends PhetioGroup {
+ 
+@@ -25,11 +25,11 @@ class EnergyChunkWanderControllerGroup extends PhetioGroup {
+ 
+     options = merge( {
+       tandem: Tandem.REQUIRED,
+-      phetioType: PhetioGroupIO( EnergyChunkWanderController.EnergyChunkWanderControllerIO )
++      phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO )
+     }, options );
+ 
+     // If other archetypes don't exist, then we won't create ours, so these values can be null.
+-    const defaultArguments = [ energyChunkGroup.archetype, energyChunkGroup.archetype ? energyChunkGroup.archetype.positionProperty : null, {} ];
++    const defaultArguments = () => [ energyChunkGroup.archetype, energyChunkGroup.archetype ? energyChunkGroup.archetype.positionProperty : null, {} ];
+ 
+     super( EnergyChunkWanderControllerGroup.createEnergyChunkWanderController,
+       defaultArguments, options );
+diff --git a/js/common/model/EnergyContainerCategory.js b/js/common/model/EnergyContainerCategory.js
+index f618e7f..1dd6e2c 100644
+--- a/js/common/model/EnergyContainerCategory.js
++++ b/js/common/model/EnergyContainerCategory.js
+@@ -8,10 +8,10 @@
+  * @author Chris Klusendorf (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+-const EnergyContainerCategory = Enumeration.byKeys( [ 'IRON', 'BRICK', 'WATER', 'OLIVE_OIL', 'AIR' ] );
++const EnergyContainerCategory = EnumerationDeprecated.byKeys( [ 'IRON', 'BRICK', 'WATER', 'OLIVE_OIL', 'AIR' ] );
+ 
+ energyFormsAndChanges.register( 'EnergyContainerCategory', EnergyContainerCategory );
+ export default EnergyContainerCategory;
+\ No newline at end of file
+diff --git a/js/common/model/EnergyType.js b/js/common/model/EnergyType.js
+index 97043e0..c4ecb78 100644
+--- a/js/common/model/EnergyType.js
++++ b/js/common/model/EnergyType.js
+@@ -7,11 +7,11 @@
+  * @author Chris Klusendorf (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+ // @public
+-const EnergyType = Enumeration.byKeys( [ 'THERMAL', 'ELECTRICAL', 'MECHANICAL', 'LIGHT', 'CHEMICAL', 'HIDDEN' ] );
++const EnergyType = EnumerationDeprecated.byKeys( [ 'THERMAL', 'ELECTRICAL', 'MECHANICAL', 'LIGHT', 'CHEMICAL', 'HIDDEN' ] );
+ 
+ energyFormsAndChanges.register( 'EnergyType', EnergyType );
+ export default EnergyType;
+\ No newline at end of file
+diff --git a/js/common/model/ModelElement.js b/js/common/model/ModelElement.js
+index 9a091ce..7b7ae5d 100644
+--- a/js/common/model/ModelElement.js
++++ b/js/common/model/ModelElement.js
+@@ -7,14 +7,12 @@
+  * @author John Blanco
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+ class ModelElement extends PhetioObject {
+@@ -27,7 +25,6 @@ class ModelElement extends PhetioObject {
+ 
+     options = merge( {
+       tandem: Tandem.REQUIRED,
+-      phetioType: ReferenceIO( ObjectIO ),
+       positionPropertyOptions: {
+         units: 'm',
+         phetioHighFrequency: true,
+@@ -58,7 +55,7 @@ class ModelElement extends PhetioObject {
+     // elements.  In many cases, this list will contain a single Bounds2 instance, e.g. for a block.  For more elaborate
+     // shapes, like a beaker, it may contain several Bounds2 instances.  These bounds are defined relative to the
+     // element's position, which by convention in this sim is at the center bottom of the model element.
+-    this.relativePositionTestingBoundsList = new ObservableArray();
++    this.relativePositionTestingBoundsList = createObservableArray();
+ 
+     // @public (read-only) {Bounds2[]} - The bounds from relativePositionTestingBoundsList translated to this element's
+     // current position.  These are maintained so that they don't have to be recalculated every time we need to test if
+@@ -70,7 +67,7 @@ class ModelElement extends PhetioObject {
+     // that.
+     this.relativePositionTestingBoundsList.addItemAddedListener( positionTestingBounds => {
+       this.translatedPositionTestingBoundsList.push(
+-        positionTestingBounds.shifted( this.positionProperty.get().x, this.positionProperty.get().y )
++        positionTestingBounds.shiftedXY( this.positionProperty.get().x, this.positionProperty.get().y )
+       );
+     } );
+ 
+diff --git a/js/common/model/RectangularThermalMovableModelElement.js b/js/common/model/RectangularThermalMovableModelElement.js
+index 7876878..e41440c 100644
+--- a/js/common/model/RectangularThermalMovableModelElement.js
++++ b/js/common/model/RectangularThermalMovableModelElement.js
+@@ -8,8 +8,7 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Matrix3 from '../../../../dot/js/Matrix3.js';
+ import Range from '../../../../dot/js/Range.js';
+@@ -18,8 +17,6 @@ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACConstants from '../EFACConstants.js';
+ import EnergyChunk from './EnergyChunk.js';
+@@ -29,6 +26,8 @@ import EnergyType from './EnergyType.js';
+ import HeatTransferConstants from './HeatTransferConstants.js';
+ import ThermalContactArea from './ThermalContactArea.js';
+ import UserMovableModelElement from './UserMovableModelElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // const
+ const MAX_ENERGY_CHUNK_REDISTRIBUTION_TIME = 2; // in seconds, empirically determined to allow good distributions
+@@ -69,7 +68,7 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+ 
+     // @public (read-only) {NumberProperty}
+     this.energyProperty = new NumberProperty( this.mass * this.specificHeat * EFACConstants.ROOM_TEMPERATURE, {
+-      units: 'joules',
++      units: 'J',
+       tandem: options.tandem.createTandem( 'energyProperty' ),
+       phetioReadOnly: true,
+       phetioHighFrequency: true,
+@@ -80,15 +79,15 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+     assert && assert( this.specificHeat > 0, `Invalid specific heat: ${this.specificHeat}` );
+ 
+     // @public (read-only) {ObservableArray} - energy chunks that are approaching this model element
+-    this.approachingEnergyChunks = new ObservableArray( {
++    this.approachingEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'approachingEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private - motion controllers for the energy chunks that are approaching this model element
+-    this.energyChunkWanderControllers = new ObservableArray( {
++    this.energyChunkWanderControllers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkWanderControllers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkWanderController.EnergyChunkWanderControllerIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private {Object[]} - pre-distributed energy chunk configuration,used for fast initialization, see usages for format
+@@ -166,8 +165,7 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+ 
+       // When setting PhET-iO state, the wander controllers will already be created to be the right values, so don't
+       // mutate them in this listener.
+-      if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
+-
++      if ( !isSettingPhetioStateProperty.value ) {
+ 
+         // find the wander controller that is controlling the motion of this energy chunk
+         const wanderController = this.energyChunkWanderControllers.find( wanderController => {
+@@ -176,7 +174,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+ 
+         assert && assert( wanderController, 'there should always be a wander controller for each approaching EC' );
+ 
+-        this.energyChunkWanderControllers.remove( wanderController );
++        if ( this.energyChunkWanderControllers.includes( wanderController ) ) {
++          this.energyChunkWanderControllers.remove( wanderController );
++        }
+ 
+         // dispose the wander controller
+         this.energyChunkWanderControllerGroup.disposeElement( wanderController );
+@@ -188,9 +188,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+ 
+     // @public (read-only) {ObservableArray.<EnergyChunkContainerSlice>} 2D "slices" of the container, used for 3D layering of energy
+     // chunks in the view
+-    this.slices = new ObservableArray( {
++    this.slices = createObservableArray( {
+       tandem: options.tandem.createTandem( 'slices' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( ObjectIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // add the slices
+@@ -453,7 +453,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+    * @protected
+    */
+   moveEnergyChunkToSlices( energyChunk ) {
+-    this.approachingEnergyChunks.remove( energyChunk );
++    if ( this.approachingEnergyChunks.includes( energyChunk ) ) {
++      this.approachingEnergyChunks.remove( energyChunk );
++    }
+     this.addEnergyChunkToSlice( energyChunk );
+   }
+ 
+@@ -467,7 +469,9 @@ class RectangularThermalMovableModelElement extends UserMovableModelElement {
+   removeEnergyChunk( energyChunk ) {
+     this.slices.forEach( slice => {
+       if ( slice.energyChunkList.indexOf( energyChunk ) >= 0 ) {
+-        slice.energyChunkList.remove( energyChunk );
++        if ( slice.energyChunkList.includes( energyChunk ) ) {
++          slice.energyChunkList.remove( energyChunk );
++        }
+         this.resetECDistributionCountdown();
+         return true;
+       }
+diff --git a/js/common/model/TemperatureAndColorSensor.js b/js/common/model/TemperatureAndColorSensor.js
+index 7920739..7107767 100644
+--- a/js/common/model/TemperatureAndColorSensor.js
++++ b/js/common/model/TemperatureAndColorSensor.js
+@@ -9,11 +9,9 @@
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+-import PropertyIO from '../../../../axon/js/PropertyIO.js';
+ import StringProperty from '../../../../axon/js/StringProperty.js';
+ import Range from '../../../../dot/js/Range.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import ColorIO from '../../../../scenery/js/util/ColorIO.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACConstants from '../EFACConstants.js';
+@@ -54,7 +52,6 @@ class TemperatureAndColorSensor extends UserMovableModelElement {
+ 
+     // @public (read-only) {Property.<Color>}
+     this.sensedElementColorProperty = new Property( EFACConstants.TEMPERATURE_SENSOR_INACTIVE_COLOR, {
+-      phetioType: PropertyIO( ColorIO ),
+       tandem: options.tandem.createTandem( 'sensedElementColorProperty' ),
+       phetioReadOnly: true,
+       phetioDocumentation: 'the color of the sensed element'
+diff --git a/js/common/model/energyChunkDistributor.js b/js/common/model/energyChunkDistributor.js
+index 36e220e..ba62318 100644
+--- a/js/common/model/energyChunkDistributor.js
++++ b/js/common/model/energyChunkDistributor.js
+@@ -17,6 +17,7 @@ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACQueryParameters from '../EFACQueryParameters.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const OUTSIDE_SLICE_FORCE = 0.01; // In Newtons, empirically determined.
+@@ -279,8 +280,8 @@ const energyChunkDistributor = {
+   updateEnergyChunkForces: function( ec, ecForce, energyChunks, slices ) {
+ 
+     // allocate reusable vectors to improve performance
+-    let vectorFromOther = Vector2.dirtyFromPool();
+-    const forceFromOther = Vector2.dirtyFromPool();
++    let vectorFromOther = Vector2.pool.fetch();
++    const forceFromOther = Vector2.pool.fetch();
+ 
+     // the minimum distance between two chunks is 2 times the radius of each, or 1x the diameter
+     const minDistance = ENERGY_CHUNK_DIAMETER / 2;
+@@ -305,7 +306,7 @@ const energyChunkDistributor = {
+           if ( vectorFromOther.setMagnitude( 0 ) ) {
+ 
+             // create a random vector of min distance
+-            const randomAngle = phet.joist.random.nextDouble() * Math.PI * 2;
++            const randomAngle = dotRandom.nextDouble() * Math.PI * 2;
+             vectorFromOther.setXY(
+               minDistance * Math.cos( randomAngle ),
+               minDistance * Math.sin( randomAngle )
+diff --git a/js/common/view/BeakerSteamCanvasNode.js b/js/common/view/BeakerSteamCanvasNode.js
+index da495f7..dae4133 100644
+--- a/js/common/view/BeakerSteamCanvasNode.js
++++ b/js/common/view/BeakerSteamCanvasNode.js
+@@ -13,6 +13,7 @@ import CanvasNode from '../../../../scenery/js/nodes/CanvasNode.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EFACConstants from '../EFACConstants.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const STEAMING_RANGE = 10; // number of degrees Kelvin over which steam is visible
+@@ -110,9 +111,9 @@ class BeakerSteamCanvasNode extends CanvasNode {
+ 
+       for ( let i = 0; i < bubblesToProduce; i++ ) {
+         const steamBubbleDiameter = STEAM_BUBBLE_DIAMETER_RANGE.min +
+-                                    phet.joist.random.nextDouble() * STEAM_BUBBLE_DIAMETER_RANGE.getLength();
++                                    dotRandom.nextDouble() * STEAM_BUBBLE_DIAMETER_RANGE.getLength();
+         const steamBubbleCenterXPos = this.containerOutlineRect.centerX +
+-                                      ( phet.joist.random.nextDouble() - 0.5 ) *
++                                      ( dotRandom.nextDouble() - 0.5 ) *
+                                       ( this.containerOutlineRect.width - steamBubbleDiameter );
+ 
+         // bubbles are invisible to start; they will fade in
+diff --git a/js/common/view/BeakerView.js b/js/common/view/BeakerView.js
+index a360c3a..0532b15 100644
+--- a/js/common/view/BeakerView.js
++++ b/js/common/view/BeakerView.js
+@@ -12,7 +12,6 @@
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+-import PropertyIO from '../../../../axon/js/PropertyIO.js';
+ import Matrix3 from '../../../../dot/js/Matrix3.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Transform3 from '../../../../dot/js/Transform3.js';
+@@ -26,11 +25,7 @@ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import RichText from '../../../../scenery/js/nodes/RichText.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import BooleanIO from '../../../../tandem/js/types/BooleanIO.js';
+-import NullableIO from '../../../../tandem/js/types/NullableIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunkContainerSliceNode from '../../intro/view/EnergyChunkContainerSliceNode.js';
+ import EFACConstants from '../EFACConstants.js';
+@@ -38,7 +33,7 @@ import EFACQueryParameters from '../EFACQueryParameters.js';
+ import EnergyChunkNode from './EnergyChunkNode.js';
+ import PerspectiveWaterNode from './PerspectiveWaterNode.js';
+ 
+-const waterString = energyFormsAndChangesStrings.water;
++const waterString = EnergyFormsAndChangesStrings.water;
+ 
+ // constants
+ const OUTLINE_COLOR = 'rgb( 160, 160, 160 )';
+@@ -61,8 +56,7 @@ class BeakerView extends PhetioObject {
+       label: waterString,
+ 
+       // phet-io
+-      tandem: Tandem.REQUIRED,
+-      phetioType: ReferenceIO( ObjectIO )
++      tandem: Tandem.REQUIRED
+     }, options );
+ 
+     super( options );
+@@ -83,7 +77,6 @@ class BeakerView extends PhetioObject {
+       tandem: options.tandem.createTandem( 'opacityProperty' )
+     } );
+     const pickableProperty = new Property( null, {
+-      phetioType: PropertyIO( NullableIO( BooleanIO ) ),
+       tandem: options.tandem.createTandem( 'pickableProperty' )
+     } );
+     const visibleProperty = new BooleanProperty( true, {
+diff --git a/js/common/view/EFACTemperatureAndColorSensorNode.js b/js/common/view/EFACTemperatureAndColorSensorNode.js
+index 6b479eb..508efbe 100644
+--- a/js/common/view/EFACTemperatureAndColorSensorNode.js
++++ b/js/common/view/EFACTemperatureAndColorSensorNode.js
+@@ -8,11 +8,12 @@
+  * @author John Blanco
+  */
+ 
++import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Range from '../../../../dot/js/Range.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
+-import MovableDragHandler from '../../../../scenery-phet/js/input/MovableDragHandler.js';
++import DragListener from '../../../../scenery/js/listeners/DragListener.js';
+ import TemperatureAndColorSensorNode from '../../../../scenery-phet/js/TemperatureAndColorSensorNode.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+@@ -41,11 +42,11 @@ class EFACTemperatureAndColorSensorNode extends Node {
+ 
+     // @public (read-only) {TemperatureAndColorSensorNode} - public so getBounds functions can be called
+     this.temperatureAndColorSensorNode = new TemperatureAndColorSensorNode(
++      temperatureAndColorSensor.sensedTemperatureProperty,
+       new Range(
+         EFACConstants.WATER_FREEZING_POINT_TEMPERATURE,
+         EFACConstants.OLIVE_OIL_BOILING_POINT_TEMPERATURE
+       ),
+-      temperatureAndColorSensor.sensedTemperatureProperty,
+       temperatureAndColorSensor.sensedElementColorProperty
+     );
+     this.addChild( this.temperatureAndColorSensorNode );
+@@ -57,16 +58,16 @@ class EFACTemperatureAndColorSensorNode extends Node {
+ 
+     // add a drag handler if needed
+     if ( options.draggable ) {
+-      this.addInputListener( new MovableDragHandler( temperatureAndColorSensor.positionProperty, {
+-        modelViewTransform: options.modelViewTransform,
+-        dragBounds: options.dragBounds.withMaxX(
++      this.addInputListener( new DragListener( {
++        positionProperty: temperatureAndColorSensor.positionProperty,
++        transform: options.modelViewTransform,
++        dragBoundsProperty: new Property( options.dragBounds.withMaxX(
+           options.dragBounds.right - options.modelViewTransform.viewToModelDeltaX( this.width )
+-        ),
+-        attach: true,
+-        startDrag: () => {
++        ) ),
++        start: () => {
+           temperatureAndColorSensor.userControlledProperty.set( true );
+         },
+-        endDrag: () => {
++        end: () => {
+           temperatureAndColorSensor.userControlledProperty.set( false );
+         },
+         tandem: options.tandem.createTandem( 'inputListener' )
+diff --git a/js/common/view/EnergyChunkNode.js b/js/common/view/EnergyChunkNode.js
+index d6f1417..358fa30 100644
+--- a/js/common/view/EnergyChunkNode.js
++++ b/js/common/view/EnergyChunkNode.js
+@@ -21,12 +21,12 @@ import lightEnergyImage from '../../../images/energy_light_png.js';
+ import mechanicalEnergyImage from '../../../images/energy_mechanical_png.js';
+ import thermalEnergyImage from '../../../images/energy_thermal_png.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import EFACConstants from '../EFACConstants.js';
+ import EFACQueryParameters from '../EFACQueryParameters.js';
+ import EnergyType from '../model/EnergyType.js';
+ 
+-const energyChunkLabelString = energyFormsAndChangesStrings.energyChunkLabel;
++const energyChunkLabelString = EnergyFormsAndChangesStrings.energyChunkLabel;
+ 
+ // constants
+ const Z_DISTANCE_WHERE_FULLY_FADED = 0.1; // In meters
+diff --git a/js/energy-forms-and-changes-main.js b/js/energy-forms-and-changes-main.js
+index 964e3ac..724d80f 100644
+--- a/js/energy-forms-and-changes-main.js
++++ b/js/energy-forms-and-changes-main.js
+@@ -11,11 +11,11 @@
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import energyFormsAndChangesStrings from './energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from './EnergyFormsAndChangesStrings.js';
+ import EFACIntroScreen from './intro/EFACIntroScreen.js';
+ import SystemsScreen from './systems/SystemsScreen.js';
+ 
+-const energyFormsAndChangesTitleString = energyFormsAndChangesStrings[ 'energy-forms-and-changes' ].title;
++const energyFormsAndChangesTitleStringProperty = EnergyFormsAndChangesStrings[ 'energy-forms-and-changes' ].titleStringProperty;
+ 
+ // constants
+ const tandem = Tandem.ROOT;
+@@ -34,7 +34,7 @@ const simOptions = {
+ 
+ simLauncher.launch( () => {
+ 
+-  const sim = new Sim( energyFormsAndChangesTitleString, [
++  const sim = new Sim( energyFormsAndChangesTitleStringProperty, [
+     new EFACIntroScreen( tandem.createTandem( 'introScreen' ) ),
+     new SystemsScreen( tandem.createTandem( 'systemsScreen' ) )
+   ], simOptions );
+diff --git a/js/energyFormsAndChangesStrings.js b/js/energyFormsAndChangesStrings.js
+deleted file mode 100644
+index c2bb417..0000000
+--- a/js/energyFormsAndChangesStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import energyFormsAndChanges from './energyFormsAndChanges.js';
+-
+-const energyFormsAndChangesStrings = getStringModule( 'ENERGY_FORMS_AND_CHANGES' );
+-
+-energyFormsAndChanges.register( 'energyFormsAndChangesStrings', energyFormsAndChangesStrings );
+-
+-export default energyFormsAndChangesStrings;
+diff --git a/js/intro/EFACIntroScreen.js b/js/intro/EFACIntroScreen.js
+index 45b172e..5903682 100644
+--- a/js/intro/EFACIntroScreen.js
++++ b/js/intro/EFACIntroScreen.js
+@@ -16,12 +16,12 @@ import EFACConstants from '../common/EFACConstants.js';
+ import EFACQueryParameters from '../common/EFACQueryParameters.js';
+ import BeakerType from '../common/model/BeakerType.js';
+ import energyFormsAndChanges from '../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../EnergyFormsAndChangesStrings.js';
+ import BlockType from './model/BlockType.js';
+ import EFACIntroModel from './model/EFACIntroModel.js';
+ import EFACIntroScreenView from './view/EFACIntroScreenView.js';
+ 
+-const introString = energyFormsAndChangesStrings.intro;
++const introStringProperty = EnergyFormsAndChangesStrings.introStringProperty;
+ 
+ 
+ class EFACIntroScreen extends Screen {
+@@ -32,7 +32,7 @@ class EFACIntroScreen extends Screen {
+   constructor( tandem ) {
+ 
+     const options = {
+-      name: introString,
++      name: introStringProperty,
+       backgroundColorProperty: new Property( EFACConstants.FIRST_SCREEN_BACKGROUND_COLOR ),
+       homeScreenIcon: new ScreenIcon( new Image( introScreenIcon ), {
+         maxIconWidthProportion: 1,
+diff --git a/js/intro/model/Air.js b/js/intro/model/Air.js
+index b3b1589..b0f4e4d 100644
+--- a/js/intro/model/Air.js
++++ b/js/intro/model/Air.js
+@@ -6,15 +6,13 @@
+  * @author John Blanco
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyChunkWanderController from '../../common/model/EnergyChunkWanderController.js';
+@@ -23,6 +21,7 @@ import EnergyType from '../../common/model/EnergyType.js';
+ import HeatTransferConstants from '../../common/model/HeatTransferConstants.js';
+ import ThermalContactArea from '../../common/model/ThermalContactArea.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ // constants
+ 
+@@ -65,9 +64,9 @@ class Air {
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+ 
+     // @public (read-only) - list of energy chunks owned by this model element
+-    this.energyChunkList = new ObservableArray( {
++    this.energyChunkList = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkList' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @public (read-only) {string} - unique ID
+@@ -79,9 +78,9 @@ class Air {
+ 
+     // @private {ObservableArray<EnergyChunkWanderController>} - wander controllers for energy chunks that are owned by this model
+     // element but are wandering outside of it
+-    this.energyChunkWanderControllers = new ObservableArray( {
++    this.energyChunkWanderControllers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkWanderControllers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkWanderController.EnergyChunkWanderControllerIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private {number} - total energy of the air, accessible through getters/setters defined below
+@@ -102,8 +101,12 @@ class Air {
+ 
+         // The energy chuck has reached its destination, which for the air means it has risen out of view, so remove
+         // it from the model.
+-        this.energyChunkList.remove( wanderController.energyChunk );
+-        this.energyChunkWanderControllers.remove( wanderController );
++        if ( this.energyChunkList.includes( wanderController.energyChunk ) ) {
++          this.energyChunkList.remove( wanderController.energyChunk );
++        }
++        if ( this.energyChunkWanderControllers.includes( wanderController ) ) {
++          this.energyChunkWanderControllers.remove( wanderController );
++        }
+         this.energyChunkGroup.disposeElement( wanderController.energyChunk );
+         this.energyChunkWanderControllerGroup.disposeElement( wanderController );
+       }
+diff --git a/js/intro/model/BeakerContainer.js b/js/intro/model/BeakerContainer.js
+index 4ee8039..71d559f 100644
+--- a/js/intro/model/BeakerContainer.js
++++ b/js/intro/model/BeakerContainer.js
+@@ -154,7 +154,7 @@ class BeakerContainer extends Beaker {
+            ecPosition.x > beakerBounds.minX &&
+            ecPosition.x < beakerBounds.maxX ) {
+ 
+-        const wanderController = _.find( this.energyChunkWanderControllers.getArray(), controller => {
++        const wanderController = _.find( this.energyChunkWanderControllers.getArrayCopy(), controller => {
+           return controller.energyChunk === energyChunk;
+         } );
+ 
+diff --git a/js/intro/model/Block.js b/js/intro/model/Block.js
+index b317680..8460c3e 100644
+--- a/js/intro/model/Block.js
++++ b/js/intro/model/Block.js
+@@ -19,7 +19,6 @@ import EnergyContainerCategory from '../../common/model/EnergyContainerCategory.
+ import HorizontalSurface from '../../common/model/HorizontalSurface.js';
+ import RectangularThermalMovableModelElement from '../../common/model/RectangularThermalMovableModelElement.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import BlockIO from './BlockIO.js';
+ import BlockType from './BlockType.js';
+ 
+ // constants
+@@ -68,7 +67,6 @@ class Block extends RectangularThermalMovableModelElement {
+       energyChunkWanderControllerGroup: energyChunkWanderControllerGroup,
+       tandem: Tandem.REQUIRED,
+       phetioDynamicElement: true,
+-      phetioType: BlockIO,
+       phetioDocumentation: 'block that can be of type iron or brick',
+       predistributedEnergyChunkConfigurations: ENERGY_CHUNK_PRESET_CONFIGURATIONS
+     }, options );
+@@ -159,8 +157,8 @@ class Block extends RectangularThermalMovableModelElement {
+ 
+     for ( let i = 0; i < NUM_ENERGY_CHUNK_SLICES; i++ ) {
+       const projectionOffsetVector = EFACConstants.MAP_Z_TO_XY_OFFSET( -i * sliceWidth );
+-      const sliceBounds = new Bounds2.rect( rectangle.x, rectangle.y, rectangle.width, rectangle.height );
+-      sliceBounds.shift(
++      const sliceBounds = Bounds2.rect( rectangle.x, rectangle.y, rectangle.width, rectangle.height );
++      sliceBounds.shiftXY(
+         projectionToFront.x + projectionOffsetVector.x,
+         projectionToFront.y + projectionOffsetVector.y
+       );
+diff --git a/js/intro/model/BlockIO.js b/js/intro/model/BlockIO.js
+deleted file mode 100644
+index a70f45f..0000000
+--- a/js/intro/model/BlockIO.js
++++ /dev/null
+@@ -1,54 +0,0 @@
+-// Copyright 2019-2020, University of Colorado Boulder
+-
+-/**
+- * BlockIO uses the Enumeration BlockType for toStateObject
+- *
+- * @author Michael Kauzmann (PhET Interactive Simulations)
+- * @author Sam Reid (PhET Interactive Simulations)
+- * @author Chris Klusendorf (PhET Interactive Simulations)
+- */
+-
+-import validate from '../../../../axon/js/validate.js';
+-import EnumerationIO from '../../../../phet-core/js/EnumerationIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import BlockType from './BlockType.js';
+-
+-// constants
+-const BlockTypeEnumerationIO = EnumerationIO( BlockType );
+-
+-class BlockIO extends ObjectIO {
+-
+-  /**
+-   * Return the json that BlockIO is wrapping.  This can be overridden by subclasses, or types can use BlockIO type
+-   * directly to use this implementation.
+-   * @param {Object} o
+-   * @returns {Object}
+-   * @public
+-   */
+-  static toStateObject( o ) {
+-    validate( o, this.validator );
+-    return {
+-      blockType: BlockTypeEnumerationIO.toStateObject( o.blockType )
+-    };
+-  }
+-}
+-
+-/**
+- * A validator object to be used to validate the core types that IOTypes wrap.
+- * @type {ValidatorDef}
+- * @public
+- * @override
+- */
+-BlockIO.validator = ObjectIO.validator;
+-
+-/**
+- * Documentation that appears in PhET-iO Studio, supports HTML markup.
+- * @public
+- */
+-BlockIO.documentation = 'Uses BlockType for toStateObject';
+-BlockIO.typeName = 'BlockIO';
+-ObjectIO.validateSubtype( BlockIO );
+-
+-energyFormsAndChanges.register( 'BlockIO', BlockIO );
+-export default BlockIO;
+\ No newline at end of file
+diff --git a/js/intro/model/BlockType.js b/js/intro/model/BlockType.js
+index 25a0fb2..3bc3c0b 100644
+--- a/js/intro/model/BlockType.js
++++ b/js/intro/model/BlockType.js
+@@ -6,11 +6,11 @@
+  * @author Chris Klusendorf
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+ // @public
+-const BlockType = Enumeration.byKeys( [ 'IRON', 'BRICK' ], {
++const BlockType = EnumerationDeprecated.byKeys( [ 'IRON', 'BRICK' ], {
+   beforeFreeze: BlockType => {
+     BlockType.getTandemName = blockType => {
+       return blockType.toString().toLowerCase() + 'Block';
+diff --git a/js/intro/model/EFACIntroModel.js b/js/intro/model/EFACIntroModel.js
+index 8c903e2..6aaa425 100644
+--- a/js/intro/model/EFACIntroModel.js
++++ b/js/intro/model/EFACIntroModel.js
+@@ -17,10 +17,8 @@ import Vector2 from '../../../../dot/js/Vector2.js';
+ import TimeSpeed from '../../../../scenery-phet/js/TimeSpeed.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import PhetioGroup from '../../../../tandem/js/PhetioGroup.js';
+-import PhetioGroupIO from '../../../../tandem/js/PhetioGroupIO.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import Beaker from '../../common/model/Beaker.js';
+-import BeakerIO from '../../common/model/BeakerIO.js';
+ import BeakerType from '../../common/model/BeakerType.js';
+ import Burner from '../../common/model/Burner.js';
+ import EnergyChunkGroup from '../../common/model/EnergyChunkGroup.js';
+@@ -29,10 +27,10 @@ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import Air from './Air.js';
+ import BeakerContainer from './BeakerContainer.js';
+ import Block from './Block.js';
+-import BlockIO from './BlockIO.js';
+ import BlockType from './BlockType.js';
+ import EnergyBalanceTracker from './EnergyBalanceTracker.js';
+ import StickyTemperatureAndColorSensor from './StickyTemperatureAndColorSensor.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ // constants
+ const NUMBER_OF_THERMOMETERS = 4;
+@@ -102,7 +100,7 @@ class EFACIntroModel {
+ 
+     // @public {EnumerationProperty.<TimeSpeed>} - for debugging, controls play speed of the
+     // simulation
+-    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed, TimeSpeed.NORMAL );
++    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed.NORMAL );
+ 
+     // @public (read-only) {Air} - model of the air that surrounds the other model elements, and can absorb or provide
+     // energy
+@@ -179,7 +177,7 @@ class EFACIntroModel {
+       },
+       [ BlockType.IRON, 0 ], {
+         tandem: tandem.createTandem( 'blockGroup' ),
+-        phetioType: PhetioGroupIO( BlockIO ),
++        phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO ),
+         supportsDynamicState: false,
+         phetioDocumentation: 'group that contains 0-' + EFACConstants.MAX_NUMBER_OF_INTRO_ELEMENTS + ' blocks'
+       } );
+@@ -212,7 +210,7 @@ class EFACIntroModel {
+       },
+       [ BeakerType.WATER, 0 ], {
+         tandem: tandem.createTandem( 'beakerGroup' ),
+-        phetioType: PhetioGroupIO( BeakerIO ),
++        phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO ),
+         supportsDynamicState: false,
+         phetioDocumentation: 'group that contains 0-' + EFACConstants.MAX_NUMBER_OF_INTRO_BEAKERS + ' beakers'
+       } );
+diff --git a/js/intro/model/StickyTemperatureAndColorSensor.js b/js/intro/model/StickyTemperatureAndColorSensor.js
+index b1968cf..0bb36c2 100644
+--- a/js/intro/model/StickyTemperatureAndColorSensor.js
++++ b/js/intro/model/StickyTemperatureAndColorSensor.js
+@@ -10,6 +10,7 @@
+ import ElementFollower from '../../common/model/ElementFollower.js';
+ import TemperatureAndColorSensor from '../../common/model/TemperatureAndColorSensor.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ class StickyTemperatureAndColorSensor extends TemperatureAndColorSensor {
+ 
+@@ -79,7 +80,7 @@ class StickyTemperatureAndColorSensor extends TemperatureAndColorSensor {
+     } );
+ 
+     // Make sure that the following state is set properly when state is set via phet-io.
+-    phet.joist.sim.isSettingPhetioStateProperty.lazyLink( settingPhetIoState => {
++    isSettingPhetioStateProperty.lazyLink( settingPhetIoState => {
+ 
+       if ( settingPhetIoState ) {
+ 
+diff --git a/js/intro/model/efacPositionConstrainer.js b/js/intro/model/efacPositionConstrainer.js
+index 27bb4f2..d141dc9 100644
+--- a/js/intro/model/efacPositionConstrainer.js
++++ b/js/intro/model/efacPositionConstrainer.js
+@@ -47,7 +47,7 @@ const efacPositionConstrainer = {
+     const modelElementPosition = modelElement.positionProperty.get();
+ 
+     // calculate the proposed motion
+-    let allowedTranslation = Vector2.createFromPool(
++    let allowedTranslation = Vector2.pool.create(
+       proposedPosition.x - modelElementPosition.x,
+       proposedPosition.y - modelElementPosition.y
+     );
+@@ -59,7 +59,7 @@ const efacPositionConstrainer = {
+     );
+ 
+     // create bounds that use the perspective compensation that is necessary for evaluating burner interaction
+-    const modelElementBoundsWithSidePerspective = Bounds2.createFromPool(
++    const modelElementBoundsWithSidePerspective = Bounds2.pool.create(
+       modelElementBounds.minX - modelElement.perspectiveCompensation.x,
+       modelElementBounds.minY,
+       modelElementBounds.maxX + modelElement.perspectiveCompensation.x,
+@@ -89,7 +89,7 @@ const efacPositionConstrainer = {
+       const beakerBoundsList = beaker.translatedPositionTestingBoundsList;
+ 
+       // if the modelElement is a block, it has x and y perspective comp that need to be used
+-      const modelElementBoundsWithTopAndSidePerspective = Bounds2.createFromPool(
++      const modelElementBoundsWithTopAndSidePerspective = Bounds2.pool.create(
+         modelElementBounds.minX - modelElement.perspectiveCompensation.x,
+         modelElementBounds.minY - modelElement.perspectiveCompensation.y,
+         modelElementBounds.maxX + modelElement.perspectiveCompensation.x,
+@@ -213,7 +213,7 @@ const efacPositionConstrainer = {
+ 
+           // Use the perspective-compensated edge of the block instead of the model edge in order to simplify z-order
+           // handling.
+-          const perspectiveBlockBounds = Bounds2.createFromPool(
++          const perspectiveBlockBounds = Bounds2.pool.create(
+             blockBounds.minX - blockGroup.getElement( 0 ).perspectiveCompensation.x,
+             blockBounds.minY,
+             blockBounds.maxX + blockGroup.getElement( 0 ).perspectiveCompensation.x,
+@@ -311,7 +311,7 @@ function determineAllowedTranslation( movingElementBounds, stationaryElementBoun
+ 
+   let xTranslation = proposedTranslationX;
+   let yTranslation = proposedTranslationY;
+-  const motionTestBounds = Bounds2.dirtyFromPool();
++  const motionTestBounds = Bounds2.pool.fetch();
+ 
+   // X direction
+   if ( proposedTranslationX > 0 ) {
+diff --git a/js/intro/view/BeakerContainerView.js b/js/intro/view/BeakerContainerView.js
+index 9e50d90..6a2e690 100644
+--- a/js/intro/view/BeakerContainerView.js
++++ b/js/intro/view/BeakerContainerView.js
+@@ -23,6 +23,7 @@ import EFACQueryParameters from '../../common/EFACQueryParameters.js';
+ import BeakerView from '../../common/view/BeakerView.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import ThermalElementDragHandler from './ThermalElementDragHandler.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ // constants
+ const BLOCK_PERSPECTIVE_ANGLE = EFACConstants.BLOCK_PERSPECTIVE_ANGLE;
+@@ -50,7 +51,7 @@ class BeakerContainerView extends BeakerView {
+     // @private {Shape} - A shape that corresponds to the untransformed beaker content shape, used for the energy chunk
+     // clip area.  It is extended a ways up for chunks that come from the top of the air and extends down for those that
+     // go between the beaker and the heater/cooler.
+-    this.untransformedBeakerClipShape = new Shape.rect(
++    this.untransformedBeakerClipShape = Shape.rect(
+       -beakerRectangleWidthInView / 2,
+       -beakerRectangleHeightInView * 9,
+       beakerRectangleWidthInView,
+@@ -83,7 +84,7 @@ class BeakerContainerView extends BeakerView {
+     } );
+     propertiesThatInfluenceClipArea.push( beaker.positionProperty );
+     propertiesThatInfluenceClipArea.push( model.energyChunksVisibleProperty );
+-    Property.multilink( propertiesThatInfluenceClipArea, () => {
++    Multilink.multilink( propertiesThatInfluenceClipArea, () => {
+       this.updateEnergyChunkClipArea( beaker, model.blockGroup, model.energyChunksVisibleProperty.value, modelViewTransform );
+     } );
+ 
+diff --git a/js/intro/view/BlockNode.js b/js/intro/view/BlockNode.js
+index 76b3495..13922d6 100644
+--- a/js/intro/view/BlockNode.js
++++ b/js/intro/view/BlockNode.js
+@@ -17,7 +17,6 @@ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+-import NodeIO from '../../../../scenery/js/nodes/NodeIO.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+@@ -32,13 +31,13 @@ import EFACConstants from '../../common/EFACConstants.js';
+ import EFACQueryParameters from '../../common/EFACQueryParameters.js';
+ import EnergyChunkNode from '../../common/view/EnergyChunkNode.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import BlockType from '../model/BlockType.js';
+ import EnergyChunkContainerSliceNode from './EnergyChunkContainerSliceNode.js';
+ import ThermalElementDragHandler from './ThermalElementDragHandler.js';
+ 
+-const brickString = energyFormsAndChangesStrings.brick;
+-const ironString = energyFormsAndChangesStrings.iron;
++const brickString = EnergyFormsAndChangesStrings.brick;
++const ironString = EnergyFormsAndChangesStrings.iron;
+ 
+ // constants
+ const BLOCK_IMAGES = {};
+@@ -77,8 +76,7 @@ class BlockNode extends Node {
+       cursor: 'pointer',
+ 
+       // phet-io
+-      tandem: Tandem.REQUIRED,
+-      phetioType: NodeIO
++      tandem: Tandem.REQUIRED
+     }, options );
+ 
+     super( options );
+@@ -107,7 +105,6 @@ class BlockNode extends Node {
+     const upperRightBackCorner = upperRightFrontCorner.plus( backCornersOffset );
+     const lowerRightBackCorner = lowerRightFrontCorner.plus( backCornersOffset );
+ 
+-
+     // create the outline of the block
+     const blockOutline = new Shape()
+       .moveToPoint( upperLeftBackCorner )
+diff --git a/js/intro/view/EFACIntroScreenView.js b/js/intro/view/EFACIntroScreenView.js
+index 95f62d3..6863f5e 100644
+--- a/js/intro/view/EFACIntroScreenView.js
++++ b/js/intro/view/EFACIntroScreenView.js
+@@ -26,20 +26,16 @@ import TimeControlNode from '../../../../scenery-phet/js/TimeControlNode.js';
+ import TimeSpeed from '../../../../scenery-phet/js/TimeSpeed.js';
+ import KeyboardUtils from '../../../../scenery/js/accessibility/KeyboardUtils.js';
+ import DownUpListener from '../../../../scenery/js/input/DownUpListener.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+-import NodeIO from '../../../../scenery/js/nodes/NodeIO.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Checkbox from '../../../../sun/js/Checkbox.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import PhetioGroup from '../../../../tandem/js/PhetioGroup.js';
+-import PhetioGroupIO from '../../../../tandem/js/PhetioGroupIO.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import Animation from '../../../../twixt/js/Animation.js';
+ import Easing from '../../../../twixt/js/Easing.js';
+ import gasPipeIntroImage from '../../../images/gas_pipe_intro_png.js';
+@@ -55,16 +51,17 @@ import EnergyChunkLayer from '../../common/view/EnergyChunkLayer.js';
+ import EnergyChunkNode from '../../common/view/EnergyChunkNode.js';
+ import SkyNode from '../../common/view/SkyNode.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import efacPositionConstrainer from '../model/efacPositionConstrainer.js';
+ import AirNode from './AirNode.js';
+ import BeakerContainerView from './BeakerContainerView.js';
+ import BlockNode from './BlockNode.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+-const energySymbolsString = energyFormsAndChangesStrings.energySymbols;
+-const linkHeatersString = energyFormsAndChangesStrings.linkHeaters;
+-const oliveOilString = energyFormsAndChangesStrings.oliveOil;
+-const waterString = energyFormsAndChangesStrings.water;
++const energySymbolsString = EnergyFormsAndChangesStrings.energySymbols;
++const linkHeatersString = EnergyFormsAndChangesStrings.linkHeaters;
++const oliveOilString = EnergyFormsAndChangesStrings.oliveOil;
++const waterString = EnergyFormsAndChangesStrings.water;
+ 
+ // constants
+ const EDGE_INSET = 10; // screen edge padding, in screen coordinates
+@@ -300,12 +297,12 @@ class EFACIntroScreenView extends ScreenView {
+       // listen to keyboard events on the left heater-cooler
+       leftHeaterCoolerFront.addInputListener( {
+         keydown: event => {
+-          if ( KeyboardUtils.isRangeKey( event.domEvent.keyCode ) ) {
++          if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
+             leftHeaterCoolerDownInputAction();
+           }
+         },
+         keyup: event => {
+-          if ( KeyboardUtils.isRangeKey( event.domEvent.keyCode ) ) {
++          if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
+             leftHeaterCoolerUpInputAction();
+           }
+         }
+@@ -332,12 +329,12 @@ class EFACIntroScreenView extends ScreenView {
+       // listen to keyboard events on the right heater-cooler
+       rightHeaterCoolerFront.addInputListener( {
+         keydown: event => {
+-          if ( KeyboardUtils.isRangeKey( event.domEvent.keyCode ) ) {
++          if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
+             rightHeaterCoolerDownInputAction();
+           }
+         },
+         keyup: event => {
+-          if ( KeyboardUtils.isRangeKey( event.domEvent.keyCode ) ) {
++          if ( KeyboardUtils.isRangeKey( event.domEvent ) ) {
+             rightHeaterCoolerUpInputAction();
+           }
+         }
+@@ -408,9 +405,9 @@ class EFACIntroScreenView extends ScreenView {
+           }
+         );
+       },
+-      [ model.blockGroup.archetype ], {
++      () => [ model.blockGroup.archetype ], {
+         tandem: tandem.createTandem( 'blockNodeGroup' ),
+-        phetioType: PhetioGroupIO( NodeIO ),
++        phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO ),
+         supportsDynamicState: false
+       } );
+ 
+@@ -445,9 +442,9 @@ class EFACIntroScreenView extends ScreenView {
+           }
+         );
+       },
+-      [ model.beakerGroup.archetype ], {
++      () => [ model.beakerGroup.archetype ], {
+         tandem: tandem.createTandem( 'beakerProxyNodeGroup' ),
+-        phetioType: PhetioGroupIO( ReferenceIO( ObjectIO ) ),
++        phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO ),
+         supportsDynamicState: false
+       } );
+ 
+@@ -709,11 +706,10 @@ class EFACIntroScreenView extends ScreenView {
+       font: new PhetFont( 20 ),
+       maxWidth: EFACConstants.ENERGY_SYMBOLS_PANEL_TEXT_MAX_WIDTH
+     } );
+-    const showEnergyCheckbox = new Checkbox( new HBox( {
++    const showEnergyCheckbox = new Checkbox( model.energyChunksVisibleProperty, new HBox( {
+         children: [ energySymbolsText, energyChunkNode ],
+         spacing: 5
+-      } ),
+-      model.energyChunksVisibleProperty, {
++      } ), {
+         tandem: controlPanelTandem.createTandem( 'showEnergySymbolsCheckbox' ),
+         phetioDocumentation: 'checkbox that shows the energy symbols'
+       }
+@@ -731,11 +727,10 @@ class EFACIntroScreenView extends ScreenView {
+       font: new PhetFont( 20 ),
+       maxWidth: EFACConstants.ENERGY_SYMBOLS_PANEL_TEXT_MAX_WIDTH
+     } );
+-    const linkHeatersCheckbox = new Checkbox( new HBox( {
++    const linkHeatersCheckbox = new Checkbox( model.linkedHeatersProperty, new HBox( {
+         children: [ linkHeatersText, flameNode ],
+         spacing: 5
+-      } ),
+-      model.linkedHeatersProperty, {
++      } ), {
+         tandem: controlPanelTandem.createTandem( 'linkHeatersCheckbox' ),
+         phetioDocumentation: 'checkbox that links the heaters together. only appears in the simulation when two burners exist'
+       } );
+@@ -865,15 +860,16 @@ class EFACIntroScreenView extends ScreenView {
+   /**
+    * Custom layout function for this view so that it floats to the bottom of the window.
+    *
+-   * @param {number} width
+-   * @param {number} height
++   * @param {Bounds2} viewBounds
+    * @override
+    * @public
+    */
+-  layout( width, height ) {
++  layout( viewBounds ) {
++    const width = viewBounds.width;
++    const height = viewBounds.height;
+     this.resetTransform();
+ 
+-    const scale = this.getLayoutScale( width, height );
++    const scale = this.getLayoutScale( viewBounds );
+     this.setScaleMagnitude( scale );
+ 
+     let dx = 0;
+diff --git a/js/systems/SystemsScreen.js b/js/systems/SystemsScreen.js
+index adf6a4e..5502979 100644
+--- a/js/systems/SystemsScreen.js
++++ b/js/systems/SystemsScreen.js
+@@ -16,11 +16,11 @@ import Image from '../../../scenery/js/nodes/Image.js';
+ import systemsScreenIcon from '../../images/systems_screen_icon_png.js';
+ import EFACConstants from '../common/EFACConstants.js';
+ import energyFormsAndChanges from '../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../EnergyFormsAndChangesStrings.js';
+ import SystemsModel from './model/SystemsModel.js';
+ import SystemsScreenView from './view/SystemsScreenView.js';
+ 
+-const systemsString = energyFormsAndChangesStrings.systems;
++const systemsStringProperty = EnergyFormsAndChangesStrings.systemsStringProperty;
+ 
+ 
+ class SystemsScreen extends Screen {
+@@ -31,7 +31,7 @@ class SystemsScreen extends Screen {
+   constructor( tandem ) {
+ 
+     const options = {
+-      name: systemsString,
++      name: systemsStringProperty,
+       backgroundColorProperty: new Property( EFACConstants.SECOND_SCREEN_BACKGROUND_COLOR ),
+       homeScreenIcon: new ScreenIcon( new Image( systemsScreenIcon ), {
+         maxIconWidthProportion: 1,
+diff --git a/js/systems/model/BeakerHeater.js b/js/systems/model/BeakerHeater.js
+index 95a628a..c53980d 100644
+--- a/js/systems/model/BeakerHeater.js
++++ b/js/systems/model/BeakerHeater.js
+@@ -7,14 +7,12 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import WATER_ICON from '../../../images/water_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import Beaker from '../../common/model/Beaker.js';
+@@ -24,9 +22,11 @@ import EnergyType from '../../common/model/EnergyType.js';
+ import HeatTransferConstants from '../../common/model/HeatTransferConstants.js';
+ import TemperatureAndColorSensor from '../../common/model/TemperatureAndColorSensor.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergyUser from './EnergyUser.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // position and size constants, empirically determined
+ const BEAKER_WIDTH = 0.075; // In meters.
+@@ -76,7 +76,7 @@ class BeakerHeater extends EnergyUser {
+     super( new Image( WATER_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.beakerOfWater;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.beakerOfWater;
+ 
+     // @private
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+@@ -94,23 +94,23 @@ class BeakerHeater extends EnergyUser {
+ 
+     // @private {ObservableArray.<EnergyChunkPathMover>} - arrays that move the energy chunks as they move into, within, and out of the
+     // beaker
+-    this.electricalEnergyChunkMovers = new ObservableArray( {
++    this.electricalEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'electricalEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.heatingElementEnergyChunkMovers = new ObservableArray( {
++    this.heatingElementEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'heatingElementEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.radiatedEnergyChunkMovers = new ObservableArray( {
++    this.radiatedEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'radiatedEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @public (read-only) {ObservableArray} - energy chunks that are radiated by this beaker
+-    this.radiatedEnergyChunkList = new ObservableArray( {
++    this.radiatedEnergyChunkList = createObservableArray( {
+       tandem: options.tandem.createTandem( 'radiatedEnergyChunkList' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private {Tandem} - used for instrumenting the water beaker and the thermometer's sensedElementNameProperty
+@@ -140,7 +140,7 @@ class BeakerHeater extends EnergyUser {
+     );
+ 
+     // @private, for convenience
+-    this.random = phet.joist.random;
++    this.random = dotRandom;
+ 
+     // move the beaker as the overall position changes
+     this.positionProperty.link( position => {
+@@ -186,7 +186,6 @@ class BeakerHeater extends EnergyUser {
+     this.moveElectricalEnergyChunks( dt );
+     this.moveThermalEnergyChunks( dt );
+ 
+-
+     // set the proportion of max heat being generated by the heater element
+     if ( this.energyChunksVisibleProperty.value ) {
+ 
+@@ -243,7 +242,7 @@ class BeakerHeater extends EnergyUser {
+ 
+       // remove an energy chunk from the beaker and start it floating away, a.k.a. make it "radiate"
+       const bounds = this.beaker.getBounds();
+-      const extractionPoint = new Vector2( bounds.minX + phet.joist.random.nextDouble() * bounds.width, bounds.maxY );
++      const extractionPoint = new Vector2( bounds.minX + dotRandom.nextDouble() * bounds.width, bounds.maxY );
+       const ec = this.beaker.extractEnergyChunkClosestToPoint( extractionPoint );
+ 
+       if ( ec ) {
+@@ -308,8 +307,12 @@ class BeakerHeater extends EnergyUser {
+       if ( mover.pathFullyTraversed ) {
+ 
+         // remove this energy chunk entirely
+-        this.radiatedEnergyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.radiatedEnergyChunkList.includes( mover.energyChunk ) ) {
++          this.radiatedEnergyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -331,8 +334,12 @@ class BeakerHeater extends EnergyUser {
+         // This chunk is ready to move to the beaker.  We remove it from here, and the beaker takes over management of
+         // the chunk.
+         this.beaker.addEnergyChunk( mover.energyChunk );
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.heatingElementEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.heatingElementEnergyChunkMovers.includes( mover ) ) {
++          this.heatingElementEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+     } );
+@@ -351,7 +358,9 @@ class BeakerHeater extends EnergyUser {
+       if ( mover.pathFullyTraversed ) {
+ 
+         // the electrical energy chunk has reached the burner, so it needs to change into thermal energy
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         mover.energyChunk.energyTypeProperty.set( EnergyType.THERMAL );
+ 
+         // have the thermal energy move a little on the element before moving into the beaker
+diff --git a/js/systems/model/Biker.js b/js/systems/model/Biker.js
+index dc059f0..4a3ff7f 100644
+--- a/js/systems/model/Biker.js
++++ b/js/systems/model/Biker.js
+@@ -8,22 +8,23 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import BICYCLE_ICON from '../../../images/bicycle_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Energy from './Energy.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergySource from './EnergySource.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const MAX_ANGULAR_VELOCITY_OF_CRANK = 3 * Math.PI; // In radians/sec.
+@@ -47,7 +48,6 @@ const TOP_TANGENT_OF_BACK_WHEEL_OFFSET = new Vector2( 0.024, 0.007 );
+ const NEXT_ENERGY_SYSTEM_OFFSET = new Vector2( 0.107, 0.066 );
+ const CHEMICAL_ENERGY_CHUNK_OFFSETS = [ BIKER_BUTTOCKS_OFFSET, TOP_TUBE_ABOVE_CRANK_OFFSET ];
+ 
+-
+ class Biker extends EnergySource {
+ 
+   /**
+@@ -68,7 +68,7 @@ class Biker extends EnergySource {
+     super( new Image( BICYCLE_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.cyclist;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.cyclist;
+ 
+     // @public (read-only) {NumberProperty}
+     this.crankAngleProperty = new NumberProperty( 0, {
+@@ -102,7 +102,7 @@ class Biker extends EnergySource {
+     // @public (read-only) {NumberProperty}
+     this.targetCrankAngularVelocityProperty = new NumberProperty( 0, {
+       range: new Range( 0, MAX_ANGULAR_VELOCITY_OF_CRANK ),
+-      units: 'radians/second',
++      units: 'radians/s',
+       tandem: options.tandem.createTandem( 'targetCrankAngularVelocityProperty' ),
+       phetioDocumentation: 'target angular velocity of crank'
+     } );
+@@ -110,7 +110,7 @@ class Biker extends EnergySource {
+     // @public (read-only) {NumberProperty}
+     this.crankAngularVelocityProperty = new NumberProperty( 0, {
+       range: new Range( 0, MAX_ANGULAR_VELOCITY_OF_CRANK ),
+-      units: 'radians/second',
++      units: 'radians/s',
+       tandem: options.tandem.createTandem( 'crankAngularVelocityProperty' ),
+       phetioReadOnly: true,
+       phetioHighFrequency: true,
+@@ -120,9 +120,9 @@ class Biker extends EnergySource {
+     // @private - internal variables
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+     this.mechanicalPoweredSystemIsNextProperty = mechanicalPoweredSystemIsNextProperty;
+-    this.energyChunkMovers = new ObservableArray( {
++    this.energyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     this.energyProducedSinceLastChunkEmitted = EFACConstants.ENERGY_PER_CHUNK * 0.9;
+@@ -149,7 +149,7 @@ class Biker extends EnergySource {
+ 
+       // While setting PhET-iO state, make sure that if this Property changed, it doesn't cascade to changing the
+       // placement of energyChunks/Movers.
+-      if ( phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( isSettingPhetioStateProperty.value ) {
+         return;
+       }
+ 
+@@ -164,15 +164,21 @@ class Biker extends EnergySource {
+           if ( energyChunk.positionProperty.get().x > hubPosition.x ) {
+ 
+             // remove this energy chunk
+-            this.energyChunkMovers.remove( mover );
+-            this.energyChunkList.remove( energyChunk );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
++            if ( this.energyChunkList.includes( energyChunk ) ) {
++              this.energyChunkList.remove( energyChunk );
++            }
+             this.energyChunkGroup.disposeElement( energyChunk );
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+           }
+           else {
+ 
+             // make sure that this energy chunk turns into thermal energy
+-            this.energyChunkMovers.remove( mover );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+             this.energyChunkMovers.push( this.energyChunkPathMoverGroup.createNextElement(
+@@ -304,7 +310,9 @@ class Biker extends EnergySource {
+ 
+         // turn this into mechanical energy
+         chunk.energyTypeProperty.set( EnergyType.MECHANICAL );
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         // add new mover for the mechanical energy chunk
+@@ -340,7 +348,9 @@ class Biker extends EnergySource {
+                 chunk.positionProperty.get().distance( this.positionProperty.value.plus( CENTER_OF_BACK_WHEEL_OFFSET ) ) < 1E-6 ) {
+ 
+         // this is a mechanical energy chunk that has traveled to the hub and should now become thermal energy
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         chunk.energyTypeProperty.set( EnergyType.THERMAL );
+@@ -354,8 +364,12 @@ class Biker extends EnergySource {
+       else if ( chunk.energyTypeProperty.get() === EnergyType.THERMAL ) {
+ 
+         // this is a radiating thermal energy chunk that has reached the end of its route - delete it
+-        this.energyChunkMovers.remove( mover );
+-        this.energyChunkList.remove( chunk );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -364,9 +378,13 @@ class Biker extends EnergySource {
+       else {
+ 
+         // must be mechanical energy that is being passed to the next energy system element
+-        this.energyChunkList.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
+         this.outgoingEnergyChunks.push( chunk );
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+     } );
+@@ -508,7 +526,7 @@ class Biker extends EnergySource {
+    */
+   addEnergyChunkToBiker() {
+     const nominalInitialOffset = new Vector2( 0.019, 0.055 );
+-    const displacement = new Vector2( ( phet.joist.random.nextDouble() - 0.5 ) * 0.02, 0 ).rotated( Math.PI * 0.7 );
++    const displacement = new Vector2( ( dotRandom.nextDouble() - 0.5 ) * 0.02, 0 ).rotated( Math.PI * 0.7 );
+     const position = this.positionProperty.value.plus( nominalInitialOffset ).plus( displacement );
+ 
+     const newEnergyChunk = this.energyChunkGroup.createNextElement(
+@@ -556,27 +574,6 @@ class Biker extends EnergySource {
+     return nonMovingEnergyChunk;
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      energyProducedSinceLastChunkEmitted: this.energyProducedSinceLastChunkEmitted,
+-      mechanicalChunksSinceLastThermal: this.mechanicalChunksSinceLastThermal
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.energyProducedSinceLastChunkEmitted = stateObject.energyProducedSinceLastChunkEmitted;
+-    this.mechanicalChunksSinceLastThermal = stateObject.mechanicalChunksSinceLastThermal;
+-  }
+ }
+ 
+ /**
+diff --git a/js/systems/model/EnergyChunkPathMover.js b/js/systems/model/EnergyChunkPathMover.js
+index 0fc4728..aaa96e3 100644
+--- a/js/systems/model/EnergyChunkPathMover.js
++++ b/js/systems/model/EnergyChunkPathMover.js
+@@ -9,16 +9,13 @@
+  */
+ 
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Vector2IO from '../../../../dot/js/Vector2IO.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ArrayIO from '../../../../tandem/js/types/ArrayIO.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ class EnergyChunkPathMover extends PhetioObject {
+ 
+@@ -34,7 +31,6 @@ class EnergyChunkPathMover extends PhetioObject {
+ 
+       // phet-io
+       tandem: Tandem.REQUIRED,
+-      phetioType: EnergyChunkPathMoverIO,
+       phetioDynamicElement: true
+     }, options );
+ 
+@@ -57,37 +53,6 @@ class EnergyChunkPathMover extends PhetioObject {
+     this.nextPoint = path[ 0 ];
+   }
+ 
+-  // @public (EnergyChunkPathMoverIO)
+-  toStateObject() {
+-    return {
+-      path: ArrayIO( Vector2IO ).toStateObject( this.path ),
+-      speed: this.speed,
+-      pathFullyTraversed: this.pathFullyTraversed,
+-      nextPoint: this.nextPoint,
+-      energyChunkPhetioID: this.energyChunk.tandem.phetioID
+-    };
+-  }
+-
+-  // @public (EnergyChunkPathMoverIO)
+-  static stateToArgsForConstructor( stateObject ) {
+-    const energyChunk = ReferenceIO( EnergyChunk.EnergyChunkIO ).fromStateObject( stateObject.energyChunkPhetioID );
+-    const path = ArrayIO( Vector2IO ).fromStateObject( stateObject.path );
+-    return [ energyChunk, path, stateObject.speed ];
+-  }
+-
+-  // @public (EnergyChunkPathMoverIO)
+-  applyState( stateObject ) {
+-    this.pathFullyTraversed = stateObject.pathFullyTraversed;
+-
+-    // Find the actual reference to the current nextPoint, not just a new instance of Vector2 with the same value, see https://github.com/phetsims/energy-forms-and-changes/issues/357
+-    for ( let i = 0; i < this.path.length; i++ ) {
+-      const pathElement = this.path[ i ];
+-      if ( stateObject.nextPoint.x === pathElement.x && stateObject.nextPoint.y === pathElement.y ) {
+-        this.nextPoint = pathElement;
+-      }
+-    }
+-  }
+-
+   /**
+    * advance chunk position along the path
+    * @param  {number} dt - time step in seconds
+@@ -182,7 +147,7 @@ class EnergyChunkPathMover extends PhetioObject {
+ 
+     // add segments at random angles until the path gets close to the max height
+     while ( currentPosition.plus( verticalSegment ).y < EFACConstants.SYSTEMS_SCREEN_ENERGY_CHUNK_MAX_TRAVEL_HEIGHT ) {
+-      currentPosition = currentPosition.plus( verticalSegment.rotated( ( phet.joist.random.nextDouble() - 0.5 ) * Math.PI / 4 ) );
++      currentPosition = currentPosition.plus( verticalSegment.rotated( ( dotRandom.nextDouble() - 0.5 ) * Math.PI / 4 ) );
+       path.push( currentPosition );
+     }
+ 
+@@ -202,7 +167,7 @@ class EnergyChunkPathMover extends PhetioObject {
+    * @public
+    */
+   static createRandomStraightPath( position, validAngles ) {
+-    const validRandomAngle = phet.joist.random.nextDouble() * ( validAngles.max - validAngles.min ) + validAngles.min;
++    const validRandomAngle = dotRandom.nextDouble() * ( validAngles.max - validAngles.min ) + validAngles.min;
+     return this.createStraightPath( position, validRandomAngle );
+   }
+ 
+@@ -224,23 +189,5 @@ class EnergyChunkPathMover extends PhetioObject {
+   }
+ }
+ 
+-class EnergyChunkPathMoverIO extends ObjectIO {
+-
+-  // @public @override
+-  static toStateObject( energyChunkPathMover ) { return energyChunkPathMover.toStateObject(); }
+-
+-  // @public @override
+-  static stateToArgsForConstructor( state ) { return EnergyChunkPathMover.stateToArgsForConstructor( state ); }
+-
+-  // @public @override
+-  static applyState( energyChunkPathMover, stateObject ) { energyChunkPathMover.applyState( stateObject ); }
+-}
+-EnergyChunkPathMoverIO.documentation = 'IO Type for EnergyChunkPathMover';
+-EnergyChunkPathMoverIO.typeName = 'EnergyChunkPathMoverIO';
+-EnergyChunkPathMoverIO.validator = { valueType: EnergyChunkPathMover };
+-
+-// @public
+-EnergyChunkPathMover.EnergyChunkPathMoverIO = EnergyChunkPathMoverIO;
+-
+ energyFormsAndChanges.register( 'EnergyChunkPathMover', EnergyChunkPathMover );
+ export default EnergyChunkPathMover;
+\ No newline at end of file
+diff --git a/js/systems/model/EnergyChunkPathMoverGroup.js b/js/systems/model/EnergyChunkPathMoverGroup.js
+index a4013a5..cfbb6de 100644
+--- a/js/systems/model/EnergyChunkPathMoverGroup.js
++++ b/js/systems/model/EnergyChunkPathMoverGroup.js
+@@ -10,10 +10,10 @@
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetioGroup from '../../../../tandem/js/PhetioGroup.js';
+-import PhetioGroupIO from '../../../../tandem/js/PhetioGroupIO.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergyChunkPathMoverGroup extends PhetioGroup {
+ 
+@@ -26,11 +26,11 @@ class EnergyChunkPathMoverGroup extends PhetioGroup {
+ 
+     options = merge( {
+       tandem: Tandem.REQUIRED,
+-      phetioType: PhetioGroupIO( EnergyChunkPathMover.EnergyChunkPathMoverIO )
++      phetioType: PhetioGroup.PhetioGroupIO( IOType.ObjectIO )
+     }, options );
+ 
+     super( EnergyChunkPathMoverGroup.createEnergyChunkPathMover,
+-      [ energyChunkGroup.archetype, [ Vector2.ZERO ], 1, {} ], options );
++      () => [ energyChunkGroup.archetype, [ Vector2.ZERO ], 1, {} ], options );
+   }
+ 
+   // @public
+diff --git a/js/systems/model/EnergyConverter.js b/js/systems/model/EnergyConverter.js
+index 15ad709..3616a9f 100644
+--- a/js/systems/model/EnergyConverter.js
++++ b/js/systems/model/EnergyConverter.js
+@@ -8,14 +8,13 @@
+  * @author Andrew Adare
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergySystemElement from './EnergySystemElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergyConverter extends EnergySystemElement {
+ 
+@@ -30,13 +29,13 @@ class EnergyConverter extends EnergySystemElement {
+     }, options );
+ 
+     super( iconImage, options );
+-    this.incomingEnergyChunks = new ObservableArray( {
++    this.incomingEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'incomingEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.outgoingEnergyChunks = new ObservableArray( {
++    this.outgoingEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'outgoingEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+   }
+ 
+@@ -47,7 +46,11 @@ class EnergyConverter extends EnergySystemElement {
+    * @public
+    */
+   extractOutgoingEnergyChunks() {
+-    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArray() );
++    this.outgoingEnergyChunks.getArrayCopy().forEach( item => {
++      if ( this.energyChunkList.includes( item ) ) {
++        this.energyChunkList.remove( item );
++      }
++    } );
+ 
+     const outgoingEnergyChunksCopy = this.outgoingEnergyChunks.getArrayCopy();
+     this.outgoingEnergyChunks.clear();
+diff --git a/js/systems/model/EnergySource.js b/js/systems/model/EnergySource.js
+index e345340..0079479 100644
+--- a/js/systems/model/EnergySource.js
++++ b/js/systems/model/EnergySource.js
+@@ -9,14 +9,13 @@
+  * @author Jesse Greenberg
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergySystemElement from './EnergySystemElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergySource extends EnergySystemElement {
+ 
+@@ -31,9 +30,9 @@ class EnergySource extends EnergySystemElement {
+     }, options );
+ 
+     super( iconImage, options );
+-    this.outgoingEnergyChunks = new ObservableArray( {
++    this.outgoingEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'outgoingEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     assert && this.outgoingEnergyChunks.addItemAddedListener( chunk => {
+@@ -50,7 +49,11 @@ class EnergySource extends EnergySystemElement {
+   extractOutgoingEnergyChunks() {
+ 
+     // remove all outgoing chunks from this.energyChunkList
+-    this.energyChunkList.removeAll( this.outgoingEnergyChunks.getArray() );
++    this.outgoingEnergyChunks.getArrayCopy().forEach( item => {
++      if ( this.energyChunkList.includes( item ) ) {
++        this.energyChunkList.remove( item );
++      }
++    } );
+ 
+     const outgoingEnergyChunksCopy = this.outgoingEnergyChunks.getArrayCopy();
+     this.outgoingEnergyChunks.clear();
+diff --git a/js/systems/model/EnergySystemElement.js b/js/systems/model/EnergySystemElement.js
+index b1855d5..1856c0a 100644
+--- a/js/systems/model/EnergySystemElement.js
++++ b/js/systems/model/EnergySystemElement.js
+@@ -10,16 +10,15 @@
+  */
+ 
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import PositionableFadableModelElement from './PositionableFadableModelElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ class EnergySystemElement extends PositionableFadableModelElement {
+ 
+@@ -30,8 +29,7 @@ class EnergySystemElement extends PositionableFadableModelElement {
+   constructor( iconImage, options ) {
+ 
+     options = merge( {
+-      tandem: Tandem.REQUIRED,
+-      phetioType: EnergySystemElementIO
++      tandem: Tandem.REQUIRED
+     }, options );
+ 
+     super( new Vector2( 0, 0 ), 1.0, options );
+@@ -40,9 +38,9 @@ class EnergySystemElement extends PositionableFadableModelElement {
+     this.iconImage = iconImage;
+ 
+     // @public (read-only) {ObservableArray.<EnergyChunk>}
+-    this.energyChunkList = new ObservableArray( {
++    this.energyChunkList = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkList' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @public {BooleanProperty}
+@@ -60,7 +58,7 @@ class EnergySystemElement extends PositionableFadableModelElement {
+ 
+       // When setting PhET-iO state, the EnergyChunk is already in its correct spot, so don't alter that based on Property
+       // listeners, see https://github.com/phetsims/energy-forms-and-changes/issues/362
+-      if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( !isSettingPhetioStateProperty.value ) {
+         const deltaPosition = newPosition.minus( oldPosition );
+         this.energyChunkList.forEach( chunk => {
+           chunk.translate( deltaPosition.x, deltaPosition.y );
+@@ -97,39 +95,7 @@ class EnergySystemElement extends PositionableFadableModelElement {
+     this.energyChunkList.clear();
+   }
+ 
+-  /**
+-   * @abstract
+-   * @public (EnergySystemElementIO)
+-   */
+-  toStateObject() {
+-    assert && assert( false, 'subtype should implement state methods' );
+-  }
+-
+-  /**
+-   * @abstract
+-   * @public (EnergySystemElementIO)
+-   */
+-  applyState() {
+-    assert && assert( false, 'subtype should implement state methods' );
+-  }
+ }
+ 
+-
+-class EnergySystemElementIO extends ObjectIO {
+-
+-  // @public @override
+-  static toStateObject( energySystemElement ) { return energySystemElement.toStateObject(); }
+-
+-  // @public @override
+-  static applyState( energySystemElement, stateObject ) { energySystemElement.applyState( stateObject ); }
+-}
+-
+-EnergySystemElementIO.documentation = 'IO Type for EnergySystemElement';
+-EnergySystemElementIO.typeName = 'EnergySystemElementIO';
+-EnergySystemElementIO.validator = { valueType: EnergySystemElement };
+-
+-// @public
+-EnergySystemElement.EnergySystemElementIO = EnergySystemElementIO;
+-
+ energyFormsAndChanges.register( 'EnergySystemElement', EnergySystemElement );
+ export default EnergySystemElement;
+\ No newline at end of file
+diff --git a/js/systems/model/EnergySystemElementCarousel.js b/js/systems/model/EnergySystemElementCarousel.js
+index bd05bea..184c892 100644
+--- a/js/systems/model/EnergySystemElementCarousel.js
++++ b/js/systems/model/EnergySystemElementCarousel.js
+@@ -15,13 +15,14 @@
+  */
+ 
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import Easing from '../../../../twixt/js/Easing.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const TRANSITION_DURATION = 0.75; // in seconds
+@@ -78,7 +79,7 @@ class EnergySystemElementCarousel {
+ 
+     // @public (read-only) {EnumerationProperty} - this is for phet-io Studio so that Clients can select an element
+     // by name instead of index
+-    this.targetElementNameProperty = new EnumerationProperty( elementNames, elementNames.VALUES[ 0 ], {
++    this.targetElementNameProperty = new EnumerationDeprecatedProperty( elementNames, elementNames.VALUES[ 0 ], {
+       tandem: tandem.createTandem( 'targetElementNameProperty' ),
+       phetioDocumentation: 'indicates which element on the carousel is currently selected by name'
+     } );
+@@ -112,7 +113,7 @@ class EnergySystemElementCarousel {
+ 
+       // prevent deactivation from overwriting state values, see https://github.com/phetsims/energy-forms-and-changes/issues/337
+       // activation can create extra EnergyChunks or clear them (which are instrumented since https://github.com/phetsims/energy-forms-and-changes/issues/350)
+-      if ( phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( isSettingPhetioStateProperty.value ) {
+         return;
+       }
+       if ( animationInProgress ) {
+diff --git a/js/systems/model/EnergyUser.js b/js/systems/model/EnergyUser.js
+index 5c71709..8795baa 100644
+--- a/js/systems/model/EnergyUser.js
++++ b/js/systems/model/EnergyUser.js
+@@ -8,14 +8,13 @@
+  * @author Andrew Adare
+  */
+ 
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergySystemElement from './EnergySystemElement.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ class EnergyUser extends EnergySystemElement {
+ 
+@@ -32,9 +31,9 @@ class EnergyUser extends EnergySystemElement {
+     super( iconImage, options );
+ 
+     // @private {EnergyChunk[]}
+-    this.incomingEnergyChunks = new ObservableArray( {
++    this.incomingEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'incomingEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+   }
+ 
+diff --git a/js/systems/model/Fan.js b/js/systems/model/Fan.js
+index 79d3e77..379c126 100644
+--- a/js/systems/model/Fan.js
++++ b/js/systems/model/Fan.js
+@@ -8,20 +8,20 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import FAN_ICON from '../../../images/fan_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergyUser from './EnergyUser.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const ANGULAR_ACCELERATION = Math.PI * 4; // In radians/(sec^2).
+@@ -60,7 +60,6 @@ const ELECTRICAL_ENERGY_CHUNK_OFFSETS = [
+   FAN_MOTOR_INTERIOR_OFFSET
+ ];
+ 
+-
+ class Fan extends EnergyUser {
+ 
+   /**
+@@ -88,22 +87,22 @@ class Fan extends EnergyUser {
+     } );
+ 
+     // @private - movers that control how the energy chunks move towards and through the fan
+-    this.electricalEnergyChunkMovers = new ObservableArray( {
++    this.electricalEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'electricalEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.mechanicalEnergyChunkMovers = new ObservableArray( {
++    this.mechanicalEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'mechanicalEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.radiatedEnergyChunkMovers = new ObservableArray( {
++    this.radiatedEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'radiatedEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private
+     this.angularVelocityProperty = new NumberProperty( 0, {
+-      units: 'radians/second',
++      units: 'radians/s',
+       tandem: options.tandem.createTandem( 'angularVelocityProperty' ),
+       phetioReadOnly: true,
+       phetioHighFrequency: true,
+@@ -127,7 +126,7 @@ class Fan extends EnergyUser {
+     this.internalTemperature = ROOM_TEMPERATURE;
+ 
+     this.targetVelocityProperty = new NumberProperty( 0, {
+-      units: 'radians/second',
++      units: 'radians/s',
+       tandem: options.tandem.createTandem( 'targetVelocityProperty' ),
+       phetioReadOnly: true,
+       phetioHighFrequency: true,
+@@ -237,7 +236,9 @@ class Fan extends EnergyUser {
+         const chunk = mover.energyChunk;
+ 
+         // the electrical energy chunk has reached the motor, so it needs to change into mechanical or thermal energy
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         this.hasEnergy = true;
+@@ -288,8 +289,12 @@ class Fan extends EnergyUser {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+ 
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -311,8 +316,12 @@ class Fan extends EnergyUser {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.mechanicalEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.mechanicalEnergyChunkMovers.includes( mover ) ) {
++          this.mechanicalEnergyChunkMovers.remove( mover );
++        }
+ 
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -411,23 +420,6 @@ class Fan extends EnergyUser {
+     }
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return { internalTemperature: this.internalTemperature };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.internalTemperature = stateObject.internalTemperature;
+-  }
+ }
+ 
+ /**
+@@ -448,7 +440,7 @@ const createBlownEnergyChunkPath = startingPoint => {
+ 
+   // add the remaining points in the path
+   for ( let i = 0; i < numberOfDirectionChanges - 1; i++ ) {
+-    const movement = nominalTravelVector.rotated( ( phet.joist.random.nextDouble() - 0.5 ) * Math.PI / 4 );
++    const movement = nominalTravelVector.rotated( ( dotRandom.nextDouble() - 0.5 ) * Math.PI / 4 );
+     currentPosition = currentPosition.plus( movement );
+     path.push( currentPosition );
+   }
+diff --git a/js/systems/model/FaucetAndWater.js b/js/systems/model/FaucetAndWater.js
+index 5411c32..8fab00f 100644
+--- a/js/systems/model/FaucetAndWater.js
++++ b/js/systems/model/FaucetAndWater.js
+@@ -9,8 +9,7 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+@@ -18,17 +17,17 @@ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import FAUCET_ICON from '../../../images/faucet_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Energy from './Energy.js';
+ import EnergySource from './EnergySource.js';
+ import WaterDrop from './WaterDrop.js';
+-
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const FALLING_ENERGY_CHUNK_VELOCITY = 0.09; // in meters/second
+@@ -67,7 +66,7 @@ class FaucetAndWater extends EnergySource {
+     super( new Image( FAUCET_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.waterFaucet;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.waterFaucet;
+ 
+     // @private
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+@@ -89,9 +88,9 @@ class FaucetAndWater extends EnergySource {
+     this.waterDrops = [];
+ 
+     // @private {EnergyChunks[]} - list of chunks that are exempt from being transferred to the next energy system element
+-    this.exemptFromTransferEnergyChunks = new ObservableArray( {
++    this.exemptFromTransferEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'exemptFromTransferEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     assert && this.outgoingEnergyChunks.addItemAddedListener( chunk => {
+@@ -139,7 +138,7 @@ class FaucetAndWater extends EnergySource {
+   createNewChunk() {
+ 
+     // random x value within water column for "watery" appearance
+-    const x = ( phet.joist.random.nextDouble() - 0.5 ) * this.flowProportionProperty.value * MAX_WATER_WIDTH / 2;
++    const x = ( dotRandom.nextDouble() - 0.5 ) * this.flowProportionProperty.value * MAX_WATER_WIDTH / 2;
+ 
+     const initialPosition = this.positionProperty.value
+       .plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN )
+@@ -191,13 +190,15 @@ class FaucetAndWater extends EnergySource {
+       const yPosition = this.positionProperty.get().plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN ).y -
+                         chunk.positionProperty.value.y;
+       const chunkInRange = ENERGY_CHUNK_TRANSFER_DISTANCE_RANGE.contains( yPosition );
+-      const chunkExempt = this.exemptFromTransferEnergyChunks.getArray().indexOf( chunk ) >= 0;
++      const chunkExempt = this.exemptFromTransferEnergyChunks.getArrayCopy().indexOf( chunk ) >= 0;
+ 
+       if ( this.waterPowerableElementInPlaceProperty.value && chunkInRange && !chunkExempt ) {
+         if ( this.transferNextAvailableChunk ) {
+ 
+           // send this chunk to the next energy system
+-          this.energyChunkList.remove( chunk );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
+           this.outgoingEnergyChunks.push( chunk );
+ 
+           // alternate sending or keeping chunks
+@@ -217,8 +218,12 @@ class FaucetAndWater extends EnergySource {
+       const chunkDistance = this.positionProperty.get()
+         .plus( OFFSET_FROM_CENTER_TO_WATER_ORIGIN ).distance( chunk.positionProperty.value );
+       if ( chunkDistance > MAX_DISTANCE_FROM_FAUCET_TO_BOTTOM_OF_WATER ) {
+-        this.energyChunkList.remove( chunk );
+-        this.exemptFromTransferEnergyChunks.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.exemptFromTransferEnergyChunks.includes( chunk ) ) {
++          this.exemptFromTransferEnergyChunks.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+       }
+     } );
+@@ -272,7 +277,7 @@ class FaucetAndWater extends EnergySource {
+           0.5 * ACCELERATION_DUE_TO_GRAVITY.y * dropTime * dropTime
+         );
+         const initialWidth = this.flowProportionProperty.value * MAX_WATER_WIDTH *
+-                             ( 1 + ( phet.joist.random.nextDouble() - 0.5 ) * 0.2 );
++                             ( 1 + ( dotRandom.nextDouble() - 0.5 ) * 0.2 );
+         const initialSize = new Dimension2( initialWidth, initialWidth );
+         this.waterDrops.push( new WaterDrop(
+           initialPosition,
+@@ -432,29 +437,6 @@ class FaucetAndWater extends EnergySource {
+     this.exemptFromTransferEnergyChunks.clear(); // Disposal is done when energyChunkList is cleared
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      waterDropsPreloaded: this.waterDropsPreloaded,
+-      transferNextAvailableChunk: this.transferNextAvailableChunk,
+-      energySinceLastChunk: this.energySinceLastChunk
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.waterDropsPreloaded = stateObject.waterDropsPreloaded;
+-    this.transferNextAvailableChunk = stateObject.transferNextAvailableChunk;
+-    this.energySinceLastChunk = stateObject.energySinceLastChunk;
+-  }
+ }
+ 
+ // statics
+diff --git a/js/systems/model/FluorescentBulb.js b/js/systems/model/FluorescentBulb.js
+index 0f4e379..e80e7ca 100644
+--- a/js/systems/model/FluorescentBulb.js
++++ b/js/systems/model/FluorescentBulb.js
+@@ -12,7 +12,7 @@ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import FLUORESCENT_ICON from '../../../images/fluorescent_icon_png.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import LightBulb from './LightBulb.js';
+ 
+ class FluorescentBulb extends LightBulb {
+@@ -31,7 +31,7 @@ class FluorescentBulb extends LightBulb {
+     super( new Image( FLUORESCENT_ICON ), false, energyChunksVisibleProperty, energyChunkGroup, energyChunkPathMoverGroup, options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.fluorescentLightBulb;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.fluorescentLightBulb;
+   }
+ }
+ 
+diff --git a/js/systems/model/Generator.js b/js/systems/model/Generator.js
+index 9e51e37..d241f6c 100644
+--- a/js/systems/model/Generator.js
++++ b/js/systems/model/Generator.js
+@@ -9,25 +9,24 @@
+ 
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import GENERATOR_ICON from '../../../images/generator_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import EnergyChunkNode from '../../common/view/EnergyChunkNode.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Energy from './Energy.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergyConverter from './EnergyConverter.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
+ 
+ // constants
+ 
+@@ -65,7 +64,7 @@ class Generator extends EnergyConverter {
+     super( new Image( GENERATOR_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.electricalGenerator;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.electricalGenerator;
+ 
+     // @private {BooleanProperty}
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+@@ -93,29 +92,29 @@ class Generator extends EnergyConverter {
+ 
+     // @private
+     this.wheelRotationalVelocityProperty = new NumberProperty( 0, {
+-      units: 'radians/second',
++      units: 'radians/s',
+       tandem: options.tandem.createTandem( 'wheelRotationalVelocityProperty' ),
+       phetioReadOnly: true,
+       phetioHighFrequency: true,
+       phetioDocumentation: 'the angular velocity of the wheel'
+     } );
+-    this.energyChunkMovers = new ObservableArray( {
++    this.energyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @public (read-only) {ObservableArray.<EnergyChunk} - The electrical energy chunks are kept on a separate list to
+     // support placing them on a different layer in the view.
+-    this.electricalEnergyChunks = new ObservableArray( {
++    this.electricalEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'electricalEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // // @public (read-only) {ObservableArray.<EnergyChunk} - the "hidden" energy chunks are kept on a separate list
+     // mainly for code clarity
+-    this.hiddenEnergyChunks = new ObservableArray( {
++    this.hiddenEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'hiddenEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+   }
+ 
+@@ -258,8 +257,12 @@ class Generator extends EnergyConverter {
+           // This mechanical energy chunk has traveled to the end of its path, so change it to electrical and send it
+           // on its way.  Also add a "hidden" chunk so that the movement through the generator can be seen by the
+           // user.
+-          this.energyChunkList.remove( chunk );
+-          this.energyChunkMovers.remove( mover );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
+ 
+           chunk.energyTypeProperty.set( EnergyType.ELECTRICAL );
+           this.electricalEnergyChunks.push( chunk );
+@@ -289,8 +292,12 @@ class Generator extends EnergyConverter {
+ 
+           // This electrical energy chunk has traveled to the end of its path, so transfer it to the next energy
+           // system.
+-          this.energyChunkMovers.remove( mover );
+-          this.electricalEnergyChunks.remove( chunk );
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
++          if ( this.electricalEnergyChunks.includes( chunk ) ) {
++            this.electricalEnergyChunks.remove( chunk );
++          }
+           this.outgoingEnergyChunks.push( chunk );
+           this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -299,8 +306,12 @@ class Generator extends EnergyConverter {
+ 
+           // This hidden energy chunk has traveled to the end of its path, so just remove it, because the electrical
+           // energy chunk to which is corresponds should now be visible to the user.
+-          this.hiddenEnergyChunks.remove( chunk );
+-          this.energyChunkMovers.remove( mover );
++          if ( this.hiddenEnergyChunks.includes( chunk ) ) {
++            this.hiddenEnergyChunks.remove( chunk );
++          }
++          if ( this.energyChunkMovers.includes( mover ) ) {
++            this.energyChunkMovers.remove( mover );
++          }
+           this.energyChunkGroup.disposeElement( chunk );
+           this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -422,7 +433,11 @@ class Generator extends EnergyConverter {
+     const chunks = this.outgoingEnergyChunks.getArrayCopy();
+ 
+     // Remove outgoing chunks from electrical energy chunks list
+-    this.electricalEnergyChunks.removeAll( chunks );
++    chunks.forEach( item => {
++      if ( this.electricalEnergyChunks.includes( item ) ) {
++        this.electricalEnergyChunks.remove( item );
++      }
++    } );
+     this.outgoingEnergyChunks.clear();
+ 
+     return chunks;
+diff --git a/js/systems/model/IncandescentBulb.js b/js/systems/model/IncandescentBulb.js
+index 3715aa7..df451ac 100644
+--- a/js/systems/model/IncandescentBulb.js
++++ b/js/systems/model/IncandescentBulb.js
+@@ -12,7 +12,7 @@ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import INCANDESCENT_ICON from '../../../images/incandescent_icon_png.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import LightBulb from './LightBulb.js';
+ 
+ class IncandescentBulb extends LightBulb {
+@@ -32,7 +32,7 @@ class IncandescentBulb extends LightBulb {
+     super( new Image( INCANDESCENT_ICON ), true, energyChunksVisibleProperty, energyChunkGroup, energyChunkPathMoverGroup, options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.incandescentLightBulb;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.incandescentLightBulb;
+   }
+ }
+ 
+diff --git a/js/systems/model/LightBulb.js b/js/systems/model/LightBulb.js
+index 33db530..eaabed8 100644
+--- a/js/systems/model/LightBulb.js
++++ b/js/systems/model/LightBulb.js
+@@ -8,19 +8,19 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergyUser from './EnergyUser.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const THERMAL_ENERGY_CHUNK_TIME_ON_FILAMENT = new Range( 2, 2.5 );
+@@ -84,17 +84,17 @@ class LightBulb extends EnergyUser {
+     this.proportionOfThermalChunksRadiated = hasFilament ? 0.35 : 0.2;
+ 
+     // @private - movers and flags that control how the energy chunks move through the light bulb
+-    this.electricalEnergyChunkMovers = new ObservableArray( {
++    this.electricalEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'electricalEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.filamentEnergyChunkMovers = new ObservableArray( {
++    this.filamentEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'filamentEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.radiatedEnergyChunkMovers = new ObservableArray( {
++    this.radiatedEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'radiatedEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+     this.goRightNextTime = true;
+   }
+@@ -196,8 +196,12 @@ class LightBulb extends EnergyUser {
+ 
+       // remove the chunk and its mover
+       if ( mover.pathFullyTraversed ) {
+-        this.energyChunkList.remove( mover.energyChunk );
+-        this.radiatedEnergyChunkMovers.remove( mover );
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
++        if ( this.radiatedEnergyChunkMovers.includes( mover ) ) {
++          this.radiatedEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -218,7 +222,9 @@ class LightBulb extends EnergyUser {
+ 
+       // cause this energy chunk to be radiated from the bulb
+       if ( mover.pathFullyTraversed ) {
+-        this.filamentEnergyChunkMovers.remove( mover );
++        if ( this.filamentEnergyChunkMovers.includes( mover ) ) {
++          this.filamentEnergyChunkMovers.remove( mover );
++        }
+         this.radiateEnergyChunk( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+@@ -239,7 +245,9 @@ class LightBulb extends EnergyUser {
+       mover.moveAlongPath( dt );
+ 
+       if ( mover.pathFullyTraversed ) {
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         // turn this energy chunk into thermal energy on the filament
+@@ -321,7 +329,7 @@ class LightBulb extends EnergyUser {
+    * @private
+    */
+   radiateEnergyChunk( energyChunk ) {
+-    if ( phet.joist.random.nextDouble() > this.proportionOfThermalChunksRadiated ) {
++    if ( dotRandom.nextDouble() > this.proportionOfThermalChunksRadiated ) {
+       energyChunk.energyTypeProperty.set( EnergyType.LIGHT );
+     }
+     else {
+@@ -345,7 +353,7 @@ class LightBulb extends EnergyUser {
+   createPathOnFilament( startingPoint ) {
+     const path = [];
+     const filamentWidth = 0.03;
+-    const x = ( 0.5 + phet.joist.random.nextDouble() / 2 ) * filamentWidth / 2 * ( this.goRightNextTime ? 1 : -1 );
++    const x = ( 0.5 + dotRandom.nextDouble() / 2 ) * filamentWidth / 2 * ( this.goRightNextTime ? 1 : -1 );
+ 
+     path.push( startingPoint.plus( new Vector2( x, 0 ) ) );
+     this.goRightNextTime = !this.goRightNextTime;
+@@ -377,29 +385,6 @@ class LightBulb extends EnergyUser {
+     this.radiatedEnergyChunkMovers.clear();
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      goRightNextTime: this.goRightNextTime,
+-      hasFilament: this.hasFilament,
+-      proportionOfThermalChunksRadiated: this.proportionOfThermalChunksRadiated
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.goRightNextTime = stateObject.goRightNextTime;
+-    this.hasFilament = stateObject.hasFilament;
+-    this.proportionOfThermalChunksRadiated = stateObject.proportionOfThermalChunksRadiated;
+-  }
+ }
+ 
+ /**
+@@ -408,7 +393,7 @@ class LightBulb extends EnergyUser {
+  */
+ const generateThermalChunkTimeOnFilament = () => {
+   return THERMAL_ENERGY_CHUNK_TIME_ON_FILAMENT.min +
+-         phet.joist.random.nextDouble() * THERMAL_ENERGY_CHUNK_TIME_ON_FILAMENT.getLength();
++         dotRandom.nextDouble() * THERMAL_ENERGY_CHUNK_TIME_ON_FILAMENT.getLength();
+ };
+ 
+ /**
+diff --git a/js/systems/model/SolarPanel.js b/js/systems/model/SolarPanel.js
+index 92f20aa..0fbb611 100644
+--- a/js/systems/model/SolarPanel.js
++++ b/js/systems/model/SolarPanel.js
+@@ -11,8 +11,7 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import Matrix3 from '../../../../dot/js/Matrix3.js';
+@@ -22,15 +21,16 @@ import Shape from '../../../../kite/js/Shape.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import SOLAR_PANEL_ICON from '../../../images/solar_panel_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Energy from './Energy.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergyConverter from './EnergyConverter.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const PANEL_SIZE = new Dimension2( 0.15, 0.07 ); // size of the panel-only portion (no connectors), in meters
+@@ -68,16 +68,16 @@ class SolarPanel extends EnergyConverter {
+     super( new Image( SOLAR_PANEL_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.solarPanel;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.solarPanel;
+ 
+     // @private
+-    this.electricalEnergyChunkMovers = new ObservableArray( {
++    this.electricalEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'electricalEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+-    this.lightEnergyChunkMovers = new ObservableArray( {
++    this.lightEnergyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'lightEnergyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+     this.latestChunkArrivalTime = 0;
+     this.numberOfConvertedChunks = 0;
+@@ -220,7 +220,9 @@ class SolarPanel extends EnergyConverter {
+ 
+       if ( mover.pathFullyTraversed ) {
+ 
+-        this.electricalEnergyChunkMovers.remove( mover );
++        if ( this.electricalEnergyChunkMovers.includes( mover ) ) {
++          this.electricalEnergyChunkMovers.remove( mover );
++        }
+         const pathThroughConverterOffsets = [
+           WIRE_CURVE_POINT_1_OFFSET,
+           WIRE_CURVE_POINT_2_OFFSET,
+@@ -240,7 +242,9 @@ class SolarPanel extends EnergyConverter {
+           // the energy chunk has traveled across the panel and through the converter, so pass it off to the next
+         // element in the system
+         else {
+-          this.energyChunkList.remove( mover.energyChunk );
++          if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++            this.energyChunkList.remove( mover.energyChunk );
++          }
+           this.outgoingEnergyChunks.push( mover.energyChunk );
+         }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+@@ -263,8 +267,12 @@ class SolarPanel extends EnergyConverter {
+ 
+       // remove this energy chunk entirely
+       if ( mover.pathFullyTraversed ) {
+-        this.lightEnergyChunkMovers.remove( mover );
+-        this.energyChunkList.remove( mover.energyChunk );
++        if ( this.lightEnergyChunkMovers.includes( mover ) ) {
++          this.lightEnergyChunkMovers.remove( mover );
++        }
++        if ( this.energyChunkList.includes( mover.energyChunk ) ) {
++          this.energyChunkList.remove( mover.energyChunk );
++        }
+         this.energyChunkGroup.disposeElement( mover.energyChunk );
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+       }
+@@ -314,7 +322,7 @@ class SolarPanel extends EnergyConverter {
+ 
+           // choose a random position along the center portion of the cross line
+           initialPosition = lowerLeftOfPanel.plus(
+-            new Vector2( crossLineLength * ( 0.5 * phet.joist.random.nextDouble() + 0.25 ), 0 ).rotated( crossLineAngle )
++            new Vector2( crossLineLength * ( 0.5 * dotRandom.nextDouble() + 0.25 ), 0 ).rotated( crossLineAngle )
+           );
+         }
+ 
+@@ -438,29 +446,6 @@ class SolarPanel extends EnergyConverter {
+     return this.absorptionShape;
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      numberOfConvertedChunks: this.numberOfConvertedChunks,
+-      latestChunkArrivalTime: this.latestChunkArrivalTime,
+-      simulationTime: this.simulationTime
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.numberOfConvertedChunks = stateObject.numberOfConvertedChunks;
+-    this.latestChunkArrivalTime = stateObject.latestChunkArrivalTime;
+-    this.simulationTime = stateObject.simulationTime;
+-  }
+ }
+ 
+ // statics
+diff --git a/js/systems/model/SunEnergySource.js b/js/systems/model/SunEnergySource.js
+index 77758ea..6af99f9 100644
+--- a/js/systems/model/SunEnergySource.js
++++ b/js/systems/model/SunEnergySource.js
+@@ -8,27 +8,26 @@
+  */
+ 
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+-import DerivedPropertyIO from '../../../../axon/js/DerivedPropertyIO.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import NumberIO from '../../../../tandem/js/types/NumberIO.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import SUN_ICON from '../../../images/sun_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Cloud from './Cloud.js';
+ import Energy from './Energy.js';
+ import EnergySource from './EnergySource.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const RADIUS = 0.02; // In meters, apparent size, not (obviously) actual size.
+@@ -44,7 +43,6 @@ const EMISSION_SECTOR_SPAN = 2 * Math.PI / NUM_EMISSION_SECTORS;
+ // used to tweak sector positions to make sure solar panel gets consistent flow of E's
+ const EMISSION_SECTOR_OFFSET = EMISSION_SECTOR_SPAN * 0.71;
+ 
+-
+ class SunEnergySource extends EnergySource {
+ 
+   /**
+@@ -63,7 +61,7 @@ class SunEnergySource extends EnergySource {
+     super( new Image( SUN_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.sun;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.sun;
+ 
+     // @public (read-only) {SolarPanel}
+     this.solarPanel = solarPanel;
+@@ -92,23 +90,22 @@ class SunEnergySource extends EnergySource {
+     }, {
+       range: new Range( 0, 1 ),
+       tandem: options.tandem.createTandem( 'sunProportionProperty' ),
+-      phetioDocumentation: 'proportion of sun reaching the solar panel',
+-      phetioType: DerivedPropertyIO( NumberIO )
++      phetioDocumentation: 'proportion of sun reaching the solar panel'
+     } );
+ 
+     // @private - internal variables used in methods
+     this.energyChunksVisibleProperty = energyChunksVisibleProperty;
+     this.isPlayingProperty = isPlayingProperty;
+     this.energyChunkEmissionCountdownTimer = ENERGY_CHUNK_EMISSION_PERIOD;
+-    this.sectorList = phet.joist.random.shuffle( _.range( NUM_EMISSION_SECTORS ) );
++    this.sectorList = dotRandom.shuffle( _.range( NUM_EMISSION_SECTORS ) );
+     this.currentSectorIndex = 0;
+     this.sunPosition = OFFSET_TO_CENTER_OF_SUN;
+ 
+     // @private - list of energy chunks that should be allowed to pass through the clouds without bouncing (i.e. being
+     // reflected)
+-    this.energyChunksPassingThroughClouds = new ObservableArray( {
++    this.energyChunksPassingThroughClouds = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunksPassingThroughClouds' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     // @private
+@@ -180,8 +177,12 @@ class SunEnergySource extends EnergySource {
+ 
+       // this energy chunk was absorbed by the solar panel, so put it on the list of outgoing chunks
+       if ( this.solarPanel.activeProperty.value && this.solarPanel.getAbsorptionShape().containsPoint( chunk.positionProperty.value ) ) {
+-        this.energyChunkList.remove( chunk );
+-        this.energyChunksPassingThroughClouds.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.energyChunksPassingThroughClouds.includes( chunk ) ) {
++          this.energyChunksPassingThroughClouds.remove( chunk );
++        }
+         this.outgoingEnergyChunks.push( chunk );
+       }
+ 
+@@ -190,8 +191,12 @@ class SunEnergySource extends EnergySource {
+                 chunk.positionProperty.value.x < -0.35 || // empirically determined
+                 chunk.positionProperty.value.y > EFACConstants.SYSTEMS_SCREEN_ENERGY_CHUNK_MAX_TRAVEL_HEIGHT
+       ) {
+-        this.energyChunkList.remove( chunk );
+-        this.energyChunksPassingThroughClouds.remove( chunk );
++        if ( this.energyChunkList.includes( chunk ) ) {
++          this.energyChunkList.remove( chunk );
++        }
++        if ( this.energyChunksPassingThroughClouds.includes( chunk ) ) {
++          this.energyChunksPassingThroughClouds.remove( chunk );
++        }
+         this.energyChunkGroup.disposeElement( chunk );
+       }
+ 
+@@ -206,7 +211,7 @@ class SunEnergySource extends EnergySource {
+           if ( inClouds && !inList && Math.abs( deltaPhi ) < Math.PI / 10 ) {
+ 
+             // decide whether this energy chunk should pass through the clouds or be reflected
+-            if ( phet.joist.random.nextDouble() < cloud.existenceStrengthProperty.get() ) {
++            if ( dotRandom.nextDouble() < cloud.existenceStrengthProperty.get() ) {
+ 
+               // Reflect the energy chunk.  It looks a little weird if they go back to the sun, so the code below
+               // tries to avoid that.
+@@ -215,12 +220,12 @@ class SunEnergySource extends EnergySource {
+ 
+               if ( reflectionAngle < angleTowardsSun ) {
+                 chunk.setVelocity( chunk.velocity.rotated(
+-                  0.7 * Math.PI + phet.joist.random.nextDouble() * Math.PI / 8 )
++                  0.7 * Math.PI + dotRandom.nextDouble() * Math.PI / 8 )
+                 );
+               }
+               else {
+                 chunk.setVelocity(
+-                  chunk.velocity.rotated( -0.7 * Math.PI - phet.joist.random.nextDouble() * Math.PI / 8 )
++                  chunk.velocity.rotated( -0.7 * Math.PI - dotRandom.nextDouble() * Math.PI / 8 )
+                 );
+               }
+ 
+@@ -304,7 +309,7 @@ class SunEnergySource extends EnergySource {
+ 
+     // angle is a function of the selected sector and a random offset within the sector
+     return sector * EMISSION_SECTOR_SPAN +
+-           ( phet.joist.random.nextDouble() * EMISSION_SECTOR_SPAN ) +
++           ( dotRandom.nextDouble() * EMISSION_SECTOR_SPAN ) +
+            EMISSION_SECTOR_OFFSET;
+   }
+ 
+@@ -319,7 +324,7 @@ class SunEnergySource extends EnergySource {
+ 
+     // Don't move the EnergyChunks from their position if setting state.
+     // Don't step if not playing, this makes sure that PhET-iO state maintains exact EnergyChunk positions.
+-    if ( !phet.joist.sim.isSettingPhetioStateProperty.value && this.isPlayingProperty.value ) {
++    if ( !isSettingPhetioStateProperty.value && this.isPlayingProperty.value ) {
+ 
+       // step a few times to get some energy chunks out
+       for ( let i = 0; i < 100; i++ ) {
+@@ -347,33 +352,6 @@ class SunEnergySource extends EnergySource {
+     this.energyChunksPassingThroughClouds.clear();
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      sectorList: this.sectorList,
+-      currentSectorIndex: this.currentSectorIndex,
+-      radius: this.radius,
+-      sunPosition: this.sunPosition,
+-      energyChunkEmissionCountdownTimer: this.energyChunkEmissionCountdownTimer
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.sectorList = stateObject.sectorList;
+-    this.currentSectorIndex = stateObject.currentSectorIndex;
+-    this.radius = stateObject.radius;
+-    this.sunPosition = stateObject.sunPosition;
+-    this.energyChunkEmissionCountdownTimer = stateObject.energyChunkEmissionCountdownTimer;
+-  }
+ }
+ 
+ // statics
+diff --git a/js/systems/model/SystemsModel.js b/js/systems/model/SystemsModel.js
+index 8bef8ca..945b839 100644
+--- a/js/systems/model/SystemsModel.js
++++ b/js/systems/model/SystemsModel.js
+@@ -12,7 +12,7 @@
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import Emitter from '../../../../axon/js/Emitter.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunkGroup from '../../common/model/EnergyChunkGroup.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+@@ -29,6 +29,7 @@ import IncandescentBulb from './IncandescentBulb.js';
+ import SolarPanel from './SolarPanel.js';
+ import SunEnergySource from './SunEnergySource.js';
+ import TeaKettle from './TeaKettle.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ 
+ // constants
+ const OFFSET_BETWEEN_ELEMENTS_ON_CAROUSEL = new Vector2( 0, -0.4 ); // in meters
+@@ -147,21 +148,21 @@ class SystemsModel {
+     // @public (read-only) carousels that control the positions of the energy sources, converters, and users
+     this.energySourcesCarousel = new EnergySystemElementCarousel(
+       [ this.biker, this.faucetAndWater, this.sun, this.teaKettle ],
+-      Enumeration.byKeys( [ 'BIKER', 'FAUCET', 'SUN', 'TEA_KETTLE' ] ),
++      EnumerationDeprecated.byKeys( [ 'BIKER', 'FAUCET', 'SUN', 'TEA_KETTLE' ] ),
+       ENERGY_SOURCES_CAROUSEL_SELECTED_ELEMENT_POSITION,
+       OFFSET_BETWEEN_ELEMENTS_ON_CAROUSEL,
+       tandem.createTandem( 'energySourcesCarousel' )
+     );
+     this.energyConvertersCarousel = new EnergySystemElementCarousel(
+       [ this.generator, this.solarPanel ],
+-      Enumeration.byKeys( [ 'GENERATOR', 'SOLAR_PANEL' ] ),
++      EnumerationDeprecated.byKeys( [ 'GENERATOR', 'SOLAR_PANEL' ] ),
+       ENERGY_CONVERTERS_CAROUSEL_SELECTED_ELEMENT_POSITION,
+       OFFSET_BETWEEN_ELEMENTS_ON_CAROUSEL,
+       tandem.createTandem( 'energyConvertersCarousel' )
+     );
+     this.energyUsersCarousel = new EnergySystemElementCarousel(
+       [ this.beakerHeater, this.incandescentBulb, this.fluorescentBulb, this.fan ],
+-      Enumeration.byKeys( [ 'BEAKER_HEATER', 'INCANDESCENT_BULB', 'FLUORESCENT_BULB', 'FAN' ] ),
++      EnumerationDeprecated.byKeys( [ 'BEAKER_HEATER', 'INCANDESCENT_BULB', 'FLUORESCENT_BULB', 'FAN' ] ),
+ 
+       new Vector2( 0.09, 0 ),
+       OFFSET_BETWEEN_ELEMENTS_ON_CAROUSEL,
+@@ -198,7 +199,7 @@ class SystemsModel {
+     this.energyChunksVisibleProperty.link( energyChunksVisible => {
+ 
+       // When setting PhET-iO state, energy chunks are positioned based on the state.
+-      if ( energyChunksVisible && !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( energyChunksVisible && !isSettingPhetioStateProperty.value ) {
+         this.preloadEnergyChunks();
+       }
+     } );
+diff --git a/js/systems/model/TeaKettle.js b/js/systems/model/TeaKettle.js
+index a26fce5..e959326 100644
+--- a/js/systems/model/TeaKettle.js
++++ b/js/systems/model/TeaKettle.js
+@@ -9,23 +9,23 @@
+  */
+ 
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
+-import ObservableArrayIO from '../../../../axon/js/ObservableArrayIO.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import ReferenceIO from '../../../../tandem/js/types/ReferenceIO.js';
+ import TEAPOT_ICON from '../../../images/tea_kettle_icon_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import Energy from './Energy.js';
+ import EnergyChunkPathMover from './EnergyChunkPathMover.js';
+ import EnergySource from './EnergySource.js';
++import IOType from '../../../../tandem/js/types/IOType.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ 
+@@ -62,7 +62,7 @@ class TeaKettle extends EnergySource {
+     super( new Image( TEAPOT_ICON ), options );
+ 
+     // @public {string} - a11y name
+-    this.a11yName = energyFormsAndChangesStrings.a11y.teaKettle;
++    this.a11yName = EnergyFormsAndChangesStrings.a11y.teaKettle;
+ 
+     // @public {NumberProperty}
+     this.heatProportionProperty = new NumberProperty( 0, {
+@@ -87,18 +87,18 @@ class TeaKettle extends EnergySource {
+     // @private
+     this.steamPowerableElementInPlaceProperty = steamPowerableElementInPlaceProperty;
+     this.heatEnergyProducedSinceLastChunk = EFACConstants.ENERGY_PER_CHUNK / 2;
+-    this.energyChunkMovers = new ObservableArray( {
++    this.energyChunkMovers = createObservableArray( {
+       tandem: options.tandem.createTandem( 'energyChunkMovers' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunkPathMover.EnergyChunkPathMoverIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+     this.energyChunkGroup = energyChunkGroup;
+     this.energyChunkPathMoverGroup = energyChunkPathMoverGroup;
+ 
+     // @private - List of chunks that are not being transferred to the next energy system
+     // element.
+-    this.exemptFromTransferEnergyChunks = new ObservableArray( {
++    this.exemptFromTransferEnergyChunks = createObservableArray( {
+       tandem: options.tandem.createTandem( 'exemptFromTransferEnergyChunks' ),
+-      phetioType: ObservableArrayIO( ReferenceIO( EnergyChunk.EnergyChunkIO ) )
++      phetioType: createObservableArray.ObservableArrayIO( IOType.ObjectIO )
+     } );
+ 
+     assert && this.outgoingEnergyChunks.addItemAddedListener( chunk => {
+@@ -151,7 +151,7 @@ class TeaKettle extends EnergySource {
+ 
+         // Emit a new thermal energy chunk.
+         const xRange = THERMAL_ENERGY_CHUNK_X_ORIGIN_RANGE;
+-        const x0 = this.positionProperty.value.x + xRange.min + phet.joist.random.nextDouble() * xRange.getLength();
++        const x0 = this.positionProperty.value.x + xRange.min + dotRandom.nextDouble() * xRange.getLength();
+         const y0 = this.positionProperty.value.y + THERMAL_ENERGY_CHUNK_Y_ORIGIN;
+         const initialPosition = new Vector2( x0, y0 );
+ 
+@@ -190,13 +190,15 @@ class TeaKettle extends EnergySource {
+ 
+       if ( mover.pathFullyTraversed ) {
+ 
+-        this.energyChunkMovers.remove( mover );
++        if ( this.energyChunkMovers.includes( mover ) ) {
++          this.energyChunkMovers.remove( mover );
++        }
+         this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+         // This is a thermal chunk that is coming out of the water.
+         if ( chunk.energyTypeProperty.get() === EnergyType.THERMAL &&
+              chunk.positionProperty.get().y === this.positionProperty.value.y + WATER_SURFACE_HEIGHT_OFFSET ) {
+-          if ( phet.joist.random.nextDouble() > 0.2 ) {
++          if ( dotRandom.nextDouble() > 0.2 ) {
+ 
+             // Turn the chunk into mechanical energy.
+             chunk.energyTypeProperty.set( EnergyType.MECHANICAL );
+@@ -220,8 +222,12 @@ class TeaKettle extends EnergySource {
+ 
+         // This chunk is out of view, and we are done with it.
+         else {
+-          this.energyChunkList.remove( chunk );
+-          this.exemptFromTransferEnergyChunks.remove( chunk );
++          if ( this.energyChunkList.includes( chunk ) ) {
++            this.energyChunkList.remove( chunk );
++          }
++          if ( this.exemptFromTransferEnergyChunks.includes( chunk ) ) {
++            this.exemptFromTransferEnergyChunks.remove( chunk );
++          }
+           this.energyChunkGroup.disposeElement( chunk );
+         }
+       }
+@@ -238,10 +244,14 @@ class TeaKettle extends EnergySource {
+ 
+           // Send this chunk to the next energy system.
+           if ( this.transferNextAvailableChunk ) {
+-            this.energyChunkList.remove( chunk );
++            if ( this.energyChunkList.includes( chunk ) ) {
++              this.energyChunkList.remove( chunk );
++            }
+             this.outgoingEnergyChunks.push( chunk );
+ 
+-            this.energyChunkMovers.remove( mover );
++            if ( this.energyChunkMovers.includes( mover ) ) {
++              this.energyChunkMovers.remove( mover );
++            }
+             this.energyChunkPathMoverGroup.disposeElement( mover );
+ 
+             // Alternate sending or keeping chunks.
+@@ -306,7 +316,7 @@ class TeaKettle extends EnergySource {
+ 
+           // Create a thermal chunk inside the burner.
+           initialPosition = new Vector2(
+-            this.positionProperty.value.x + xRange.min + phet.joist.random.nextDouble() * xRange.getLength(),
++            this.positionProperty.value.x + xRange.min + dotRandom.nextDouble() * xRange.getLength(),
+             this.positionProperty.value.y + THERMAL_ENERGY_CHUNK_Y_ORIGIN
+           );
+         }
+@@ -377,27 +387,6 @@ class TeaKettle extends EnergySource {
+     this.energyChunkMovers.clear();
+   }
+ 
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @returns {Object}
+-   */
+-  toStateObject() {
+-    return {
+-      heatEnergyProducedSinceLastChunk: this.heatEnergyProducedSinceLastChunk,
+-      transferNextAvailableChunk: this.transferNextAvailableChunk
+-    };
+-  }
+-
+-  /**
+-   * @override
+-   * @public (EnergySystemElementIO)
+-   * @param {Object} stateObject - see this.toStateObject()
+-   */
+-  applyState( stateObject ) {
+-    this.heatEnergyProducedSinceLastChunk = stateObject.heatEnergyProducedSinceLastChunk;
+-    this.transferNextAvailableChunk = stateObject.transferNextAvailableChunk;
+-  }
+ }
+ 
+ /**
+diff --git a/js/systems/view/BikerNode.js b/js/systems/view/BikerNode.js
+index e4e6a48..387d82d 100644
+--- a/js/systems/view/BikerNode.js
++++ b/js/systems/view/BikerNode.js
+@@ -62,7 +62,7 @@ import cyclistTorsoTired2 from '../../../images/cyclist_torso_tired_2_png.js';
+ import cyclistTorsoTired3 from '../../../images/cyclist_torso_tired_3_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunkLayer from '../../common/view/EnergyChunkLayer.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import Biker from '../model/Biker.js';
+ import MoveFadeModelElementNode from './MoveFadeModelElementNode.js';
+@@ -126,7 +126,7 @@ const BICYCLE_SYSTEM_RIGHT_OFFSET = 123;
+ const BICYCLE_SYSTEM_TOP_OFFSET = -249;
+ const IMAGE_SCALE = 0.490; // scale factor used to size the images, empirically determined
+ 
+-const feedMeString = energyFormsAndChangesStrings.feedMe;
++const feedMeString = EnergyFormsAndChangesStrings.feedMe;
+ 
+ class BikerNode extends MoveFadeModelElementNode {
+ 
+diff --git a/js/systems/view/EnergyChunkLegend.js b/js/systems/view/EnergyChunkLegend.js
+index f3ed374..fb823ed 100644
+--- a/js/systems/view/EnergyChunkLegend.js
++++ b/js/systems/view/EnergyChunkLegend.js
+@@ -12,24 +12,24 @@ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunk from '../../common/model/EnergyChunk.js';
+ import EnergyType from '../../common/model/EnergyType.js';
+ import EnergyChunkNode from '../../common/view/EnergyChunkNode.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ 
+-const chemicalString = energyFormsAndChangesStrings.chemical;
+-const electricalString = energyFormsAndChangesStrings.electrical;
+-const formsOfEnergyString = energyFormsAndChangesStrings.formsOfEnergy;
+-const lightString = energyFormsAndChangesStrings.light;
+-const mechanicalString = energyFormsAndChangesStrings.mechanical;
+-const thermalString = energyFormsAndChangesStrings.thermal;
++const chemicalString = EnergyFormsAndChangesStrings.chemical;
++const electricalString = EnergyFormsAndChangesStrings.electrical;
++const formsOfEnergyString = EnergyFormsAndChangesStrings.formsOfEnergy;
++const lightString = EnergyFormsAndChangesStrings.light;
++const mechanicalString = EnergyFormsAndChangesStrings.mechanical;
++const thermalString = EnergyFormsAndChangesStrings.thermal;
+ 
+ // constants
+ const LEGEND_ENTRY_FONT = new PhetFont( 14 );
+diff --git a/js/systems/view/EnergySystemElementSelector.js b/js/systems/view/EnergySystemElementSelector.js
+index c84ef7e..6e71344 100644
+--- a/js/systems/view/EnergySystemElementSelector.js
++++ b/js/systems/view/EnergySystemElementSelector.js
+@@ -12,7 +12,7 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+-import RadioButtonGroup from '../../../../sun/js/buttons/RadioButtonGroup.js';
++import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+@@ -56,13 +56,13 @@ class EnergySystemElementSelector extends Panel {
+       iconImage.setScaleMagnitude( BUTTON_IMAGE_HEIGHT_AND_WIDTH / denominator );
+       buttonElementList.push( {
+         value: elementName,
+-        node: iconImage,
++        createNode: () => iconImage,
+         tandemName: _.camelCase( elementName.name + 'RadioButton' )
+       } );
+     }
+ 
+-    const buttonGroup = new RadioButtonGroup( carousel.targetElementNameProperty, buttonElementList, {
+-      baseColor: Color.WHITE,
++    const buttonGroup = new RectangularRadioButtonGroup( carousel.targetElementNameProperty, buttonElementList, {
++      radioButtonOptions: { baseColor: Color.WHITE },
+       orientation: 'horizontal',
+       spacing: 15,
+       tandem: options.tandem.createTandem( 'radioButtonGroup' )
+diff --git a/js/systems/view/GeneratorNode.js b/js/systems/view/GeneratorNode.js
+index b9dfeab..d09897c 100644
+--- a/js/systems/view/GeneratorNode.js
++++ b/js/systems/view/GeneratorNode.js
+@@ -21,7 +21,7 @@ import generatorWheelSpokesImage from '../../../images/generator_wheel_spokes_pn
+ import wireBottomLeftImage from '../../../images/wire_bottom_left_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EnergyChunkLayer from '../../common/view/EnergyChunkLayer.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import Generator from '../model/Generator.js';
+ import MoveFadeModelElementNode from './MoveFadeModelElementNode.js';
+@@ -29,7 +29,7 @@ import MoveFadeModelElementNode from './MoveFadeModelElementNode.js';
+ // constants
+ const SPOKES_AND_PADDLES_CENTER_Y_OFFSET = -65;
+ 
+-const generatorString = energyFormsAndChangesStrings.generator;
++const generatorString = EnergyFormsAndChangesStrings.generator;
+ 
+ class GeneratorNode extends MoveFadeModelElementNode {
+ 
+diff --git a/js/systems/view/LightRayNode.js b/js/systems/view/LightRayNode.js
+index 7e73a04..63cddbb 100644
+--- a/js/systems/view/LightRayNode.js
++++ b/js/systems/view/LightRayNode.js
+@@ -10,7 +10,7 @@
+ 
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import KiteLine from '../../../../kite/js/segments/Line.js'; // eslint-disable-line require-statement-match
++import { Line as KiteLine } from '../../../../kite/js/segments/Segment.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+diff --git a/js/systems/view/SunNode.js b/js/systems/view/SunNode.js
+index 313a9b2..3bcb3c5 100644
+--- a/js/systems/view/SunNode.js
++++ b/js/systems/view/SunNode.js
+@@ -15,12 +15,12 @@ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import RadialGradient from '../../../../scenery/js/util/RadialGradient.js';
+ import Panel from '../../../../sun/js/Panel.js';
+@@ -29,16 +29,17 @@ import cloudImage from '../../../images/cloud_png.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import EFACQueryParameters from '../../common/EFACQueryParameters.js';
+ import EnergyChunkLayer from '../../common/view/EnergyChunkLayer.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import Cloud from '../model/Cloud.js';
+ import SunEnergySource from '../model/SunEnergySource.js';
+ import LightRays from './LightRays.js';
+ import MoveFadeModelElementNode from './MoveFadeModelElementNode.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+-const cloudsString = energyFormsAndChangesStrings.clouds;
+-const lotsString = energyFormsAndChangesStrings.lots;
+-const noneString = energyFormsAndChangesStrings.none;
++const cloudsString = EnergyFormsAndChangesStrings.clouds;
++const lotsString = EnergyFormsAndChangesStrings.lots;
++const noneString = EnergyFormsAndChangesStrings.none;
+ 
+ // constants
+ const CONTROL_PANEL_TITLE_FONT = new PhetFont( 16 );
+@@ -177,7 +178,7 @@ class SunNode extends MoveFadeModelElementNode {
+     // visible absorption shape used for debugging
+     let helperAbsorptionNode = null;
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ sun.activeProperty, sun.solarPanel.activeProperty ],
+       ( sunActive, solarPanelActive ) => {
+ 
+diff --git a/js/systems/view/SystemsScreenView.js b/js/systems/view/SystemsScreenView.js
+index 1cb06bf..b579567 100644
+--- a/js/systems/view/SystemsScreenView.js
++++ b/js/systems/view/SystemsScreenView.js
+@@ -21,7 +21,7 @@ import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransfo
+ import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import TimeControlNode from '../../../../scenery-phet/js/TimeControlNode.js';
+-import LayoutBox from '../../../../scenery/js/nodes/LayoutBox.js';
++import FlowBox from '../../../../scenery/js/layout/nodes/FlowBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+@@ -34,7 +34,7 @@ import EnergyType from '../../common/model/EnergyType.js';
+ import EnergyChunkNode from '../../common/view/EnergyChunkNode.js';
+ import SkyNode from '../../common/view/SkyNode.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+-import energyFormsAndChangesStrings from '../../energyFormsAndChangesStrings.js';
++import EnergyFormsAndChangesStrings from '../../EnergyFormsAndChangesStrings.js';
+ import BeakerHeaterNode from './BeakerHeaterNode.js';
+ import BeltNode from './BeltNode.js';
+ import BikerNode from './BikerNode.js';
+@@ -47,8 +47,9 @@ import LightBulbNode from './LightBulbNode.js';
+ import SolarPanelNode from './SolarPanelNode.js';
+ import SunNode from './SunNode.js';
+ import TeaKettleNode from './TeaKettleNode.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+-const energySymbolsString = energyFormsAndChangesStrings.energySymbols;
++const energySymbolsString = EnergyFormsAndChangesStrings.energySymbols;
+ 
+ // constants
+ const EDGE_INSET = 10; // screen edge padding, in screen coordinates
+@@ -75,20 +76,20 @@ class SystemsScreenView extends ScreenView {
+     // pdom - the screen summary to be read by assistive technology
+     this.addChild( new Node( {
+       tagName: 'div',
+-      innerContent: energyFormsAndChangesStrings.a11y.systemsScreenInteractionHint,
+-      descriptionContent: energyFormsAndChangesStrings.a11y.systemsScreenSummaryDescription
++      innerContent: EnergyFormsAndChangesStrings.a11y.systemsScreenInteractionHint,
++      descriptionContent: EnergyFormsAndChangesStrings.a11y.systemsScreenSummaryDescription
+     } ) );
+ 
+     // pdom - a description of the current configuration of the energy system to be read by assistive technology
+     const energySystemConfigDescription = new Node( {
+       tagName: 'h3',
+-      innerContent: energyFormsAndChangesStrings.a11y.energySystem,
+-      descriptionContent: energyFormsAndChangesStrings.a11y.energySystemHelpText
++      innerContent: EnergyFormsAndChangesStrings.a11y.energySystem,
++      descriptionContent: EnergyFormsAndChangesStrings.a11y.energySystemHelpText
+     } );
+     this.addChild( energySystemConfigDescription );
+ 
+     // update the a11y description as the selected element changes
+-    Property.multilink(
++    Multilink.multilink(
+       [
+         model.energySourcesCarousel.targetElementNameProperty,
+         model.energyConvertersCarousel.targetElementNameProperty,
+@@ -100,7 +101,7 @@ class SystemsScreenView extends ScreenView {
+         const energyUser = model.energyUsersCarousel.getSelectedElement();
+         assert && assert( energySource.a11yName, 'the selected element has no accessibility name specified' );
+         energySystemConfigDescription.descriptionContent = StringUtils.fillIn(
+-          energyFormsAndChangesStrings.a11y.energySystemHelpText,
++          EnergyFormsAndChangesStrings.a11y.energySystemHelpText,
+           {
+             producer: energySource.a11yName,
+             converter: energyConverter.a11yName,
+@@ -232,7 +233,8 @@ class SystemsScreenView extends ScreenView {
+     // The EnergyChunk that is created in here is not going to be used in the simulation, it is only needed in the
+     // EnergyChunkNode that is displayed in the show/hide energy chunks toggle.
+     const showEnergyChunksCheckbox = new Checkbox(
+-      new LayoutBox( {
++      model.energyChunksVisibleProperty,
++      new FlowBox( {
+         children: [
+           new Text( energySymbolsString, {
+             font: new PhetFont( 20 ),
+@@ -245,8 +247,7 @@ class SystemsScreenView extends ScreenView {
+         ],
+         orientation: 'horizontal',
+         spacing: 5
+-      } ),
+-      model.energyChunksVisibleProperty, {
++      } ), {
+         tandem: controlPanelTandem.createTandem( 'showEnergySymbolsCheckbox' ),
+         phetioDocumentation: 'checkbox that shows the energy symbols'
+       }
+@@ -387,15 +388,16 @@ class SystemsScreenView extends ScreenView {
+   /**
+    * Custom layout function for this view so that it floats to the bottom of the window.
+    *
+-   * @param {number} width
+-   * @param {number} height
++   * @param {Bounds2} viewBounds
+    * @override
+    * @public
+    */
+-  layout( width, height ) {
++  layout( viewBounds ) {
++    const width = viewBounds.width;
++    const height = viewBounds.height;
+     this.resetTransform();
+ 
+-    const scale = this.getLayoutScale( width, height );
++    const scale = this.getLayoutScale( viewBounds );
+     this.setScaleMagnitude( scale );
+ 
+     let dx = 0;
+diff --git a/js/systems/view/TeaKettleNode.js b/js/systems/view/TeaKettleNode.js
+index 84aafe0..ab37826 100644
+--- a/js/systems/view/TeaKettleNode.js
++++ b/js/systems/view/TeaKettleNode.js
+@@ -58,7 +58,6 @@ class TeaKettleNode extends MoveFadeModelElementNode {
+       snapToZero: false,
+       coolEnabled: false,
+       scale: HEATER_COOLER_NODE_SCALE,
+-      linkHeaterCoolerBack: heaterCoolerBack,
+       tandem: tandem.createTandem( 'heaterCoolerNode' ),
+       heaterCoolerBack: heaterCoolerBack
+     } );
+diff --git a/js/systems/view/TeaKettleSteamCanvasNode.js b/js/systems/view/TeaKettleSteamCanvasNode.js
+index 6942236..9f522f0 100644
+--- a/js/systems/view/TeaKettleSteamCanvasNode.js
++++ b/js/systems/view/TeaKettleSteamCanvasNode.js
+@@ -14,6 +14,7 @@ import Tandem from '../../../../tandem/js/Tandem.js';
+ import EFACConstants from '../../common/EFACConstants.js';
+ import energyFormsAndChanges from '../../energyFormsAndChanges.js';
+ import TeaKettle from '../model/TeaKettle.js';
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ 
+ // constants
+ const STEAM_BUBBLE_SPEED_RANGE = new Range( 120, 150 ); // in screen coordinates / second
+@@ -103,7 +104,7 @@ class TeaKettleSteamCanvasNode extends CanvasNode {
+       }
+ 
+       // allow for a small variation from the previous angle, as long as it's within the valid angle range
+-      let bubbleAngle = this.lastSteamAngle * ( phet.joist.random.nextDouble() * ( 1.015 - 0.985 ) + 0.985 );
++      let bubbleAngle = this.lastSteamAngle * ( dotRandom.nextDouble() * ( 1.015 - 0.985 ) + 0.985 );
+       bubbleAngle = Utils.clamp( bubbleAngle, this.steamAngleRange.min, this.steamAngleRange.max );
+       this.lastSteamAngle = bubbleAngle;
+ 
+diff --git a/package.json b/package.json
+index dc340e8..0559789 100644
+--- a/package.json
++++ b/package.json
+@@ -25,8 +25,5 @@
+       "ENERGY_FORMS_AND_CHANGES/intro",
+       "ENERGY_FORMS_AND_CHANGES/systems"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+ }
+\ No newline at end of file

@@ -92,7 +92,7 @@ function screenState( screen: AnyScreen, screenId: string ) {
   const keypad = findKeypad( screen.view );
   return {
     isPlaying: () => model.stateProperty.value === GameState.DISPLAYING_CORRECT_ANSWER_FEEDBACK || ArithmeticGlobals.timerEnabledProperty.value &&
-      !!model.activeLevelModel?.gameTimer.isRunning && model.stateProperty.value !== GameState.SELECTING_LEVEL,
+      !!model.activeLevelModel?.gameTimer.isRunningProperty.value && model.stateProperty.value !== GameState.SELECTING_LEVEL,
     read: () => ( {
       level: model.levelNumberProperty.value,
       problem: readEnvironment( model ),
@@ -108,7 +108,7 @@ function screenState( screen: AnyScreen, screenId: string ) {
         score: level.currentScoreProperty.value,
         displayScore: level.displayScoreProperty.value,
         elapsedTime: level.gameTimer.elapsedTimeProperty.value,
-        running: level.gameTimer.isRunning
+        running: level.gameTimer.isRunningProperty.value
       } ) ),
       ...( model instanceof FactorModel ? { handHint: model.handImageVisibleProperty.value } : {} )
     } ),
@@ -202,7 +202,8 @@ function screenState( screen: AnyScreen, screenId: string ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-arithmetic/v1',
-    build: 'arithmetic@1.3.0-dev.0-webwriter.1',
+    build: 'arithmetic@1.2.6-webwriter.1',
+    compatibleBuilds: [ 'arithmetic@1.3.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( {
       id: screenIds[ index ], screen, ...screenState( screen, screenIds[ index ] )
     } ) ),

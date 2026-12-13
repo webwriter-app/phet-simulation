@@ -1,0 +1,257 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index b9278fa..8697999 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2017, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FractionsIntroStrings.js b/js/FractionsIntroStrings.js
+new file mode 100644
+index 0000000..392d7de
+--- /dev/null
++++ b/js/FractionsIntroStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import fractionsIntro from './fractionsIntro.js';
++
++const FractionsIntroStrings = getStringModule( 'FRACTIONS_INTRO' );
++
++fractionsIntro.register( 'FractionsIntroStrings', FractionsIntroStrings );
++
++export default FractionsIntroStrings;
+diff --git a/js/fractions-intro-main.js b/js/fractions-intro-main.js
+index 3eec948..fbcfcd8 100644
+--- a/js/fractions-intro-main.js
++++ b/js/fractions-intro-main.js
+@@ -5,18 +5,15 @@
+  *
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const GameScreen = require( 'FRACTIONS_INTRO/view/GameScreen' );
+-  const IntroScreen = require( 'FRACTIONS_INTRO/view/IntroScreen' );
+-  const LabScreen = require( 'FRACTIONS_INTRO/view/LabScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
++import GameScreen from './view/GameScreen.js';
++import IntroScreen from './view/IntroScreen.js';
++import LabScreen from './view/LabScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import FractionsIntroStrings from './FractionsIntroStrings.js';
+ 
+   // strings
+-  const fractionsIntroTitleString = require( 'string!FRACTIONS_INTRO/fractions-intro.title' );
++  const fractionsIntroTitleStringProperty = FractionsIntroStrings[ 'fractions-intro' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -29,12 +26,11 @@ define( require => {
+     }
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( fractionsIntroTitleString, [
++  simLauncher.launch( () => {
++    const sim = new Sim( fractionsIntroTitleStringProperty, [
+       new IntroScreen(),
+       new GameScreen(),
+       new LabScreen()
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/fractionsIntro.js b/js/fractionsIntro.js
+index b4d8d6d..9329530 100644
+--- a/js/fractionsIntro.js
++++ b/js/fractionsIntro.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'fractionsIntro' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'fractionsIntro' );
+diff --git a/js/view/GameScreen.js b/js/view/GameScreen.js
+index cf85ffc..7b12b48 100644
+--- a/js/view/GameScreen.js
++++ b/js/view/GameScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BuildingGameModel = require( 'FRACTIONS_COMMON/game/model/BuildingGameModel' );
+-  const BuildingGameScreenView = require( 'FRACTIONS_COMMON/game/view/BuildingGameScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsIntro = require( 'FRACTIONS_INTRO/fractionsIntro' );
+-  const Screen = require( 'JOIST/Screen' );
++import BuildingGameModel from '../../../fractions-common/js/game/model/BuildingGameModel.js';
++import BuildingGameScreenView from '../../../fractions-common/js/game/view/BuildingGameScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsIntro from '../fractionsIntro.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsIntroStrings from '../FractionsIntroStrings.js';
+ 
+   // strings
+-  const screenGameString = require( 'string!FRACTIONS_INTRO/screen.game' );
+ 
+   class GameScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingGameModel( false ),
+         model => new BuildingGameScreenView( model ),
+         {
+-          name: screenGameString,
++          name: FractionsIntroStrings.screen.gameStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingGameScreenView.createUnmixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsIntro.register( 'GameScreen', GameScreen );
+-} );
++  fractionsIntro.register( 'GameScreen', GameScreen );
++export default GameScreen;
+diff --git a/js/view/IntroScreen.js b/js/view/IntroScreen.js
+index 345b84f..3f5b329 100644
+--- a/js/view/IntroScreen.js
++++ b/js/view/IntroScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsIntro = require( 'FRACTIONS_INTRO/fractionsIntro' );
+-  const IntroModel = require( 'FRACTIONS_COMMON/intro/model/IntroModel' );
+-  const IntroScreenView = require( 'FRACTIONS_COMMON/intro/view/IntroScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsIntro from '../fractionsIntro.js';
++import IntroModel from '../../../fractions-common/js/intro/model/IntroModel.js';
++import IntroScreenView from '../../../fractions-common/js/intro/view/IntroScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsIntroStrings from '../FractionsIntroStrings.js';
+ 
+   // strings
+-  const screenIntroString = require( 'string!FRACTIONS_INTRO/screen.intro' );
+ 
+   class IntroScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new IntroModel( false ),
+         model => new IntroScreenView( model ),
+         {
+-          name: screenIntroString,
++          name: FractionsIntroStrings.screen.introStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.introScreenBackgroundProperty,
+           homeScreenIcon: IntroScreenView.createUnmixedScreenIcon(),
+           navigationBarIcon: IntroScreenView.createUnmixedScreenThumbnail()
+@@ -33,5 +29,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsIntro.register( 'IntroScreen', IntroScreen );
+-} );
++  fractionsIntro.register( 'IntroScreen', IntroScreen );
++export default IntroScreen;
+diff --git a/js/view/LabScreen.js b/js/view/LabScreen.js
+index 8460bd9..0d7c0e2 100644
+--- a/js/view/LabScreen.js
++++ b/js/view/LabScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BuildingLabModel = require( 'FRACTIONS_COMMON/lab/model/BuildingLabModel' );
+-  const BuildingLabScreenView = require( 'FRACTIONS_COMMON/lab/view/BuildingLabScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsIntro = require( 'FRACTIONS_INTRO/fractionsIntro' );
+-  const Screen = require( 'JOIST/Screen' );
++import BuildingLabModel from '../../../fractions-common/js/lab/model/BuildingLabModel.js';
++import BuildingLabScreenView from '../../../fractions-common/js/lab/view/BuildingLabScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsIntro from '../fractionsIntro.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsIntroStrings from '../FractionsIntroStrings.js';
+ 
+   // strings
+-  const screenLabString = require( 'string!FRACTIONS_INTRO/screen.lab' );
+ 
+   class LabScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingLabModel( false ),
+         model => new BuildingLabScreenView( model ),
+         {
+-          name: screenLabString,
++          name: FractionsIntroStrings.screen.labStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingLabScreenView.createUnmixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsIntro.register( 'LabScreen', LabScreen );
+-} );
++  fractionsIntro.register( 'LabScreen', LabScreen );
++export default LabScreen;
+diff --git a/package.json b/package.json
+index f43dc3f..f58074a 100644
+--- a/package.json
++++ b/package.json
+@@ -18,8 +18,7 @@
+     "phetLibs": [
+       "fractions-common",
+       "twixt",
+-      "vegas",
+-      "vibe"
++      "vegas"
+     ],
+     "runnable": true,
+     "supportedBrands": [
+@@ -36,4 +35,4 @@
+   "eslintConfig": {
+     "extends": "../chipper/eslint/.eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

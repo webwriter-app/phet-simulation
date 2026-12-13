@@ -4513,7 +4513,6 @@
             "sound-waves",
             "wave-on-a-string",
             "waves-intro",
-            "quantum-wave-interference",
             "sound"
         ]
     },
@@ -9146,8 +9145,6 @@
         "relatedSims": [
             "build-a-nucleus",
             "build-an-atom",
-            "alpha-decay",
-            "beta-decay",
             "nuclear-fission",
             "radioactive-dating-game"
         ]
@@ -13848,12 +13845,6 @@
             "states-of-matter-basics"
         ]
     },
-    "alpha-decay": {
-        "title": "Alpha Decay"
-    },
-    "beta-decay": {
-        "title": "Beta Decay"
-    },
     "buoyancy": {
         "title": "Buoyancy"
     },
@@ -13887,16 +13878,10 @@
     "projectile-sampling-distributions": {
         "title": "Projectile Sampling Distributions"
     },
-    "quantum-bound-states": {
-        "title": "Quantum Bound States"
-    },
     "quantum-coin-toss": {
         "title": "Quantum Coin Toss"
     },
     "quantum-measurement": {
         "title": "Quantum Measurement"
-    },
-    "quantum-wave-interference": {
-        "title": "Quantum Wave Interference"
     }
 }

@@ -111,7 +111,8 @@ function writeDataPoints( points: SpectrometerDataPoint[] ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-models-of-the-hydrogen-atom/v1',
-    build: 'models-of-the-hydrogen-atom@1.1.0-dev.0-webwriter.1',
+    build: 'models-of-the-hydrogen-atom@1.0.6-webwriter.1',
+    compatibleBuilds: [ 'models-of-the-hydrogen-atom@1.1.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const model = screen.model as MOTHAModel;
       const source = model.lightSource;

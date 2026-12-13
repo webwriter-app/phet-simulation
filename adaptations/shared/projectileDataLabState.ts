@@ -19,7 +19,7 @@ import MeasuresModel from '../../../projectile-data-lab/js/measures/model/Measur
 import SamplingField from '../../../projectile-data-lab/js/sampling/model/SamplingField.js';
 import SamplingModel from '../../../projectile-data-lab/js/sampling/model/SamplingModel.js';
 import type SamplingScreen from '../../../projectile-data-lab/js/sampling/SamplingScreen.js';
-import { writableIsSettingPhetioStateProperty as isSettingPhetioStateProperty } from '../../../tandem/js/isSettingPhetioStateProperty.js';
+import isSettingPhetioStateProperty from '../../../tandem/js/isSettingPhetioStateProperty.js';
 import { boolean, enumeration, field, number, object, prepareFields, readFields, vector } from './stateFields.js';
 
 export const projectileDataLabPreferences: Parameters<typeof readFields>[ 0 ] = {

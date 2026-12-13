@@ -1,0 +1,196 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index f04d6dc..a9b89ce 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2018, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FractionsEqualityStrings.js b/js/FractionsEqualityStrings.js
+new file mode 100644
+index 0000000..3a57740
+--- /dev/null
++++ b/js/FractionsEqualityStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import fractionsEquality from './fractionsEquality.js';
++
++const FractionsEqualityStrings = getStringModule( 'FRACTIONS_EQUALITY' );
++
++fractionsEquality.register( 'FractionsEqualityStrings', FractionsEqualityStrings );
++
++export default FractionsEqualityStrings;
+diff --git a/js/fractions-equality-main.js b/js/fractions-equality-main.js
+index 67288f6..1943664 100644
+--- a/js/fractions-equality-main.js
++++ b/js/fractions-equality-main.js
+@@ -5,22 +5,19 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const EqualityLabScreen = require( 'FRACTIONS_EQUALITY/view/EqualityLabScreen' );
+-  const FractionsScreen = require( 'FRACTIONS_EQUALITY/view/FractionsScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import EqualityLabScreen from './view/EqualityLabScreen.js';
++import FractionsScreen from './view/FractionsScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import FractionsEqualityStrings from './FractionsEqualityStrings.js';
+ 
+   // strings
+-  const fractionsEqualityTitleString = require( 'string!FRACTIONS_EQUALITY/fractions-equality.title' );
+-  const screenGameString = require( 'string!FRACTIONS_EQUALITY/screen.game' );
++  const fractionsEqualityTitleStringProperty = FractionsEqualityStrings[ 'fractions-equality' ].titleStringProperty;
++  const screenGameString = FractionsEqualityStrings.screen.gameStringProperty;
+ 
+   // constants
+-  const tandem = Tandem.rootTandem;
++  const tandem = Tandem.ROOT;
+ 
+   const simOptions = {
+     credits: {
+@@ -34,8 +31,8 @@ define( require => {
+     supportsSound: true
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( fractionsEqualityTitleString, [
++  simLauncher.launch( () => {
++    const sim = new Sim( fractionsEqualityTitleStringProperty, [
+       new EqualityLabScreen(),
+       new FractionsScreen( tandem.createTandem( 'fractionsScreen' ), {
+         name: screenGameString
+@@ -43,4 +40,3 @@ define( require => {
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/fractionsEquality.js b/js/fractionsEquality.js
+index d3d5958..a2946d3 100644
+--- a/js/fractionsEquality.js
++++ b/js/fractionsEquality.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'fractionsEquality' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'fractionsEquality' );
+diff --git a/js/view/EqualityLabScreen.js b/js/view/EqualityLabScreen.js
+index 9440b6a..8546794 100644
+--- a/js/view/EqualityLabScreen.js
++++ b/js/view/EqualityLabScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const EqualityLabModel = require( 'FRACTIONS_COMMON/intro/model/EqualityLabModel' );
+-  const EqualityLabScreenView = require( 'FRACTIONS_COMMON/intro/view/EqualityLabScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsEquality = require( 'FRACTIONS_EQUALITY/fractionsEquality' );
+-  const Screen = require( 'JOIST/Screen' );
++import EqualityLabModel from '../../../fractions-common/js/intro/model/EqualityLabModel.js';
++import EqualityLabScreenView from '../../../fractions-common/js/intro/view/EqualityLabScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsEquality from '../fractionsEquality.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsEqualityStrings from '../FractionsEqualityStrings.js';
+ 
+   // strings
+-  const screenEqualityLabString = require( 'string!FRACTIONS_EQUALITY/screen.equalityLab' );
+ 
+   class EqualityLabScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new EqualityLabModel(),
+         model => new EqualityLabScreenView( model ),
+         {
+-          name: screenEqualityLabString,
++          name: FractionsEqualityStrings.screen.equalityLabStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.introScreenBackgroundProperty,
+           homeScreenIcon: EqualityLabScreenView.createScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsEquality.register( 'EqualityLabScreen', EqualityLabScreen );
+-} );
++  fractionsEquality.register( 'EqualityLabScreen', EqualityLabScreen );
++export default EqualityLabScreen;
+diff --git a/js/view/FractionsScreen.js b/js/view/FractionsScreen.js
+index 27e0360..0b8b5ce 100644
+--- a/js/view/FractionsScreen.js
++++ b/js/view/FractionsScreen.js
+@@ -7,17 +7,13 @@
+  * @author Andrew Zelenkov (Mlearner)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const fractionsEquality = require( 'FRACTIONS_EQUALITY/fractionsEquality' );
+-  const MatchingGameModel = require( 'FRACTIONS_COMMON/matching/model/MatchingGameModel' );
+-  const MatchingGameScreenView = require( 'FRACTIONS_COMMON/matching/view/MatchingGameScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import fractionsEquality from '../fractionsEquality.js';
++import MatchingGameModel from '../../../fractions-common/js/matching/model/MatchingGameModel.js';
++import MatchingGameScreenView from '../../../fractions-common/js/matching/view/MatchingGameScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionMatcherStrings from '../../../fraction-matcher/js/FractionMatcherStrings.js';
+ 
+   // strings
+-  const fractionsTitleString = require( 'string!FRACTION_MATCHER/fractionsTitle' );
+ 
+   class FractionsScreen extends Screen {
+     /**
+@@ -29,7 +25,7 @@ define( require => {
+         () => new MatchingGameModel( false, true ),
+         model => new MatchingGameScreenView( model ),
+         _.extend( {
+-          name: fractionsTitleString,
++          name: FractionMatcherStrings.fractionsTitleStringProperty,
+           homeScreenIcon: MatchingGameScreenView.createIntroHomeIcon(),
+           tandem: tandem
+         }, options )
+@@ -37,5 +33,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsEquality.register( 'FractionsScreen', FractionsScreen );
+-} );
+\ No newline at end of file
++  fractionsEquality.register( 'FractionsScreen', FractionsScreen );
++export default FractionsScreen;

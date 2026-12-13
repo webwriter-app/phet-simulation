@@ -56,7 +56,8 @@ export default function installWebWriter( sim: Sim ): void {
     } ) );
     return {
       bridge: 'webwriter-beers-law-lab/v1',
-      build: 'beers-law-lab@1.9.0-dev.0-webwriter.1',
+      build: 'beers-law-lab@1.8.4-webwriter.1',
+      compatibleBuilds: [ 'beers-law-lab@1.9.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'concentration',
         screen: concentrationScreen,

@@ -1,6 +1,5 @@
 // State adapter for PhET Neuron. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
-import VSlider from '../../../sun/js/VSlider.js';
 import AxonMembraneState from '../neuron/model/AxonMembraneState.js';
 import DelayBuffer from '../neuron/model/DelayBuffer.js';
 import type NeuronClockModelAdapter from '../neuron/model/NeuronClockModelAdapter.js';
@@ -15,9 +14,8 @@ import TimedFadeAwayStrategy from '../neuron/model/TimedFadeAwayStrategy.js';
 import TravelingActionPotentialState from '../neuron/model/TravelingActionPotentialState.js';
 import DataPoint from '../neuron/recordandplayback/DataPoint.js';
 import MembranePotentialChart from '../neuron/view/chart/MembranePotentialChart.js';
-import ZoomControl from '../neuron/view/ZoomControl.js';
 import installSimulationBridge from './installSimulationBridge.js';
-import { boolean, enumeration, number, object, prepareFields, readFields } from './stateFields.js';
+import { boolean, field, number, object, prepareFields, readFields } from './stateFields.js';
 
 const coefficients = [ 'ah', 'h', 'bh', 'am', 'm', 'bm', 'an', 'n', 'bn', 'v', 'timeSinceActionPotential' ] as const;
 const conductance = [ 'n4', 'm3h', 'elapsedTime', 'timeRemainder' ] as const;
@@ -88,15 +86,16 @@ export default function install( sim: Sim ) {
     const model = clock.model;
     const hh = model.hodgkinHuxleyModel;
     const chart = screen.view.children.find( child => child instanceof MembranePotentialChart ) as MembranePotentialChart;
-    const zoom = screen.view.children.find( child => child instanceof ZoomControl )?.children.find( child => child instanceof VSlider );
-    if ( !( zoom instanceof VSlider ) || !chart ) { throw new Error( 'Missing Neuron view controls.' ); }
+    const zoom = ( screen.view as typeof screen.view & { zoomProperty: { value: number } } ).zoomProperty;
+    if ( !zoom || !chart ) { throw new Error( 'Missing Neuron view controls.' ); }
     const fields = {
       potentialChart: boolean( model.potentialChartVisibleProperty ),
       charges: boolean( model.chargesShownProperty ),
       concentration: boolean( model.concentrationReadoutVisibleProperty ),
       allIons: boolean( model.allIonsSimulatedProperty ),
-      speed: enumeration( clock.timeSpeedProperty ),
-      zoom: number( ( zoom as unknown as { _valueProperty: { value: number } } )._valueProperty, false, value => value >= 0.7 && value <= 6 )
+      speed: field( clock.speedProperty, value => value === 2 ? 'FAST' : value === 0.5 ? 'SLOW' : 'NORMAL',
+        input => input === 'FAST' ? 2 : input === 'SLOW' ? 0.5 : input === 'NORMAL' ? 1 : undefined ),
+      zoom: number( zoom, false, value => value >= 0.7 && value <= 6 )
     };
     const channels = model.membraneChannels.slice() as MembraneChannel[];
     const readFrame = ( frame: NeuronModelState ) => {
@@ -164,7 +163,8 @@ export default function install( sim: Sim ) {
     };
     return {
       bridge: 'webwriter-neuron/v1',
-      build: 'neuron@1.2.0-dev.0-webwriter.1',
+      build: 'neuron@1.1.34-webwriter.1',
+      compatibleBuilds: [ 'neuron@1.2.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'neuron',
         screen,

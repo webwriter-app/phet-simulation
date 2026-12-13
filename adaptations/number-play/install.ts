@@ -298,16 +298,17 @@ export default function installWebWriter( sim: Sim ): void {
   const prefs = numberPlayPreferences;
   const preferences = {
     autoHear: boolean( prefs.autoHearEnabledProperty ),
-    secondLocaleEnabled: boolean( prefs.secondLocaleEnabledProperty ),
+    secondLocaleEnabled: boolean( prefs.showSecondLocaleProperty ),
     secondLocale: field( prefs.secondLocaleProperty, value => value, input =>
-      prefs.secondLocaleProperty.availableRuntimeLocales.find( locale => locale === input ) ),
+      prefs.secondLocaleProperty.validValues?.find( locale => locale === input ) ),
     primaryLanguage: boolean( prefs.isPrimaryLocaleProperty ),
     showLabOnes: boolean( prefs.showLabOnesProperty ),
     subitizeTimeShown: number( prefs.subitizeTimeShownProperty )
   };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-number-play/v1',
-    build: 'number-play@1.2.0-dev.3-webwriter.1',
+    build: 'number-play@1.1.11-webwriter.1',
+    compatibleBuilds: [ 'number-play@1.2.0-dev.3-webwriter.1' ],
     readPreferences: () => readFields( preferences ),
     preparePreferences: input => prepareFields( preferences, input ),
     screens: sim.simScreens.map( ( screen, index ) => ( {

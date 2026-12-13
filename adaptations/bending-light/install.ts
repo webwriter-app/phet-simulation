@@ -229,7 +229,8 @@ export default function installWebWriter( sim: Sim ): void {
     const [ intro, prisms, moreTools ] = sim.simScreens;
     return {
       bridge: 'webwriter-bending-light/v1',
-      build: 'bending-light@1.3.0-dev.0-webwriter.1',
+      build: 'bending-light@1.2.3-webwriter.1',
+      compatibleBuilds: [ 'bending-light@1.3.0-dev.0-webwriter.1' ],
       screens: [
         { id: 'intro', screen: intro, ...introState( intro ) },
         { id: 'prisms', screen: prisms, ...prismState( prisms ) },

@@ -1,5 +1,5 @@
 // State bindings for the fraction matching games. Distributed under GPL-3.0.
-import FractionsCommonColors from '../../../fractions-common/js/common/view/FractionsCommonColors.js';
+import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
 import FilledPartition from '../../../fractions-common/js/game/model/FilledPartition.js';
 import ShapePartition from '../../../fractions-common/js/game/model/ShapePartition.js';
 import MatchingChallenge from '../../../fractions-common/js/matching/model/MatchingChallenge.js';
@@ -12,7 +12,7 @@ import type { AnyScreen } from '../../../joist/js/Screen.js';
 import Fraction from '../../../phetcommon/js/model/Fraction.js';
 import { object } from './stateFields.js';
 
-const colors = [ FractionsCommonColors.shapeBlueProperty, FractionsCommonColors.shapeGreenProperty, FractionsCommonColors.shapeRedProperty ];
+const colors = [ FractionsCommonColorProfile.shapeBlueProperty, FractionsCommonColorProfile.shapeGreenProperty, FractionsCommonColorProfile.shapeRedProperty ];
 const partitions = ShapePartition.SHAPE_PARTITIONS;
 const phases = MatchingChallenge.State.VALUES;
 const pairCount = 6;
@@ -232,7 +232,7 @@ export function fractionMatchingState( screen: AnyScreen ) {
       level: model.levelProperty.value === null ? null : model.levels.indexOf( model.levelProperty.value ),
       timer: model.timeVisibleProperty.value,
       levels: model.levels.map( level => ( {
-        bestTime: level.bestTimeProperty.value,
+        bestTime: Number.isFinite( level.bestTimeProperty.value ) ? level.bestTimeProperty.value : 0,
         menuScore: level.levelSelectionScoreProperty.value,
         challenge: pending.get( level.challengeProperty.value )?.saved ?? readChallenge( level.challengeProperty.value )
       } ) )
@@ -262,7 +262,7 @@ export function fractionMatchingState( screen: AnyScreen ) {
         } );
         model.levelProperty.value = selected === null ? null : model.levels[ selected ];
         levels.forEach( saved => {
-          saved.level.bestTimeProperty.value = saved.bestTime;
+          saved.level.bestTimeProperty.value = saved.bestTime || Infinity;
           saved.level.levelSelectionScoreProperty.value = saved.menuScore;
         } );
       };

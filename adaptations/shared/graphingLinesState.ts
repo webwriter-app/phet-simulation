@@ -183,12 +183,12 @@ function gameState( screen: AnyScreen, model: BaseGameModel ) {
     ] ) )
   };
   return {
-    isPlaying: () => model.timer.isRunning,
+    isPlaying: () => model.timer.isRunningProperty.value,
     read: () => ( {
       ...readFields( fields ),
       phase: model.gamePhaseProperty.value.name,
       playState: model.playStateProperty.value.name,
-      running: model.timer.isRunning,
+      running: model.timer.isRunningProperty.value,
       newBestTime: model.isNewBestTime,
       index: model.gamePhaseProperty.value === GamePhase.SETTINGS ? -1 : model.challengeIndexProperty.value,
       challenges: model.gamePhaseProperty.value === GamePhase.SETTINGS ? [] : model.challenges.map( readChallenge )
@@ -228,10 +228,11 @@ function gameState( screen: AnyScreen, model: BaseGameModel ) {
   };
 }
 
-export default function installGraphingLinesState( sim: Sim, id: string, version: string, ids: string[] ): void {
+export default function installGraphingLinesState( sim: Sim, id: string, version: string, ids: string[], compatibleBuilds: readonly string[] = [] ): void {
   installSimulationBridge( sim, () => ( {
     bridge: `webwriter-${id}/v1`,
     build: `${id}@${version}-webwriter.1`,
+    compatibleBuilds,
     screens: sim.simScreens.map( ( screen, i ) => ( {
       id: ids[ i ], screen,
       ...( screen.model instanceof BaseGameModel ? gameState( screen, screen.model ) : formsState( screen ) )

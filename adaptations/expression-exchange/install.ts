@@ -293,7 +293,8 @@ function gameState( screen: AnyScreen, model: EEGameModel ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-expression-exchange/v1',
-    build: 'expression-exchange@1.2.0-dev.2-webwriter.1',
+    build: 'expression-exchange@1.1.31-webwriter.1',
+    compatibleBuilds: [ 'expression-exchange@1.2.0-dev.2-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( {
       id: screenIds[ index ], screen,
       ...( index === 3 ? gameState( screen, screen.model as EEGameModel ) :

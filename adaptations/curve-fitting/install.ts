@@ -1,7 +1,6 @@
-// Curve Fitting WebWriter adapter. Distributed under GPL-3.0.
+// Curve Fitting WebWriter adapter for release 1.0.18, ported to newer common code. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type Sim from '../../../joist/js/Sim.js';
-import type Checkbox from '../../../sun/js/Checkbox.js';
 import CurveFittingConstants from '../curve-fitting/CurveFittingConstants.js';
 import type CurveFittingModel from '../curve-fitting/model/CurveFittingModel.js';
 import FitType from '../curve-fitting/model/FitType.js';
@@ -29,7 +28,6 @@ export default function installWebWriter( sim: Sim ): void {
     const screen = sim.simScreens[ 0 ];
     const model = screen.model as CurveFittingModel;
     const optionsPanel = ( screen.view.children.find( node => node instanceof ControlPanels ) as ControlPanels ).viewOptionsPanel;
-    const [ curve, residuals, values ] = optionsPanel._content.children as Checkbox[];
     const deviations = screen.view.children.find( node => node instanceof DeviationsAccordionBox ) as DeviationsAccordionBox;
     const equation = screen.view.children.find( node => node instanceof EquationAccordionBox ) as EquationAccordionBox;
     const equationExpanded = ( equation.expandCollapseButton as unknown as { buttonModel: { valueProperty: { value: boolean } } } ).buttonModel.valueProperty;
@@ -39,9 +37,9 @@ export default function installWebWriter( sim: Sim ): void {
       order: number( model.orderProperty, true ),
       fit: field( model.fitProperty, value => value === best ? 'best' : 'adjustable', value =>
         value === 'best' ? best : value === 'adjustable' ? adjustable : undefined ),
-      curve: boolean( curve.property ),
-      residuals: boolean( residuals.property ),
-      values: boolean( values.property ),
+      curve: boolean( optionsPanel.curveVisibleProperty ),
+      residuals: boolean( optionsPanel.residualsVisibleProperty ),
+      values: boolean( optionsPanel.valuesVisibleProperty ),
       deviationsExpanded: boolean( deviations.expandedProperty ),
       equationExpanded: boolean( equationExpanded ),
       ...Object.fromEntries( model.sliderPropertyArray.map( ( property, index ) => [ `coefficient${index}`, number( property ) ] ) )
@@ -49,7 +47,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-curve-fitting/v1',
-      build: 'curve-fitting@1.1.0-dev.0-webwriter.1',
+      build: 'curve-fitting@1.0.18-webwriter.1',
+      compatibleBuilds: [ 'curve-fitting@1.1.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'curve-fitting',
         screen,

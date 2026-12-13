@@ -29,7 +29,8 @@ export default function installWebWriter( sim: Sim ): void {
     };
     return {
       bridge: 'webwriter-trig-tour/v1',
-      build: 'trig-tour@1.2.0-dev.0-webwriter.1',
+      build: 'trig-tour@1.1.5-webwriter.1',
+      compatibleBuilds: [ 'trig-tour@1.2.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'trig-tour',
         screen,

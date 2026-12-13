@@ -1,4 +1,4 @@
-// Build a Molecule WebWriter adapter. Distributed under GPL-3.0.
+// Build a Molecule WebWriter adapter for release 1.0.23, ported to newer common code. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import Dimension2 from '../../../dot/js/Dimension2.js';
 import Vector2 from '../../../dot/js/Vector2.js';
@@ -13,7 +13,7 @@ import Direction from '../common/model/Direction.js';
 import Kit from '../common/model/Kit.js';
 import KitCollection from '../common/model/KitCollection.js';
 import Molecule from '../common/model/Molecule.js';
-import MoleculeList, { COLLECTION_BOX_MOLECULES } from '../common/model/MoleculeList.js';
+import MoleculeList from '../common/model/MoleculeList.js';
 import type BAMScreenView from '../common/view/BAMScreenView.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { object } from './stateFields.js';
@@ -38,7 +38,7 @@ function prepareLayout( model: BAMModel, input: unknown, index: number ) {
        ( index === 0 && JSON.stringify( { boxes, kits } ) !== JSON.stringify( firstLayout ) ) ) {
     throw new Error( 'Invalid molecule collection layout.' );
   }
-  const boxModels = [ ...model.firstCollection.collectionBoxes.map( box => box.moleculeType ), ...COLLECTION_BOX_MOLECULES ];
+  const boxModels = [ ...model.firstCollection.collectionBoxes.map( box => box.moleculeType ), ...MoleculeList.collectionBoxMolecules ];
   const boxSpecs = boxes.map( box => {
     if ( !Array.isArray( box ) || box.length !== 2 || !Number.isInteger( box[ 1 ] ) || box[ 1 ] < 1 || box[ 1 ] > ( index === 0 ? 4 : 3 ) ) {
       throw new Error( 'Invalid molecule collection box.' );
@@ -150,7 +150,7 @@ function prepareCollection( model: BAMModel, input: unknown, index: number ) {
         specimen.addBond( new Bond( specimen.atoms[ a ], specimen.atoms[ b ] ) );
         return { a, b, direction };
       } );
-      if ( positions.length > 1 && !MoleculeList.getMainInstance().isAllowedStructure( specimen ) ) {
+      if ( positions.length > 1 && !MoleculeList.getMasterInstance().isAllowedStructure( specimen ) ) {
         throw new Error( 'This molecular structure cannot be built in the simulation.' );
       }
       return ( kit: Kit, atomPool: Atom2[] ) => {
@@ -286,7 +286,9 @@ function screenState( screen: Sim[ 'simScreens' ][ number ] ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-build-a-molecule/v1',
-    build: 'build-a-molecule@1.1.0-dev.2-webwriter.1',
+    build: 'build-a-molecule@1.0.23-webwriter.1',
+    // Version 2 of the package used a development build with the same model.
+    compatibleBuilds: [ 'build-a-molecule@1.1.0-dev.2-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( { id: screenIds[ index ], screen, ...screenState( screen ) } ) )
   } ) );
 }

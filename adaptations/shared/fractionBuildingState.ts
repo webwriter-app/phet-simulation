@@ -9,7 +9,7 @@ import ShapeGroup from '../../../fractions-common/js/building/model/ShapeGroup.j
 import ShapePiece from '../../../fractions-common/js/building/model/ShapePiece.js';
 import type NumberGroup from '../../../fractions-common/js/building/model/NumberGroup.js';
 import FractionsCommonConstants from '../../../fractions-common/js/common/FractionsCommonConstants.js';
-import FractionsCommonColors from '../../../fractions-common/js/common/view/FractionsCommonColors.js';
+import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
 import type BuildingGameModel from '../../../fractions-common/js/game/model/BuildingGameModel.js';
 import type BuildingGameScreenView from '../../../fractions-common/js/game/view/BuildingGameScreenView.js';
 import ChallengeType from '../../../fractions-common/js/game/model/ChallengeType.js';
@@ -32,10 +32,10 @@ const partitions = [
   ...ShapePartition.EXTENDED_RECTANGULAR_BARS
 ];
 const colors = [
-  FractionsCommonColors.level1Property, FractionsCommonColors.level2Property, FractionsCommonColors.level3Property,
-  FractionsCommonColors.level4Property, FractionsCommonColors.level5Property, FractionsCommonColors.level6Property,
-  FractionsCommonColors.level7Property, FractionsCommonColors.level8Property, FractionsCommonColors.level9Property,
-  FractionsCommonColors.level10Property
+  FractionsCommonColorProfile.level1Property, FractionsCommonColorProfile.level2Property, FractionsCommonColorProfile.level3Property,
+  FractionsCommonColorProfile.level4Property, FractionsCommonColorProfile.level5Property, FractionsCommonColorProfile.level6Property,
+  FractionsCommonColorProfile.level7Property, FractionsCommonColorProfile.level8Property, FractionsCommonColorProfile.level9Property,
+  FractionsCommonColorProfile.level10Property
 ];
 
 function integer( input: unknown, min: number, max: number ): number {

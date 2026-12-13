@@ -45,8 +45,8 @@ async function run() {
   const savedElement = savedWidget.content.firstElementChild
   const offlineImports = keep => [{importer: "../sims/bundled.js", keep}]
   same(widgetClass.offlineImports(savedElement), offlineImports(["./keplers-laws.js"]), "Default offline simulation")
-  savedElement.setAttribute("type", "build-a-molecule")
-  same(widgetClass.offlineImports(savedElement), offlineImports(["./build-a-molecule.js"]), "Selected offline simulation")
+  savedElement.setAttribute("type", "hookes-law")
+  same(widgetClass.offlineImports(savedElement), offlineImports(["./hookes-law.js"]), "Selected offline simulation")
 
   const widget = document.createElement("webwriter-phet-simulation")
   widget.setAttribute("contenteditable", "")
@@ -185,7 +185,7 @@ async function run() {
   const pending = await widget.getSimulationState()
   check(pending.snapshot.screens["third-law"].timing.playing, "The final interaction started playback")
   same(savedText.data, checkpoint, "The interaction is still waiting for autosave")
-  widget.type = "ohms-law"
+  widget.type = "trig-tour"
   await readSimulation(widget)
   check(JSON.parse(savedText.data).screens["third-law"].timing.playing, "Switching saved the outgoing simulation")
   widget.removeAttribute("type")
@@ -194,16 +194,16 @@ async function run() {
   savedText.data = checkpoint
   await widget.getSimulationState()
 
-  widget.type = "blackbody-spectrum"
-  const spectrum = await readSimulation(widget)
-  same(spectrum.preferences, {enabledScreens: ["spectrum"], locale: "de", colorProfile: "projector", audio: "muted"},
+  widget.type = "diffusion"
+  const diffusion = await readSimulation(widget)
+  same(diffusion.preferences, {enabledScreens: ["diffusion"], locale: "de", colorProfile: "projector", audio: "muted"},
     "General settings followed the type change")
   check(!widget.options.enabledScreens && !widget.options.moreOrbitalData, "Kepler settings leaked into another simulation")
   same(savedText.data, checkpoint, "Switching simulations overwrote the Kepler checkpoint")
 
-  widget.type = "ohms-law"
+  widget.type = "trig-tour"
   same((await readSimulation(widget)).preferences.colorProfile, "default",
-    "Ohm's Law uses its default when projector mode is unavailable")
+    "Trig Tour uses its default when projector mode is unavailable")
   same(widget.colorProfile, "projector", "Switching to a sim without projector mode lost the general setting")
 
   widget.removeAttribute("type")
@@ -274,7 +274,7 @@ async function run() {
 async function runPilots() {
   const widget = document.createElement("webwriter-phet-simulation")
   widget.contentEditable = "true"
-  widget.type = "ohms-law"
+  widget.type = "trig-tour"
   widget.lang = "de"
   widget.setAttribute("audio", "muted")
   widget.setAttribute("color-profile", "projector")
@@ -282,66 +282,64 @@ async function runPilots() {
 
   const checkpoint = type => widget.querySelector(`script[data-simulation="${type}"]`)
 
-  const ohm = await readSimulation(widget)
+  const trig = await readSimulation(widget)
   const resourceLoads = file => performance.getEntriesByType("resource")
     .filter(entry => new URL(entry.name).pathname === "/sims/" + file).length
   same(resourceLoads("runtime.js"), 1, "Shared runtime is loaded once")
-  same(resourceLoads("pendulum-lab.js"), 0, "Unselected simulation was not loaded")
-  same(ohm.preferences, {enabledScreens: ["circuit"], locale: "de", colorProfile: "default", audio: "muted"},
-    "Ohm's Law applied supported shared settings")
+  same(resourceLoads("hookes-law.js"), 0, "Unselected simulation was not loaded")
+  same(trig.preferences, {enabledScreens: ["trig-tour"], locale: "de", colorProfile: "default", audio: "muted"},
+    "Trig Tour applied supported shared settings")
   check(!widget.options.enabledScreens && widget.options.colorProfile.disabled, "Unsupported controls were available")
-  const ohmState = structuredClone(ohm.snapshot)
-  ohmState.screens.circuit = {voltage: 7, resistance: 250, currentUnit: "amps"}
-  widget.insertAdjacentHTML("beforeend", '<script type="application/json" slot="data" data-simulation="ohms-law"></script>')
-  const ohmBlock = checkpoint("ohms-law")
-  ohmBlock.textContent = JSON.stringify(ohmState)
-  same((await widget.getSimulationState()).snapshot, ohmState, "Ohm's Law restored all controls")
-  ohmBlock.textContent = "null"
-  same((await widget.getSimulationState()).snapshot, ohm.snapshot, "Removing the Ohm's Law checkpoint restored defaults")
-  ohmBlock.textContent = JSON.stringify(ohmState)
+  const trigState = structuredClone(trig.snapshot)
+  trigState.screens["trig-tour"] = {
+    graph: "sin", units: "radians", labels: true, grid: true, specialAngles: false,
+    graphExpanded: true, valuesExpanded: false, singularity: false, maxAngleExceeded: false, angle: 1,
+  }
+  widget.insertAdjacentHTML("beforeend", '<script type="application/json" slot="data" data-simulation="trig-tour"></script>')
+  const trigBlock = checkpoint("trig-tour")
+  trigBlock.textContent = JSON.stringify(trigState)
+  same((await widget.getSimulationState()).snapshot, trigState, "Trig Tour restored all controls")
+  trigBlock.textContent = "null"
+  same((await widget.getSimulationState()).snapshot, trig.snapshot, "Removing the Trig Tour checkpoint restored defaults")
+  trigBlock.textContent = JSON.stringify(trigState)
 
-  widget.type = "pendulum-lab"
-  const pendulum = await readSimulation(widget)
+  widget.type = "hookes-law"
+  const springs = await readSimulation(widget)
   same(resourceLoads("runtime.js"), 1, "Switching reuses the shared runtime")
-  same(resourceLoads("pendulum-lab.js"), 1, "Selection loaded the Pendulum Lab module")
-  same(pendulum.preferences.enabledScreens, ["intro", "energy", "lab"], "Pendulum Lab screens")
-  same(pendulum.preferences.locale, "de", "Language survived switching to Pendulum Lab")
-  const pendulumState = structuredClone(pendulum.snapshot)
-  pendulumState.activeScreen = "lab"
-  const lab = pendulumState.screens.lab
-  lab.playing = false
-  Object.assign(lab.controls, {
-    body: "custom", customGravity: 11, friction: 0.1, numberOfPendula: 2, timeSpeed: 0.125,
-    velocityVisible: true, accelerationVisible: true, periodTraceVisible: true,
+  same(resourceLoads("hookes-law.js"), 1, "Selection loaded the Hooke's Law module")
+  same(springs.preferences.enabledScreens, ["intro", "systems", "energy"], "Hooke's Law screens")
+  same(springs.preferences.locale, "de", "Language survived switching to Hooke's Law")
+  const springState = structuredClone(springs.snapshot)
+  springState.activeScreen = "energy"
+  const energy = springState.screens.energy
+  Object.assign(energy, {
+    energyGraph: "forcePlotRadioButton", energyVisible: true, valuesVisible: true, springConstant: 250, displacement: 0.5,
   })
-  Object.assign(lab.pendula[0], {length: 0.8, mass: 1.2, angle: 0.5, angularVelocity: -0.8, thermalEnergy: 0.12})
-  Object.assign(lab.pendula[0].trace, {
-    visible: true, counterClockwise: true, firstAngle: 0.7, secondAngle: null, time: 0.6, points: 2,
+  Object.assign(springState.screens.intro, {numberOfSystems: 2, appliedForceVisible: true, spring2Constant: 400, force2: 60})
+  Object.assign(springState.screens.systems, {
+    systemType: "SERIES", springForceRepresentation: "componentsRadioButton", seriesForce: -40,
   })
-  Object.assign(lab.periodTimer, {running: true, time: 0.6})
-  Object.assign(lab.stopwatch, {visible: true, time: 3.5, running: true})
-  Object.assign(pendulumState.screens.energy.controls, {energyExpanded: true, energyZoom: 1.3})
-  widget.insertAdjacentHTML("beforeend", '<script type="application/json" slot="data" data-simulation="pendulum-lab"></script>')
-  const pendulumBlock = checkpoint("pendulum-lab")
-  pendulumBlock.textContent = JSON.stringify(pendulumState)
-  same((await widget.getSimulationState()).snapshot, pendulumState, "Pendulum Lab restored motion, tools, and display")
+  widget.insertAdjacentHTML("beforeend", '<script type="application/json" slot="data" data-simulation="hookes-law"></script>')
+  const springBlock = checkpoint("hookes-law")
+  springBlock.textContent = JSON.stringify(springState)
+  same((await widget.getSimulationState()).snapshot, springState, "Hooke's Law restored springs, forces, and display")
 
-  widget.setAttribute("pendulum-lab-screens", '["intro"]')
+  widget.setAttribute("hookes-law-screens", '["intro"]')
   const hidden = await widget.getSimulationState()
-  same(hidden.snapshot.activeScreen, "intro", "Hiding Lab selected a visible screen")
-  same(hidden.snapshot.screens.lab, lab, "Hiding Lab preserved its experiment")
-  widget.removeAttribute("pendulum-lab-screens")
-  widget.type = "ohms-law"
-  same((await readSimulation(widget)).snapshot, ohmState, "Returning to Ohm's Law restored its own checkpoint")
-  same(checkpoint("pendulum-lab").textContent, JSON.stringify(pendulumState), "Switching preserved the other checkpoint")
+  same(hidden.snapshot.activeScreen, "intro", "Hiding Energy selected a visible screen")
+  same(hidden.snapshot.screens.energy, energy, "Hiding Energy preserved its experiment")
+  widget.removeAttribute("hookes-law-screens")
+  widget.type = "trig-tour"
+  same((await readSimulation(widget)).snapshot, trigState, "Returning to Trig Tour restored its own checkpoint")
+  same(checkpoint("hookes-law").textContent, JSON.stringify(springState), "Switching preserved the other checkpoint")
 
   const markup = widget.outerHTML.replace('contenteditable="true"', 'type-test=""')
   widget.remove()
   document.body.insertAdjacentHTML("beforeend", markup)
   const reopened = document.querySelector("[type-test]")
-  same((await readSimulation(reopened)).snapshot, ohmState, "Reader restored Ohm's Law from document HTML")
-  reopened.type = "pendulum-lab"
-  same((await readSimulation(reopened)).snapshot, pendulumState, "Reader restored Pendulum Lab from document HTML")
+  same((await readSimulation(reopened)).snapshot, trigState, "Reader restored Trig Tour from document HTML")
+  reopened.type = "hookes-law"
+  same((await readSimulation(reopened)).snapshot, springState, "Reader restored Hooke's Law from document HTML")
 }
 
 try {

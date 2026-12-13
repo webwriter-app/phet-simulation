@@ -108,8 +108,6 @@ export default {
   "ohms-law": "Ohm's Law",
   "resistance-in-a-wire": "Resistance in a Wire",
   "build-an-atom": "Build an Atom",
-  "alpha-decay": "Alpha Decay",
-  "beta-decay": "Beta Decay",
   "buoyancy": "Buoyancy",
   "buoyancy-basics": "Buoyancy: Basics",
   "faradays-electromagnetic-lab": "Faraday's Electromagnetic Lab",
@@ -121,8 +119,6 @@ export default {
   "number-pairs": "Number Pairs",
   "projectile-data-lab": "Projectile Data Lab",
   "projectile-sampling-distributions": "Projectile Sampling Distributions",
-  "quantum-bound-states": "Quantum Bound States",
   "quantum-coin-toss": "Quantum Coin Toss",
-  "quantum-measurement": "Quantum Measurement",
-  "quantum-wave-interference": "Quantum Wave Interference"
+  "quantum-measurement": "Quantum Measurement"
 };

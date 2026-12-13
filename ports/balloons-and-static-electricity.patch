@@ -1,0 +1,1237 @@
+diff --git a/Gruntfile.cjs b/Gruntfile.cjs
+new file mode 100644
+index 0000000..a6f748c
+--- /dev/null
++++ b/Gruntfile.cjs
+@@ -0,0 +1,4 @@
++// Copyright 2016, University of Colorado Boulder
++
++// use chipper's gruntfile
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/Gruntfile.js b/Gruntfile.js
+deleted file mode 100644
+index 60518e7..0000000
+--- a/Gruntfile.js
++++ /dev/null
+@@ -1,6 +0,0 @@
+-// Copyright 2016, University of Colorado Boulder
+-
+-/* eslint-env node */
+-
+-// use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
+diff --git a/js/BalloonsAndStaticElectricityStrings.js b/js/BalloonsAndStaticElectricityStrings.js
+new file mode 100644
+index 0000000..ef1fe68
+--- /dev/null
++++ b/js/BalloonsAndStaticElectricityStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020-2021, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import balloonsAndStaticElectricity from './balloonsAndStaticElectricity.js';
++
++const BalloonsAndStaticElectricityStrings = getStringModule( 'BALLOONS_AND_STATIC_ELECTRICITY' );
++
++balloonsAndStaticElectricity.register( 'BalloonsAndStaticElectricityStrings', BalloonsAndStaticElectricityStrings );
++
++export default BalloonsAndStaticElectricityStrings;
+diff --git a/js/balloons-and-static-electricity-main.js b/js/balloons-and-static-electricity-main.js
+index 38106f2..12b369e 100644
+--- a/js/balloons-and-static-electricity-main.js
++++ b/js/balloons-and-static-electricity-main.js
+@@ -6,7 +6,6 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import PreferencesConfiguration from '../../joist/js/preferences/PreferencesConfiguration.js';
+ import Screen from '../../joist/js/Screen.js';
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+@@ -15,10 +14,10 @@ import BASEConstants from './balloons-and-static-electricity/BASEConstants.js';
+ import BASEModel from './balloons-and-static-electricity/model/BASEModel.js';
+ import BASEKeyboardHelpContent from './balloons-and-static-electricity/view/BASEKeyboardHelpContent.js';
+ import BASEView from './balloons-and-static-electricity/view/BASEView.js';
+-import balloonsAndStaticElectricityStrings from './balloonsAndStaticElectricityStrings.js';
++import BalloonsAndStaticElectricityStrings from './BalloonsAndStaticElectricityStrings.js';
+ 
+ // constants
+-const balloonsAndStaticElectricityTitleString = balloonsAndStaticElectricityStrings[ 'balloons-and-static-electricity' ].title;
++const balloonsAndStaticElectricityTitleStringProperty = BalloonsAndStaticElectricityStrings[ 'balloons-and-static-electricity' ].titleStringProperty;
+ 
+ simLauncher.launch( () => {
+ 
+@@ -36,16 +35,13 @@ simLauncher.launch( () => {
+       soundDesign: 'Ashton Morris',
+       thanks: 'Thanks to Mobile Learner Labs for working with the PhET development team to convert this simulation to HTML5.'
+     },
+-    hasKeyboardHelpContent: true,
+-
+-    // preferences with defaults specified in package.json
+-    preferencesConfiguration: new PreferencesConfiguration()
++    hasKeyboardHelpContent: true
+   };
+ 
+   const balloonsAndStaticElectricityScreenTandem = tandem.createTandem( 'balloonsAndStaticElectricityScreen' );
+ 
+   //Create and start the sim
+-  new Sim( balloonsAndStaticElectricityTitleString, [
++  new Sim( balloonsAndStaticElectricityTitleStringProperty, [
+     new Screen(
+       () => new BASEModel(
+         768,
+@@ -58,7 +54,7 @@ simLauncher.launch( () => {
+       {
+         backgroundColorProperty: BASEConstants.backgroundColorProperty,
+         tandem: balloonsAndStaticElectricityScreenTandem,
+-        keyboardHelpNode: new BASEKeyboardHelpContent()
++        createKeyboardHelpNode: () => new BASEKeyboardHelpContent()
+       }
+     )
+   ], simOptions ).start();
+diff --git a/js/balloons-and-static-electricity-tests.js b/js/balloons-and-static-electricity-tests.js
+deleted file mode 100644
+index 46d5cf8..0000000
+--- a/js/balloons-and-static-electricity-tests.js
++++ /dev/null
+@@ -1,62 +0,0 @@
+-// Copyright 2018-2021, University of Colorado Boulder
+-
+-/**
+- * Unit tests for balloons-and-static-electricity.
+- *
+- * @author Jesse Greenberg (PhET Interactive Simulations)
+- */
+-
+-import qunitStart from '../../chipper/js/sim-tests/qunitStart.js';
+-import '../../scenery/js/util/Trail.js'; // Why is Trail not added to scenery namespace for these tests??
+-import './balloons-and-static-electricity/view/BASESummaryNodeTests.js';
+-import './balloons-and-static-electricity/view/describers/BalloonDescriberTests.js';
+-import './balloons-and-static-electricity/view/describers/SweaterDescriberTests.js';
+-import './balloons-and-static-electricity/view/describers/WallDescriberTests.js';
+-
+-const iframe = document.createElement( 'iframe' );
+-iframe.id = 'testFrame';
+-
+-/**
+- * @param {DOMEvent} event
+- * @param {function} resolve - resolve function for the Promise this is passed to
+- */
+-const loadListener = ( event, resolve ) => {
+-  if ( !event ) {
+-    return;
+-  }
+-  const data = JSON.parse( event.data );
+-
+-  if ( data.type === 'load' ) {
+-    window.removeEventListener( 'message', loadListener );
+-    window.baseModel = iframe.contentWindow.phet.joist.sim.screens[ 0 ].model;
+-    window.baseView = iframe.contentWindow.phet.joist.sim.screens[ 0 ].view;
+-
+-    // no animation or input for tests, all Properties are controlled directly through access to the model
+-    iframe.contentWindow.phet.joist.sim.activeProperty.set( false );
+-
+-    resolve();
+-  }
+-};
+-
+-iframe.src = '../balloons-and-static-electricity/balloons-and-static-electricity_en.html?brand=phet&ea&postMessageOnLoad';
+-
+-qunitStart();
+-
+-// load the sim to test on the begin event, returning a Promise so that we wait to begin any tests until we
+-// receive the 'load' message from the sim, indicating that model and view are fully constructed and usable in tests
+-QUnit.begin( () => {
+-  return new Promise( ( resolve, reject ) => {
+-    window.addEventListener( 'message', event => {
+-      loadListener( event, resolve );
+-    } );
+-
+-    document.body.appendChild( iframe ); // triggers loading of the sim
+-  } );
+-} );
+-
+-QUnit.done( () => {
+-  delete window.baseModel;
+-  delete window.baseView;
+-
+-  document.body.removeChild( document.getElementById( iframe.id ) );
+-} );
+\ No newline at end of file
+diff --git a/js/balloons-and-static-electricity/model/BASEModel.js b/js/balloons-and-static-electricity/model/BASEModel.js
+index 2c1993b..3b7c2ec 100644
+--- a/js/balloons-and-static-electricity/model/BASEModel.js
++++ b/js/balloons-and-static-electricity/model/BASEModel.js
+@@ -18,6 +18,7 @@ import PlayAreaMap from './PlayAreaMap.js';
+ import ScanningPropertySet from './ScanningPropertySet.js';
+ import SweaterModel from './SweaterModel.js';
+ import WallModel from './WallModel.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ class BASEModel {
+ 
+@@ -99,7 +100,7 @@ class BASEModel {
+       } );
+ 
+       // update whether the balloon is currently inducing charge in the wall
+-      Property.multilink( [ this.wall.isVisibleProperty, balloon.positionProperty ], ( wallVisible, position ) => {
++      Multilink.multilink( [ this.wall.isVisibleProperty, balloon.positionProperty ], ( wallVisible, position ) => {
+         balloon.inducingChargeProperty.set( balloon.inducingCharge( wallVisible ) );
+       } );
+     } );
+diff --git a/js/balloons-and-static-electricity/model/BalloonModel.js b/js/balloons-and-static-electricity/model/BalloonModel.js
+index 8204fc2..c05a5b4 100644
+--- a/js/balloons-and-static-electricity/model/BalloonModel.js
++++ b/js/balloons-and-static-electricity/model/BalloonModel.js
+@@ -145,7 +145,7 @@ class BalloonModel {
+     // @public {Vector2} - The velocity of the balloon when moving freely, i.e. NOT when it is being dragged.
+     this.velocityProperty = new Vector2Property( Vector2.ZERO, {
+       tandem: tandem.createTandem( 'velocityProperty' ),
+-      useDeepEquality: true
++      valueComparisonStrategy: 'equalsFunction'
+     } );
+ 
+     // @public {boolean}
+@@ -165,13 +165,13 @@ class BalloonModel {
+     // @public {Vector2} - position of the upper left corner of the rectangle that encloses the balloon
+     this.positionProperty = new Vector2Property( new Vector2( x, y ), {
+       tandem: tandem.createTandem( 'positionProperty' ),
+-      useDeepEquality: true
++      valueComparisonStrategy: 'equalsFunction'
+     } );
+ 
+     // @public {Vector2} - velocity of the balloon while dragging
+     this.dragVelocityProperty = new Vector2Property( new Vector2( 0, 0 ), {
+       tandem: tandem.createTandem( 'dragVelocityProperty' ),
+-      useDeepEquality: true
++      valueComparisonStrategy: 'equalsFunction'
+     } );
+ 
+     // @public {boolean} - whether or not the balloon is on the sweater
+@@ -196,7 +196,7 @@ class BalloonModel {
+     // @public {string|null} - the direction of movement, can be one of BalloonDirectionEnum
+     this.directionProperty = new Property( null, {
+       tandem: tandem.createTandem( 'directionProperty' ),
+-      phetioType: Property.PropertyIO( NullableIO( StringIO ) )
++      phetioValueType: NullableIO( StringIO )
+     } );
+ 
+     // @public {boolean} - whether or not the balloon is currently inducing a charge in the wall
+diff --git a/js/balloons-and-static-electricity/model/MovablePointChargeModel.js b/js/balloons-and-static-electricity/model/MovablePointChargeModel.js
+index e676d6b..79045c4 100644
+--- a/js/balloons-and-static-electricity/model/MovablePointChargeModel.js
++++ b/js/balloons-and-static-electricity/model/MovablePointChargeModel.js
+@@ -30,7 +30,7 @@ class MovablePointChargeModel extends PointChargeModel {
+     this.positionProperty = new Vector2Property( this.position, {
+       tandem: tandem.createTandem( 'positionProperty' ),
+       phetioState: phetioState,
+-      useDeepEquality: true
++      valueComparisonStrategy: 'equalsFunction'
+     } );
+   }
+ 
+diff --git a/js/balloons-and-static-electricity/view/BASEKeyboardHelpContent.js b/js/balloons-and-static-electricity/view/BASEKeyboardHelpContent.js
+index f324b90..b0cccb0 100644
+--- a/js/balloons-and-static-electricity/view/BASEKeyboardHelpContent.js
++++ b/js/balloons-and-static-electricity/view/BASEKeyboardHelpContent.js
+@@ -8,23 +8,25 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import TextKeyNode from '../../../../scenery-phet/js/keyboard/TextKeyNode.js';
+-import GeneralKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/GeneralKeyboardHelpSection.js';
++import BasicActionsKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
+ import KeyboardHelpIconFactory from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
+ import KeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
+ import TwoColumnKeyboardHelpContent from '../../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
+-import balloonsAndStaticElectricityStrings from '../../balloonsAndStaticElectricityStrings.js';
++import BalloonsAndStaticElectricityStrings from '../../BalloonsAndStaticElectricityStrings.js';
+ import BASEA11yStrings from '../BASEA11yStrings.js';
+-
+-const grabOrReleaseBalloonHeadingString = balloonsAndStaticElectricityStrings.grabOrReleaseBalloonHeading;
+-const grabOrReleaseBalloonLabelString = balloonsAndStaticElectricityStrings.grabOrReleaseBalloonLabel;
+-const jumpCloseToSweaterLabelString = balloonsAndStaticElectricityStrings.jumpCloseToSweaterLabel;
+-const jumpCloseToWallLabelString = balloonsAndStaticElectricityStrings.jumpCloseToWallLabel;
+-const jumpNearWallLabelString = balloonsAndStaticElectricityStrings.jumpNearWallLabel;
+-const jumpToCenterLabelString = balloonsAndStaticElectricityStrings.jumpToCenterLabel;
+-const moveGrabbedBalloonLabelString = balloonsAndStaticElectricityStrings.moveGrabbedBalloonLabel;
+-const moveOrJumpGrabbedBalloonHeadingString = balloonsAndStaticElectricityStrings.moveOrJumpGrabbedBalloonHeading;
+-const moveSlowerLabelString = balloonsAndStaticElectricityStrings.moveSlowerLabel;
++import KeyboardHelpSectionRow from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
++import LetterKeyNode from '../../../../scenery-phet/js/keyboard/LetterKeyNode.js';
++
++const grabOrReleaseBalloonHeadingString = BalloonsAndStaticElectricityStrings.grabOrReleaseBalloonHeading;
++const grabOrReleaseBalloonLabelString = BalloonsAndStaticElectricityStrings.grabOrReleaseBalloonLabel;
++const jumpCloseToSweaterLabelString = BalloonsAndStaticElectricityStrings.jumpCloseToSweaterLabel;
++const jumpCloseToWallLabelString = BalloonsAndStaticElectricityStrings.jumpCloseToWallLabel;
++const jumpNearWallLabelString = BalloonsAndStaticElectricityStrings.jumpNearWallLabel;
++const jumpToCenterLabelString = BalloonsAndStaticElectricityStrings.jumpToCenterLabel;
++const moveGrabbedBalloonLabelString = BalloonsAndStaticElectricityStrings.moveGrabbedBalloonLabel;
++const moveOrJumpGrabbedBalloonHeadingString = BalloonsAndStaticElectricityStrings.moveOrJumpGrabbedBalloonHeading;
++const moveSlowerLabelString = BalloonsAndStaticElectricityStrings.moveSlowerLabel;
+ 
+ const grabOrReleaseBalloonDescriptionString = BASEA11yStrings.grabOrReleaseBalloonDescription.value;
+ const moveGrabbedBalloonDescriptionString = BASEA11yStrings.moveGrabbedBalloonDescription.value;
+@@ -49,13 +51,13 @@ class BASEKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+     //  the sections of help content
+     const balloonGrabHelpSection = new BalloonGrabHelpSection( {
+-      labelMaxWidth: BALLOON_CONTENT_MAX_WIDTH
++      textMaxWidth: BALLOON_CONTENT_MAX_WIDTH
+     } );
+-    const generalNavigationHelpSection = new GeneralKeyboardHelpSection( {
+-      labelMaxWidth: GENERAL_CONTENT_MAX_WIDTH
++    const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection( {
++      textMaxWidth: GENERAL_CONTENT_MAX_WIDTH
+     } );
+     const moveBalloonHelpSection = new MoveBalloonHelpSection( {
+-      labelMaxWidth: BALLOON_CONTENT_MAX_WIDTH
++      textMaxWidth: BALLOON_CONTENT_MAX_WIDTH
+     } );
+ 
+     // vertically align the left sections
+@@ -85,7 +87,8 @@ class BalloonGrabHelpSection extends KeyboardHelpSection {
+     const spaceKeyNode = TextKeyNode.space();
+     const enterKeyNode = TextKeyNode.enter();
+     const icons = KeyboardHelpIconFactory.iconOrIcon( spaceKeyNode, enterKeyNode );
+-    const labelWithContent = KeyboardHelpSection.labelWithIcon( grabOrReleaseBalloonLabelString, icons, grabOrReleaseBalloonDescriptionString, {
++    const labelWithContent = KeyboardHelpSectionRow.labelWithIcon( grabOrReleaseBalloonLabelString, icons, {
++      labelInnerContent: grabOrReleaseBalloonDescriptionString,
+       iconOptions: {
+         tagName: 'p' // it is the only item so it is a p rather than an li
+       }
+@@ -97,6 +100,14 @@ class BalloonGrabHelpSection extends KeyboardHelpSection {
+   }
+ }
+ 
++/**
++ * A row for a hotkey that makes the balloon jump: J plus a letter.
++ */
++function createJumpKeyRow( letter, labelString, descriptionString ) {
++  const icon = KeyboardHelpIconFactory.iconPlusIcon( new LetterKeyNode( 'J' ), new LetterKeyNode( letter ) );
++  return KeyboardHelpSectionRow.labelWithIcon( labelString, icon, { labelInnerContent: descriptionString } );
++}
++
+ /**
+  * Help section for how to move the balloon or use hotkeys to make the balloon jump to positions.
+  */
+@@ -108,19 +119,19 @@ class MoveBalloonHelpSection extends KeyboardHelpSection {
+   constructor( options ) {
+ 
+     const arrowOrWasdKeysIcon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
+-    const labelWithContent = KeyboardHelpSection.labelWithIcon( moveGrabbedBalloonLabelString, arrowOrWasdKeysIcon, moveGrabbedBalloonDescriptionString );
++    const labelWithContent = KeyboardHelpSectionRow.labelWithIcon( moveGrabbedBalloonLabelString, arrowOrWasdKeysIcon, { labelInnerContent: moveGrabbedBalloonDescriptionString } );
+ 
+     const arrowKeysIcon = KeyboardHelpIconFactory.arrowKeysRowIcon();
+     const shiftAndArrowKeysIcon = KeyboardHelpIconFactory.shiftPlusIcon( arrowKeysIcon );
+     const wasdRowIcon = KeyboardHelpIconFactory.wasdRowIcon();
+     const shiftAndWasdRowIcon = KeyboardHelpIconFactory.shiftPlusIcon( wasdRowIcon );
+-    const labelWithIconList = KeyboardHelpSection.labelWithIconList( moveSlowerLabelString, [ shiftAndArrowKeysIcon, shiftAndWasdRowIcon ], moveSlowerDescriptionString );
++    const labelWithIconList = KeyboardHelpSectionRow.labelWithIconList( moveSlowerLabelString, [ shiftAndArrowKeysIcon, shiftAndWasdRowIcon ], { labelInnerContent: moveSlowerDescriptionString } );
+ 
+     // hotkey rows for how to jump the balloon
+-    const jumpToSweaterRow = KeyboardHelpSection.createJumpKeyRow( 'S', jumpCloseToSweaterLabelString, jumpsCloseToSweaterDescriptionString );
+-    const jumpToWallRow = KeyboardHelpSection.createJumpKeyRow( 'W', jumpCloseToWallLabelString, jumpsCloseToWwallDescriptionString );
+-    const jumpNearWallRow = KeyboardHelpSection.createJumpKeyRow( 'N', jumpNearWallLabelString, jumpsNearWallDescriptionString );
+-    const jumpToCenterRow = KeyboardHelpSection.createJumpKeyRow( 'C', jumpToCenterLabelString, jumpstoCenterDescriptionString );
++    const jumpToSweaterRow = createJumpKeyRow( 'S', jumpCloseToSweaterLabelString, jumpsCloseToSweaterDescriptionString );
++    const jumpToWallRow = createJumpKeyRow( 'W', jumpCloseToWallLabelString, jumpsCloseToWwallDescriptionString );
++    const jumpNearWallRow = createJumpKeyRow( 'N', jumpNearWallLabelString, jumpsNearWallDescriptionString );
++    const jumpToCenterRow = createJumpKeyRow( 'C', jumpToCenterLabelString, jumpstoCenterDescriptionString );
+ 
+     // all rows contained in a left aligned vbox
+     const rows = [ labelWithContent, labelWithIconList, jumpToSweaterRow, jumpToWallRow, jumpNearWallRow, jumpToCenterRow ];
+diff --git a/js/balloons-and-static-electricity/view/BASESummaryNode.js b/js/balloons-and-static-electricity/view/BASESummaryNode.js
+index dcd34aa..5edc0f6 100644
+--- a/js/balloons-and-static-electricity/view/BASESummaryNode.js
++++ b/js/balloons-and-static-electricity/view/BASESummaryNode.js
+@@ -17,6 +17,7 @@ import BASEA11yStrings from '../BASEA11yStrings.js';
+ import BASEDescriber from './describers/BASEDescriber.js';
+ import SweaterDescriber from './describers/SweaterDescriber.js';
+ import WallDescriber from './describers/WallDescriber.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ const grabBalloonToPlayString = BASEA11yStrings.grabBalloonToPlay.value;
+ const andARemovableWallString = BASEA11yStrings.andARemovableWall.value;
+@@ -92,15 +93,15 @@ class BASESummaryNode extends Node {
+     this.addChild( new Node( { tagName: 'p', innerContent: grabBalloonToPlayString } ) );
+ 
+     // update the description that covers the visible objects in the play area
+-    Property.multilink( [ this.greenBalloon.isVisibleProperty, this.wall.isVisibleProperty ], ( balloonVisible, wallVisible ) => {
++    Multilink.multilink( [ this.greenBalloon.isVisibleProperty, this.wall.isVisibleProperty ], ( balloonVisible, wallVisible ) => {
+       roomObjectsNode.innerContent = BASESummaryNode.getVisibleObjectsDescription( balloonVisible, wallVisible );
+     } );
+ 
+     const chargeProperties = [ this.yellowBalloon.chargeProperty, this.greenBalloon.chargeProperty, this.greenBalloon.isVisibleProperty, model.showChargesProperty, model.wall.isVisibleProperty, model.sweater.chargeProperty ];
+-    Property.multilink( chargeProperties, ( yellowBalloonCharge, greenBalloonCharge, greenBalloonVisible, showCharges, wallVisible, sweaterCharge ) => {
++    Multilink.multilink( chargeProperties, ( yellowBalloonCharge, greenBalloonCharge, greenBalloonVisible, showCharges, wallVisible, sweaterCharge ) => {
+       const chargesVisible = showCharges !== 'none';
+-      balloonChargeNode.pdomVisible = chargesVisible;
+-      sweaterWallChargeNode.pdomVisible = chargesVisible;
++      balloonChargeNode.accessibleVisible = chargesVisible;
++      sweaterWallChargeNode.accessibleVisible = chargesVisible;
+ 
+       // update labels if charges are shown
+       if ( chargesVisible ) {
+@@ -110,12 +111,12 @@ class BASESummaryNode extends Node {
+     } );
+ 
+     const inducedChargeProperties = [ this.yellowBalloon.positionProperty, this.greenBalloon.positionProperty, this.greenBalloon.isVisibleProperty, model.showChargesProperty, model.wall.isVisibleProperty ];
+-    Property.multilink( inducedChargeProperties, ( yellowPosition, greenPosition, greenVisible, showCharges, wallVisible ) => {
++    Multilink.multilink( inducedChargeProperties, ( yellowPosition, greenPosition, greenVisible, showCharges, wallVisible ) => {
+ 
+       // the induced charge item is only available if one balloon is visible, inducing charge, and showCharges setting is set to 'all'
+       const inducingCharge = this.yellowBalloon.inducingChargeAndVisible() || this.greenBalloon.inducingChargeAndVisible();
+       const showInducingItem = inducingCharge && wallVisible && showCharges === 'all';
+-      inducedChargeNode.pdomVisible = showInducingItem;
++      inducedChargeNode.accessibleVisible = showInducingItem;
+ 
+       if ( showInducingItem ) {
+         inducedChargeNode.innerContent = this.getInducedChargeDescription();
+@@ -124,7 +125,7 @@ class BASESummaryNode extends Node {
+ 
+     // If all of the simulation objects are at their initial state, include the position summary phrase that lets the
+     // user know where objects are, see https://github.com/phetsims/balloons-and-static-electricity/issues/393
+-    Property.multilink(
++    Multilink.multilink(
+       [ this.yellowBalloon.positionProperty,
+         this.greenBalloon.positionProperty,
+         this.greenBalloon.isVisibleProperty,
+@@ -135,7 +136,7 @@ class BASESummaryNode extends Node {
+                               this.greenBalloon.isVisibleProperty.initialValue === greenVisible &&
+                               model.wall.isVisibleProperty.initialValue === wallVisible;
+ 
+-        objectPositionsNode.pdomVisible = initialValues;
++        objectPositionsNode.accessibleVisible = initialValues;
+       }
+     );
+   }
+diff --git a/js/balloons-and-static-electricity/view/BASEView.js b/js/balloons-and-static-electricity/view/BASEView.js
+index 97cadb4..27cde3f 100644
+--- a/js/balloons-and-static-electricity/view/BASEView.js
++++ b/js/balloons-and-static-electricity/view/BASEView.js
+@@ -30,6 +30,7 @@ import PlayAreaGridNode from './PlayAreaGridNode.js';
+ import SweaterNode from './SweaterNode.js';
+ import TetherNode from './TetherNode.js';
+ import WallNode from './WallNode.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ const greenBalloonLabelString = BASEA11yStrings.greenBalloonLabel.value;
+ const yellowBalloonLabelString = BASEA11yStrings.yellowBalloonLabel.value;
+@@ -86,9 +87,7 @@ class BASEView extends ScreenView {
+       {
+         initialOutputLevel: 0.3,
+ 
+-        enableControlProperties: [
+-          new DerivedProperty( [ model.showChargesProperty ], showCharges => showCharges === 'all' )
+-        ]
++        enabledProperty: new DerivedProperty( [ model.showChargesProperty ], showCharges => showCharges === 'all' )
+       }
+     );
+     soundManager.addSoundGenerator( this.chargeDeflectionSoundGenerator );
+@@ -118,7 +117,7 @@ class BASEView extends ScreenView {
+     this.yellowBalloonTetherNode = new TetherNode(
+       model.yellowBalloon,
+       tetherAnchorPoint,
+-      new Vector2( this.yellowBalloonNode.width / 2, this.yellowBalloonNode.height - BALLOON_TIE_POINT_HEIGHT ),
++      new Vector2( model.yellowBalloon.width / 2, model.yellowBalloon.height - BALLOON_TIE_POINT_HEIGHT ),
+       tandem.createTandem( 'yellowBalloonTetherNode' )
+     );
+     this.greenBalloonNode = new BalloonNode(
+@@ -146,7 +145,7 @@ class BASEView extends ScreenView {
+     this.greenBalloonTetherNode = new TetherNode(
+       model.greenBalloon,
+       tetherAnchorPoint,
+-      new Vector2( this.greenBalloonNode.width / 2, this.greenBalloonNode.height - BALLOON_TIE_POINT_HEIGHT ),
++      new Vector2( model.greenBalloon.width / 2, model.greenBalloon.height - BALLOON_TIE_POINT_HEIGHT ),
+       tandem.createTandem( 'greenBalloonTetherNode' )
+     );
+ 
+@@ -174,7 +173,7 @@ class BASEView extends ScreenView {
+     this.setDefaultBalloonZOrder();
+ 
+     // When one of the balloons is picked up, move its content and cue nodes to the front.
+-    Property.multilink(
++    Multilink.multilink(
+       [ model.yellowBalloon.isDraggedProperty, model.greenBalloon.isDraggedProperty ],
+       ( yellowDragged, greenDragged ) => {
+         if ( yellowDragged ) {
+diff --git a/js/balloons-and-static-electricity/view/BalloonInteractionCueNode.js b/js/balloons-and-static-electricity/view/BalloonInteractionCueNode.js
+index 5bc5f33..1245b2e 100644
+--- a/js/balloons-and-static-electricity/view/BalloonInteractionCueNode.js
++++ b/js/balloons-and-static-electricity/view/BalloonInteractionCueNode.js
+@@ -11,12 +11,13 @@ import Property from '../../../../axon/js/Property.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import LetterKeyNode from '../../../../scenery-phet/js/keyboard/LetterKeyNode.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
+ import PlayAreaMap from '../model/PlayAreaMap.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ // constants
+ const ARROW_HEIGHT = 15; // dimensions for the arrow icons
+@@ -63,7 +64,7 @@ class BalloonInteractionCueNode extends Node {
+ 
+     // add listeners to update visibility of nodes when position changes and when the wall is made
+     // visible/invisible
+-    Property.multilink( [ balloonModel.positionProperty, model.wall.isVisibleProperty ], ( position, visible ) => {
++    Multilink.multilink( [ balloonModel.positionProperty, model.wall.isVisibleProperty ], ( position, visible ) => {
+ 
+       // get the max x positions depending on if the wall is visible
+       let centerXRightBoundary;
+diff --git a/js/balloons-and-static-electricity/view/BalloonNode.js b/js/balloons-and-static-electricity/view/BalloonNode.js
+index a0f34a7..fbc6849 100644
+--- a/js/balloons-and-static-electricity/view/BalloonNode.js
++++ b/js/balloons-and-static-electricity/view/BalloonNode.js
+@@ -17,18 +17,19 @@ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import GrabDragInteraction from '../../../../scenery-phet/js/accessibility/GrabDragInteraction.js';
+-import FocusHighlightFromNode from '../../../../scenery/js/accessibility/FocusHighlightFromNode.js';
++import GrabDragInteraction from '../../../../scenery-phet/js/accessibility/grab-drag/GrabDragInteraction.js';
++import HighlightFromNode from '../../../../scenery/js/accessibility/HighlightFromNode.js';
+ import KeyboardUtils from '../../../../scenery/js/accessibility/KeyboardUtils.js';
+ import InteractiveHighlighting from '../../../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
+ import DragListener from '../../../../scenery/js/listeners/DragListener.js';
+ import KeyboardDragListener from '../../../../scenery/js/listeners/KeyboardDragListener.js';
++import KeyboardListener from '../../../../scenery/js/listeners/KeyboardListener.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+-import boundaryReachedSoundPlayer from '../../../../tambo/js/shared-sound-players/boundaryReachedSoundPlayer.js';
++import sharedSoundPlayers from '../../../../tambo/js/sharedSoundPlayers.js';
+ import PitchedPopGenerator from '../../../../tambo/js/sound-generators/PitchedPopGenerator.js';
+ import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
+ import soundManager from '../../../../tambo/js/soundManager.js';
+@@ -57,6 +58,14 @@ const X_POSITIONS = PlayAreaMap.X_POSITIONS;
+ const grabBalloonKeyboardHelpString = BASEA11yStrings.grabBalloonKeyboardHelp.value;
+ const GRAB_RELEASE_SOUND_LEVEL = 0.1; // empirically determined
+ 
++// Movement keys of the keyboard drag listener: the arrow keys and WASD.
++const MOVEMENT_KEYS = {
++  isLeftMovementKey: key => key === KeyboardUtils.KEY_LEFT_ARROW || key === KeyboardUtils.KEY_A,
++  isUpMovementKey: key => key === KeyboardUtils.KEY_UP_ARROW || key === KeyboardUtils.KEY_W,
++  isRightMovementKey: key => key === KeyboardUtils.KEY_RIGHT_ARROW || key === KeyboardUtils.KEY_D,
++  isDownMovementKey: key => key === KeyboardUtils.KEY_DOWN_ARROW || key === KeyboardUtils.KEY_S
++};
++
+ class BalloonNode extends Node {
+ 
+   /**
+@@ -84,7 +93,7 @@ class BalloonNode extends Node {
+ 
+       // {Object} - options passed to the drift velocity sound generator
+       balloonVelocitySoundGeneratorOptions: {
+-        enableControlProperties: [ model.isVisibleProperty ]
++        enabledProperty: model.isVisibleProperty
+       },
+ 
+       // {Object} - options passed to the balloon rubbing sound generator
+@@ -260,7 +269,7 @@ class BalloonNode extends Node {
+ 
+     // sound generation for charges moving on to this balloon
+     const popSoundGenerator = new PitchedPopGenerator( {
+-      enableControlProperties: [ chargesShownOnBalloonProperty ],
++      enabledProperty: chargesShownOnBalloonProperty,
+       initialOutputLevel: 0.3
+     } );
+     soundManager.addSoundGenerator( popSoundGenerator );
+@@ -317,22 +326,22 @@ class BalloonNode extends Node {
+           balloonHitsWallSoundClip.play();
+         }
+         else {
+-          boundaryReachedSoundPlayer.play();
++          sharedSoundPlayers.get( 'boundaryReached' ).play();
+         }
+       }
+       else if ( position.x <= dragBounds.minX && previousPosition.x > dragBounds.minX ) {
+-        boundaryReachedSoundPlayer.play();
++        sharedSoundPlayers.get( 'boundaryReached' ).play();
+       }
+       if ( position.y >= dragBounds.maxY && previousPosition.y < dragBounds.maxY ) {
+-        boundaryReachedSoundPlayer.play();
++        sharedSoundPlayers.get( 'boundaryReached' ).play();
+       }
+       else if ( position.y <= dragBounds.minY && previousPosition.y > dragBounds.minY ) {
+-        boundaryReachedSoundPlayer.play();
++        sharedSoundPlayers.get( 'boundaryReached' ).play();
+       }
+     } );
+ 
+     // pdom
+-    balloonImageNode.focusHighlight = new FocusHighlightFromNode( balloonImageNode );
++    balloonImageNode.focusHighlight = new HighlightFromNode( balloonImageNode );
+ 
+     // pdom - when the balloon charge, position, or model.showChargesProperty changes, the balloon needs a new
+     // description for assistive technology
+@@ -346,14 +355,12 @@ class BalloonNode extends Node {
+ 
+     // @private - the drag handler needs to be updated in a step function, see KeyboardDragHandler for more information
+     const boundaryUtterance = new Utterance();
++    const dragBoundsProperty = new Property( this.getDragBounds() );
+     this.keyboardDragHandler = new KeyboardDragListener( {
+-      downDelta: 0,
+-      shiftDownDelta: 0,
+-      dragVelocity: 300, // in view coordinates per second
+-      shiftDragVelocity: 100, // in view coordinates per second
+-      dragBounds: this.getDragBounds(),
++      dragSpeed: 300, // in view coordinates per second
++      shiftDragSpeed: 100, // in view coordinates per second
++      dragBoundsProperty: dragBoundsProperty,
+       positionProperty: model.positionProperty,
+-      shiftKeyMultiplier: 0.25,
+       start: event => {
+         const key = KeyboardUtils.getEventCode( event.domEvent );
+ 
+@@ -361,7 +368,7 @@ class BalloonNode extends Node {
+         if ( this.attemptToMoveBeyondBoundary( key ) ) {
+           const attemptedDirection = this.getAttemptedMovementDirection( key );
+           boundaryUtterance.alert = this.describer.movementDescriber.getTouchingBoundaryDescription( attemptedDirection );
+-          this.alertDescriptionUtterance( boundaryUtterance );
++          this.addAccessibleResponse( boundaryUtterance );
+         }
+       },
+       drag: options.keyboardDrag
+@@ -379,7 +386,21 @@ class BalloonNode extends Node {
+     // area shape.
+     const grabDragTargetNode = new InteractiveHighlightInteractionNode( this.touchArea );
+     this.addChild( grabDragTargetNode );
+-    const grabDragInteraction = new GrabDragInteraction( grabDragTargetNode, this.keyboardDragHandler, {
++    // jump to the wall, the sweater, near the wall or to the center with J + W, S, N or C while the balloon is grabbed
++    const jumpPositions = {
++      'j+w': X_POSITIONS.AT_WALL,
++      'j+s': X_POSITIONS.AT_NEAR_SWEATER,
++      'j+n': X_POSITIONS.AT_NEAR_WALL,
++      'j+c': X_POSITIONS.AT_CENTER_PLAY_AREA
++    };
++    const jumpListener = new KeyboardListener( {
++      keys: Object.keys( jumpPositions ),
++      fire: ( event, keysPressed ) => {
++        this.jumpBalloon( new Vector2( jumpPositions[ keysPressed ], model.getCenterY() ) );
++      }
++    } );
++
++    const grabDragInteraction = new GrabDragInteraction( grabDragTargetNode, this.keyboardDragHandler, this, {
+       objectToGrabString: accessibleLabelString,
+       dragCueNode: interactionCueNode,
+ 
+@@ -391,7 +412,9 @@ class BalloonNode extends Node {
+         centerTop: balloonImageNode.centerBottom.plusXY( 0, 10 )
+       },
+ 
+-      keyboardHelpText: grabBalloonKeyboardHelpString,
++      accessibleHelpText: grabBalloonKeyboardHelpString,
++
++      listenersWhileGrabbed: [ jumpListener ],
+ 
+       onGrab: () => {
+         model.isDraggedProperty.set( true );
+@@ -406,42 +429,14 @@ class BalloonNode extends Node {
+       },
+ 
+       // hides the interactionCueNode cue if this returns true
+-      showDragCueNode: () => model.positionProperty.get().equals( model.positionProperty.initialValue ),
++      shouldShowDragCueNode: () => model.positionProperty.get().equals( model.positionProperty.initialValue ),
+ 
+       tandem: tandem.createTandem( 'grabDragInteraction' )
+     } );
+ 
+-    // jump to the wall on 'J + W'
+-    this.keyboardDragHandler.addHotkeys( [
+-      {
+-        keys: [ KeyboardUtils.KEY_J, KeyboardUtils.KEY_W ],
+-        callback: () => {
+-          this.jumpBalloon( new Vector2( X_POSITIONS.AT_WALL, model.getCenterY() ) );
+-        }
+-      },
+-      {
+-        keys: [ KeyboardUtils.KEY_J, KeyboardUtils.KEY_S ],
+-        callback: () => {
+-          this.jumpBalloon( new Vector2( X_POSITIONS.AT_NEAR_SWEATER, model.getCenterY() ) );
+-        }
+-      },
+-      {
+-        keys: [ KeyboardUtils.KEY_J, KeyboardUtils.KEY_N ],
+-        callback: () => {
+-          this.jumpBalloon( new Vector2( X_POSITIONS.AT_NEAR_WALL, model.getCenterY() ) );
+-        }
+-      },
+-      {
+-        keys: [ KeyboardUtils.KEY_J, KeyboardUtils.KEY_C ],
+-        callback: () => {
+-          this.jumpBalloon( new Vector2( X_POSITIONS.AT_CENTER_PLAY_AREA, model.getCenterY() ) );
+-        }
+-      }
+-    ] );
+-
+     // update the drag bounds when wall visibility changes
+     globalModel.wall.isVisibleProperty.link( () => {
+-      this.keyboardDragHandler._dragBounds = this.getDragBounds();
++      dragBoundsProperty.value = this.getDragBounds();
+     } );
+ 
+     model.resetEmitter.addListener( () => {
+@@ -492,7 +487,7 @@ class BalloonNode extends Node {
+ 
+     // Send a custom alert, depending on where the balloon was moved to
+     this.jumpingUtterance.alert = this.describer.movementDescriber.getJumpingDescription( center );
+-    this.alertDescriptionUtterance( this.jumpingUtterance );
++    this.addAccessibleResponse( this.jumpingUtterance );
+ 
+     // reset forces in tracked values in describer that determine description for induced charge change
+     this.describer.chargeDescriber.resetReferenceForces();
+@@ -505,11 +500,12 @@ class BalloonNode extends Node {
+    * @public
+    */
+   attemptToMoveBeyondBoundary( key ) {
++    const { isLeftMovementKey, isUpMovementKey, isRightMovementKey, isDownMovementKey } = MOVEMENT_KEYS;
+     return (
+-      ( KeyboardDragListener.isLeftMovementKey( key ) && this.model.isTouchingLeftBoundary() ) ||
+-      ( KeyboardDragListener.isUpMovementKey( key ) && this.model.isTouchingTopBoundary() ) ||
+-      ( KeyboardDragListener.isRightMovementKey( key ) && this.model.isTouchingRightBoundary() ) ||
+-      ( KeyboardDragListener.isDownMovementKey( key ) && this.model.isTouchingBottomBoundary() )
++      ( isLeftMovementKey( key ) && this.model.isTouchingLeftBoundary() ) ||
++      ( isUpMovementKey( key ) && this.model.isTouchingTopBoundary() ) ||
++      ( isRightMovementKey( key ) && this.model.isTouchingRightBoundary() ) ||
++      ( isDownMovementKey( key ) && this.model.isTouchingBottomBoundary() )
+     );
+   }
+ 
+@@ -519,17 +515,18 @@ class BalloonNode extends Node {
+    * @public
+    */
+   getAttemptedMovementDirection( key ) {
++    const { isLeftMovementKey, isUpMovementKey, isRightMovementKey, isDownMovementKey } = MOVEMENT_KEYS;
+     let direction;
+-    if ( KeyboardDragListener.isLeftMovementKey( key ) ) {
++    if ( isLeftMovementKey( key ) ) {
+       direction = BalloonDirectionEnum.LEFT;
+     }
+-    else if ( KeyboardDragListener.isRightMovementKey( key ) ) {
++    else if ( isRightMovementKey( key ) ) {
+       direction = BalloonDirectionEnum.RIGHT;
+     }
+-    else if ( KeyboardDragListener.isUpMovementKey( key ) ) {
++    else if ( isUpMovementKey( key ) ) {
+       direction = BalloonDirectionEnum.UP;
+     }
+-    else if ( KeyboardDragListener.isDownMovementKey( key ) ) {
++    else if ( isDownMovementKey( key ) ) {
+       direction = BalloonDirectionEnum.DOWN;
+     }
+ 
+@@ -555,7 +552,7 @@ class BalloonNode extends Node {
+  * the highlights used for interaction and they are applied to a child of this Node. In order to use the
+  * same highlights, InteractiveHighlighting is composed with the same Node that uses GrabDragInteraction.
+  */
+-class InteractiveHighlightInteractionNode extends Path {
++class InteractiveHighlightInteractionNode extends InteractiveHighlighting( Path ) {
+ 
+   /**
+    * @param {Shape} shape
+@@ -563,12 +560,9 @@ class InteractiveHighlightInteractionNode extends Path {
+    */
+   constructor( shape, options ) {
+     super( shape, options );
+-    this.initializeInteractiveHighlighting( options );
+   }
+ }
+ 
+-InteractiveHighlighting.compose( InteractiveHighlightInteractionNode );
+-
+ balloonsAndStaticElectricity.register( 'BalloonNode', BalloonNode );
+ 
+ export default BalloonNode;
+\ No newline at end of file
+diff --git a/js/balloons-and-static-electricity/view/BalloonRubbingSoundGenerator.js b/js/balloons-and-static-electricity/view/BalloonRubbingSoundGenerator.js
+index b7d3d52..016f025 100644
+--- a/js/balloons-and-static-electricity/view/BalloonRubbingSoundGenerator.js
++++ b/js/balloons-and-static-electricity/view/BalloonRubbingSoundGenerator.js
+@@ -14,6 +14,7 @@ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import NoiseGenerator from '../../../../tambo/js/sound-generators/NoiseGenerator.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ // constants
+ const DEFAULT_CENTER_FREQUENCY = 800; // Hz
+@@ -67,7 +68,7 @@ class BalloonRubbingSoundGenerator extends NoiseGenerator {
+     } );
+ 
+     // Use the smoothed velocity with the on-sweater and on-wall information to set the volume and pitch of the output.
+-    Property.multilink(
++    Multilink.multilink(
+       [ dragVelocityProperty, this.clampedSmoothedDragVelocityProperty, onSweaterProperty, touchingWallProperty ],
+       ( dragVelocity, smoothedDragVelocity, onSweater, touchingWall ) => {
+ 
+@@ -82,7 +83,7 @@ class BalloonRubbingSoundGenerator extends NoiseGenerator {
+ 
+           // Set the output level based on the drag speed.
+           this.setOutputLevel(
+-            MAP_SMOOTHED_SPEED_TO_OUTPUT_LEVEL( smoothedDragVelocity.magnitude ) * options.maxOutputLevel
++            MAP_SMOOTHED_SPEED_TO_OUTPUT_LEVEL.evaluate( smoothedDragVelocity.magnitude ) * options.maxOutputLevel
+           );
+ 
+           // Set the pitch based on the direction in which the balloon is being dragged.
+diff --git a/js/balloons-and-static-electricity/view/BalloonVelocitySoundGenerator.js b/js/balloons-and-static-electricity/view/BalloonVelocitySoundGenerator.js
+index 4c37bcf..591ec7c 100644
+--- a/js/balloons-and-static-electricity/view/BalloonVelocitySoundGenerator.js
++++ b/js/balloons-and-static-electricity/view/BalloonVelocitySoundGenerator.js
+@@ -13,6 +13,7 @@ import merge from '../../../../phet-core/js/merge.js';
+ import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
+ import driftVelocityLoopSound from '../../../sounds/carrier-000_wav.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ // constants
+ const MIN_PLAYBACK_RATE_CHANGE = 0.03;
+@@ -55,14 +56,14 @@ class BalloonVelocitySoundGenerator extends SoundClip {
+ 
+     // Monitor the balloon velocity and modify the output sound as changes occur.  If the balloon is on the sweater or
+     // the wall, no sound should be produced.
+-    const outputUpdaterMultilink = Property.multilink(
++    const outputUpdaterMultilink = Multilink.multilink(
+       [ balloonVelocityProperty, touchingWallProperty ],
+       ( balloonVelocity, onSweater, touchingWall ) => {
+         const speed = balloonVelocity.magnitude;
+         if ( speed > 0 && !touchingWall ) {
+ 
+-          const targetPlaybackRate = mapSpeedToPlaybackRate( speed );
+-          const targetOutputLevel = mapSpeedToOutputLevel( speed, 0.1 ) * options.maxOutputLevel;
++          const targetPlaybackRate = mapSpeedToPlaybackRate.evaluate( speed );
++          const targetOutputLevel = mapSpeedToOutputLevel.evaluate( speed, 0.1 ) * options.maxOutputLevel;
+ 
+           if ( !this.isPlaying ) {
+ 
+diff --git a/js/balloons-and-static-electricity/view/ChargeDeflectionSoundGenerator.js b/js/balloons-and-static-electricity/view/ChargeDeflectionSoundGenerator.js
+index a47cf44..482f5da 100644
+--- a/js/balloons-and-static-electricity/view/ChargeDeflectionSoundGenerator.js
++++ b/js/balloons-and-static-electricity/view/ChargeDeflectionSoundGenerator.js
+@@ -64,7 +64,7 @@ class ChargeDeflectionSoundGenerator extends SoundGenerator {
+     // Create an internal gain stage that will be used to adjust the gain level since multiple inputs are being combined
+     // to produce the overall output signal.
+     const outputLevelGainNode = phetAudioContext.createGain();
+-    outputLevelGainNode.connect( this.masterGainNode );
++    outputLevelGainNode.connect( this.mainGainNode );
+ 
+     // @private {SoundClip[]} - sound generators used used to produce the individual sounds
+     this.soundGenerators = [];
+@@ -91,7 +91,7 @@ class ChargeDeflectionSoundGenerator extends SoundGenerator {
+           initialOutputLevel: 1 / NUMBER_OF_SOUND_GENERATORS
+         }
+       );
+-      soundClip.connect( this.masterGainNode );
++      soundClip.connect( this.mainGainNode );
+       this.soundGenerators.push( soundClip );
+       this.chargeToSoundGeneratorMap.set( this.getChargeForSoundGeneratorIndex( index ), soundClip );
+     } );
+diff --git a/js/balloons-and-static-electricity/view/ControlPanel.js b/js/balloons-and-static-electricity/view/ControlPanel.js
+index 598a772..fb1b7af 100644
+--- a/js/balloons-and-static-electricity/view/ControlPanel.js
++++ b/js/balloons-and-static-electricity/view/ControlPanel.js
+@@ -10,13 +10,13 @@
+ import merge from '../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
+-import MultiLineText from '../../../../scenery-phet/js/MultiLineText.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import BooleanToggleNode from '../../../../sun/js/BooleanToggleNode.js';
+ import BooleanRectangularToggleButton from '../../../../sun/js/buttons/BooleanRectangularToggleButton.js';
+ import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
+@@ -25,19 +25,19 @@ import VerticalAquaRadioButtonGroup from '../../../../sun/js/VerticalAquaRadioBu
+ import balloonGreen from '../../../images/balloon-green_png.js';
+ import balloonYellow from '../../../images/balloon-yellow_png.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
+-import balloonsAndStaticElectricityStrings from '../../balloonsAndStaticElectricityStrings.js';
++import BalloonsAndStaticElectricityStrings from '../../BalloonsAndStaticElectricityStrings.js';
+ import BASEA11yStrings from '../BASEA11yStrings.js';
+ import BASEConstants from '../BASEConstants.js';
+ import BASEQueryParameters from '../BASEQueryParameters.js';
+ import TwoSceneSelectionNode from './TwoSceneSelectionNode.js';
+ 
+-const addWallString = balloonsAndStaticElectricityStrings.addWall;
+-const balloonAppletShowAllChargesString = balloonsAndStaticElectricityStrings.BalloonApplet.ShowAllCharges;
+-const balloonAppletShowChargeDifferencesString = balloonsAndStaticElectricityStrings.BalloonApplet.ShowChargeDifferences;
+-const balloonAppletShowNoChargesString = balloonsAndStaticElectricityStrings.BalloonApplet.ShowNoCharges;
+-const removeWallString = balloonsAndStaticElectricityStrings.removeWall;
+-const resetBalloonsString = balloonsAndStaticElectricityStrings.resetBalloons;
+-const resetBalloonString = balloonsAndStaticElectricityStrings.resetBalloon;
++const addWallString = BalloonsAndStaticElectricityStrings.addWall;
++const balloonAppletShowAllChargesString = BalloonsAndStaticElectricityStrings.BalloonApplet.ShowAllCharges;
++const balloonAppletShowChargeDifferencesString = BalloonsAndStaticElectricityStrings.BalloonApplet.ShowChargeDifferences;
++const balloonAppletShowNoChargesString = BalloonsAndStaticElectricityStrings.BalloonApplet.ShowNoCharges;
++const removeWallString = BalloonsAndStaticElectricityStrings.removeWall;
++const resetBalloonsString = BalloonsAndStaticElectricityStrings.resetBalloons;
++const resetBalloonString = BalloonsAndStaticElectricityStrings.resetBalloon;
+ 
+ const twoBalloonExperimentLabelString = BASEA11yStrings.twoBalloonExperimentLabel.value;
+ const chargeSettingsLabelString = BASEA11yStrings.chargeSettingsLabel.value;
+@@ -75,21 +75,23 @@ class ControlPanel extends Node {
+ 
+     // options for text in the wall toggle button
+     const textOptions = {
++      replaceNewlines: true,
++      align: 'center',
+       font: CONTROLS_FONT,
+       maxWidth: 100
+     };
+ 
+     // content for Add/Remove wall button.
+-    const addWallText = new MultiLineText( addWallString, merge( {
++    const addWallText = new RichText( addWallString, merge( {
+       tandem: tandem.createTandem( 'addWallText' )
+     }, textOptions ) );
+-    const removeWallText = new MultiLineText( removeWallString, merge( {
++    const removeWallText = new RichText( removeWallString, merge( {
+       center: addWallText.center,
+       tandem: tandem.createTandem( 'removeWallText' )
+     }, textOptions ) );
+ 
+     // @private
+-    this.wallButton = new BooleanRectangularToggleButton( removeWallText, addWallText, model.wall.isVisibleProperty, {
++    this.wallButton = new BooleanRectangularToggleButton( model.wall.isVisibleProperty, removeWallText, addWallText, {
+       baseColor: 'rgb( 255, 200, 0 )',
+       tandem: tandem.createTandem( 'wallButton' ),
+ 
+@@ -104,7 +106,7 @@ class ControlPanel extends Node {
+       this.wallButton.innerContent = model.wall.isVisibleProperty.get() ? removeWallString : addWallString;
+ 
+       const alertDescription = wallVisible ? wallAddedString : wallRemovedString;
+-      this.alertDescriptionUtterance( alertDescription );
++      this.addAccessibleResponse( alertDescription );
+     } );
+ 
+     // Radio buttons related to charges
+@@ -113,29 +115,29 @@ class ControlPanel extends Node {
+       maxWidth: 200
+     };
+     const showChargesRadioButtonGroup = new VerticalAquaRadioButtonGroup( model.showChargesProperty, [ {
+-      node: new Text(
++      createNode: () => new Text(
+         balloonAppletShowAllChargesString,
+         merge( { tandem: tandem.createTandem( 'allCharges' ) }, RADIO_BUTTON_TEXT_OPTIONS )
+       ),
+       value: 'all',
+       tandemName: 'showAllChargesRadioButton',
+-      labelContent: balloonAppletShowAllChargesString
++      options: { accessibleName: balloonAppletShowAllChargesString }
+     }, {
+-      node: new Text(
++      createNode: () => new Text(
+         balloonAppletShowNoChargesString,
+         merge( { tandem: tandem.createTandem( 'noCharges' ) }, RADIO_BUTTON_TEXT_OPTIONS )
+       ),
+       value: 'none',
+       tandemName: 'showNoChargesRadioButton',
+-      labelContent: balloonAppletShowNoChargesString
++      options: { accessibleName: balloonAppletShowNoChargesString }
+     }, {
+-      node: new Text(
++      createNode: () => new Text(
+         balloonAppletShowChargeDifferencesString,
+         merge( { tandem: tandem.createTandem( 'differentialCharges' ) }, RADIO_BUTTON_TEXT_OPTIONS )
+       ),
+       value: 'diff',
+       tandemName: 'showChargeDifferencesRadioButton',
+-      labelContent: balloonAppletShowChargeDifferencesString
++      options: { accessibleName: balloonAppletShowChargeDifferencesString }
+     } ], {
+       touchAreaXDilation: 5,
+       tandem: tandem.createTandem( 'showChargesRadioButtonGroup' ),
+@@ -161,7 +163,7 @@ class ControlPanel extends Node {
+       }
+ 
+       assert && assert( alertString, `no interactive alert for showChargesProperty value ${value}` );
+-      this.alertDescriptionUtterance( alertString );
++      this.addAccessibleResponse( alertString );
+     } );
+ 
+     // Radio buttons for selecting 1 vs 2 balloons
+@@ -210,6 +212,7 @@ class ControlPanel extends Node {
+ 
+     // 'Reset Balloons' button
+     const resetBalloonToggleNode = new BooleanToggleNode(
++      model.greenBalloon.isVisibleProperty,
+       new Text( resetBalloonsString, {
+         font: CONTROLS_FONT,
+         tandem: tandem.createTandem( 'resetBalloonsText' )
+@@ -218,7 +221,6 @@ class ControlPanel extends Node {
+         font: CONTROLS_FONT,
+         tandem: tandem.createTandem( 'resetBalloonText' )
+       } ),
+-      model.greenBalloon.isVisibleProperty,
+       { maxWidth: 140, tandem: tandem.createTandem( 'resetBalloonToggleNode' ) }
+     );
+     const resetBalloonButtonListener = () => {
+@@ -237,7 +239,7 @@ class ControlPanel extends Node {
+       this.forEachUtteranceQueue( utteranceQueue => { utteranceQueue.enabled = true; } );
+ 
+       // alert to assistive technology
+-      this.alertDescriptionUtterance( StringUtils.fillIn( resetBalloonsAlertPatternString, {
++      this.addAccessibleResponse( StringUtils.fillIn( resetBalloonsAlertPatternString, {
+         balloons: model.greenBalloon.isVisibleProperty.get() ? balloonsString : balloonString
+       } ) );
+     };
+diff --git a/js/balloons-and-static-electricity/view/MinusChargeNode.js b/js/balloons-and-static-electricity/view/MinusChargeNode.js
+index 3950a55..88fd45e 100644
+--- a/js/balloons-and-static-electricity/view/MinusChargeNode.js
++++ b/js/balloons-and-static-electricity/view/MinusChargeNode.js
+@@ -14,6 +14,7 @@ import RadialGradient from '../../../../scenery/js/util/RadialGradient.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
+ import BASEConstants from '../BASEConstants.js';
+ import PointChargeModel from '../model/PointChargeModel.js';
++import { rasterizeNode } from '../../../../scenery/js/util/rasterizeNode.js';
+ import '../../../../scenery/js/nodes/Image.js'; // to support static call to rasterize, see https://github.com/phetsims/chipper/issues/871
+ 
+ const RADIUS = PointChargeModel.RADIUS;
+@@ -35,7 +36,7 @@ const icon = new Node( {
+     } )
+   ]
+ } );
+-const sharedMinusChargeNode = icon.rasterized( { resolution: BASEConstants.IMAGE_SCALE } );
++const sharedMinusChargeNode = rasterizeNode( icon, { resolution: BASEConstants.IMAGE_SCALE } );
+ 
+ class MinusChargeNode extends Node {
+ 
+diff --git a/js/balloons-and-static-electricity/view/MinusChargesCanvasNode.js b/js/balloons-and-static-electricity/view/MinusChargesCanvasNode.js
+index 869f8c5..29faa99 100644
+--- a/js/balloons-and-static-electricity/view/MinusChargesCanvasNode.js
++++ b/js/balloons-and-static-electricity/view/MinusChargesCanvasNode.js
+@@ -12,6 +12,7 @@ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js'
+ import BASEConstants from '../BASEConstants.js';
+ import PointChargeModel from '../model/PointChargeModel.js';
+ import MinusChargeNode from './MinusChargeNode.js';
++import { rasterizeNode } from '../../../../scenery/js/util/rasterizeNode.js';
+ 
+ // Node converted to image to be drawn in canvas - scale up the node, then back down when converting to image so it
+ // doesn't look fuzzy
+@@ -50,7 +51,7 @@ class MinusChargesCanvasNode extends CanvasNode {
+     this.wallX = wallX;
+ 
+     // @private - created synchronously so that it can be drawn immediately in paintCanvas
+-    this.chargeImageNode = getChargeNode().rasterized( { wrap: false } );
++    this.chargeImageNode = rasterizeNode( getChargeNode(), { wrap: false } );
+   }
+ 
+   /**
+diff --git a/js/balloons-and-static-electricity/view/PlusChargeNode.js b/js/balloons-and-static-electricity/view/PlusChargeNode.js
+index bdb56bb..fc8fdeb 100644
+--- a/js/balloons-and-static-electricity/view/PlusChargeNode.js
++++ b/js/balloons-and-static-electricity/view/PlusChargeNode.js
+@@ -13,6 +13,7 @@ import RadialGradient from '../../../../scenery/js/util/RadialGradient.js';
+ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js';
+ import BASEConstants from '../BASEConstants.js';
+ import PointChargeModel from '../model/PointChargeModel.js';
++import { rasterizeNode } from '../../../../scenery/js/util/rasterizeNode.js';
+ 
+ const RADIUS = PointChargeModel.RADIUS;
+ 
+@@ -39,7 +40,7 @@ const icon = new Node( {
+     } )
+   ]
+ } );
+-const sharedPlusChargeNode = icon.rasterized( { resolution: BASEConstants.IMAGE_SCALE } );
++const sharedPlusChargeNode = rasterizeNode( icon, { resolution: BASEConstants.IMAGE_SCALE } );
+ 
+ class PlusChargeNode extends Node {
+ 
+diff --git a/js/balloons-and-static-electricity/view/SweaterNode.js b/js/balloons-and-static-electricity/view/SweaterNode.js
+index 86008c3..215ad5d 100644
+--- a/js/balloons-and-static-electricity/view/SweaterNode.js
++++ b/js/balloons-and-static-electricity/view/SweaterNode.js
+@@ -19,6 +19,7 @@ import BASEQueryParameters from '../BASEQueryParameters.js';
+ import MinusChargeNode from './MinusChargeNode.js';
+ import PlusChargeNode from './PlusChargeNode.js';
+ import SweaterDescriber from './describers/SweaterDescriber.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ 
+ const sweaterLabelString = BASEA11yStrings.sweaterLabel.value;
+ 
+@@ -111,7 +112,7 @@ class SweaterNode extends Node {
+     // pdom - construct a type that manages descriptions depending on the state of the model
+     const sweaterDescriber = new SweaterDescriber( model, this.sweaterModel );
+ 
+-    Property.multilink( [ model.showChargesProperty, this.sweaterModel.chargeProperty ], ( showCharges, charge ) => {
++    Multilink.multilink( [ model.showChargesProperty, this.sweaterModel.chargeProperty ], ( showCharges, charge ) => {
+       updateChargesVisibilityOnSweater( charge );
+ 
+       this.setDescriptionContent( sweaterDescriber.getSweaterDescription( showCharges ) );
+diff --git a/js/balloons-and-static-electricity/view/TwoSceneSelectionNode.js b/js/balloons-and-static-electricity/view/TwoSceneSelectionNode.js
+index 43b80a6..69f9345 100644
+--- a/js/balloons-and-static-electricity/view/TwoSceneSelectionNode.js
++++ b/js/balloons-and-static-electricity/view/TwoSceneSelectionNode.js
+@@ -23,8 +23,8 @@ import merge from '../../../../phet-core/js/merge.js';
+ import InteractiveHighlighting from '../../../../scenery/js/accessibility/voicing/InteractiveHighlighting.js';
+ import DownUpListener from '../../../../scenery/js/input/DownUpListener.js';
+ import PressListener from '../../../../scenery/js/listeners/PressListener.js';
+-import AlignGroup from '../../../../scenery/js/nodes/AlignGroup.js';
+-import LayoutBox from '../../../../scenery/js/nodes/LayoutBox.js';
++import AlignGroup from '../../../../scenery/js/layout/constraints/AlignGroup.js';
++import FlowBox from '../../../../scenery/js/layout/nodes/FlowBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+ import SceneryConstants from '../../../../scenery/js/SceneryConstants.js';
+@@ -37,7 +37,7 @@ import balloonsAndStaticElectricity from '../../balloonsAndStaticElectricity.js'
+ // constants
+ const DEFAULT_FILL = new Color( 'white' );
+ 
+-class TwoSceneSelectionNode extends Node {
++class TwoSceneSelectionNode extends InteractiveHighlighting( Node ) {
+ 
+   /**
+    * @param {Property} property
+@@ -104,8 +104,6 @@ class TwoSceneSelectionNode extends Node {
+ 
+     super( options );
+ 
+-    this.initializeInteractiveHighlighting();
+-
+     // place the nodes in an align group so that the two buttons will have identical sizing
+     const buttonAlignGroup = new AlignGroup();
+     const aBox = buttonAlignGroup.createBox( nodeA );
+@@ -144,7 +142,7 @@ class TwoSceneSelectionNode extends Node {
+     aButtonPath.addChild( aBox );
+     bButtonPath.addChild( bBox );
+ 
+-    const buttonBox = new LayoutBox( {
++    const buttonBox = new FlowBox( {
+       spacing: options.spacing,
+       orientation: options.orientation,
+       align: options.align,
+@@ -268,8 +266,6 @@ class TwoSceneSelectionNode extends Node {
+   }
+ }
+ 
+-InteractiveHighlighting.compose( TwoSceneSelectionNode );
+-
+ balloonsAndStaticElectricity.register( 'TwoSceneSelectionNode', TwoSceneSelectionNode );
+ 
+ export default TwoSceneSelectionNode;
+\ No newline at end of file
+diff --git a/js/balloons-and-static-electricity/view/describers/BalloonDescriber.js b/js/balloons-and-static-electricity/view/describers/BalloonDescriber.js
+index 8258fe8..d268ba7 100644
+--- a/js/balloons-and-static-electricity/view/describers/BalloonDescriber.js
++++ b/js/balloons-and-static-electricity/view/describers/BalloonDescriber.js
+@@ -23,7 +23,7 @@ import Vector2 from '../../../../../dot/js/Vector2.js';
+ import merge from '../../../../../phet-core/js/merge.js';
+ import StringUtils from '../../../../../phetcommon/js/util/StringUtils.js';
+ import Alerter from '../../../../../scenery-phet/js/accessibility/describers/Alerter.js';
+-import AriaHerald from '../../../../../utterance-queue/js/AriaHerald.js';
++import { AriaLive } from '../../../../../utterance-queue/js/AriaLiveAnnouncer.js';
+ import Utterance from '../../../../../utterance-queue/js/Utterance.js';
+ import balloonsAndStaticElectricity from '../../../balloonsAndStaticElectricity.js';
+ import BASEA11yStrings from '../../BASEA11yStrings.js';
+@@ -131,7 +131,7 @@ class BalloonDescriber extends Alerter {
+       // trying to make movement alerts assertive to reduce pile up of alerts while dragging the balloon, see
+       // https://github.com/phetsims/balloons-and-static-electricity/issues/491
+       announcerOptions: {
+-        ariaLivePriority: AriaHerald.AriaLive.ASSERTIVE
++        ariaLivePriority: AriaLive.ASSERTIVE
+       }
+     } ) );
+     this.inducedChargeChangeUtterance = new Utterance( utteranceOptions );
+@@ -143,7 +143,7 @@ class BalloonDescriber extends Alerter {
+ 
+       // grab/release alerts are assertive, see https://github.com/phetsims/balloons-and-static-electricity/issues/491
+       announcerOptions: {
+-        ariaLivePriority: AriaHerald.AriaLive.ASSERTIVE
++        ariaLivePriority: AriaLive.ASSERTIVE
+       }
+     } );
+ 
+@@ -190,7 +190,7 @@ class BalloonDescriber extends Alerter {
+     // when visibility changes, generate the alert and be sure to describe initial movement the next time the
+     // balloon is released or added to the play area
+     balloon.isVisibleProperty.lazyLink( isVisible => {
+-      this.alertDescriptionUtterance( this.getVisibilityChangedDescription() );
++      this.addAccessibleResponse( this.getVisibilityChangedDescription() );
+       this.initialMovementDescribed = false;
+       this.preventNoMovementAlert = true;
+     } );
+@@ -198,7 +198,7 @@ class BalloonDescriber extends Alerter {
+     // pdom - if we enter/leave the sweater announce that immediately
+     balloon.onSweaterProperty.link( onSweater => {
+       if ( balloon.isDraggedProperty.get() ) {
+-        this.alertDescriptionUtterance( this.movementDescriber.getOnSweaterString( onSweater ) );
++        this.addAccessibleResponse( this.movementDescriber.getOnSweaterString( onSweater ) );
+       }
+ 
+       // entering sweater, indicate that we need to alert the next charge pickup
+@@ -283,7 +283,7 @@ class BalloonDescriber extends Alerter {
+    * @param {AlertableDef} alertable
+    */
+   sendAlert( alertable ) {
+-    this.alertDescriptionUtterance( alertable );
++    this.addAccessibleResponse( alertable );
+     this.positionOnAlert = this.balloonModel.positionProperty.get();
+   }
+ 
+diff --git a/js/balloonsAndStaticElectricityStrings.js b/js/balloonsAndStaticElectricityStrings.js
+deleted file mode 100644
+index 2ec5f9e..0000000
+--- a/js/balloonsAndStaticElectricityStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020-2021, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import balloonsAndStaticElectricity from './balloonsAndStaticElectricity.js';
+-
+-const balloonsAndStaticElectricityStrings = getStringModule( 'BALLOONS_AND_STATIC_ELECTRICITY' );
+-
+-balloonsAndStaticElectricity.register( 'balloonsAndStaticElectricityStrings', balloonsAndStaticElectricityStrings );
+-
+-export default balloonsAndStaticElectricityStrings;
+diff --git a/package.json b/package.json
+index 2a6891c..c5bfa0d 100644
+--- a/package.json
++++ b/package.json
+@@ -12,11 +12,7 @@
+   "phet": {
+     "generatedUnitTests": true,
+     "requirejsNamespace": "BALLOONS_AND_STATIC_ELECTRICITY",
+-    "phetLibs": [
+-      "vibe",
+-      "tappi",
+-      "griddle"
+-    ],
++    "phetLibs": [],
+     "runnable": true,
+     "supportedBrands": [
+       "phet",
+@@ -34,8 +30,5 @@
+         "phet-io-wrapper-haptics"
+       ]
+     }
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

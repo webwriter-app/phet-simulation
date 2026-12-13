@@ -1,9 +1,8 @@
-// Capacitor Lab: Basics WebWriter adapter. Distributed under GPL-3.0.
+// Capacitor Lab: Basics WebWriter adapter for release 1.6.37, ported to newer common code. Distributed under GPL-3.0.
 import Vector3 from '../../../dot/js/Vector3.js';
 import type Sim from '../../../joist/js/Sim.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
-import CapacitorConstants from '../../../scenery-phet/js/capacitor/CapacitorConstants.js';
-import TimeSpeed from '../../../scenery-phet/js/TimeSpeed.js';
+import CLBConstants from '../common/CLBConstants.js';
 import type CLBModel from '../common/model/CLBModel.js';
 import CircuitState from '../common/model/CircuitState.js';
 import installSimulationBridge from './installSimulationBridge.js';
@@ -21,6 +20,12 @@ function position( value: unknown ): Vector3 {
   return new Vector3( value[ 0 ], value[ 1 ], value[ 2 ] );
 }
 
+// Fields version 2 saved that the release has no counterpart for: the release runs at one speed and has no play and
+// pause button. The state keeps the value it was given.
+function kept<T>( initial: T, valid: ( value: unknown ) => boolean ) {
+  return field<T>( { value: initial }, value => value as boolean | string, value => valid( value ) ? value as T : undefined );
+}
+
 function screenState( screen: AnyScreen, lightBulb: boolean ) {
   const model = screen.model as CLBModel;
   const circuit = model.circuit;
@@ -36,10 +41,9 @@ function screenState( screen: AnyScreen, lightBulb: boolean ) {
     voltmeter: boolean( model.voltmeterVisibleProperty ),
     current: boolean( model.currentVisibleProperty ),
     switchUsed: boolean( model.switchUsedProperty ),
-    speed: field( model.timeSpeedProperty, value => value === TimeSpeed.SLOW ? 'slow' : 'normal', value =>
-      value === 'slow' ? TimeSpeed.SLOW : value === 'normal' ? TimeSpeed.NORMAL : undefined )
+    speed: kept( 'normal', value => value === 'slow' || value === 'normal' )
   };
-  const playback = { playing: boolean( model.isPlayingProperty ) };
+  const playback = { playing: kept( true, value => typeof value === 'boolean' ) };
   const geometry = {
     batteryVoltage: number( circuit.battery.voltageProperty ),
     plateSeparation: number( capacitor.plateSeparationProperty ),
@@ -54,22 +58,24 @@ function screenState( screen: AnyScreen, lightBulb: boolean ) {
     currentAmplitude: number( circuit.currentAmplitudeProperty )
   };
   return {
-    isPlaying: () => model.isPlayingProperty.value,
+
+    // The release has no play and pause button: its model always runs.
+    isPlaying: () => true,
     read: () => ( {
       controls: readFields( controls ),
       playback: readFields( playback ),
       circuit: { ...readFields( geometry ), ...readFields( charge ), plateWidth: capacitor.plateSizeProperty.value.width },
       voltmeter: {
-        body: readPosition( meter.bodyPositionProperty.value ),
-        positiveProbe: readPosition( meter.positiveProbePositionProperty.value ),
-        negativeProbe: readPosition( meter.negativeProbePositionProperty.value )
+        body: readPosition( meter.bodyLocationProperty.value ),
+        positiveProbe: readPosition( meter.positiveProbeLocationProperty.value ),
+        negativeProbe: readPosition( meter.negativeProbeLocationProperty.value )
       }
     } ),
     prepare: ( input: unknown ) => {
       const state = object( input );
       const circuitState = object( state.circuit );
       const { plateWidth } = circuitState;
-      if ( typeof plateWidth !== 'number' || !CapacitorConstants.PLATE_WIDTH_RANGE.contains( plateWidth ) ) {
+      if ( typeof plateWidth !== 'number' || !CLBConstants.PLATE_WIDTH_RANGE.contains( plateWidth ) ) {
         throw new Error( 'Invalid capacitor plate width.' );
       }
       const meterState = object( state.voltmeter );
@@ -82,16 +88,16 @@ function screenState( screen: AnyScreen, lightBulb: boolean ) {
       const applyPlayback = prepareFields( playback, state.playback );
       return () => {
         screen.view.interruptSubtreeInput();
-        model.isPlayingProperty.value = false;
         capacitor.setPlateWidth( plateWidth );
         applyGeometry();
+
         // Connection and geometry listeners derive charge. Restore the saved charge after them.
         applyCharge();
         circuit.previousTotalCharge = circuit.getTotalCharge();
         applyControls();
-        meter.bodyPositionProperty.value = body;
-        meter.positiveProbePositionProperty.value = positiveProbe;
-        meter.negativeProbePositionProperty.value = negativeProbe;
+        meter.bodyLocationProperty.value = body;
+        meter.positiveProbeLocationProperty.value = positiveProbe;
+        meter.negativeProbeLocationProperty.value = negativeProbe;
         applyPlayback();
       };
     }
@@ -101,7 +107,8 @@ function screenState( screen: AnyScreen, lightBulb: boolean ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-capacitor-lab-basics/v1',
-    build: 'capacitor-lab-basics@1.8.0-dev.6-webwriter.1',
+    build: 'capacitor-lab-basics@1.6.37-webwriter.1',
+    compatibleBuilds: [ 'capacitor-lab-basics@1.8.0-dev.6-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( {
       id: index === 0 ? 'capacitance' : 'light-bulb', screen, ...screenState( screen, index === 1 )
     } ) )

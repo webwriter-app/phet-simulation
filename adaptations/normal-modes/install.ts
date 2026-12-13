@@ -74,7 +74,8 @@ function bindScreen( screen: AnyScreen ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-normal-modes/v1',
-    build: 'normal-modes@1.1.0-dev.0-webwriter.1',
+    build: 'normal-modes@1.0.15-webwriter.1',
+    compatibleBuilds: [ 'normal-modes@1.1.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( bindScreen )
   } ) );
 }

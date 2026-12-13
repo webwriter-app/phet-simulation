@@ -1,188 +1,48 @@
+// Turns the built PhET HTML files into the package's modules. Each simulation is a module whose default export
+// returns its complete offline HTML for the widget's sandboxed frame. Scripts that several releases share
+// byte for byte, such as PhET's third-party libraries, move to shared modules so the browser fetches them once.
 import { createHash } from 'node:crypto';
-import { realpathSync, statSync } from 'node:fs';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
-import { createRequire } from 'node:module';
-import { isAbsolute, join, normalize, relative, sep } from 'node:path';
+import { join } from 'node:path';
 
-const sharedName = names => 'shared-' + createHash( 'sha256' ).update( [ ...names ].sort().join( ',' ) ).digest( 'hex' ).slice( 0, 16 );
+const minimumSharedLength = 2048;
+const groupName = owners => `shared-${createHash( 'sha256' ).update( [ ...owners ].sort().join( ',' ) ).digest( 'hex' ).slice( 0, 16 )}.js`;
 
-// Chipper supplies the HTML, locale and license data. Rebundle its transpiled
-// entry points together so the browser can fetch shared code once. The widget
-// still gets an offline HTML string for its opaque-origin sandbox.
-export async function compileSimulations( workspace, names ) {
-  workspace = realpathSync( workspace );
-  const chipper = join( workspace, 'chipper' );
-  const requireChipper = createRequire( join( chipper, 'package.json' ) );
-  const webpack = requireChipper( 'webpack' );
-  const dist = join( chipper, 'dist/js' );
-  const libraries = requireChipper( './dist/js/chipper/js/common/webpackGlobalLibraries.js' ).default;
-  const chunkDir = join( workspace, 'webwriter-chunks' );
-
-  const compiler = webpack( {
-    mode: 'production',
-    context: chipper,
-    entry: Object.fromEntries( names.map( name => [ name, join( dist, name, 'js', `${name}-main.js` ) ] ) ),
-    output: { path: chunkDir, filename: '[name].js', hashFunction: 'xxhash64' },
-    module: {
-      // Keep async imports asynchronous, but ship their code with the owning
-      // entry so it doesn't need to fetch a webpack URL inside the sandbox.
-      parser: { javascript: { dynamicImportMode: 'eager' } },
-      rules: [
-        {
-          test: /\.js$/,
-          exclude: /affirm\.js$/,
-          enforce: 'pre',
-          use: [ { loader: join( dist, 'chipper/js/grunt/affirmTransformLoader.js' ) } ]
-        },
-        ...Object.entries( libraries ).map( ( [ name, path ] ) => ( {
-          test: filename => filename.includes( normalize( path ) ),
-          loader: requireChipper.resolve( 'expose-loader' ),
-          options: { exposes: name }
-        } ) )
-      ]
-    },
-    plugins: [
-      new webpack.IgnorePlugin( { resourceRegExp: /\/phet\//, contextRegExp: /brand/ } ),
-      new webpack.IgnorePlugin( { resourceRegExp: /\/phet-io\// } )
-    ],
-    optimization: {
-      minimize: false,
-      // Module factories can be shared even when the order of imports varies.
-      concatenateModules: false,
-      runtimeChunk: 'single',
-      splitChunks: {
-        chunks: 'initial',
-        maxInitialRequests: Infinity,
-        cacheGroups: {
-          default: false,
-          defaultVendors: false,
-          shared: {
-            name: ( _module, chunks ) => chunks.length === names.length ? 'common' : sharedName( chunks.map( chunk => chunk.name ) ),
-            minChunks: 2,
-            // Keep small overlaps in the simulation entries instead of making
-            // the browser fetch dozens of tiny files for each selection.
-            minSize: 30000,
-            minRemainingSize: 0
-          }
-        }
-      }
-    }
-  } );
-  const result = await new Promise( ( resolve, reject ) => {
-    compiler.run( ( error, result ) => {
-      compiler.close( closeError => {
-        if ( error || closeError ) {
-          reject( error ?? closeError );
-        }
-        else if ( result.hasErrors() ) {
-          reject( new Error( result.toString( { all: false, errors: true, errorDetails: true } ) ) );
-        }
-        else {
-          resolve( result );
-        }
-      } );
-    } );
-  } );
-  const stats = result.toJson( { all: false, entrypoints: true, assets: true } );
-  const entries = Object.fromEntries( names.map( name => [ name, stats.entrypoints[ name ].assets.map( asset => asset.name ) ] ) );
-  const chunkNames = new Set( Object.values( entries ).flat() );
-  // An opaque-origin frame can't fetch webpack's async chunk URLs. A change in
-  // Chipper's output must fail the build instead of breaking the running sim.
-  const externalAssets = stats.assets.filter( asset => !asset.name.endsWith( '.js' ) || !chunkNames.has( asset.name ) );
-  if ( externalAssets.length ) {
-    throw new Error( `Unexpected asynchronous PhET chunks or assets: ${externalAssets.map( asset => asset.name ).join( ', ' )}.` );
-  }
-  // Chipper scans the original modules for the strings and media notices each
-  // simulation needs. Walk from each entry so it can reuse this compilation.
-  const { entries: graphEntries, moduleGraph } = result.compilation;
-  const usedModules = Object.fromEntries( names.map( name => {
-    const modules = new Set();
-    const seen = new Set();
-    const entry = graphEntries.get( name );
-    const pending = [ ...entry.dependencies, ...entry.includeDependencies ].map( dependency => moduleGraph.getModule( dependency ) );
-    while ( pending.length ) {
-      const module = pending.pop();
-      if ( !module || seen.has( module ) ) {
-        continue;
-      }
-      seen.add( module );
-      const filename = module.nameForCondition?.();
-      if ( filename && isAbsolute( filename ) && statSync( filename, { throwIfNoEntry: false } )?.isFile() ) {
-        const path = relative( workspace, filename );
-        if ( path && !path.startsWith( `..${sep}` ) ) {
-          modules.add( path.split( sep ).join( '/' ) );
-        }
-      }
-      for ( const connection of moduleGraph.getOutgoingConnections( module ) ) {
-        pending.push( connection.module );
-      }
-    }
-    return [ name, [ ...modules ].sort() ];
-  } ) );
-  return { entries, chunkDir, chunkNames, usedModules };
-}
-
-export async function splitSimulations( workspace, names, outputDir, compiled ) {
-  const { entries, chunkDir, chunkNames } = compiled ?? await compileSimulations( workspace, names );
-  const requireChipper = createRequire( join( workspace, 'chipper/package.json' ) );
-  const { minify } = requireChipper( 'terser' );
-  const chunks = new Map();
-  for ( const name of chunkNames ) {
-    const source = await readFile( join( chunkDir, name ), 'utf8' );
-    const { code, error } = await minify( source, {
-      mangle: { safari10: true },
-      compress: { global_defs: { assert: false, assertSlow: false, sceneryLog: false } },
-      output: { inline_script: true }
-    } );
-    if ( error ) {
-      throw new Error( `Could not minify PhET chunk ${name}.`, { cause: error } );
-    }
-    if ( !code || /<\/script/i.test( code ) ) {
-      throw new Error( `Cannot inline PhET chunk ${name}.` );
-    }
-    chunks.set( name, code );
-  }
-
+// `releases` maps each name to the PhET release it was built from, and the common code of a port, for the
+// attribution in its module.
+export async function writeSimulations( names, inputDir, outputDir, releases = {} ) {
   const htmls = new Map();
   const scripts = new Map();
-  const sharedScripts = new Map();
-  const isStartup = body => /^phet\.chipper\.runWebpack\s*=/.test( body );
+  const owners = new Map();
   for ( const name of names ) {
-    const html = await readFile( join( workspace, name, `build/adapted-from-phet/${name}_all_adapted-from-phet.html` ), 'utf8' );
-    htmls.set( name, html );
+    const html = await readFile( join( inputDir, `${name}.html` ), 'utf8' );
     const matches = [ ...html.matchAll( /<script\b([^>]*)>([\s\S]*?)<\/script>/gi ) ];
+    htmls.set( name, html );
     scripts.set( name, matches );
-    for ( const body of new Set( matches.map( match => match[ 2 ] ) ) ) {
-      if ( isStartup( body ) ) {
-        continue;
+    for ( const [ , , body ] of matches ) {
+      if ( body.length >= minimumSharedLength ) {
+        owners.set( body, ( owners.get( body ) ?? new Set() ).add( name ) );
       }
-      if ( !sharedScripts.has( body ) ) {
-        sharedScripts.set( body, new Set() );
-      }
-      sharedScripts.get( body ).add( name );
     }
   }
-  const runtimePreloads = {};
-  const preloads = new Map();
-  const shared = new Map();
-  function group( name ) {
-    if ( !shared.has( name ) ) {
-      shared.set( name, { preloads: {} } );
+
+  // Number shared scripts in order of first use, so an unchanged build writes unchanged files.
+  const keys = new Map();
+  const runtimeScripts = {};
+  const groups = new Map();
+  for ( const [ body, users ] of owners ) {
+    if ( users.size < 2 ) {
+      continue;
     }
-    return shared.get( name );
-  }
-  for ( const [ body, owners ] of sharedScripts ) {
-    if ( owners.size > 1 ) {
-      const key = preloads.size;
-      const file = owners.size === names.length ? null : `${sharedName( owners )}.js`;
-      preloads.set( body, { key, file } );
-      const target = file ? group( file ).preloads : runtimePreloads;
-      target[ key ] = body;
+    const key = keys.size;
+    if ( users.size === names.length ) {
+      keys.set( body, { key } );
+      runtimeScripts[ key ] = body;
     }
-  }
-  for ( const [ name, code ] of chunks ) {
-    if ( /^shared-[a-f0-9]{16}\.js$/.test( name ) ) {
-      group( name ).code = code;
+    else {
+      const file = groupName( users );
+      keys.set( body, { key, file } );
+      groups.set( file, { ...groups.get( file ), [ key ]: body } );
     }
   }
 
@@ -192,79 +52,48 @@ export async function splitSimulations( workspace, names, outputDir, compiled ) 
     await writeFile( join( outputDir, file ), content );
     emitted.add( file );
   }
-
-  const runtimeChunks = new Set( [ 'runtime.js', 'common.js' ].filter( name => chunks.has( name ) ) );
   await emit( 'runtime.js', [
-    '// Shared PhET code. See the simulation source pins and license notices.',
-    `export const chunks = ${JSON.stringify( Object.fromEntries( [ ...runtimeChunks ].map( name => [ name, chunks.get( name ) ] ) ) )};`,
-    `const preloads = ${JSON.stringify( runtimePreloads )};`,
-    'export function assemble(shell, sources, extraPreloads) {',
-    '  return shell.replace(/<!--WEBWRITER_PHET_(\\d+|ENTRY)-->/g, (_, id) =>',
-    '    id === "ENTRY" ? sources.join(";\\n") : preloads[id] ?? extraPreloads[id]);',
+    '// Generated by tools/build-simulations.mjs. Scripts that every bundled PhET release shares.',
+    `const scripts = ${JSON.stringify( runtimeScripts )};`,
+    'export function assemble(shell, ...groups) {',
+    '  return shell.replace(/<!--WEBWRITER_PHET_(\\d+)-->/g, (_, key) =>',
+    '    scripts[key] ?? groups.find(group => Object.hasOwn(group, key))[key]);',
     '}',
     ''
   ].join( '\n' ) );
-  for ( const [ name, data ] of shared ) {
-    await emit( name, `export default ${JSON.stringify( data )};\n` );
+  for ( const [ file, group ] of groups ) {
+    await emit( file, `// Generated by tools/build-simulations.mjs. Scripts that several bundled PhET releases share.\nexport default ${JSON.stringify( group )};\n` );
   }
 
   for ( const name of names ) {
-    let startupCount = 0;
+    const html = htmls.get( name );
+    const imports = new Map();
     const parts = [];
-    const preloadFiles = new Set();
     let start = 0;
     for ( const match of scripts.get( name ) ) {
       const [ original, attributes, body ] = match;
-      let replacement;
-      if ( isStartup( body ) ) {
-        startupCount++;
-        replacement = 'phet.chipper.runWebpack=function(){<!--WEBWRITER_PHET_ENTRY-->};';
-      }
-      else if ( preloads.has( body ) ) {
-        const { key, file } = preloads.get( body );
-        replacement = `<!--WEBWRITER_PHET_${key}-->`;
-        if ( file ) {
-          preloadFiles.add( file );
-        }
-      }
-      else {
+      const shared = keys.get( body );
+      if ( !shared ) {
         continue;
       }
-      parts.push( htmls.get( name ).slice( start, match.index ), `<script${attributes}>${replacement}</script>` );
+      if ( shared.file && !imports.has( shared.file ) ) {
+        imports.set( shared.file, `shared${imports.size}` );
+      }
+      parts.push( html.slice( start, match.index ), `<script${attributes}><!--WEBWRITER_PHET_${shared.key}--></script>` );
       start = match.index + original.length;
     }
-    if ( startupCount !== 1 ) {
-      throw new Error( `Expected one Chipper startup bundle for ${name}, found ${startupCount}.` );
-    }
-    parts.push( htmls.get( name ).slice( start ) );
-
-    const imports = [ 'import {assemble, chunks} from "./runtime.js";' ];
-    const sharedImports = new Map();
-    function reference( file ) {
-      if ( !sharedImports.has( file ) ) {
-        const variable = `shared${sharedImports.size}`;
-        sharedImports.set( file, variable );
-        imports.push( `import ${variable} from "./${file}";` );
-      }
-      return sharedImports.get( file );
-    }
-    const order = entries[ name ].map( chunk => {
-      if ( runtimeChunks.has( chunk ) ) {
-        return `chunks[${JSON.stringify( chunk )}]`;
-      }
-      if ( shared.has( chunk ) ) {
-        return `${reference( chunk )}.code`;
-      }
-      return JSON.stringify( chunks.get( chunk ) );
-    } );
-    const extras = [ ...preloadFiles ].map( file => `${reference( file )}.preloads` );
+    parts.push( html.slice( start ) );
     await emit( `${name}.js`, [
-      ...imports,
+      `// Generated by tools/build-simulations.mjs from the PhET release pinned in tools/simulations-build.lock.json. See LICENSE-${name}.`,
+      `// Simulation by PhET Interactive Simulations, University of Colorado Boulder, licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).`,
+      `// Built from release ${releases[ name ]?.version ?? 'unknown'} and modified: ${releases[ name ]?.port ? `ported to the common code of ${releases[ name ].port}, ` : ''}Adapted from PhET brand, analytics removed, WebWriter adapter added.`,
+      'import {assemble} from "./runtime.js";',
+      ...[ ...imports ].map( ( [ file, variable ] ) => `import ${variable} from "./${file}";` ),
       `const shell = ${JSON.stringify( parts.join( '' ) )};`,
-      `export default () => assemble(shell, [${order.join( ', ' )}], Object.assign(${[ '{}', ...extras ].join( ', ' )}));`,
+      `export default () => assemble(${[ 'shell', ...imports.values() ].join( ', ' )});`,
       ''
     ].join( '\n' ) );
-    await emit( `LICENSE-${name}`, await readFile( join( workspace, name, 'LICENSE' ) ) );
+    await emit( `LICENSE-${name}`, await readFile( join( inputDir, `${name}.LICENSE` ) ) );
   }
   await emit( 'bundled.js', [
     '// Generated by tools/build-simulations.mjs.',

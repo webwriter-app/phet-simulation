@@ -16,6 +16,7 @@ import PickupCoilScreenModel from '../../../faradays-electromagnetic-lab/js/pick
 import TransformerScreenModel from '../../../faradays-electromagnetic-lab/js/transformer/model/TransformerScreenModel.js';
 import BarMagnetPanel from '../../../faradays-electromagnetic-lab/js/common/view/BarMagnetPanel.js';
 import LockToAxisCheckbox from '../../../faradays-electromagnetic-lab/js/common/view/LockToAxisCheckbox.js';
+import checkboxState from './checkboxState.js';
 import { boolean, enumeration, field, number, object, prepareFields, readFields, vector } from './stateFields.js';
 
 function descendants( node: Node ): Node[] {
@@ -85,14 +86,14 @@ export function felState( screen: AnyScreen ) {
     throw new Error( 'Unknown Faraday’s Electromagnetic Lab model.' );
   }
   const nodes = descendants( view );
-  const lock = nodes.find( child => child instanceof LockToAxisCheckbox );
+  const lock = nodes.find( ( child ): child is LockToAxisCheckbox => child instanceof LockToAxisCheckbox );
   const barMagnetPanel = model instanceof BarMagnetScreenModel ? nodes.find( child => child instanceof BarMagnetPanel ) : null;
   // The Bar Magnet panel builds the magnetic field, see-inside and Earth controls in this order.
-  const [ , inside, earth ] = barMagnetPanel ? descendants( barMagnetPanel ).filter( child => child instanceof Checkbox ) : [];
+  const [ , inside, earth ] = barMagnetPanel ? descendants( barMagnetPanel ).filter( ( child ): child is Checkbox => child instanceof Checkbox ) : [];
   const options = {
-    ...( lock ? { lockToAxis: boolean( lock.property ) } : {} ),
-    ...( inside ? { seeInside: boolean( inside.property ) } : {} ),
-    ...( earth ? { earthVisible: boolean( earth.property ) } : {} )
+    ...( lock ? { lockToAxis: boolean( checkboxState( lock ) ) } : {} ),
+    ...( inside ? { seeInside: boolean( checkboxState( inside ) ) } : {} ),
+    ...( earth ? { earthVisible: boolean( checkboxState( earth ) ) } : {} )
   };
   const tools = {
     compassPosition: vector( model.compass.positionProperty ),

@@ -9,7 +9,8 @@ const screenIds = [ 'intro', 'laws' ];
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-gases-intro/v1',
-    build: 'gases-intro@1.2.0-dev.0-webwriter.1',
+    build: 'gases-intro@1.1.5-webwriter.1',
+    compatibleBuilds: [ 'gases-intro@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( { id: screenIds[ index ], screen, ...gasState( screen ) } ) ),
     readPreferences: () => readFields( gasPreferences ),
     preparePreferences: input => prepareFields( gasPreferences, input )

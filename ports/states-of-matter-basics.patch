@@ -1,0 +1,116 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 59%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 5a8b1d0..9fbc929 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/StatesOfMatterBasicsStrings.js b/js/StatesOfMatterBasicsStrings.js
+new file mode 100644
+index 0000000..9503e1e
+--- /dev/null
++++ b/js/StatesOfMatterBasicsStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import statesOfMatterBasics from './statesOfMatterBasics.js';
++
++const StatesOfMatterBasicsStrings = getStringModule( 'STATES_OF_MATTER_BASICS' );
++
++statesOfMatterBasics.register( 'StatesOfMatterBasicsStrings', StatesOfMatterBasicsStrings );
++
++export default StatesOfMatterBasicsStrings;
+diff --git a/js/states-of-matter-basics-main.js b/js/states-of-matter-basics-main.js
+index 0c7e679..19c815f 100644
+--- a/js/states-of-matter-basics-main.js
++++ b/js/states-of-matter-basics-main.js
+@@ -9,13 +9,12 @@
+ 
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+-import GlobalOptionsNode from '../../states-of-matter/js/common/view/GlobalOptionsNode.js';
+ import PhaseChangesScreen from '../../states-of-matter/js/phase-changes/PhaseChangesScreen.js';
+ import StatesScreen from '../../states-of-matter/js/states/StatesScreen.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import statesOfMatterBasicsStrings from './statesOfMatterBasicsStrings.js';
++import StatesOfMatterBasicsStrings from './StatesOfMatterBasicsStrings.js';
+ 
+-const statesOfMatterBasicsTitleString = statesOfMatterBasicsStrings[ 'states-of-matter-basics' ].title;
++const statesOfMatterBasicsTitleStringProperty = StatesOfMatterBasicsStrings[ 'states-of-matter-basics' ].titleStringProperty;
+ 
+ simLauncher.launch( () => {
+ 
+@@ -28,13 +27,10 @@ simLauncher.launch( () => {
+                         'Brooklyn Lash, Liam Mulhall, Oliver Orejola, Devon Quispe, Laura Rea, Benjamin Roberts,<br>' +
+                         'Jacob Romero, Kathryn Woessner, Bryan Yoelin',
+       thanks: 'Thanks to Actual Concepts for working with the PhET development team to convert this simulation to HTML5.'
+-    },
+-
+-    // create content for the Options dialog
+-    createOptionsDialogContent: tandem => new GlobalOptionsNode( tandem )
++    }
+   };
+ 
+-  const sim = new Sim( statesOfMatterBasicsTitleString, [
++  const sim = new Sim( statesOfMatterBasicsTitleStringProperty, [
+     new StatesScreen( Tandem.ROOT.createTandem( 'statesScreen' ) ),
+     new PhaseChangesScreen( false, Tandem.ROOT.createTandem( 'phaseChangesScreen' ) )
+   ], simOptions );
+diff --git a/js/statesOfMatterBasicsStrings.js b/js/statesOfMatterBasicsStrings.js
+deleted file mode 100644
+index a423262..0000000
+--- a/js/statesOfMatterBasicsStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import statesOfMatterBasics from './statesOfMatterBasics.js';
+-
+-const statesOfMatterBasicsStrings = getStringModule( 'STATES_OF_MATTER_BASICS' );
+-
+-statesOfMatterBasics.register( 'statesOfMatterBasicsStrings', statesOfMatterBasicsStrings );
+-
+-export default statesOfMatterBasicsStrings;
+diff --git a/package.json b/package.json
+index 8359ad2..6558e20 100644
+--- a/package.json
++++ b/package.json
+@@ -22,6 +22,12 @@
+       "phet-io"
+     ],
+     "simulation": true,
++    "simFeatures": {
++      "colorProfiles": [
++        "default",
++        "projector"
++      ]
++    },
+     "phet-io": {
+       "validation": true
+     },
+@@ -29,8 +35,5 @@
+       "STATES_OF_MATTER/states",
+       "STATES_OF_MATTER/phaseChanges"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+ }
+\ No newline at end of file

@@ -173,7 +173,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'model', 'to-scale' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-gravity-and-orbits/v1',
-    build: 'gravity-and-orbits@1.7.0-dev.7-webwriter.1',
+    build: 'gravity-and-orbits@1.6.26-webwriter.1',
+    compatibleBuilds: [ 'gravity-and-orbits@1.7.0-dev.7-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )
   } ) );
 }

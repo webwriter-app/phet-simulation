@@ -1,4 +1,4 @@
-// State adapter for PhET Resistance in a Wire. Distributed under GPL-3.0.
+// State adapter for PhET Resistance in a Wire 1.6.29, ported to newer common code. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import type ResistanceInAWireModel from '../resistance-in-a-wire/model/ResistanceInAWireModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
@@ -15,7 +15,8 @@ export default function install( sim: Sim ) {
     };
     return {
       bridge: 'webwriter-resistance-in-a-wire/v1',
-      build: 'resistance-in-a-wire@1.7.0-dev.5-webwriter.1',
+      build: 'resistance-in-a-wire@1.6.29-webwriter.1',
+      compatibleBuilds: [ 'resistance-in-a-wire@1.7.0-dev.5-webwriter.1' ],
       screens: [ {
         id: 'wire',
         screen,

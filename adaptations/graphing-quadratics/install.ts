@@ -5,6 +5,7 @@ import EyeToggleButton from '../../../scenery-phet/js/buttons/EyeToggleButton.js
 import type Node from '../../../scenery/js/nodes/Node.js';
 import AccordionBox from '../../../sun/js/AccordionBox.js';
 import Checkbox from '../../../sun/js/Checkbox.js';
+import checkboxState from './checkboxState.js';
 import GQColors from '../common/GQColors.js';
 import Quadratic from '../common/model/Quadratic.js';
 import FocusAndDirectrixModel from '../focusanddirectrix/model/FocusAndDirectrixModel.js';
@@ -45,7 +46,7 @@ function viewFields( screen: AnyScreen ) {
     }
     else if ( node instanceof Checkbox ) {
       const key = visibilityKeys.get( node.tandem.name );
-      if ( key ) { fields[ key ] = boolean( node.property ); }
+      if ( key ) { fields[ key ] = boolean( checkboxState( node ) ); }
     }
   } );
   return fields;
@@ -110,7 +111,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'explore', 'standard-form', 'vertex-form', 'focus-and-directrix' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-graphing-quadratics/v1',
-    build: 'graphing-quadratics@1.5.0-dev.0-webwriter.1',
+    build: 'graphing-quadratics@1.4.1-webwriter.1',
+    compatibleBuilds: [ 'graphing-quadratics@1.5.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )
   } ) );
 }

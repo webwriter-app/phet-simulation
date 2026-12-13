@@ -1,10 +1,11 @@
-// State adapter for PhET Proportion Playground. Distributed under GPL-3.0.
+// Proportion Playground WebWriter adapter for release 1.0.31, ported to newer common code. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import type Sim from '../../../joist/js/Sim.js';
 import type BilliardsTable from '../common/model/billiards/BilliardsTable.js';
 import PaintChoice from '../common/model/paint/PaintChoice.js';
 import type ProportionModel from '../common/model/ProportionModel.js';
+import type SceneRatio from '../common/model/SceneRatio.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, field, number, object, prepareFields, readFields } from './stateFields.js';
 
@@ -65,8 +66,11 @@ function bindScreen( screen: AnyScreen ) {
     input => typeof input === 'string' ? scenes[ ids.indexOf( input ) ] : undefined );
   const tables = [ model.billiardsScene.leftTable, model.billiardsScene.rightTable ];
   const quantities = [ 'firstLeft', 'secondLeft', 'firstRight', 'secondRight' ];
+  // The release keeps the count ranges on the ratios rather than on the Properties.
+  const ranges = ( scene: { ratios: SceneRatio[] } ) => scene.ratios.flatMap( ratio => [ ratio.leftRange, ratio.rightRange ] );
   const bindings = scenes.map( ( scene, i ) => ( {
-    ...Object.fromEntries( quantities.map( ( name, i ) => [ name, number( scene.quantityProperties[ i ], true ) ] ) ),
+    ...Object.fromEntries( quantities.map( ( name, i ) => [ name,
+      number( scene.quantityProperties[ i ], true, value => ranges( scene )[ i ].contains( value ) ) ] ) ),
     both: boolean( scene.showBothProperty ),
     controls: boolean( scene.leftControlsVisibleProperty ),
     revealed: boolean( scene.revealProperty ),
@@ -109,7 +113,8 @@ function bindScreen( screen: AnyScreen ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-proportion-playground/v1',
-    build: 'proportion-playground@1.1.0-dev.3-webwriter.1',
+    build: 'proportion-playground@1.0.31-webwriter.1',
+    compatibleBuilds: [ 'proportion-playground@1.1.0-dev.3-webwriter.1' ],
     screens: sim.simScreens.map( bindScreen )
   } ) );
 }

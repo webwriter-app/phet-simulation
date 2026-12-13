@@ -1,0 +1,119 @@
+diff --git a/js/NodeTexture.ts b/js/NodeTexture.ts
+index 4bd92fb..723852e 100644
+--- a/js/NodeTexture.ts
++++ b/js/NodeTexture.ts
+@@ -6,7 +6,9 @@
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+ 
+-import { Display, Node, Utils } from '../../scenery/js/imports.js';
++import Display from '../../scenery/js/display/Display.js';
++import Node from '../../scenery/js/nodes/Node.js';
++import Utils from '../../scenery/js/util/Utils.js';
+ import mobius from './mobius.js';
+ import Disposable from '../../axon/js/Disposable.js';
+ import optionize from '../../phet-core/js/optionize.js';
+diff --git a/js/ThreeIsometricNode.ts b/js/ThreeIsometricNode.ts
+index f458811..3a351c3 100644
+--- a/js/ThreeIsometricNode.ts
++++ b/js/ThreeIsometricNode.ts
+@@ -12,7 +12,10 @@ import Property from '../../axon/js/Property.js';
+ import Bounds2 from '../../dot/js/Bounds2.js';
+ import Matrix3 from '../../dot/js/Matrix3.js';
+ import optionize from '../../phet-core/js/optionize.js';
+-import { DOM, Node, NodeOptions, Rectangle } from '../../scenery/js/imports.js';
++import DOM from '../../scenery/js/nodes/DOM.js';
++import Node from '../../scenery/js/nodes/Node.js';
++import { NodeOptions } from '../../scenery/js/nodes/Node.js';
++import Rectangle from '../../scenery/js/nodes/Rectangle.js';
+ import MobiusQueryParameters from './MobiusQueryParameters.js';
+ import ThreeStage, { ThreeStageOptions } from './ThreeStage.js';
+ import mobius from './mobius.js';
+diff --git a/js/ThreeNode.ts b/js/ThreeNode.ts
+index df69a6b..dbeec68 100644
+--- a/js/ThreeNode.ts
++++ b/js/ThreeNode.ts
+@@ -11,7 +11,11 @@ import Bounds2 from '../../dot/js/Bounds2.js';
+ import Matrix3 from '../../dot/js/Matrix3.js';
+ import Vector2 from '../../dot/js/Vector2.js';
+ import Vector2Property from '../../dot/js/Vector2Property.js';
+-import { DOM, Node, NodeOptions, Rectangle, Utils } from '../../scenery/js/imports.js';
++import DOM from '../../scenery/js/nodes/DOM.js';
++import Node from '../../scenery/js/nodes/Node.js';
++import { NodeOptions } from '../../scenery/js/nodes/Node.js';
++import Rectangle from '../../scenery/js/nodes/Rectangle.js';
++import Utils from '../../scenery/js/util/Utils.js';
+ import MobiusQueryParameters from './MobiusQueryParameters.js';
+ import ThreeStage, { ThreeStageOptions } from './ThreeStage.js';
+ import mobius from './mobius.js';
+diff --git a/js/ThreeStage.ts b/js/ThreeStage.ts
+index 7d6489b..57ead97 100644
+--- a/js/ThreeStage.ts
++++ b/js/ThreeStage.ts
+@@ -14,7 +14,7 @@ import Vector2 from '../../dot/js/Vector2.js';
+ import Vector3 from '../../dot/js/Vector3.js';
+ import optionize from '../../phet-core/js/optionize.js';
+ import ContextLossFailureDialog from '../../scenery-phet/js/ContextLossFailureDialog.js';
+-import { Color } from '../../scenery/js/imports.js';
++import Color from '../../scenery/js/util/Color.js';
+ import MobiusQueryParameters from './MobiusQueryParameters.js';
+ import ThreeUtils from './ThreeUtils.js';
+ import mobius from './mobius.js';
+diff --git a/js/ThreeUtils.ts b/js/ThreeUtils.ts
+index d612a36..2369eb9 100644
+--- a/js/ThreeUtils.ts
++++ b/js/ThreeUtils.ts
+@@ -12,7 +12,12 @@ import ScreenView from '../../joist/js/ScreenView.js';
+ import asyncLoader from '../../phet-core/js/asyncLoader.js';
+ import PhetFont from '../../scenery-phet/js/PhetFont.js';
+ import SceneryPhetStrings from '../../scenery-phet/js/SceneryPhetStrings.js';
+-import { Color, HBox, openPopup, Path, Text, Utils } from '../../scenery/js/imports.js';
++import HBox from '../../scenery/js/layout/nodes/HBox.js';
++import Path from '../../scenery/js/nodes/Path.js';
++import Text from '../../scenery/js/nodes/Text.js';
++import Color from '../../scenery/js/util/Color.js';
++import openPopup from '../../scenery/js/util/openPopup.js';
++import Utils from '../../scenery/js/util/Utils.js';
+ import exclamationTriangleSolidShape from '../../sherpa/js/fontawesome-5/exclamationTriangleSolidShape.js';
+ import mobius from './mobius.js';
+ 
+diff --git a/js/demo/MobiusDemoScreenView.ts b/js/demo/MobiusDemoScreenView.ts
+index f8dff96..77489c9 100644
+--- a/js/demo/MobiusDemoScreenView.ts
++++ b/js/demo/MobiusDemoScreenView.ts
+@@ -8,7 +8,7 @@
+ 
+ import Vector3 from '../../../dot/js/Vector3.js';
+ import Keypad from '../../../scenery-phet/js/keypad/Keypad.js';
+-import { animatedPanZoomSingleton } from '../../../scenery/js/imports.js';
++import animatedPanZoomSingleton from '../../../scenery/js/listeners/animatedPanZoomSingleton.js';
+ import NodeTexture from '../NodeTexture.js';
+ import TextureQuad from '../TextureQuad.js';
+ import ThreeUtils from '../ThreeUtils.js';
+diff --git a/js/getAngledIcon.ts b/js/getAngledIcon.ts
+index 075400f..fcd4cf1 100644
+--- a/js/getAngledIcon.ts
++++ b/js/getAngledIcon.ts
+@@ -11,7 +11,8 @@
+ import Vector3 from '../../dot/js/Vector3.js';
+ import ThreeUtils from './ThreeUtils.js';
+ import Vector2 from '../../dot/js/Vector2.js';
+-import { Image, Node } from '../../scenery/js/imports.js';
++import Image from '../../scenery/js/nodes/Image.js';
++import Node from '../../scenery/js/nodes/Node.js';
+ import Screen from '../../joist/js/Screen.js';
+ import ThreeStage from './ThreeStage.js';
+ 
+diff --git a/js/mobius-main.ts b/js/mobius-main.ts
+index 0f9b094..6e31d61 100644
+--- a/js/mobius-main.ts
++++ b/js/mobius-main.ts
+@@ -11,7 +11,7 @@ import Screen from '../../joist/js/Screen.js';
+ import ScreenIcon from '../../joist/js/ScreenIcon.js';
+ import Sim, { SimOptions } from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+-import { Rectangle } from '../../scenery/js/imports.js';
++import Rectangle from '../../scenery/js/nodes/Rectangle.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+ import MobiusDemoScreenView from './demo/MobiusDemoScreenView.js';
+ import MobiusStrings from './MobiusStrings.js';

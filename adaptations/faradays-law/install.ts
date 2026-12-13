@@ -1,4 +1,4 @@
-// Faraday's Law WebWriter adapter. Distributed under GPL-3.0.
+// Faraday's Law WebWriter adapter for release 1.4.22, ported to newer common code. Distributed under GPL-3.0.
 import Bounds2 from '../../../dot/js/Bounds2.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import Sim from '../../../joist/js/Sim.js';
@@ -29,7 +29,9 @@ export default function installWebWriter( sim: Sim ): void {
     } ) );
     return {
       bridge: 'webwriter-faradays-law/v1',
-      build: 'faradays-law@1.5.0-dev.3-webwriter.1',
+      build: 'faradays-law@1.4.22-webwriter.1',
+      // Version 2 of the package used a development build with the same model.
+      compatibleBuilds: [ 'faradays-law@1.5.0-dev.3-webwriter.1' ],
       screens: [ {
         id: 'induction',
         screen,

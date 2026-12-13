@@ -1,0 +1,2238 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index b9278fa..8697999 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2017, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/CoulombsLawStrings.js b/js/CoulombsLawStrings.js
+new file mode 100644
+index 0000000..ee526a1
+--- /dev/null
++++ b/js/CoulombsLawStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of coulombs-law, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import coulombsLaw from './coulombsLaw.js';
++
++const CoulombsLawStrings = getStringModule( 'COULOMBS_LAW' );
++
++coulombsLaw.register( 'CoulombsLawStrings', CoulombsLawStrings );
++
++export default CoulombsLawStrings;
+diff --git a/js/atomic/CoulombsLawAtomicScreen.js b/js/atomic/CoulombsLawAtomicScreen.js
+index 939a5e5..f01d24d 100644
+--- a/js/atomic/CoulombsLawAtomicScreen.js
++++ b/js/atomic/CoulombsLawAtomicScreen.js
+@@ -4,49 +4,44 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawAtomicModel = require( 'COULOMBS_LAW/atomic/model/CoulombsLawAtomicModel' );
+-  var CoulombsLawAtomicView = require( 'COULOMBS_LAW/atomic/view/CoulombsLawAtomicView' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var Image = require( 'SCENERY/nodes/Image' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Screen = require( 'JOIST/Screen' );
++import coulombsLaw from '../coulombsLaw.js';
++import CoulombsLawAtomicModel from './model/CoulombsLawAtomicModel.js';
++import CoulombsLawAtomicView from './view/CoulombsLawAtomicView.js';
++import CoulombsLawColorProfile from '../common/CoulombsLawColorProfile.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import Screen from '../../../joist/js/Screen.js';
++import CoulombsLawKeyboardHelpContent from '../common/view/CoulombsLawKeyboardHelpContent.js';
++import CoulombsLawStrings from '../CoulombsLawStrings.js';
++import atomicScaleScreenIcon from '../../images/atomic_scale_screen_icon_png.js';
++import atomicScaleScreenIconNavbar from '../../images/atomic_scale_screen_icon_navbar_png.js';
+ 
+   // strings
+-  var screenAtomicScaleString = require( 'string!COULOMBS_LAW/screen.atomicScale' );
+-
+-  // images
+-  var atomicScaleScreenIcon = require( 'image!COULOMBS_LAW/atomic_scale_screen_icon.png');
+-  var atomicScaleScreenIconNavbar = require( 'image!COULOMBS_LAW/atomic_scale_screen_icon_navbar.png' );
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawAtomicScreen( tandem ) {
+-
+-    var options = {
+-      backgroundColorProperty: CoulombsLawColorProfile.backgroundProperty,
+-      name: screenAtomicScaleString,
+-      homeScreenIcon: new Image( atomicScaleScreenIcon, { tandem: tandem.createTandem( 'icon' ) } ),
+-      navigationBarIcon: new Image( atomicScaleScreenIconNavbar, { tandem: tandem.createTandem( 'navbarIcon' ) } ),
+-      tandem: tandem
+-    };
+-
+-    var atomicScreenTandem = tandem.createTandem( 'coulombsLawAtomicScreen' );
+-
+-    Screen.call( this,
+-      function() { return new CoulombsLawAtomicModel( atomicScreenTandem.createTandem( 'model' ) ); },
+-      function( model ) { return new CoulombsLawAtomicView( model, atomicScreenTandem.createTandem( 'view' ) ); },
+-      options
+-    );
++  class CoulombsLawAtomicScreen extends Screen {
++    constructor( tandem ) {
++
++      var options = {
++        backgroundColorProperty: CoulombsLawColorProfile.backgroundProperty,
++        name: CoulombsLawStrings.screen.atomicScaleStringProperty,
++        homeScreenIcon: new Image( atomicScaleScreenIcon, { tandem: tandem.createTandem( 'icon' ) } ),
++        navigationBarIcon: new Image( atomicScaleScreenIconNavbar, { tandem: tandem.createTandem( 'navbarIcon' ) } ),
++        createKeyboardHelpNode: () => new CoulombsLawKeyboardHelpContent(),
++        tandem: tandem
++      };
++
++      var atomicScreenTandem = tandem.createTandem( 'coulombsLawAtomicScreen' );
++
++      super( function() { return new CoulombsLawAtomicModel( atomicScreenTandem.createTandem( 'model' ) ); },
++        function( model ) { return new CoulombsLawAtomicView( model, atomicScreenTandem.createTandem( 'view' ) ); },
++        options
++      );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawAtomicScreen', CoulombsLawAtomicScreen );
+ 
+-  return inherit( Screen, CoulombsLawAtomicScreen );
+-} );
+\ No newline at end of file
++export default CoulombsLawAtomicScreen;
+diff --git a/js/atomic/model/CoulombsLawAtomicModel.js b/js/atomic/model/CoulombsLawAtomicModel.js
+index 6bdd0f3..e7a4302 100644
+--- a/js/atomic/model/CoulombsLawAtomicModel.js
++++ b/js/atomic/model/CoulombsLawAtomicModel.js
+@@ -6,71 +6,64 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Charge = require( 'COULOMBS_LAW/common/model/Charge' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawCommonModel = require( 'COULOMBS_LAW/common/model/CoulombsLawCommonModel' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var Range = require( 'DOT/Range' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var Vector2IO = require( 'DOT/Vector2IO' );
++import Charge from '../../common/model/Charge.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawCommonModel from '../../common/model/CoulombsLawCommonModel.js';
++import Property from '../../../../axon/js/Property.js';
++import Range from '../../../../dot/js/Range.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
+ 
+   // constants
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawAtomicModel( tandem ) {
++  class CoulombsLawAtomicModel extends CoulombsLawCommonModel {
++    constructor( tandem ) {
+ 
+-    // conversion factor for atomic units
+-    var e = ISLCConstants.coulombsPerAtomicUnit;
++      // conversion factor for atomic units
++      var e = ISLCConstants.coulombsPerAtomicUnit;
+ 
+-    // set initial charge values
+-    var chargeValue1 = -2 * e; // charge in Coulombs
+-    var chargeValue2 = 4 * e; // charge in Coulombs
++      // set initial charge values
++      var chargeValue1 = -2 * e; // charge in Coulombs
++      var chargeValue2 = 4 * e; // charge in Coulombs
+ 
+-    var position1 = -2E-11; // initial position from center in m (20pm)
+-    var position2 = 2E-11; // initial position from center in m (20pm)
++      var position1 = -2E-11; // initial position from center in m (20pm)
++      var position2 = 2E-11; // initial position from center in m (20pm)
+ 
+-    var minChargeValue = -10 * e; // in Coulombs
+-    var maxChargeValue = 10 * e; // in Coulombs
++      var minChargeValue = -10 * e; // in Coulombs
++      var maxChargeValue = 10 * e; // in Coulombs
+ 
+-    var valueRange = new Range( minChargeValue, maxChargeValue );
++      var valueRange = new Range( minChargeValue, maxChargeValue );
+ 
+-    var charge1 = new Charge( chargeValue1, position1, valueRange, tandem.createTandem( 'charge1' ), {
+-      constantRadius: 9.5E-13,
+-      tandemUnits: 'coulombs'
+-    } );
+-    var charge2 = new Charge( chargeValue2, position2, valueRange, tandem.createTandem( 'charge2' ), {
+-      constantRadius: 9.5E-13,
+-      tandemUnits: 'coulombs'
+-    } );
++      var charge1 = new Charge( chargeValue1, position1, valueRange, tandem.createTandem( 'charge1' ), {
++        constantRadius: 9.5E-13,
++        tandemUnits: 'coulombs'
++      } );
++      var charge2 = new Charge( chargeValue2, position2, valueRange, tandem.createTandem( 'charge2' ), {
++        constantRadius: 9.5E-13,
++        tandemUnits: 'coulombs'
++      } );
+ 
+-    // boundary constants in m, convert to pm (-50pm, 50pm)
+-    var leftBoundary = ISLCConstants.LEFT_OBJECT_BOUNDARY * 1E-11;
+-    var rightBoundary = ISLCConstants.RIGHT_OBJECT_BOUNDARY * 1E-11;
++      // boundary constants in m, convert to pm (-50pm, 50pm)
++      var leftBoundary = ISLCConstants.LEFT_OBJECT_BOUNDARY * 1E-11;
++      var rightBoundary = ISLCConstants.RIGHT_OBJECT_BOUNDARY * 1E-11;
+ 
+-    // @public {Property.<Vector2>} - the position of the ruler in the model
+-    this.rulerPositionProperty = new Property( new Vector2( 0, -0.75E-11 ), {
+-      valueType: Vector2,
+-      tandem: tandem.createTandem( 'rulerPositionProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
++      super( charge1, charge2, leftBoundary, rightBoundary, tandem, {
++        minSeparationBetweenObjects: 1E-13,
++        snapObjectsToNearest: 1E-12
++      } );
+ 
+-    CoulombsLawCommonModel.call( this, charge1, charge2, leftBoundary, rightBoundary, tandem, {
+-      minSeparationBetweenObjects: 1E-13,
+-      snapObjectsToNearest: 1E-12
+-    } );
++      // @public {Property.<Vector2>} - the position of the ruler in the model
++      this.rulerPositionProperty = new Property( new Vector2( 0, -0.75E-11 ), {
++        valueType: Vector2,
++        tandem: tandem.createTandem( 'rulerPositionProperty' )
++      } );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawAtomicModel', CoulombsLawAtomicModel );
+ 
+-  return inherit( CoulombsLawCommonModel, CoulombsLawAtomicModel );
+-} );
+\ No newline at end of file
++export default CoulombsLawAtomicModel;
+diff --git a/js/atomic/view/CoulombsLawAtomicView.js b/js/atomic/view/CoulombsLawAtomicView.js
+index 0a8ada3..3930ef0 100644
+--- a/js/atomic/view/CoulombsLawAtomicView.js
++++ b/js/atomic/view/CoulombsLawAtomicView.js
+@@ -7,27 +7,24 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ChargeNode = require( 'COULOMBS_LAW/common/view/ChargeNode');
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var CoulombsLawCommonView = require( 'COULOMBS_LAW/common/view/CoulombsLawCommonView' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  var ISLCLegendNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCLegendNode' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var RichText = require( 'SCENERY/nodes/RichText' );
++import ChargeNode from '../../common/view/ChargeNode.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawColorProfile from '../../common/CoulombsLawColorProfile.js';
++import CoulombsLawCommonView from '../../common/view/CoulombsLawCommonView.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
++import ISLCLegendNode from '../../../../inverse-square-law-common/js/view/ISLCLegendNode.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import CoulombsLawStrings from '../../CoulombsLawStrings.js';
++import InverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ 
+   // strings
+-  var charge1AbbreviatedString = require( 'string!COULOMBS_LAW/charge1Abbreviated' );
+-  var charge2AbbreviatedString = require( 'string!COULOMBS_LAW/charge2Abbreviated' );
+-  var pmScaleString = require( 'string!COULOMBS_LAW/pmScale' );
+-  var unitsAtomicLegendScaleString = require( 'string!COULOMBS_LAW/units.atomicLegendScale' );
+-  var unitsAtomicUnitsString = require( 'string!COULOMBS_LAW/units.atomicUnits');
+-  var unitsPicometersString = require( 'string!INVERSE_SQUARE_LAW_COMMON/units.picometers' );
++  const charge1AbbreviatedString = CoulombsLawStrings.charge1Abbreviated;
++  const charge2AbbreviatedString = CoulombsLawStrings.charge2Abbreviated;
++  const pmScaleString = CoulombsLawStrings.pmScale;
++  const unitsAtomicLegendScaleString = CoulombsLawStrings.units.atomicLegendScale;
++  const unitsAtomicUnitsString = CoulombsLawStrings.units.atomicUnits;
++  const unitsPicometersString = InverseSquareLawCommonStrings.units.picometers;
+ 
+   // constants
+   var SCALE_FACTOR = 1 / ISLCConstants.coulombsPerAtomicUnit;  // number of e in one C
+@@ -40,99 +37,100 @@ define( function( require ) {
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawAtomicView( coulombsLawModel, tandem ) {
+-
+-    var rulerOptions = {
+-      snapToNearest: 1E-12, // in model coordinates
+-      majorTickLabels: [ '0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100' ],
+-      unitString: unitsPicometersString,
+-      rulerInset: 15
+-    };
+-
+-    CoulombsLawCommonView.call( this, coulombsLawModel, SCALE_FACTOR, unitsAtomicUnitsString, MODEL_VIEW_TRANSFORM_SCALE, rulerOptions, tandem );
+-
+-    // charge nodes added in each screen to allow for different decimal precision and arrow height
+-    var chargeNode1 = new ChargeNode(
+-      coulombsLawModel,
+-      coulombsLawModel.object1,
+-      this.layoutBounds,
+-      this.modelViewTransform,
+-      {
+-        label: charge1AbbreviatedString,
+-        otherObjectLabel: charge2AbbreviatedString,
+-        defaultDirection: 'left',
+-        arrowColor: '#66f',
+-        forceArrowHeight: 70,
+-        atomicScale: true,
+-        maxArrowWidth: ARROW_MAX_WIDTH,
+-        pullRangeMultiplier: PULL_RANGE_MULTIPLIER,
+-        forceReadoutDecimalPlaces: 9,
+-        tandem: tandem.createTandem( 'chargeNode1' )
+-      } );
+-
+-    var chargeNode2 = new ChargeNode(
+-      coulombsLawModel,
+-      coulombsLawModel.object2,
+-      this.layoutBounds,
+-      this.modelViewTransform,
+-      {
+-        label: charge2AbbreviatedString,
+-        otherObjectLabel: charge1AbbreviatedString,
+-        defaultDirection: 'right',
+-        arrowColor: '#f66',
+-        forceArrowHeight: 120,
+-        atomicScale: true,
+-        maxArrowWidth: ARROW_MAX_WIDTH,
+-        pullRangeMultiplier: PULL_RANGE_MULTIPLIER,
+-        forceReadoutDecimalPlaces: 9,
+-        tandem: tandem.createTandem( 'chargeNode2' )
+-      } );
+-
+-    // charge nodes and arrows are added to the bottom of the scene graph so that the ruler will appear above them yet
+-    // still below the control panels (which are added in the CommonView)
+-    this.insertChild( 0, chargeNode1 );
+-    this.insertChild( 0, chargeNode2 );
+-
+-    // the arrows and their labels should be above both charges (and their markers) but below
+-    // the ruler and control panels
+-    this.insertChild( 1, chargeNode1.arrowNode );
+-    this.insertChild( 1, chargeNode2.arrowNode );
+-
+-    // create a line the length of 1 picometer
+-    var legendNodeLineLength = this.modelViewTransform.modelToViewDeltaX( 10E-12 );
+-
+-    var legendNode = new ISLCLegendNode(
+-      legendNodeLineLength, // length of the line
+-      unitsAtomicLegendScaleString, // unit string
+-      {
++  class CoulombsLawAtomicView extends CoulombsLawCommonView {
++    constructor( coulombsLawModel, tandem ) {
++
++      var rulerOptions = {
++        snapToNearest: 1E-12, // in model coordinates
++        majorTickLabels: [ '0', '10', '20', '30', '40', '50', '60', '70', '80', '90', '100' ],
++        unitString: unitsPicometersString,
++        rulerInset: 15
++      };
++
++      super( coulombsLawModel, SCALE_FACTOR, unitsAtomicUnitsString, MODEL_VIEW_TRANSFORM_SCALE, rulerOptions, tandem );
++
++      // charge nodes added in each screen to allow for different decimal precision and arrow height
++      var chargeNode1 = new ChargeNode(
++        coulombsLawModel,
++        coulombsLawModel.object1,
++        this.layoutBounds,
++        this.modelViewTransform,
++        {
++          label: charge1AbbreviatedString,
++          otherObjectLabel: charge2AbbreviatedString,
++          defaultDirection: 'left',
++          arrowColor: '#66f',
++          forceArrowHeight: 70,
++          atomicScale: true,
++          maxArrowWidth: ARROW_MAX_WIDTH,
++          pullRangeMultiplier: PULL_RANGE_MULTIPLIER,
++          forceReadoutDecimalPlaces: 9,
++          tandem: tandem.createTandem( 'chargeNode1' )
++        } );
++
++      var chargeNode2 = new ChargeNode(
++        coulombsLawModel,
++        coulombsLawModel.object2,
++        this.layoutBounds,
++        this.modelViewTransform,
++        {
++          label: charge2AbbreviatedString,
++          otherObjectLabel: charge1AbbreviatedString,
++          defaultDirection: 'right',
++          arrowColor: '#f66',
++          forceArrowHeight: 120,
++          atomicScale: true,
++          maxArrowWidth: ARROW_MAX_WIDTH,
++          pullRangeMultiplier: PULL_RANGE_MULTIPLIER,
++          forceReadoutDecimalPlaces: 9,
++          tandem: tandem.createTandem( 'chargeNode2' )
++        } );
++
++      // charge nodes and arrows are added to the bottom of the scene graph so that the ruler will appear above them yet
++      // still below the control panels (which are added in the CommonView)
++      this.insertChild( 0, chargeNode1 );
++      this.insertChild( 0, chargeNode2 );
++
++      // the arrows and their labels should be above both charges (and their markers) but below
++      // the ruler and control panels
++      this.insertChild( 1, chargeNode1.arrowNode );
++      this.insertChild( 1, chargeNode2.arrowNode );
++
++      // create a line the length of 1 picometer
++      var legendNodeLineLength = this.modelViewTransform.modelToViewDeltaX( 10E-12 );
++
++      var legendNode = new ISLCLegendNode(
++        legendNodeLineLength, // length of the line
++        unitsAtomicLegendScaleString, // unit string
++        {
++          fill: CoulombsLawColorProfile.legendNodeFillProperty,
++          bottom: this.layoutBounds.maxY - 20,
++          left: this.layoutBounds.minX + 9.35,
++          tandem: tandem.createTandem( 'atomicLegendNode' )
++        } );
++
++      this.addChild( legendNode );
++
++      // add picometer conversion string
++      var picometerScaleNode = new RichText( pmScaleString, {
+         fill: CoulombsLawColorProfile.legendNodeFillProperty,
+-        bottom: this.layoutBounds.maxY - 20,
+-        left: this.layoutBounds.minX + 9.35,
+-        tandem: tandem.createTandem( 'atomicLegendNode' )
++        font: new PhetFont( 12 ),
++        maxWidth: 180,
++        centerY: legendNode.localToParentPoint( legendNode.legendArrowLine.center ).y,
++        left: legendNode.right + 10,
++        tandem: tandem.createTandem( 'picometerScaleString' )
+       } );
+ 
+-    this.addChild( legendNode );
+-
+-    // add picometer conversion string
+-    var picometerScaleNode = new RichText( pmScaleString, {
+-      fill: CoulombsLawColorProfile.legendNodeFillProperty,
+-      font: new PhetFont( 12 ),
+-      maxWidth: 180,
+-      centerY: legendNode.localToParentPoint( legendNode.legendArrowLine.center ).y,
+-      left: legendNode.right + 10,
+-      tandem: tandem.createTandem( 'picometerScaleString' )
+-    } );
+-
+-    this.addChild( picometerScaleNode );
++      this.addChild( picometerScaleNode );
+ 
+-    // a11y - charges are first in focus order
+-    var charges = [ chargeNode1, chargeNode2 ];
++      // a11y - charges are first in focus order
++      var charges = [ chargeNode1, chargeNode2 ];
+ 
+-    // a11y - tab order for the screenview (Accessibility.js setter)
+-    this.accessibleOrder = charges.concat( this.accessibleOrder );
++      // a11y - tab order for the screenview (Accessibility.js setter)
++      this.pdomPlayAreaNode.pdomOrder = charges.concat( this.pdomPlayAreaNode.pdomOrder );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawAtomicView', CoulombsLawAtomicView );
+ 
+-  return inherit( CoulombsLawCommonView, CoulombsLawAtomicView );
+-} );
+\ No newline at end of file
++export default CoulombsLawAtomicView;
+diff --git a/js/common/CoulombsLawA11yStrings.js b/js/common/CoulombsLawA11yStrings.js
+index aa883d3..c1c5bcd 100644
+--- a/js/common/CoulombsLawA11yStrings.js
++++ b/js/common/CoulombsLawA11yStrings.js
+@@ -1,10 +1,6 @@
+ // Copyright 2018, University of Colorado Boulder
+ 
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
++import coulombsLaw from '../coulombsLaw.js';
+ 
+   const CoulombsLawA11yStrings = {
+ 
+@@ -53,5 +49,5 @@ define( require => {
+   // verify that object is immutable, without the runtime penalty in production code
+   if ( assert ) { Object.freeze( CoulombsLawA11yStrings ); }
+ 
+-  return coulombsLaw.register( 'CoulombsLawA11yStrings', CoulombsLawA11yStrings );
+-} );
+\ No newline at end of file
++  coulombsLaw.register( 'CoulombsLawA11yStrings', CoulombsLawA11yStrings );
++export default CoulombsLawA11yStrings;
+diff --git a/js/common/CoulombsLawColorProfile.js b/js/common/CoulombsLawColorProfile.js
+index fbdce76..64f9586 100644
+--- a/js/common/CoulombsLawColorProfile.js
++++ b/js/common/CoulombsLawColorProfile.js
+@@ -6,51 +6,46 @@
+  *
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define(function(require) {
+-  'use strict';
+-
+-  // modules
+-  var Color = require( 'SCENERY/util/Color' );
+-  var ColorProfile = require( 'SCENERY_PHET/ColorProfile' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
++import Color from '../../../scenery/js/util/Color.js';
++import coulombsLaw from '../coulombsLaw.js';
++import ProfileColorProperty from '../../../scenery/js/util/ProfileColorProperty.js';
+ 
+   // constants
+   var BLACK = new Color( 0, 0, 0 );
+   var WHITE = new Color( 255, 255, 255 );
+   var GREEN = new Color( 0, 255, 0 );
+ 
+-  var CoulombsLawColorProfile = new ColorProfile( {
+-    background: {
++  var CoulombsLawColorProfile = {
++    backgroundProperty: new ProfileColorProperty( coulombsLaw, 'background', {
+       default: BLACK,
+       projector: WHITE
+-    },
+-    forceArrowFill: {
++    } ),
++    forceArrowFillProperty: new ProfileColorProperty( coulombsLaw, 'forceArrowFill', {
+       default: WHITE,
+       projector: BLACK
+-    },
+-    forceArrowStroke: {
++    } ),
++    forceArrowStrokeProperty: new ProfileColorProperty( coulombsLaw, 'forceArrowStroke', {
+       default: BLACK,
+       projector: WHITE
+-    },
+-    forceArrowLabelFill: {
++    } ),
++    forceArrowLabelFillProperty: new ProfileColorProperty( coulombsLaw, 'forceArrowLabelFill', {
+       default: WHITE,
+       projector: BLACK
+-    },
+-    labelShadowFill: {
++    } ),
++    labelShadowFillProperty: new ProfileColorProperty( coulombsLaw, 'labelShadowFill', {
+       default: BLACK,
+       projector: WHITE
+-    },
+-    legendNodeFill: {
++    } ),
++    legendNodeFillProperty: new ProfileColorProperty( coulombsLaw, 'legendNodeFill', {
+       default: GREEN,
+       projector: BLACK
+-    },
+-    legendNodeStroke: {
++    } ),
++    legendNodeStrokeProperty: new ProfileColorProperty( coulombsLaw, 'legendNodeStroke', {
+       default: BLACK,
+       projector: WHITE
+-    }
+-  }, [ 'default', 'projector' ] );
++    } )
++  };
+ 
+   coulombsLaw.register( 'CoulombsLawColorProfile', CoulombsLawColorProfile );
+ 
+-  return CoulombsLawColorProfile;
+-} );
+\ No newline at end of file
++export default CoulombsLawColorProfile;
+diff --git a/js/common/CoulombsLawCommonConstants.js b/js/common/CoulombsLawCommonConstants.js
+index 053f55d..0cefa3c 100644
+--- a/js/common/CoulombsLawCommonConstants.js
++++ b/js/common/CoulombsLawCommonConstants.js
+@@ -5,14 +5,9 @@
+  *
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( function ( require ) {
+-  'use strict';
++import coulombsLaw from '../coulombsLaw.js';
++import Tandem from '../../../tandem/js/Tandem.js';
+ 
+-  // modules
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-
+-  return coulombsLaw.register( 'CoulombsLawCommonConstants', {
+-    GLOBALS_TANDEM: Tandem.rootTandem.createTandem( 'globals' )
++export default coulombsLaw.register( 'CoulombsLawCommonConstants', {
++    GLOBALS_TANDEM: Tandem.ROOT.createTandem( 'globals' )
+   } );
+-} ); 
+\ No newline at end of file
+diff --git a/js/common/model/Charge.js b/js/common/model/Charge.js
+index 3ccd689..257f3d0 100644
+--- a/js/common/model/Charge.js
++++ b/js/common/model/Charge.js
+@@ -6,18 +6,11 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var Color = require( 'SCENERY/util/Color' );
+-  var ColorIO = require( 'SCENERY/util/ColorIO' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCObject = require( 'INVERSE_SQUARE_LAW_COMMON/model/ISLCObject' );
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import Color from '../../../../scenery/js/util/Color.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import ISLCObject from '../../../../inverse-square-law-common/js/model/ISLCObject.js';
+ 
+   /**
+    * @param {number} initialCharge
+@@ -27,35 +20,32 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function Charge( initialCharge, initialPosition, valueRange, tandem, options ) {
+-
+-    options = _.extend( {
+-      constantRadius: 6.75E-3 // ensure this is in meters (0.675cm)
+-    }, options );
+-
+-    var constantRadiusProperty = new BooleanProperty( true, {
+-      tandem: tandem.createTandem( 'constantRadiusProperty' )
+-    } );
+-
+-    var negativeColor = new Color( '#00f' );
+-    var positiveColor = new Color( '#f00' );
+-
+-    ISLCObject.call( this, initialCharge, initialPosition, valueRange, constantRadiusProperty, tandem, options );
+-
+-    // @public {Property.<Color>} - object node color is will change with value (linked in ISLCObjectNode.js)
+-    //  - color Property will be updated based on a boolean value (negative vs positive)
+-    //  - brightness will be set according to the Mass/Charge magnitude
+-    this.baseColorProperty = new DerivedProperty( [ this.valueProperty ], function( value ) {
+-        var newBaseColor = value < 0 ? negativeColor : positiveColor;
+-        return newBaseColor.colorUtilsBrighter( 1 - Math.abs( value ) / valueRange.max );
+-      },
+-      { tandem: tandem.createTandem( 'baseColorProperty' ), phetioType: DerivedPropertyIO( ColorIO ) }
+-    );
+-  }
+-
+-  coulombsLaw.register( 'Charge', Charge );
+-
+-  return inherit( ISLCObject, Charge, {
++  class Charge extends ISLCObject {
++    constructor( initialCharge, initialPosition, valueRange, tandem, options ) {
++
++      options = _.extend( {
++        constantRadius: 6.75E-3 // ensure this is in meters (0.675cm)
++      }, options );
++
++      var constantRadiusProperty = new BooleanProperty( true, {
++        tandem: tandem.createTandem( 'constantRadiusProperty' )
++      } );
++
++      var negativeColor = new Color( '#00f' );
++      var positiveColor = new Color( '#f00' );
++
++      super( initialCharge, initialPosition, valueRange, constantRadiusProperty, tandem, options );
++
++      // @public {Property.<Color>} - object node color is will change with value (linked in ISLCObjectNode.js)
++      //  - color Property will be updated based on a boolean value (negative vs positive)
++      //  - brightness will be set according to the Mass/Charge magnitude
++      this.baseColorProperty = new DerivedProperty( [ this.valueProperty ], function( value ) {
++          var newBaseColor = value < 0 ? negativeColor : positiveColor;
++          return newBaseColor.colorUtilsBrighter( 1 - Math.abs( value ) / valueRange.max );
++        },
++        { tandem: tandem.createTandem( 'baseColorProperty' ) }
++      );
++    }
+ 
+     /**
+      * Returns the radius of the charge object.
+@@ -63,8 +53,11 @@ define( function( require ) {
+      * @override
+      * @return {number}
+      */
+-    calculateRadius: function() {
++    calculateRadius() {
+       return this.radiusProperty.get();
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  coulombsLaw.register( 'Charge', Charge );
++
++export default Charge;
+diff --git a/js/common/model/CoulombsLawCommonModel.js b/js/common/model/CoulombsLawCommonModel.js
+index f12014f..19a4f8f 100644
+--- a/js/common/model/CoulombsLawCommonModel.js
++++ b/js/common/model/CoulombsLawCommonModel.js
+@@ -7,15 +7,10 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  var ISLCModel = require( 'INVERSE_SQUARE_LAW_COMMON/model/ISLCModel' );
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
++import ISLCModel from '../../../../inverse-square-law-common/js/model/ISLCModel.js';
+ 
+   /**
+    * @param {Charge} charge1 - The left charge
+@@ -26,34 +21,34 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function CoulombsLawCommonModel( charge1, charge2, leftBoundary, rightBoundary, tandem, options ) {
+-
+-    options = _.extend( {
+-      snapObjectsToNearest: 0.1,
+-      displayScientificNotation: true
+-    }, options );
++  class CoulombsLawCommonModel extends ISLCModel {
++    constructor( charge1, charge2, leftBoundary, rightBoundary, tandem, options ) {
+ 
+-    // @public {Property.<boolean>} - controls whether we display the force values in decimal or scientific notation format
+-    this.scientificNotationProperty = new BooleanProperty( options.displayScientificNotation, {
+-      tandem: tandem.createTandem( 'scientificNotationProperty' )
+-    } );
++      options = _.extend( {
++        snapObjectsToNearest: 0.1,
++        displayScientificNotation: true
++      }, options );
+ 
+-    ISLCModel.call( this, ISLCConstants.k, charge1, charge2, leftBoundary, rightBoundary, tandem, options );
+-  }
+-
+-  coulombsLaw.register( 'CoulombsLawCommonModel', CoulombsLawCommonModel );
++      super( ISLCConstants.k, charge1, charge2, leftBoundary, rightBoundary, tandem, options );
+ 
+-  return inherit( ISLCModel, CoulombsLawCommonModel, {
++      // @public {Property.<boolean>} - controls whether we display the force values in decimal or scientific notation format
++      this.scientificNotationProperty = new BooleanProperty( options.displayScientificNotation, {
++        tandem: tandem.createTandem( 'scientificNotationProperty' )
++      } );
++    }
+ 
+     /**
+      * Resets the model.
+      *
+      * @public
+      */
+-    reset: function() {
++    reset() {
+       this.rulerPositionProperty.reset();
+       this.scientificNotationProperty.reset();
+-      ISLCModel.prototype.reset.call( this );
++      super.reset();
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  coulombsLaw.register( 'CoulombsLawCommonModel', CoulombsLawCommonModel );
++
++export default CoulombsLawCommonModel;
+diff --git a/js/common/view/ChargeControl.js b/js/common/view/ChargeControl.js
+index 6dbd70b..dcbdd49 100644
+--- a/js/common/view/ChargeControl.js
++++ b/js/common/view/ChargeControl.js
+@@ -6,34 +6,30 @@
+  * @author  Jesse Greenberg
+  * @author  Michael Barlow
+  */
+-define( function( require ) {
+-    'use strict';
+-
+-    // modules
+-    var ChargeControlSliderThumb = require( 'COULOMBS_LAW/common/view/ChargeControlSliderThumb' );
+-    var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-    var Dimension2 = require( 'DOT/Dimension2' );
+-    var inherit = require( 'PHET_CORE/inherit' );
+-    var ISLCObjectControlPanel = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectControlPanel' );
+-    var NumberProperty = require( 'AXON/NumberProperty' );
+-    var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-    var Range = require( 'DOT/Range' );
+-    var Tandem = require( 'TANDEM/Tandem' );
+-
+-    // constants
+-    var TRACK_SIZE = new Dimension2( 132, 0.25 );
+-    var THUMB_SIZE = new Dimension2( 10, 18 );
+-
+-    /**
+-     * @param {string} titleString
+-     * @param {string} unitString - for the NumberControl readout
+-     * @param {Property.<number>} objectProperty - the number Property associated with the ISLCObject
+-     * @param {Range} valueRange - max and min values for the object Property, used for display and as NumberControl argument
+-     * @param {number} scaleFactor - multiplicative constant for getting proper readouts/positions on Macro and Atomic screens
+-     * @param {Object} options
+-     * @constructor
+-     */
+-    function ChargeControl( titleString, unitString, objectProperty, valueRange, scaleFactor, options ) {
++import ChargeControlSliderThumb from './ChargeControlSliderThumb.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import ISLCObjectControlPanel from '../../../../inverse-square-law-common/js/view/ISLCObjectControlPanel.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../../dot/js/Range.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++
++  // constants
++  var TRACK_SIZE = new Dimension2( 132, 0.25 );
++  var THUMB_SIZE = new Dimension2( 10, 18 );
++
++  /**
++   * @param {string} titleString
++   * @param {string} unitString - for the NumberControl readout
++   * @param {Property.<number>} objectProperty - the number Property associated with the ISLCObject
++   * @param {Range} valueRange - max and min values for the object Property, used for display and as NumberControl argument
++   * @param {number} scaleFactor - multiplicative constant for getting proper readouts/positions on Macro and Atomic screens
++   * @param {Object} options
++   * @constructor
++   */
++  class ChargeControl extends ISLCObjectControlPanel {
++    constructor( titleString, unitString, objectProperty, valueRange, scaleFactor, options ) {
+ 
+       options = _.extend( {
+ 
+@@ -53,16 +49,16 @@ define( function( require ) {
+           }
+         },
+ 
+-        tandem: Tandem.required
++        tandem: Tandem.REQUIRED
+       }, options );
+ 
+       // @public {Property.<number>} - intermediate Property to allow for scaling between atomic units and microcoulombs
+       //  - value ranges from -10 to 10
+       //  - unit can be e or mc
+-      this.chargeControlProperty = new NumberProperty( objectProperty.get() * scaleFactor, { range: new Range( -10, 10 ) } );
++      const chargeControlProperty = new NumberProperty( objectProperty.get() * scaleFactor, { range: new Range( -10, 10 ) } );
+ 
+       // no unlinking/disposing required as Property is never destroyed
+-      this.chargeControlProperty.link( function( value ) {
++      chargeControlProperty.link( function( value ) {
+         objectProperty.set( value / scaleFactor );
+       } );
+ 
+@@ -72,17 +68,20 @@ define( function( require ) {
+       options.numberControlOptions.thumbNode = new ChargeControlSliderThumb( objectProperty, _.extend( {}, options,
+         { tandem: options.tandem.createTandem( 'chargeControlsSliderThumb' ) } ) );
+ 
+-      ISLCObjectControlPanel.call( this, titleString, unitString, this.chargeControlProperty, chargeControlRange, options );
+-    }
++      super( titleString, unitString, chargeControlProperty, chargeControlRange, options );
+ 
+-    coulombsLaw.register( 'ChargeControl', ChargeControl );
++      this.chargeControlProperty = chargeControlProperty;
+ 
+-    return inherit( ISLCObjectControlPanel, ChargeControl, {
++      // @public (read-only) - for the WebWriter adapter, which sets this control from a restored charge
++      this.scaleFactor = scaleFactor;
++    }
+ 
+-      // @public
+-      reset: function() {
+-        this.chargeControlProperty.reset();
+-      }
+-    } );
++    // @public
++    reset() {
++      this.chargeControlProperty.reset();
++    }
+   }
+-);
+\ No newline at end of file
++
++  coulombsLaw.register( 'ChargeControl', ChargeControl );
++
++export default ChargeControl;
+diff --git a/js/common/view/ChargeControlSliderThumb.js b/js/common/view/ChargeControlSliderThumb.js
+index f33a904..b4e7344 100644
+--- a/js/common/view/ChargeControlSliderThumb.js
++++ b/js/common/view/ChargeControlSliderThumb.js
+@@ -6,17 +6,11 @@
+  * @author  Jesse Greenberg
+  * @author  Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var Color = require( 'SCENERY/util/Color' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var Dimension2 = require( 'DOT/Dimension2' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var SliderThumb = require( 'SUN/SliderThumb' );
++import Color from '../../../../scenery/js/util/Color.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import SliderThumb from '../../../../sun/js/SliderThumb.js';
+ 
+   // constants
+   var THUMB_SIZE = new Dimension2( 10, 18 );
+@@ -29,34 +23,34 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ChargeControlSliderThumb( objectProperty, options ) {
+-
+-    // {Property.<Color>}
+-    // fills are axon Properties because they need to change with the objectProperty
+-    // Since sliders are never disposed in the sim, there's no need to unlink the derived properties' functions
+-    var fillEnabledProperty = new DerivedProperty( [ objectProperty ], function( value ) {
+-      return getUpdatedFill( value );
+-    } );
++  class ChargeControlSliderThumb extends SliderThumb {
++    constructor( objectProperty, options ) {
+ 
+-    // {Property.<Color>}
+-    var fillHighlightedProperty = new DerivedProperty( [ objectProperty ], function( value ) {
+-      return getUpdatedFill( value ).colorUtilsBrighter( 0.25 );
+-    } );
++      // {Property.<Color>}
++      // fills are axon Properties because they need to change with the objectProperty
++      // Since sliders are never disposed in the sim, there's no need to unlink the derived properties' functions
++      var fillEnabledProperty = new DerivedProperty( [ objectProperty ], function( value ) {
++        return getUpdatedFill( value );
++      } );
+ 
+-    options = _.extend( {
+-      enabledProperty: new BooleanProperty( true ),
+-      size: THUMB_SIZE,
+-      fillEnabled: fillEnabledProperty,
+-      fillHighlighted: fillHighlightedProperty
+-    }, options );
++      // {Property.<Color>}
++      var fillHighlightedProperty = new DerivedProperty( [ objectProperty ], function( value ) {
++        return getUpdatedFill( value ).colorUtilsBrighter( 0.25 );
++      } );
+ 
+-    // @private {Property.<boolean>}- whether the slider thumb is enabled
+-    this.enabledProperty = options.enabledProperty;
++      // The newer thumb takes its enabled state from Node and its fill as 'fill'. It gets only the tandem of the
++      // control's options, which the release's thumb passed on to its rectangle.
++      options = _.extend( {
++        size: THUMB_SIZE,
++        fill: fillEnabledProperty,
++        fillHighlighted: fillHighlightedProperty
++      }, _.pick( options, [ 'tandem' ] ) );
+ 
+-    SliderThumb.call( this, this.enabledProperty, options );
++      super( options );
+ 
+-    this.mouseArea = this.localBounds;
+-    this.touchArea = this.mouseArea.dilated( 6 );
++      this.mouseArea = this.localBounds;
++      this.touchArea = this.mouseArea.dilated( 6 );
++    }
+   }
+ 
+   /**
+@@ -81,5 +75,4 @@ define( function( require ) {
+ 
+   coulombsLaw.register( 'ChargeControlSliderThumb', ChargeControlSliderThumb );
+ 
+-  return inherit( SliderThumb, ChargeControlSliderThumb );
+-} );
+\ No newline at end of file
++export default ChargeControlSliderThumb;
+diff --git a/js/common/view/ChargeNode.js b/js/common/view/ChargeNode.js
+index 3ee2b4b..7d923d3 100644
+--- a/js/common/view/ChargeNode.js
++++ b/js/common/view/ChargeNode.js
+@@ -9,20 +9,15 @@
+  *
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCObjectNode = require('INVERSE_SQUARE_LAW_COMMON/view/ISLCObjectNode');
+-  var Range = require('DOT/Range');
+-  var RadialGradient = require( 'SCENERY/util/RadialGradient' );
+-  var Tandem = require( 'TANDEM/Tandem' );
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawColorProfile from '../CoulombsLawColorProfile.js';
++import ISLCObjectNode from '../../../../inverse-square-law-common/js/view/ISLCObjectNode.js';
++import Range from '../../../../dot/js/Range.js';
++import RadialGradient from '../../../../scenery/js/util/RadialGradient.js';
++import Tandem from '../../../../tandem/js/Tandem.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
+ 
+   // constants
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+   var CHARGE_NODE_Y_POSITION = 205;
+ 
+   /**
+@@ -33,81 +28,76 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ChargeNode( model, chargeObjectModel, layoutBounds, modelViewTransform, options ) {
+-
+-    var forceConstant = ISLCConstants.k;
+-
+-    options = _.extend( {
+-      label: 'This Charge',
+-      otherObjectLabel: 'Other Charge',
+-      scientificNotationMode: true,
+-      snapToNearest: model.snapObjectsToNearest,
+-      maxArrowWidth: 50,
+-      displayShadow: false,
+-      attractNegative: true,
+-      forceReadoutDecimalPlaces: 9,
+-      y: CHARGE_NODE_Y_POSITION,
+-      pullRangeMultiplier: 1,
+-
+-      // colors for projector and default modes
+-      labelFill: CoulombsLawColorProfile.forceArrowLabelFillProperty,
+-      arrowLabelFill: CoulombsLawColorProfile.forceArrowLabelFillProperty,
+-      arrowFill: CoulombsLawColorProfile.forceArrowFillProperty,
+-      arrowStroke: CoulombsLawColorProfile.forceArrowStrokeProperty,
+-      labelShadowFill: CoulombsLawColorProfile.labelShadowFillProperty,
+-
+-      tandem: Tandem.required,
+-      // TODO: proper sting usage
+-      createAriaValueText: function( formattedValue ) {
+-        return '{{formattedValue}} coulombs';
+-      }
+-    }, options );
+-
+-    // @private
+-    this.modelViewTransform = modelViewTransform;
+-    this.model = model;
+-    this.objectModel = chargeObjectModel;
+-    this.layoutBounds = layoutBounds;
+-
+-    // @private - Used for incrementing the radius to prevent division by zero in RadialGradient
+-    this.snapToNearest = options.snapToNearest;
+-
+-    // inherited object node accepts the entire force range. (NOTE: necessary to calculate here as Coulomb's Law allows
+-    // negative forces while Gravity Force Lab does not.)
+-    var maxForce = forceConstant * Math.pow( chargeObjectModel.valueRange.max, 2 ) / Math.pow( ( chargeObjectModel.radiusProperty.get() * 2 ), 2 );
+-    maxForce = maxForce * options.pullRangeMultiplier;
+-    var minForce = -maxForce;
+-
+-    // function that determines the current puller image to represent
+-    var pullForceRange = new Range( minForce, maxForce );
+-
+-    ISLCObjectNode.call(
+-      this,
+-      model,
+-      chargeObjectModel,
+-      layoutBounds,
+-      modelViewTransform,
+-      pullForceRange,
+-      options
+-    );
+-
+-    // scientific notation property is never removed/destroyed, no disposal required
+-    this.model.scientificNotationProperty.lazyLink( this.redrawForce.bind( this ) );
+-
+-    // stroke added here for projector mode and white bg printing options
+-    this.objectCircle.stroke = 'black';
+-    this.objectCircle.lineWidth = 0.5;
+-  }
+-
+-  coulombsLaw.register( 'ChargeNode', ChargeNode );
+-
+-  return inherit( ISLCObjectNode, ChargeNode, {
++  class ChargeNode extends ISLCObjectNode {
++    constructor( model, chargeObjectModel, layoutBounds, modelViewTransform, options ) {
++
++      var forceConstant = ISLCConstants.k;
++
++      options = _.extend( {
++        label: 'This Charge',
++        otherObjectLabel: 'Other Charge',
++        scientificNotationMode: true,
++        snapToNearest: model.snapObjectsToNearest,
++        maxArrowWidth: 50,
++        displayShadow: false,
++        attractNegative: true,
++        forceReadoutDecimalPlaces: 9,
++        y: CHARGE_NODE_Y_POSITION,
++        pullRangeMultiplier: 1,
++
++        // colors for projector and default modes
++        labelFill: CoulombsLawColorProfile.forceArrowLabelFillProperty,
++        arrowLabelFill: CoulombsLawColorProfile.forceArrowLabelFillProperty,
++        arrowFill: CoulombsLawColorProfile.forceArrowFillProperty,
++        arrowStroke: CoulombsLawColorProfile.forceArrowStrokeProperty,
++        labelShadowFill: CoulombsLawColorProfile.labelShadowFillProperty,
++
++        tandem: Tandem.REQUIRED,
++        // TODO: proper sting usage
++        createAriaValueText: function( formattedValue ) {
++          return '{{formattedValue}} coulombs';
++        }
++      }, options );
++
++      // inherited object node accepts the entire force range. (NOTE: necessary to calculate here as Coulomb's Law allows
++      // negative forces while Gravity Force Lab does not.)
++      var maxForce = forceConstant * Math.pow( chargeObjectModel.valueRange.max, 2 ) / Math.pow( ( chargeObjectModel.radiusProperty.get() * 2 ), 2 );
++      maxForce = maxForce * options.pullRangeMultiplier;
++      var minForce = -maxForce;
++
++      // function that determines the current puller image to represent
++      var pullForceRange = new Range( minForce, maxForce );
++
++      super( model,
++        chargeObjectModel,
++        layoutBounds,
++        modelViewTransform,
++        pullForceRange,
++        options
++      );
++
++      // @private
++      this.modelViewTransform = modelViewTransform;
++      this.model = model;
++      this.objectModel = chargeObjectModel;
++      this.layoutBounds = layoutBounds;
++
++      // @private - Used for incrementing the radius to prevent division by zero in RadialGradient
++      this.snapToNearest = options.snapToNearest;
++
++      // scientific notation property is never removed/destroyed, no disposal required
++      this.model.scientificNotationProperty.lazyLink( this.redrawForce.bind( this ) );
++
++      // stroke added here for projector mode and white bg printing options
++      this.objectCircle.stroke = 'black';
++      this.objectCircle.lineWidth = 0.5;
++    }
+ 
+     /**
+      * Alter the radial gradient based on the radius of the charge object
+      * @param  {Color} baseColor
+      */
+-    updateGradient: function( baseColor ) {
++    updateGradient( baseColor ) {
+       var radius = this.modelViewTransform.modelToViewDeltaX( this.objectModel.radiusProperty.get() );
+ 
+       // if the radius = 1, radial gradient will throw an divide-by-zero error
+@@ -117,14 +107,17 @@ define( function( require ) {
+       this.objectCircle.fill = new RadialGradient( -radius * 0.6, -radius * 0.6, 1, -radius * 0.6, -radius * 0.6, radius )
+         .addColorStop( 0, baseColor.colorUtilsBrighter( 0.5 ).toCSS() )
+         .addColorStop( 1, baseColor.toCSS() );
+-    },
++    }
+ 
+     /**
+      * Updates the node's arrow length, force readout, and puller image.
+      */
+-    redrawForce: function () {
++    redrawForce() {
+       this.arrowNode.scientificNotationMode = this.model.scientificNotationProperty.get();
+-      ISLCObjectNode.prototype.redrawForce.call( this );
++      super.redrawForce();
+     }
+-  } );
+-} );
++  }
++
++  coulombsLaw.register( 'ChargeNode', ChargeNode );
++
++export default ChargeNode;
+diff --git a/js/common/view/CoulombsLawCommonView.js b/js/common/view/CoulombsLawCommonView.js
+index 6ebf53f..8925dde 100644
+--- a/js/common/view/CoulombsLawCommonView.js
++++ b/js/common/view/CoulombsLawCommonView.js
+@@ -8,29 +8,26 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  * @author Sam Reid Î(PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Bounds2 = require( 'DOT/Bounds2' );
+-  var ChargeControl = require( 'COULOMBS_LAW/common/view/ChargeControl' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCCheckboxItem = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCCheckboxItem' );
+-  var ISLCCheckboxPanel = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCCheckboxPanel' );
+-  var ISLCGridNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCGridNode' );
+-  var ISLCQueryParameters = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCQueryParameters' );
+-  var ISLCRulerNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCRulerNode' );
+-  var ModelViewTransform2 = require( 'PHETCOMMON/view/ModelViewTransform2' );
+-  var ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  var ScreenView = require( 'JOIST/ScreenView' );
+-  var Vector2 = require( 'DOT/Vector2' );
++import Bounds2 from '../../../../dot/js/Bounds2.js';
++import ChargeControl from './ChargeControl.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import ISLCCheckboxItem from '../../../../inverse-square-law-common/js/view/ISLCCheckboxItem.js';
++import ISLCCheckboxPanel from '../../../../inverse-square-law-common/js/view/ISLCCheckboxPanel.js';
++import ISLCGridNode from '../../../../inverse-square-law-common/js/view/ISLCGridNode.js';
++import ISLCQueryParameters from '../../../../inverse-square-law-common/js/ISLCQueryParameters.js';
++import ISLCRulerNode from '../../../../inverse-square-law-common/js/view/ISLCRulerNode.js';
++import ModelViewTransform2 from '../../../../phetcommon/js/view/ModelViewTransform2.js';
++import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
++import ScreenView from '../../../../joist/js/ScreenView.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import CoulombsLawStrings from '../../CoulombsLawStrings.js';
++import InverseSquareLawCommonStrings from '../../../../inverse-square-law-common/js/InverseSquareLawCommonStrings.js';
+ 
+   // strings
+-  var charge1String = require( 'string!COULOMBS_LAW/charge1' );
+-  var charge2String = require( 'string!COULOMBS_LAW/charge2' );
+-  var forceValuesString = require( 'string!INVERSE_SQUARE_LAW_COMMON/forceValues' );
+-  var scientificNotationString = require( 'string!COULOMBS_LAW/scientificNotation' );
++  const charge1String = CoulombsLawStrings.charge1;
++  const charge2String = CoulombsLawStrings.charge2;
++  const forceValuesString = InverseSquareLawCommonStrings.forceValues;
++  const scientificNotationString = CoulombsLawStrings.scientificNotation;
+ 
+   // constants
+   var SHOW_GRID = ISLCQueryParameters.showGrid;
+@@ -44,133 +41,141 @@ define( function( require ) {
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawCommonView( coulombsLawModel, scaleFactor, unitString, modelViewTransformScale, options, tandem ) {
+-
+-    ScreenView.call( this, { layoutBounds: new Bounds2( 0, 0, 768, 464 ) } );
+-
+-    var rightAlignment = this.layoutBounds.maxX - 10;
+-    var bottomAlignment = this.layoutBounds.maxY - 10;
+-
+-    // Create the model-view transform.  The primary units used in the model are meters, so significant zoom is used.
+-    // The multipliers for the 2nd parameter can be used to adjust where the point (0, 0) in the model, which is
+-    // between the two masses.
+-    var modelViewTransform = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
+-      Vector2.ZERO,
+-      new Vector2( this.layoutBounds.width / 2, this.layoutBounds.height / 2 ),
+-      modelViewTransformScale
+-    );
+-
+-    // @private
+-    this.modelViewTransform = modelViewTransform;
+-
+-    // create and add macro ruler
+-    var coulombsLawRuler = new ISLCRulerNode(
+-      coulombsLawModel,
+-      this.layoutBounds.height,
+-      this.modelViewTransform,
+-      tandem.createTandem( 'coulombsLawRuler' ),
+-      _.pick( options, [
+-        'snapToNearest',
+-        'majorTickLabels',
+-        'unitString',
+-        'rulerInset',
+-        'moveOnHoldDelay',
+-        'moveOnHoldInterval'
+-      ] ) );
+-    this.addChild( coulombsLawRuler );
+-
+-    // construct checkbox item list
+-    var checkboxItems = [
+-      new ISLCCheckboxItem( forceValuesString, coulombsLawModel.forceValuesProperty, {
+-        tandem: tandem.createTandem( 'forceValuesCheckbox' )
+-      } ),
+-      new ISLCCheckboxItem( scientificNotationString, coulombsLawModel.scientificNotationProperty, {
+-        tandem: tandem.createTandem( 'scientificNotationCheckbox' )
+-      } )
+-    ];
+-
+-    coulombsLawModel.forceValuesProperty.link( function( showValues ) {
+-      checkboxItems[ 1 ].enabled = showValues;
+-    } );
+-
+-    var coulombsLawParameterCheckbox = new ISLCCheckboxPanel( checkboxItems, {
+-      tandem: tandem.createTandem( 'coulombsLawParameterCheckbox' ),
+-      fill: '#EDEDED',
+-      right: rightAlignment,
+-      bottom: bottomAlignment - 73
+-    } );
+-
+-    this.addChild( coulombsLawParameterCheckbox );
+-
+-    var charge1Control = new ChargeControl(
+-      charge1String,
+-      unitString,
+-      coulombsLawModel.object1.valueProperty,
+-      coulombsLawModel.object1.valueRange,
+-      scaleFactor,
+-      { tandem: tandem.createTandem( 'charge1Control' ) }
+-    );
+-    charge1Control.right = this.layoutBounds.centerX - 5;
+-    charge1Control.top = coulombsLawParameterCheckbox.top;
+-
+-    this.addChild( charge1Control );
+-
+-    var charge2Control = new ChargeControl(
+-      charge2String,
+-      unitString,
+-      coulombsLawModel.object2.valueProperty,
+-      coulombsLawModel.object2.valueRange,
+-      scaleFactor,
+-      {
+-        tandem: tandem.createTandem( 'charge2Control' )
++  class CoulombsLawCommonView extends ScreenView {
++    constructor( coulombsLawModel, scaleFactor, unitString, modelViewTransformScale, options, tandem ) {
++
++      super( { layoutBounds: new Bounds2( 0, 0, 768, 464 ) } );
++
++      var rightAlignment = this.layoutBounds.maxX - 10;
++      var bottomAlignment = this.layoutBounds.maxY - 10;
++
++      // Create the model-view transform.  The primary units used in the model are meters, so significant zoom is used.
++      // The multipliers for the 2nd parameter can be used to adjust where the point (0, 0) in the model, which is
++      // between the two masses.
++      var modelViewTransform = ModelViewTransform2.createSinglePointScaleInvertedYMapping(
++        Vector2.ZERO,
++        new Vector2( this.layoutBounds.width / 2, this.layoutBounds.height / 2 ),
++        modelViewTransformScale
++      );
++
++      // @private
++      this.modelViewTransform = modelViewTransform;
++
++      // create and add macro ruler
++      var coulombsLawRuler = new ISLCRulerNode(
++        coulombsLawModel,
++        this.layoutBounds.height,
++        this.modelViewTransform,
++        tandem.createTandem( 'coulombsLawRuler' ),
++        _.pick( options, [
++          'snapToNearest',
++          'majorTickLabels',
++          'unitString',
++          'rulerInset',
++          'moveOnHoldDelay',
++          'moveOnHoldInterval'
++        ] ) );
++      this.addChild( coulombsLawRuler );
++
++      // construct checkbox item list
++      var checkboxItems = [
++        new ISLCCheckboxItem( forceValuesString, coulombsLawModel.forceValuesProperty, {
++          tandem: tandem.createTandem( 'forceValuesCheckbox' )
++        } ),
++        new ISLCCheckboxItem( scientificNotationString, coulombsLawModel.scientificNotationProperty, {
++          tandem: tandem.createTandem( 'scientificNotationCheckbox' )
++        } )
++      ];
++
++      coulombsLawModel.forceValuesProperty.link( function( showValues ) {
++        checkboxItems[ 1 ].enabled = showValues;
++      } );
++
++      var coulombsLawParameterCheckbox = new ISLCCheckboxPanel( checkboxItems, {
++        tandem: tandem.createTandem( 'coulombsLawParameterCheckbox' ),
++        fill: '#EDEDED',
++        right: rightAlignment,
++        bottom: bottomAlignment - 73
++      } );
++
++      this.addChild( coulombsLawParameterCheckbox );
++
++      var charge1Control = new ChargeControl(
++        charge1String,
++        unitString,
++        coulombsLawModel.object1.valueProperty,
++        coulombsLawModel.object1.valueRange,
++        scaleFactor,
++        { tandem: tandem.createTandem( 'charge1Control' ) }
++      );
++      charge1Control.right = this.layoutBounds.centerX - 5;
++      charge1Control.top = coulombsLawParameterCheckbox.top;
++
++      this.addChild( charge1Control );
++
++      var charge2Control = new ChargeControl(
++        charge2String,
++        unitString,
++        coulombsLawModel.object2.valueProperty,
++        coulombsLawModel.object2.valueRange,
++        scaleFactor,
++        {
++          tandem: tandem.createTandem( 'charge2Control' )
++        }
++      );
++
++      charge2Control.left = this.layoutBounds.centerX + 5;
++      charge2Control.top = coulombsLawParameterCheckbox.top;
++
++      this.addChild( charge2Control );
++
++      // @public (read-only) - for the WebWriter adapter. The controls set the charges but don't follow them, so the
++      // adapter sets a restored charge through its control.
++      this.chargeControls = [ charge1Control, charge2Control ];
++
++      // Reset All button
++      // buttons are never disposed in this sim
++      var resetAllButton = new ResetAllButton( {
++        listener: function() {
++          coulombsLawModel.reset();
++          charge1Control.reset();
++          charge2Control.reset();
++        },
++        radius: 18,
++        right: rightAlignment,
++        bottom: bottomAlignment,
++        touchAreaDilation: 10,
++        tandem: tandem.createTandem( 'resetAllButton' )
++      } );
++      this.addChild( resetAllButton );
++
++      // a11y - accessible order of controls, charge objects will come first in subtypes. The newer ScreenView orders
++      // its content in a play area and a control area, which keep the release's order.
++      this.pdomPlayAreaNode.pdomOrder = [
++        coulombsLawRuler,
++        charge1Control,
++        charge2Control
++      ];
++      this.pdomControlAreaNode.pdomOrder = [
++        coulombsLawParameterCheckbox,
++        resetAllButton
++      ];
++
++      //------------------------------------------------
++      // debugging
++      //------------------------------------------------
++
++      if ( SHOW_GRID ) {
++        var gridNode = new ISLCGridNode(
++          coulombsLawModel.snapObjectsToNearest,
++          this.layoutBounds,
++          modelViewTransform,
++          { stroke: 'rgba( 250, 100, 100, 0.6 )' } );
++        this.addChild( gridNode );
+       }
+-    );
+-
+-    charge2Control.left = this.layoutBounds.centerX + 5;
+-    charge2Control.top = coulombsLawParameterCheckbox.top;
+-
+-    this.addChild( charge2Control );
+-
+-    // Reset All button
+-    // buttons are never disposed in this sim
+-    var resetAllButton = new ResetAllButton( {
+-      listener: function() {
+-        coulombsLawModel.reset();
+-        charge1Control.reset();
+-        charge2Control.reset();
+-      },
+-      radius: 18,
+-      right: rightAlignment,
+-      bottom: bottomAlignment,
+-      touchAreaDilation: 10,
+-      tandem: tandem.createTandem( 'resetAllButton' )
+-    } );
+-    this.addChild( resetAllButton );
+-
+-    // a11y - accessible order of controls, charge objects will come first in subtypes
+-    this.accessibleOrder = [
+-      coulombsLawRuler,
+-      charge1Control,
+-      charge2Control,
+-      coulombsLawParameterCheckbox,
+-      resetAllButton
+-    ];
+-
+-    //------------------------------------------------
+-    // debugging
+-    //------------------------------------------------
+-
+-    if ( SHOW_GRID ) {
+-      var gridNode = new ISLCGridNode(
+-        coulombsLawModel.snapObjectsToNearest,
+-        this.layoutBounds,
+-        modelViewTransform,
+-        { stroke: 'rgba( 250, 100, 100, 0.6 )' } );
+-      this.addChild( gridNode );
+     }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawCommonView', CoulombsLawCommonView );
+ 
+-  return inherit( ScreenView, CoulombsLawCommonView );
+-} );
++export default CoulombsLawCommonView;
+diff --git a/js/common/view/CoulombsLawGlobalOptionsNode.js b/js/common/view/CoulombsLawGlobalOptionsNode.js
+deleted file mode 100644
+index 40f05f0..0000000
+--- a/js/common/view/CoulombsLawGlobalOptionsNode.js
++++ /dev/null
+@@ -1,42 +0,0 @@
+-// Copyright 2017-2018, University of Colorado Boulder
+-
+-/**
+- * An options checkbox that can be accessed from the footer navigation. Links to global sim properties.
+- * 
+- * @author Michael Barlow (PhET Interactive Simulations)
+- * 
+- */
+-define( function ( require ) {
+-  'use strict';
+-
+-  // modules
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawGlobals = require( 'COULOMBS_LAW/common/view/CoulombsLawGlobals' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LayoutBox = require( 'SCENERY/nodes/LayoutBox' );
+-  var OptionsDialog = require( 'JOIST/OptionsDialog' );
+-  var ProjectorModeCheckbox = require( 'JOIST/ProjectorModeCheckbox' );
+-
+-  /**
+-   * @param {Tandem} tandem 
+-   */
+-  function CoulombsLawGlobalOptionsNode( tandem ) {
+-
+-    var projectorModeCheckbox = new ProjectorModeCheckbox( {
+-      projectorModeEnabledProperty: CoulombsLawGlobals.projectorModeProperty,
+-      tandem: tandem.createTandem( 'projectorCheckbox' ),
+-      phetioDocumentation: 'The checkbox that toggles if projector mode is enabled.'
+-    } );
+-
+-    LayoutBox.call( this, _.extend( {
+-      children: [ projectorModeCheckbox ],
+-      spacing: OptionsDialog.DEFAULT_SPACING,
+-      align: 'left',
+-      tandem: tandem
+-    } ) );
+-  }
+-
+-  coulombsLaw.register( 'CoulombsLawGlobalOptionsNode', CoulombsLawGlobalOptionsNode );
+-
+-  return inherit( LayoutBox, CoulombsLawGlobalOptionsNode );
+-} );
+\ No newline at end of file
+diff --git a/js/common/view/CoulombsLawGlobals.js b/js/common/view/CoulombsLawGlobals.js
+deleted file mode 100644
+index 73c0361..0000000
+--- a/js/common/view/CoulombsLawGlobals.js
++++ /dev/null
+@@ -1,27 +0,0 @@
+-// Copyright 2017, University of Colorado Boulder
+-
+-/**
+- * Defines sim-wide properties to be manipulated from the footer navigation's options checkbox
+- * (see CoulobsLawGlobalOptionsNode.js).
+- *
+- * @author Michael Barlow
+- */
+-
+-define( function ( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawCommonConstants = require( 'COULOMBS_LAW/common/CoulombsLawCommonConstants' );
+-
+-  var CoulombsLawGlobals = {
+-    projectorModeProperty: new BooleanProperty( phet.chipper.queryParameters.colorProfile === 'projector', {
+-      tandem: CoulombsLawCommonConstants.GLOBALS_TANDEM.createTandem( 'projectorModeProperty' )
+-    } )
+-  };
+-
+-  coulombsLaw.register( 'CoulombsLawGlobals', CoulombsLawGlobals );
+-
+-  return CoulombsLawGlobals;
+-} ); 
+\ No newline at end of file
+diff --git a/js/common/view/CoulombsLawKeyboardHelpContent.js b/js/common/view/CoulombsLawKeyboardHelpContent.js
+index fa46793..5ea2c6f 100644
+--- a/js/common/view/CoulombsLawKeyboardHelpContent.js
++++ b/js/common/view/CoulombsLawKeyboardHelpContent.js
+@@ -6,34 +6,31 @@
+  *
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  const CoulombsLawA11yStrings = require( 'COULOMBS_LAW/common/CoulombsLawA11yStrings' );
+-  const EndKeyNode = require( 'SCENERY_PHET/keyboard/EndKeyNode' );
+-  const GeneralNavigationHelpContent = require( 'SCENERY_PHET/keyboard/help/GeneralNavigationHelpContent' );
+-  const HBox = require( 'SCENERY/nodes/HBox' );
+-  const HelpContent = require( 'SCENERY_PHET/keyboard/help/HelpContent' );
+-  const HomeKeyNode = require( 'SCENERY_PHET/keyboard/HomeKeyNode' );
+-  const Text = require( 'SCENERY/nodes/Text' );
+-  const VBox = require( 'SCENERY/nodes/VBox' );
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawA11yStrings from '../CoulombsLawA11yStrings.js';
++import BasicActionsKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
++import KeyboardHelpIconFactory from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
++import KeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
++import KeyboardHelpSectionRow from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
++import TextKeyNode from '../../../../scenery-phet/js/keyboard/TextKeyNode.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import CoulombsLawStrings from '../../CoulombsLawStrings.js';
+ 
+   // strings
+-  const adjustAmountLabelString = require( 'string!COULOMBS_LAW/adjustAmountLabel' );
+-  const adjustInLargerStepsLabelString = require( 'string!COULOMBS_LAW/adjustInLargerStepsLabel' );
+-  const chargeAmountHeadingString = require( 'string!COULOMBS_LAW/chargeAmountHeading' );
+-  const chargePositionsHeadingString = require( 'string!COULOMBS_LAW/chargePositionsHeading' );
+-  const jumpLeftLabelString = require( 'string!COULOMBS_LAW/jumpLeftLabel' );
+-  const jumpRightLabelString = require( 'string!COULOMBS_LAW/jumpRightLabel' );
+-  const jumpToMaximumLabelString = require( 'string!COULOMBS_LAW/jumpToMaximumLabel' );
+-  const jumpToMinimumLabelString = require( 'string!COULOMBS_LAW/jumpToMinimumLabel' );
+-  const moveChargesLabelString = require( 'string!COULOMBS_LAW/moveChargesLabel' );
+-  const moveInLargerStepsLabelString = require( 'string!COULOMBS_LAW/moveInLargerStepsLabel' );
+-  const moveInSmallerStepsLabelString = require( 'string!COULOMBS_LAW/moveInSmallerStepsLabel' );
+-  const moveRulerHeadingString = require( 'string!COULOMBS_LAW/moveRulerHeading' );
+-  const moveRulerLabelString = require( 'string!COULOMBS_LAW/moveRulerLabel' );
++  const adjustAmountLabelString = CoulombsLawStrings.adjustAmountLabel;
++  const adjustInLargerStepsLabelString = CoulombsLawStrings.adjustInLargerStepsLabel;
++  const chargeAmountHeadingString = CoulombsLawStrings.chargeAmountHeading;
++  const chargePositionsHeadingString = CoulombsLawStrings.chargePositionsHeading;
++  const jumpLeftLabelString = CoulombsLawStrings.jumpLeftLabel;
++  const jumpRightLabelString = CoulombsLawStrings.jumpRightLabel;
++  const jumpToMaximumLabelString = CoulombsLawStrings.jumpToMaximumLabel;
++  const jumpToMinimumLabelString = CoulombsLawStrings.jumpToMinimumLabel;
++  const moveChargesLabelString = CoulombsLawStrings.moveChargesLabel;
++  const moveInLargerStepsLabelString = CoulombsLawStrings.moveInLargerStepsLabel;
++  const moveInSmallerStepsLabelString = CoulombsLawStrings.moveInSmallerStepsLabel;
++  const moveRulerHeadingString = CoulombsLawStrings.moveRulerHeading;
++  const moveRulerLabelString = CoulombsLawStrings.moveRulerLabel;
+ 
+   // a11y strings
+   const moveChargesDescriptionString = CoulombsLawA11yStrings.moveChargesDescription.value;
+@@ -55,7 +52,7 @@ define( require => {
+     constructor() {
+       const chargeContent = new ChargePositionsContent();
+       const rulerContent = new MoveRulerContent();
+-      HelpContent.alignHelpContentIcons( [ chargeContent, rulerContent ] );
++      KeyboardHelpSection.alignHelpSectionIcons( [ chargeContent, rulerContent ] );
+ 
+       const leftHelpContent = new VBox( {
+         children: [ chargeContent, rulerContent ],
+@@ -64,9 +61,9 @@ define( require => {
+         maxWidth: 312
+       } );
+ 
+-      const generalNavigationHelpContent = new GeneralNavigationHelpContent( { labelMaxWidth: LABEL_MAX_WIDTH } );
++      const generalNavigationHelpContent = new BasicActionsKeyboardHelpSection();
+       const adjustChargeContent = new AdjustChargeContent();
+-      HelpContent.alignHelpContentIcons( [ adjustChargeContent, generalNavigationHelpContent ] );
++      KeyboardHelpSection.alignHelpSectionIcons( [ adjustChargeContent, generalNavigationHelpContent ] );
+ 
+       const rightHelpContent = new VBox( {
+         children: [ adjustChargeContent, generalNavigationHelpContent ],
+@@ -85,13 +82,13 @@ define( require => {
+ 
+   coulombsLaw.register( 'CoulombsLawKeyboardHelpContent', CoulombsLawKeyboardHelpContent );
+ 
+-  class ChargePositionsContent extends HelpContent {
++  class ChargePositionsContent extends KeyboardHelpSection {
+     constructor() {
+-      const arrowsIcon = HelpContent.leftRightArrowKeysRowIcon();
+-      const shiftPlusArrowsIcon = HelpContent.shiftPlusIcon( HelpContent.leftRightArrowKeysRowIcon() );
+-      const pgUpDownIcon = HelpContent.pageUpPageDownRowIcon();
+-      const homeKeyIcon = new HomeKeyNode();
+-      const endKeyIcon = new EndKeyNode();
++      const arrowsIcon = KeyboardHelpIconFactory.leftRightArrowKeysRowIcon();
++      const shiftPlusArrowsIcon = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.leftRightArrowKeysRowIcon() );
++      const pgUpDownIcon = KeyboardHelpIconFactory.pageUpPageDownRowIcon();
++      const homeKeyIcon = TextKeyNode.home();
++      const endKeyIcon = TextKeyNode.end();
+       const content = [
+         createRow( moveChargesLabelString, arrowsIcon, moveChargesDescriptionString ),
+         createRow( moveInSmallerStepsLabelString, shiftPlusArrowsIcon, smallStepsMoveChargesDescriptionString ),
+@@ -103,9 +100,9 @@ define( require => {
+     }
+   }
+ 
+-  class MoveRulerContent extends HelpContent {
++  class MoveRulerContent extends KeyboardHelpSection {
+     constructor() {
+-      const icon = HelpContent.arrowOrWasdKeysRowIcon();
++      const icon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
+       super(
+         moveRulerHeadingString,
+         [ createRow( moveRulerLabelString, icon, moveRulerDescriptionString, { tagName: 'p' } ) ],
+@@ -114,18 +111,18 @@ define( require => {
+     }
+   }
+ 
+-  class AdjustChargeContent extends HelpContent {
++  class AdjustChargeContent extends KeyboardHelpSection {
+     constructor() {
+-      const leftRightArrowIcon = HelpContent.leftRightArrowKeysRowIcon();
+-      const upDownArrowIcon = HelpContent.upDownArrowKeysRowIcon();
+-      const leftRightOrUpDownIcon = HelpContent.iconOrIcon( leftRightArrowIcon, upDownArrowIcon );
+-      const pgUpDownIcon = HelpContent.pageUpPageDownRowIcon();
++      const leftRightArrowIcon = KeyboardHelpIconFactory.leftRightArrowKeysRowIcon();
++      const upDownArrowIcon = KeyboardHelpIconFactory.upDownArrowKeysRowIcon();
++      const leftRightOrUpDownIcon = KeyboardHelpIconFactory.iconOrIcon( leftRightArrowIcon, upDownArrowIcon );
++      const pgUpDownIcon = KeyboardHelpIconFactory.pageUpPageDownRowIcon();
+ 
+       const content = [
+         createRow( adjustAmountLabelString, leftRightOrUpDownIcon, adjustChargeAmountDescriptionString ),
+         createRow( adjustInLargerStepsLabelString, pgUpDownIcon, largeStepsAdjustAmountDescriptionString ),
+-        createRow( jumpToMinimumLabelString, new HomeKeyNode(), jumpToMinimumDescriptionString ),
+-        createRow( jumpToMaximumLabelString, new EndKeyNode(), jumpToMaximumDescriptionString )
++        createRow( jumpToMinimumLabelString, TextKeyNode.home(), jumpToMinimumDescriptionString ),
++        createRow( jumpToMaximumLabelString, TextKeyNode.end(), jumpToMaximumDescriptionString )
+       ];
+ 
+       super( chargeAmountHeadingString, content );
+@@ -133,13 +130,10 @@ define( require => {
+   }
+ 
+   function createRow ( labelText, icon, description, iconOptions ) {
+-    const label = new Text( labelText, {
+-      font: HelpContent.DEFAULT_LABEL_FONT,
+-      maxWidth: LABEL_MAX_WIDTH
+-    } );
+-
+-    return HelpContent.labelWithIcon( label, icon, description, iconOptions ? { iconOptions } : null );
++    return KeyboardHelpSectionRow.labelWithIcon( labelText, icon, _.extend( {
++      labelInnerContent: description,
++      labelOptions: { maxWidth: LABEL_MAX_WIDTH }
++    }, iconOptions ? { iconOptions } : null ) );
+   }
+ 
+-  return CoulombsLawKeyboardHelpContent;
+-} );
+\ No newline at end of file
++export default CoulombsLawKeyboardHelpContent;
+diff --git a/js/coulombs-law-main.js b/js/coulombs-law-main.js
+index 9ac7c88..0cd87d4 100644
+--- a/js/coulombs-law-main.js
++++ b/js/coulombs-law-main.js
+@@ -7,25 +7,17 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var CoulombsLawAtomicScreen = require( 'COULOMBS_LAW/atomic/CoulombsLawAtomicScreen' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var CoulombsLawCommonConstants = require( 'COULOMBS_LAW/common/CoulombsLawCommonConstants' );
+-  var CoulombsLawGlobalOptionsNode = require( 'COULOMBS_LAW/common/view/CoulombsLawGlobalOptionsNode' );
+-  var CoulombsLawGlobals = require( 'COULOMBS_LAW/common/view/CoulombsLawGlobals' );
+-  var CoulombsLawKeyboardHelpContent = require( 'COULOMBS_LAW/common/view/CoulombsLawKeyboardHelpContent' );
+-  var CoulombsLawMacroScreen = require( 'COULOMBS_LAW/macro/CoulombsLawMacroScreen' );
+-  var Sim = require( 'JOIST/Sim' );
+-  var SimLauncher = require( 'JOIST/SimLauncher' );
+-  var Tandem = require( 'TANDEM/Tandem' );
++import CoulombsLawAtomicScreen from './atomic/CoulombsLawAtomicScreen.js';
++import CoulombsLawMacroScreen from './macro/CoulombsLawMacroScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import CoulombsLawStrings from './CoulombsLawStrings.js';
+ 
+   // strings
+-  var coulombsLawTitleString = require( 'string!COULOMBS_LAW/coulombs-law.title' );
++  const coulombsLawTitleStringProperty = CoulombsLawStrings[ 'coulombs-law' ].titleStringProperty;
+ 
+-  var tandem = Tandem.rootTandem;
++  var tandem = Tandem.ROOT;
+ 
+   var simOptions = {
+     credits: {
+@@ -35,23 +27,14 @@ define( function( require ) {
+       qualityAssurance: 'Steele Dalton, Liam Mulhall, Laura Rea, Jacob Romero, Katie Woessner, Kelly Wurtz',
+       graphicArts: 'Mariah Hermsmeyer, Cheryl McCutchan',
+       thanks: ''
+-    },
+-    optionsNode: new CoulombsLawGlobalOptionsNode( CoulombsLawCommonConstants.GLOBALS_TANDEM.createTandem( 'options' ) ),
+-    accessibility: true,
+-    keyboardHelpNode: new CoulombsLawKeyboardHelpContent()
++    }
+   };
+ 
+-  // projectorModeProperty is never destroyed after initialization, disposal unnecessary
+-  CoulombsLawGlobals.projectorModeProperty.link( function( inProjectorMode ) {
+-    CoulombsLawColorProfile.profileNameProperty.set( inProjectorMode ? 'projector' : 'default' );
+-  } );
+-
+-  SimLauncher.launch( function() {
++  simLauncher.launch( function() {
+     var screens = [
+       new CoulombsLawMacroScreen( tandem.createTandem( 'macroScreen' ) ),
+       new CoulombsLawAtomicScreen( tandem.createTandem( 'atomicScreen' ) )
+     ];
+-    var sim = new Sim( coulombsLawTitleString, screens, simOptions );
++    var sim = new Sim( coulombsLawTitleStringProperty, screens, simOptions );
+     sim.start();
+   } );
+-} );
+diff --git a/js/coulombsLaw.js b/js/coulombsLaw.js
+index eec5044..e7ed4d7 100644
+--- a/js/coulombsLaw.js
++++ b/js/coulombsLaw.js
+@@ -6,11 +6,6 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  var Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'coulombsLaw' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'coulombsLaw' );
+diff --git a/js/macro/CoulombsLawMacroScreen.js b/js/macro/CoulombsLawMacroScreen.js
+index 35ba3f3..a23aef3 100644
+--- a/js/macro/CoulombsLawMacroScreen.js
++++ b/js/macro/CoulombsLawMacroScreen.js
+@@ -5,49 +5,44 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var CoulombsLawMacroModel = require( 'COULOMBS_LAW/macro/model/CoulombsLawMacroModel' );
+-  var CoulombsLawMacroView = require( 'COULOMBS_LAW/macro/view/CoulombsLawMacroView' );
+-  var Image = require( 'SCENERY/nodes/Image' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Screen = require( 'JOIST/Screen' );
++import coulombsLaw from '../coulombsLaw.js';
++import CoulombsLawColorProfile from '../common/CoulombsLawColorProfile.js';
++import CoulombsLawMacroModel from './model/CoulombsLawMacroModel.js';
++import CoulombsLawMacroView from './view/CoulombsLawMacroView.js';
++import Image from '../../../scenery/js/nodes/Image.js';
++import Screen from '../../../joist/js/Screen.js';
++import CoulombsLawKeyboardHelpContent from '../common/view/CoulombsLawKeyboardHelpContent.js';
++import CoulombsLawStrings from '../CoulombsLawStrings.js';
++import macroScaleScreenIcon from '../../images/macro_scale_screen_icon_png.js';
++import macroScaleScreenIconNavbar from '../../images/macro_scale_screen_icon_navbar_png.js';
+ 
+   // strings
+-  var screenMacroScaleString = require( 'string!COULOMBS_LAW/screen.macroScale' );
+-
+-  // images
+-  var macroScaleScreenIcon = require( 'image!COULOMBS_LAW/macro_scale_screen_icon.png' );
+-  var macroScaleScreenIconNavbar = require( 'image!COULOMBS_LAW/macro_scale_screen_icon_navbar.png' );
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawMacroScreen( tandem ) {
+-
+-    var options = {
+-      backgroundColorProperty: CoulombsLawColorProfile.backgroundProperty,
+-      name: screenMacroScaleString,
+-      homeScreenIcon: new Image( macroScaleScreenIcon, { tandem: tandem.createTandem( 'icon' ) } ),
+-      navigationBarIcon: new Image( macroScaleScreenIconNavbar, { tandem: tandem.createTandem( 'navbarIcon' ) } ),
+-      tandem: tandem
+-    };
+-
+-    var macroScreenTandem = tandem.createTandem( 'coulombsLawMacroScreen' );
+-
+-    Screen.call( this,
+-      function() { return new CoulombsLawMacroModel( macroScreenTandem.createTandem( 'model' ) ); },
+-      function( model ) { return new CoulombsLawMacroView( model, macroScreenTandem.createTandem( 'view' ) ); },
+-      options
+-    );
++  class CoulombsLawMacroScreen extends Screen {
++    constructor( tandem ) {
++
++      var options = {
++        backgroundColorProperty: CoulombsLawColorProfile.backgroundProperty,
++        name: CoulombsLawStrings.screen.macroScaleStringProperty,
++        homeScreenIcon: new Image( macroScaleScreenIcon, { tandem: tandem.createTandem( 'icon' ) } ),
++        navigationBarIcon: new Image( macroScaleScreenIconNavbar, { tandem: tandem.createTandem( 'navbarIcon' ) } ),
++        createKeyboardHelpNode: () => new CoulombsLawKeyboardHelpContent(),
++        tandem: tandem
++      };
++
++      var macroScreenTandem = tandem.createTandem( 'coulombsLawMacroScreen' );
++
++      super( function() { return new CoulombsLawMacroModel( macroScreenTandem.createTandem( 'model' ) ); },
++        function( model ) { return new CoulombsLawMacroView( model, macroScreenTandem.createTandem( 'view' ) ); },
++        options
++      );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawMacroScreen', CoulombsLawMacroScreen );
+ 
+-  return inherit( Screen, CoulombsLawMacroScreen );
+-} );
+\ No newline at end of file
++export default CoulombsLawMacroScreen;
+diff --git a/js/macro/model/CoulombsLawMacroModel.js b/js/macro/model/CoulombsLawMacroModel.js
+index a1416d6..00abc52 100644
+--- a/js/macro/model/CoulombsLawMacroModel.js
++++ b/js/macro/model/CoulombsLawMacroModel.js
+@@ -6,61 +6,54 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Charge = require( 'COULOMBS_LAW/common/model/Charge' );
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawCommonModel = require( 'COULOMBS_LAW/common/model/CoulombsLawCommonModel' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCConstants = require( 'INVERSE_SQUARE_LAW_COMMON/ISLCConstants' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var Range = require( 'DOT/Range' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var Vector2IO = require( 'DOT/Vector2IO' );
++import Charge from '../../common/model/Charge.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawCommonModel from '../../common/model/CoulombsLawCommonModel.js';
++import ISLCConstants from '../../../../inverse-square-law-common/js/ISLCConstants.js';
++import Property from '../../../../axon/js/Property.js';
++import Range from '../../../../dot/js/Range.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawMacroModel( tandem ) {
++  class CoulombsLawMacroModel extends CoulombsLawCommonModel {
++    constructor( tandem ) {
+ 
+-    // set initial charge values
+-    var chargeValue1 = -4E-6; // -4 microcoulombs in Coulombs
+-    var chargeValue2 = 8E-6; // 8 microcoulombs in Coulombs
++      // set initial charge values
++      var chargeValue1 = -4E-6; // -4 microcoulombs in Coulombs
++      var chargeValue2 = 8E-6; // 8 microcoulombs in Coulombs
+ 
+-    var position1 = -1E-2; // initial position from center in m
+-    var position2 = 2E-2; // initial position from center in m
++      var position1 = -1E-2; // initial position from center in m
++      var position2 = 2E-2; // initial position from center in m
+ 
+-    var minChargeValue = -10E-6; // in Coulombs
+-    var maxChargeValue = 10E-6; // in Coulombs
++      var minChargeValue = -10E-6; // in Coulombs
++      var maxChargeValue = 10E-6; // in Coulombs
+ 
+-    var valueRange = new Range( minChargeValue, maxChargeValue );
++      var valueRange = new Range( minChargeValue, maxChargeValue );
+ 
+-    var charge1 = new Charge( chargeValue1, position1, valueRange, tandem.createTandem( 'charge1' ), { tandemUnits: 'coulombs' } );
+-    var charge2 = new Charge( chargeValue2, position2, valueRange, tandem.createTandem( 'charge2' ), { tandemUnits: 'coulombs' } );
++      var charge1 = new Charge( chargeValue1, position1, valueRange, tandem.createTandem( 'charge1' ), { tandemUnits: 'coulombs' } );
++      var charge2 = new Charge( chargeValue2, position2, valueRange, tandem.createTandem( 'charge2' ), { tandemUnits: 'coulombs' } );
+ 
+-    // boundary constants are in m, convert to cm
+-    var leftBoundary = ISLCConstants.LEFT_OBJECT_BOUNDARY * 1E-2;
+-    var rightBoundary = ISLCConstants.RIGHT_OBJECT_BOUNDARY * 1E-2;
++      // boundary constants are in m, convert to cm
++      var leftBoundary = ISLCConstants.LEFT_OBJECT_BOUNDARY * 1E-2;
++      var rightBoundary = ISLCConstants.RIGHT_OBJECT_BOUNDARY * 1E-2;
+ 
+-    // @public {Property.<Vector2>} - the ruler position
+-    this.rulerPositionProperty = new Property( new Vector2( 0, -7.5E-3 ), {
+-      valueType: Vector2,
+-      tandem: tandem.createTandem( 'rulerPositionProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
++      super( charge1, charge2, leftBoundary, rightBoundary, tandem, {
++        snapObjectsToNearest: 0.001,
++        minSeparationBetweenObjects: 0.001,
++        displayScientificNotation: false
++      } );
+ 
+-    CoulombsLawCommonModel.call( this, charge1, charge2, leftBoundary, rightBoundary, tandem, {
+-      snapObjectsToNearest: 0.001,
+-      minSeparationBetweenObjects: 0.001,
+-      displayScientificNotation: false
+-    } );
++      // @public {Property.<Vector2>} - the ruler position
++      this.rulerPositionProperty = new Property( new Vector2( 0, -7.5E-3 ), {
++        valueType: Vector2,
++        tandem: tandem.createTandem( 'rulerPositionProperty' )
++      } );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawMacroModel', CoulombsLawMacroModel );
+ 
+-  return inherit( CoulombsLawCommonModel, CoulombsLawMacroModel );
+-} );
+\ No newline at end of file
++export default CoulombsLawMacroModel;
+diff --git a/js/macro/view/CoulombsLawMacroView.js b/js/macro/view/CoulombsLawMacroView.js
+index f7f94c5..9b9e65c 100644
+--- a/js/macro/view/CoulombsLawMacroView.js
++++ b/js/macro/view/CoulombsLawMacroView.js
+@@ -7,23 +7,19 @@
+  * @author Jesse Greenberg
+  * @author Michael Barlow
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ChargeNode = require( 'COULOMBS_LAW/common/view/ChargeNode');
+-  var coulombsLaw = require( 'COULOMBS_LAW/coulombsLaw' );
+-  var CoulombsLawColorProfile = require( 'COULOMBS_LAW/common/CoulombsLawColorProfile' );
+-  var CoulombsLawCommonView = require( 'COULOMBS_LAW/common/view/CoulombsLawCommonView' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var ISLCLegendNode = require( 'INVERSE_SQUARE_LAW_COMMON/view/ISLCLegendNode' );
++import ChargeNode from '../../common/view/ChargeNode.js';
++import coulombsLaw from '../../coulombsLaw.js';
++import CoulombsLawColorProfile from '../../common/CoulombsLawColorProfile.js';
++import CoulombsLawCommonView from '../../common/view/CoulombsLawCommonView.js';
++import ISLCLegendNode from '../../../../inverse-square-law-common/js/view/ISLCLegendNode.js';
++import CoulombsLawStrings from '../../CoulombsLawStrings.js';
+ 
+   // strings
+-  var charge1AbbreviatedString = require( 'string!COULOMBS_LAW/charge1Abbreviated' );
+-  var charge2AbbreviatedString = require( 'string!COULOMBS_LAW/charge2Abbreviated' );
+-  var unitsMacroLegendScaleString = require( 'string!COULOMBS_LAW/units.macroLegendScale' );
++  const charge1AbbreviatedString = CoulombsLawStrings.charge1Abbreviated;
++  const charge2AbbreviatedString = CoulombsLawStrings.charge2Abbreviated;
++  const unitsMacroLegendScaleString = CoulombsLawStrings.units.macroLegendScale;
+ 
+-  var unitsMicrocoulombsString = require( 'string!COULOMBS_LAW/units.microcoulombs' );
++  const unitsMicrocoulombsString = CoulombsLawStrings.units.microcoulombs;
+ 
+   // constants
+   var SCALE_FACTOR = 1E6;  // number of microcoulombs in one C
+@@ -34,76 +30,77 @@ define( function( require ) {
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function CoulombsLawMacroView( coulombsLawModel, tandem ) {
+-
+-    var rulerOptions = {
+-      snapToNearest: 0.001  // in model coordinates
+-    };
+-
+-    CoulombsLawCommonView.call( this, coulombsLawModel, SCALE_FACTOR, unitsMicrocoulombsString, MODEL_VIEW_TRANSFORM_SCALE, rulerOptions, tandem );
+-
+-    // charge nodes added in each screen to allow for different decimal precision and arrow height
+-    var chargeNode1 = new ChargeNode(
+-      coulombsLawModel,
+-      coulombsLawModel.object1,
+-      this.layoutBounds,
+-      this.modelViewTransform,
+-      {
+-        label: charge1AbbreviatedString,
+-        otherObjectLabel: charge2AbbreviatedString,
+-        defaultDirection: 'left',
+-        arrowColor: '#66f',
+-        forceArrowHeight: 70,
+-        forceReadoutDecimalPlaces: 3,
+-        tandem: tandem.createTandem( 'chargeNode1' )
+-      } );
+-
+-    var chargeNode2 = new ChargeNode(
+-      coulombsLawModel,
+-      coulombsLawModel.object2,
+-      this.layoutBounds,
+-      this.modelViewTransform,
+-      {
+-        label: charge2AbbreviatedString,
+-        otherObjectLabel: charge1AbbreviatedString,
+-        defaultDirection: 'right',
+-        arrowColor: '#f66',
+-        forceArrowHeight: 120,
+-        forceReadoutDecimalPlaces: 3,
+-        tandem: tandem.createTandem( 'chargeNode2' )
+-      } );
+-
+-    // charge nodes and arrows are added to the bottom of the scene graph so that the ruler will appear above them yet
+-    // still below the control panels (which are added in the CommonView)
+-    this.insertChild( 0, chargeNode1 );
+-    this.insertChild( 0, chargeNode2 );
+-
+-    // the arrows and their labels should be above both charges (and their markers) but below
+-    // the ruler and control panels
+-    this.insertChild( 1, chargeNode1.arrowNode );
+-    this.insertChild( 1, chargeNode2.arrowNode );
+-
+-    // create a line the length of 1 cm
+-    var legendNodeLineLength = this.modelViewTransform.modelToViewDeltaX( 1E-2 );
+-
+-    var legendNode = new ISLCLegendNode(
+-      legendNodeLineLength, // length of the line
+-      unitsMacroLegendScaleString, // unit string
+-      {
+-        fill: CoulombsLawColorProfile.legendNodeFillProperty,
+-        bottom: this.layoutBounds.maxY - 20,
+-        left: this.layoutBounds.minX + 9.35,
+-        tandem: tandem.createTandem( 'legendNode' )
+-      } );
+-
+-    this.addChild( legendNode );
+-
+-    // a11y - charges are first in accessible order, followed by control panel in supertype
+-    var charges = [ chargeNode1, chargeNode2 ];
+-    this.accessibleOrder = charges.concat( this.accessibleOrder );
++  class CoulombsLawMacroView extends CoulombsLawCommonView {
++    constructor( coulombsLawModel, tandem ) {
++
++      var rulerOptions = {
++        snapToNearest: 0.001  // in model coordinates
++      };
++
++      super( coulombsLawModel, SCALE_FACTOR, unitsMicrocoulombsString, MODEL_VIEW_TRANSFORM_SCALE, rulerOptions, tandem );
++
++      // charge nodes added in each screen to allow for different decimal precision and arrow height
++      var chargeNode1 = new ChargeNode(
++        coulombsLawModel,
++        coulombsLawModel.object1,
++        this.layoutBounds,
++        this.modelViewTransform,
++        {
++          label: charge1AbbreviatedString,
++          otherObjectLabel: charge2AbbreviatedString,
++          defaultDirection: 'left',
++          arrowColor: '#66f',
++          forceArrowHeight: 70,
++          forceReadoutDecimalPlaces: 3,
++          tandem: tandem.createTandem( 'chargeNode1' )
++        } );
++
++      var chargeNode2 = new ChargeNode(
++        coulombsLawModel,
++        coulombsLawModel.object2,
++        this.layoutBounds,
++        this.modelViewTransform,
++        {
++          label: charge2AbbreviatedString,
++          otherObjectLabel: charge1AbbreviatedString,
++          defaultDirection: 'right',
++          arrowColor: '#f66',
++          forceArrowHeight: 120,
++          forceReadoutDecimalPlaces: 3,
++          tandem: tandem.createTandem( 'chargeNode2' )
++        } );
++
++      // charge nodes and arrows are added to the bottom of the scene graph so that the ruler will appear above them yet
++      // still below the control panels (which are added in the CommonView)
++      this.insertChild( 0, chargeNode1 );
++      this.insertChild( 0, chargeNode2 );
++
++      // the arrows and their labels should be above both charges (and their markers) but below
++      // the ruler and control panels
++      this.insertChild( 1, chargeNode1.arrowNode );
++      this.insertChild( 1, chargeNode2.arrowNode );
++
++      // create a line the length of 1 cm
++      var legendNodeLineLength = this.modelViewTransform.modelToViewDeltaX( 1E-2 );
++
++      var legendNode = new ISLCLegendNode(
++        legendNodeLineLength, // length of the line
++        unitsMacroLegendScaleString, // unit string
++        {
++          fill: CoulombsLawColorProfile.legendNodeFillProperty,
++          bottom: this.layoutBounds.maxY - 20,
++          left: this.layoutBounds.minX + 9.35,
++          tandem: tandem.createTandem( 'legendNode' )
++        } );
++
++      this.addChild( legendNode );
++
++      // a11y - charges are first in accessible order, followed by control panel in supertype
++      var charges = [ chargeNode1, chargeNode2 ];
++      this.pdomPlayAreaNode.pdomOrder = charges.concat( this.pdomPlayAreaNode.pdomOrder );
++    }
+   }
+ 
+   coulombsLaw.register( 'CoulombsLawMacroView', CoulombsLawMacroView );
+ 
+-  return inherit( CoulombsLawCommonView, CoulombsLawMacroView );
+-} );
+\ No newline at end of file
++export default CoulombsLawMacroView;
+diff --git a/package.json b/package.json
+index aa1ba42..08be260 100644
+--- a/package.json
++++ b/package.json
+@@ -20,11 +20,17 @@
+       "phet-io",
+       "adapted-from-phet"
+     ],
+-    "accessible": true,
+     "simulation": true,
+     "screenNameKeys": [
+       "COULOMBS_LAW/screen.macroScale",
+       "COULOMBS_LAW/screen.atomicScale"
+-    ]
++    ],
++    "simFeatures": {
++      "supportsInteractiveDescription": true,
++      "colorProfiles": [
++        "default",
++        "projector"
++      ]
++    }
+   }
+-}
+\ No newline at end of file
++}

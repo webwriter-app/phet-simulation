@@ -1,0 +1,190 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 53%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 987c82e..72730d3 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2002-2013, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FractionMatcherStrings.js b/js/FractionMatcherStrings.js
+new file mode 100644
+index 0000000..83def6d
+--- /dev/null
++++ b/js/FractionMatcherStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import fractionMatcher from './fractionMatcher.js';
++
++const FractionMatcherStrings = getStringModule( 'FRACTION_MATCHER' );
++
++fractionMatcher.register( 'FractionMatcherStrings', FractionMatcherStrings );
++
++export default FractionMatcherStrings;
+diff --git a/js/fraction-matcher-main.js b/js/fraction-matcher-main.js
+index 0f0fcd6..cdd4185 100644
+--- a/js/fraction-matcher-main.js
++++ b/js/fraction-matcher-main.js
+@@ -6,21 +6,18 @@
+  * @author Anton Ulyanov
+  * @author Andrew Zelenkov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  const FractionsScreen = require( 'FRACTION_MATCHER/view/FractionsScreen' );
+-  const MixedNumbersScreen = require( 'FRACTION_MATCHER/view/MixedNumbersScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
+-  const Tandem = require( 'TANDEM/Tandem' );
++import FractionsScreen from './view/FractionsScreen.js';
++import MixedNumbersScreen from './view/MixedNumbersScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import FractionMatcherStrings from './FractionMatcherStrings.js';
+ 
+   // strings
+-  const fractionMatcherTitleString = require( 'string!FRACTION_MATCHER/fraction-matcher.title' );
++  const fractionMatcherTitleStringProperty = FractionMatcherStrings[ 'fraction-matcher' ].titleStringProperty;
+ 
+   // constants
+-  const tandem = Tandem.rootTandem;
++  const tandem = Tandem.ROOT;
+ 
+   const simOptions = {
+     credits: {
+@@ -32,11 +29,10 @@ define( function( require ) {
+     supportsSound: true
+   };
+ 
+-  SimLauncher.launch( () => {
++  simLauncher.launch( () => {
+     // create and start the sim
+-    new Sim( fractionMatcherTitleString, [
++    new Sim( fractionMatcherTitleStringProperty, [
+       new FractionsScreen( tandem.createTandem( 'fractionsScreen' ) ),
+       new MixedNumbersScreen( tandem.createTandem( 'mixedNumbersScreen' ) )
+     ], simOptions ).start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/fractionMatcher.js b/js/fractionMatcher.js
+index a616674..5856a95 100644
+--- a/js/fractionMatcher.js
++++ b/js/fractionMatcher.js
+@@ -3,11 +3,6 @@
+ /**
+  * Creates the namespace for this simulation.
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'fractionMatcher' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'fractionMatcher' );
+diff --git a/js/view/FractionsScreen.js b/js/view/FractionsScreen.js
+index 00d06aa..24f713a 100644
+--- a/js/view/FractionsScreen.js
++++ b/js/view/FractionsScreen.js
+@@ -7,17 +7,13 @@
+  * @author Andrew Zelenkov (Mlearner)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  const fractionMatcher = require( 'FRACTION_MATCHER/fractionMatcher' );
+-  const MatchingGameModel = require( 'FRACTIONS_COMMON/matching/model/MatchingGameModel' );
+-  const MatchingGameScreenView = require( 'FRACTIONS_COMMON/matching/view/MatchingGameScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import fractionMatcher from '../fractionMatcher.js';
++import MatchingGameModel from '../../../fractions-common/js/matching/model/MatchingGameModel.js';
++import MatchingGameScreenView from '../../../fractions-common/js/matching/view/MatchingGameScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionMatcherStrings from '../FractionMatcherStrings.js';
+ 
+   // strings
+-  const fractionsTitleString = require( 'string!FRACTION_MATCHER/fractionsTitle' );
+ 
+   class FractionsScreen extends Screen {
+     /**
+@@ -26,7 +22,7 @@ define( function( require ) {
+      */
+     constructor( tandem, options ) {
+       options = _.extend( {
+-        name: fractionsTitleString,
++        name: FractionMatcherStrings.fractionsTitleStringProperty,
+         homeScreenIcon: MatchingGameScreenView.createIntroHomeIcon(),
+         navigationBarIcon: MatchingGameScreenView.createIntroNavbarIcon(),
+         tandem: tandem
+@@ -38,5 +34,5 @@ define( function( require ) {
+     }
+   }
+ 
+-  return fractionMatcher.register( 'FractionsScreen', FractionsScreen );
+-} );
++  fractionMatcher.register( 'FractionsScreen', FractionsScreen );
++export default FractionsScreen;
+diff --git a/js/view/MixedNumbersScreen.js b/js/view/MixedNumbersScreen.js
+index 675b89c..dd6473f 100644
+--- a/js/view/MixedNumbersScreen.js
++++ b/js/view/MixedNumbersScreen.js
+@@ -7,17 +7,13 @@
+  * @author Andrew Zelenkov (Mlearner)
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  const fractionMatcher = require( 'FRACTION_MATCHER/fractionMatcher' );
+-  const MatchingGameModel = require( 'FRACTIONS_COMMON/matching/model/MatchingGameModel' );
+-  const MatchingGameScreenView = require( 'FRACTIONS_COMMON/matching/view/MatchingGameScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import fractionMatcher from '../fractionMatcher.js';
++import MatchingGameModel from '../../../fractions-common/js/matching/model/MatchingGameModel.js';
++import MatchingGameScreenView from '../../../fractions-common/js/matching/view/MatchingGameScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionMatcherStrings from '../FractionMatcherStrings.js';
+ 
+   // strings
+-  const mixedNumbersTitleString = require( 'string!FRACTION_MATCHER/mixedNumbersTitle' );
+ 
+   class MixedNumbersScreen extends Screen {
+     /**
+@@ -26,7 +22,7 @@ define( function( require ) {
+      */
+     constructor( tandem, options ) {
+       options = _.extend( {
+-        name: mixedNumbersTitleString,
++        name: FractionMatcherStrings.mixedNumbersTitleStringProperty,
+         homeScreenIcon: MatchingGameScreenView.createMixedHomeIcon(),
+         navigationBarIcon: MatchingGameScreenView.createMixedNavbarIcon(),
+         tandem: tandem
+@@ -38,5 +34,5 @@ define( function( require ) {
+     }
+   }
+ 
+-  return fractionMatcher.register( 'MixedNumbersScreen', MixedNumbersScreen );
+-} );
+\ No newline at end of file
++  fractionMatcher.register( 'MixedNumbersScreen', MixedNumbersScreen );
++export default MixedNumbersScreen;

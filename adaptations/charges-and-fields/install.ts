@@ -1,9 +1,15 @@
-// Charges and Fields WebWriter adapter. Distributed under GPL-3.0.
+// Charges and Fields WebWriter adapter for release 1.0.65, ported to newer common code. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type Sim from '../../../joist/js/Sim.js';
 import type ChargesAndFieldsModel from '../charges-and-fields/model/ChargesAndFieldsModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
-import { boolean, object, prepareFields, readFields, vector } from './stateFields.js';
+import { boolean, field, object, prepareFields, readFields, vector } from './stateFields.js';
+
+type Element = {
+  initialPosition: Vector2;
+  positionProperty: { value: Vector2 };
+  isActiveProperty: { value: boolean };
+};
 
 function coordinates( point: Vector2 ): [ number, number ] {
   return [ point.x, point.y ];
@@ -36,7 +42,9 @@ export default function installWebWriter( sim: Sim ): void {
       electricPotential: boolean( model.isElectricPotentialVisibleProperty ),
       values: boolean( model.areValuesVisibleProperty ),
       grid: boolean( model.isGridVisibleProperty ),
-      snapToGrid: boolean( model.snapToGridProperty )
+
+      // Version 2 could snap the objects to the grid; the release can't. The state keeps the value it was given.
+      snapToGrid: field<boolean>( { value: false }, value => value, value => typeof value === 'boolean' ? value : undefined )
     };
     const tools = {
       potentialSensor: boolean( potential.isActiveProperty ),
@@ -45,7 +53,7 @@ export default function installWebWriter( sim: Sim ): void {
       measuringTapeBase: vector( tape.basePositionProperty ),
       measuringTapeTip: vector( tape.tipPositionProperty )
     };
-    const readElement = ( element: { initialPosition: Vector2; positionProperty: { value: Vector2 } } ) => ( {
+    const readElement = ( element: Element ) => ( {
       origin: coordinates( element.initialPosition ),
       position: coordinates( element.positionProperty.value )
     } );
@@ -56,18 +64,19 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-charges-and-fields/v1',
-      build: 'charges-and-fields@1.1.0-dev.12-webwriter.1',
+      build: 'charges-and-fields@1.0.65-webwriter.1',
+      compatibleBuilds: [ 'charges-and-fields@1.1.0-dev.12-webwriter.1' ],
       screens: [ {
         id: 'charges-and-fields',
         screen,
         read: () => ( {
           controls: readFields( controls ),
           tools: readFields( tools ),
-          charges: model.activeChargedParticles.map( charge => ( { ...readElement( charge ), sign: charge.charge } ) ),
-          sensors: model.electricFieldSensorGroup.getArray().filter( sensor => sensor.isActiveProperty.value ).map( readElement ),
-          contours: model.electricPotentialLineGroup.getArray().map( line => ( {
+          charges: model.activeChargedParticles.getArrayCopy().map( charge => ( { ...readElement( charge ), sign: charge.charge } ) ),
+          sensors: model.electricFieldSensors.getArrayCopy().filter( sensor => sensor.isActiveProperty.value ).map( readElement ),
+          contours: model.electricPotentialLines.getArrayCopy().map( line => ( {
             position: coordinates( line.position ),
-            label: coordinates( line.voltageLabelPositionProperty.value )
+            label: coordinates( line.voltageLabelLocationProperty.value )
           } ) )
         } ),
         prepare: input => {
@@ -93,25 +102,35 @@ export default function installWebWriter( sim: Sim ): void {
           return () => {
             screen.view.interruptSubtreeInput();
             model.clearElectricPotentialLines();
+
             // Deactivate first so charge listeners update the field with the final charge removed.
-            model.chargedParticleGroup.getArray().forEach( charge => { charge.isActiveProperty.value = false; } );
-            model.chargedParticleGroup.clear();
-            model.electricFieldSensorGroup.clear();
+            model.chargedParticles.getArrayCopy().forEach( charge => { charge.isActive = false; } );
+            model.chargedParticles.clear();
+            model.electricFieldSensors.clear();
             applyControls();
             charges.forEach( ( { sign, origin, position } ) => {
-              const charge = sign === 1 ? model.addPositiveCharge( origin ) : model.addNegativeCharge( origin );
-              charge.positionProperty.value = position;
-              charge.isActiveProperty.value = true;
+              const tandem = model.chargedParticleGroupTandem.createNextTandem();
+              const charge = sign === 1 ? model.addPositiveCharge( tandem ) : model.addNegativeCharge( tandem );
+              charge.initialPosition = origin;
+              charge.position = position;
+              charge.isActive = true;
             } );
             sensors.forEach( ( { origin, position } ) => {
-              const sensor = model.addElectricFieldSensor( origin );
-              sensor.positionProperty.value = position;
-              sensor.isActiveProperty.value = true;
+              const sensor = model.addElectricFieldSensor( model.electricFieldSensorGroupTandem.createNextTandem() );
+              sensor.initialPosition = origin;
+              sensor.position = position;
+              sensor.isActive = true;
             } );
             applyTools();
             contours.forEach( ( { position, label } ) => {
-              const line = model.electricPotentialLineGroup.createNextElement( position );
-              line.voltageLabelPositionProperty.value = label;
+              const lines = model.electricPotentialLines;
+              const count = lines.length;
+              model.addElectricPotentialLine( position );
+
+              // The model adds no line where the charges cancel out.
+              if ( lines.length > count ) {
+                lines.get( lines.length - 1 ).voltageLabelLocationProperty.value = label;
+              }
             } );
           };
         }

@@ -3,5 +3,5 @@ import type Sim from '../../../joist/js/Sim.js';
 import installCircuitState from './circuitState.js';
 
 export default function installWebWriter( sim: Sim ): void {
-  installCircuitState( sim, 'circuit-construction-kit-dc', '1.6.0-dev.0', [ 'intro', 'lab' ] );
+  installCircuitState( sim, 'circuit-construction-kit-dc', '1.4.3', [ 'intro', 'lab' ], [ 'circuit-construction-kit-dc@1.6.0-dev.0-webwriter.1' ] );
 }

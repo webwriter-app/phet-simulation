@@ -1,4 +1,4 @@
-// Collision Lab WebWriter adapter. Distributed under GPL-3.0.
+// Collision Lab WebWriter adapter for release 1.1.21, ported to newer common code. Distributed under GPL-3.0.
 import Vector2 from '../../../dot/js/Vector2.js';
 import type Sim from '../../../joist/js/Sim.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
@@ -208,7 +208,9 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'intro', 'explore-1d', 'explore-2d', 'inelastic' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-collision-lab/v1',
-    build: 'collision-lab@1.2.0-dev.0-webwriter.1',
+    build: 'collision-lab@1.1.21-webwriter.1',
+    // Version 2 of the package used a development build with the same model.
+    compatibleBuilds: [ 'collision-lab@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )
   } ) );
 }

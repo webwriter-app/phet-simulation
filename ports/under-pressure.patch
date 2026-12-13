@@ -1,0 +1,141 @@
+diff --git a/Gruntfile.cjs b/Gruntfile.cjs
+new file mode 100644
+index 0000000..5939904
+--- /dev/null
++++ b/Gruntfile.cjs
+@@ -0,0 +1,3 @@
++// Copyright 2013-2015, University of Colorado Boulder
++
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/Gruntfile.js b/Gruntfile.js
+deleted file mode 100644
+index c56fe86..0000000
+--- a/Gruntfile.js
++++ /dev/null
+@@ -1,2 +0,0 @@
+-// use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
+diff --git a/js/UnderPressureStrings.js b/js/UnderPressureStrings.js
+new file mode 100644
+index 0000000..770fdf5
+--- /dev/null
++++ b/js/UnderPressureStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of under-pressure, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import underPressure from './underPressure.js';
++
++const UnderPressureStrings = getStringModule( 'UNDER_PRESSURE' );
++
++underPressure.register( 'UnderPressureStrings', UnderPressureStrings );
++
++export default UnderPressureStrings;
+diff --git a/js/under-pressure-main.js b/js/under-pressure-main.js
+index 0fbb23e..7eae548 100644
+--- a/js/under-pressure-main.js
++++ b/js/under-pressure-main.js
+@@ -3,36 +3,25 @@
+ /**
+  * Main file for the Under Pressure simulation.
+  */
+-define( function( require ) {
+-  'use strict';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import UnderPressureScreen from '../../fluid-pressure-and-flow/js/under-pressure/UnderPressureScreen.js';
++import UnderPressureStrings from './UnderPressureStrings.js';
+ 
+-  // modules
+-  var Sim = require( 'JOIST/Sim' );
+-  var SimLauncher = require( 'JOIST/SimLauncher' );
+-  var UnderPressureScreen = require( 'FLUID_PRESSURE_AND_FLOW/under-pressure/UnderPressureScreen' );
++// strings
++const underPressureTitleStringProperty = UnderPressureStrings[ 'under-pressure' ].titleStringProperty;
+ 
+-  // strings
+-  var underPressureTitleString = require( 'string!UNDER_PRESSURE/under-pressure.title' );
+-
+-  var simOptions = {
+-    credits: {
+-      leadDesign: 'Sam Reid',
+-      softwareDevelopment: 'John Blanco, Aadish Gupta, Sam Reid',
+-      team: 'Bryce Gruneich, Trish Loeblein, Ariel Paul, Kathy Perkins, Rachel Pepper, Noah Podolefsky',
+-      qualityAssurance: 'Steele Dalton, Amanda Davis, Bryce Griebenow, Elise Morgan, Ben Roberts',
+-      thanks: 'Thanks to Mobile Learner Labs and Actual Concepts for working with the PhET development team\nto convert this simulation to HTML5.'
+-    }
+-  };
+-
+-  // Appending '?dev' to the URL will enable developer-only features.
+-  if ( phet.chipper.getQueryParameter( 'dev' ) ) {
+-    simOptions = _.extend( {
+-      // add dev-specific options here
+-    }, simOptions );
++var simOptions = {
++  credits: {
++    leadDesign: 'Sam Reid',
++    softwareDevelopment: 'John Blanco, Aadish Gupta, Sam Reid',
++    team: 'Bryce Gruneich, Trish Loeblein, Ariel Paul, Kathy Perkins, Rachel Pepper, Noah Podolefsky',
++    qualityAssurance: 'Steele Dalton, Amanda Davis, Bryce Griebenow, Elise Morgan, Ben Roberts',
++    thanks: 'Thanks to Mobile Learner Labs and Actual Concepts for working with the PhET development team\nto convert this simulation to HTML5.'
+   }
++};
+ 
+-  SimLauncher.launch( function() {
+-    var sim = new Sim( underPressureTitleString, [ new UnderPressureScreen() ], simOptions );
+-    sim.start();
+-  } );
++simLauncher.launch( function() {
++  var sim = new Sim( underPressureTitleStringProperty, [ new UnderPressureScreen() ], simOptions );
++  sim.start();
+ } );
+diff --git a/js/underPressure.js b/js/underPressure.js
+new file mode 100644
+index 0000000..2c75c69
+--- /dev/null
++++ b/js/underPressure.js
+@@ -0,0 +1,10 @@
++// Copyright 2016, University of Colorado Boulder
++
++/**
++ * Creates the namespace for this simulation.
++ *
++ * @author Aadish Gupta
++ */
++import Namespace from '../../phet-core/js/Namespace.js';
++
++export default new Namespace( 'underPressure' );
+diff --git a/package.json b/package.json
+index 774c152..849e811 100644
+--- a/package.json
++++ b/package.json
+@@ -6,17 +6,16 @@
+     "type": "git",
+     "url": "https://github.com/phetsims/under-pressure.git"
+   },
+-  "devDependencies": {
+-    "grunt": "~0.4.1",
+-    "grunt-requirejs": "~0.4.0",
+-    "grunt-eslint": "~17.2.0",
+-    "uglify-js": "~2.4.0",
+-    "requirejs": "~2.1.8"
+-  },
+   "phet": {
+     "requirejsNamespace": "UNDER_PRESSURE",
+     "phetLibs": [
+       "fluid-pressure-and-flow"
++    ],
++    "runnable": true,
++    "simulation": true,
++    "supportedBrands": [
++      "phet",
++      "adapted-from-phet"
+     ]
+   }
+-}
+\ No newline at end of file
++}

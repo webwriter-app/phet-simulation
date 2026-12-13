@@ -1,0 +1,957 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 60518e7..5138f40 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FaradaysLawStrings.js b/js/FaradaysLawStrings.js
+new file mode 100644
+index 0000000..04bb136
+--- /dev/null
++++ b/js/FaradaysLawStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import faradaysLaw from './faradaysLaw.js';
++
++const FaradaysLawStrings = getStringModule( 'FARADAYS_LAW' );
++
++faradaysLaw.register( 'FaradaysLawStrings', FaradaysLawStrings );
++
++export default FaradaysLawStrings;
+diff --git a/js/faradays-law-main.js b/js/faradays-law-main.js
+index a45431c..c200765 100644
+--- a/js/faradays-law-main.js
++++ b/js/faradays-law-main.js
+@@ -10,10 +10,10 @@ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+ import FaradaysLawScreen from './faradays-law/FaradaysLawScreen.js';
+-import faradaysLawStrings from './faradaysLawStrings.js';
++import FaradaysLawStrings from './FaradaysLawStrings.js';
+ 
+ // constants
+-const faradaysLawTitleString = faradaysLawStrings[ 'faradays-law' ].title;
++const faradaysLawTitleStringProperty = FaradaysLawStrings[ 'faradays-law' ].titleStringProperty;
+ 
+ const simOptions = {
+   credits: {
+@@ -32,7 +32,7 @@ const simOptions = {
+ 
+ // Create and start the sim
+ simLauncher.launch( () => {
+-  const sim = new Sim( faradaysLawTitleString, [
++  const sim = new Sim( faradaysLawTitleStringProperty, [
+     new FaradaysLawScreen( Tandem.ROOT.createTandem( 'faradaysLawScreen' ) )
+   ], simOptions );
+   sim.start();
+diff --git a/js/faradays-law/FaradaysLawScreen.js b/js/faradays-law/FaradaysLawScreen.js
+index ca7f9b8..5bc3fcc 100644
+--- a/js/faradays-law/FaradaysLawScreen.js
++++ b/js/faradays-law/FaradaysLawScreen.js
+@@ -31,7 +31,7 @@ class FaradaysLawScreen extends Screen {
+       {
+         backgroundColorProperty: new Property( 'rgb( 151, 208, 255 )' ),
+         tandem: tandem,
+-        keyboardHelpNode: new FaradaysLawKeyboardHelpContent(),
++        createKeyboardHelpNode: () => new FaradaysLawKeyboardHelpContent(),
+ 
+         // Cap large dt values, which can occur when the tab containing the sim had been hidden and then re-shown
+         maxDT: 0.1
+diff --git a/js/faradays-law/model/FaradaysLawModel.js b/js/faradays-law/model/FaradaysLawModel.js
+index 89591a8..0d8b20b 100644
+--- a/js/faradays-law/model/FaradaysLawModel.js
++++ b/js/faradays-law/model/FaradaysLawModel.js
+@@ -13,7 +13,7 @@ import Emitter from '../../../../axon/js/Emitter.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Line from '../../../../kite/js/segments/Line.js';
++import { Line } from '../../../../kite/js/segments/Segment.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+ import FaradaysLawConstants from '../FaradaysLawConstants.js';
+ import CoilTypeEnum from '../view/CoilTypeEnum.js';
+diff --git a/js/faradays-law/model/Magnet.js b/js/faradays-law/model/Magnet.js
+index f9e7e37..8919335 100644
+--- a/js/faradays-law/model/Magnet.js
++++ b/js/faradays-law/model/Magnet.js
+@@ -9,7 +9,7 @@
+ 
+ // modules
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+@@ -38,7 +38,7 @@ class Magnet {
+     } );
+ 
+     // @public {BooleanProperty} - true if the magnet is flipped
+-    this.orientationProperty = new EnumerationProperty( OrientationEnum, OrientationEnum.NS, {
++    this.orientationProperty = new EnumerationDeprecatedProperty( OrientationEnum, OrientationEnum.NS, {
+       tandem: tandem.createTandem( 'orientationProperty' ),
+       phetioDocumentation: 'The direction the bar magnet is oriented'
+     } );
+diff --git a/js/faradays-law/model/MagnetDirectionEnum.js b/js/faradays-law/model/MagnetDirectionEnum.js
+index 3dd7cd3..2232acb 100644
+--- a/js/faradays-law/model/MagnetDirectionEnum.js
++++ b/js/faradays-law/model/MagnetDirectionEnum.js
+@@ -7,10 +7,10 @@
+  * @author Michael Barlow
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+ 
+-const MagnetDirectionEnum = Enumeration.byKeys(
++const MagnetDirectionEnum = EnumerationDeprecated.byKeys(
+   [ 'LEFT', 'RIGHT', 'UP', 'DOWN', 'UP_LEFT', 'UP_RIGHT', 'DOWN_LEFT', 'DOWN_RIGHT' ]
+ );
+ faradaysLaw.register( 'MagnetDirectionEnum', MagnetDirectionEnum );
+diff --git a/js/faradays-law/model/OrientationEnum.js b/js/faradays-law/model/OrientationEnum.js
+index 0d1d2cd..e49b8a8 100644
+--- a/js/faradays-law/model/OrientationEnum.js
++++ b/js/faradays-law/model/OrientationEnum.js
+@@ -6,10 +6,10 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+ 
+-const OrientationEnum = Enumeration.byKeys( [ 'NS', 'SN' ] );
++const OrientationEnum = EnumerationDeprecated.byKeys( [ 'NS', 'SN' ] );
+ 
+ faradaysLaw.register( 'OrientationEnum', OrientationEnum );
+ export default OrientationEnum;
+\ No newline at end of file
+diff --git a/js/faradays-law/view/BulbNode.js b/js/faradays-law/view/BulbNode.js
+index 57f022b..45cb5c7 100644
+--- a/js/faradays-law/view/BulbNode.js
++++ b/js/faradays-law/view/BulbNode.js
+@@ -10,7 +10,7 @@
+ 
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+-import bulbBaseImage from '../../../../scenery-phet/mipmaps/light-bulb-base_png.js';
++import bulbBaseImage from '../../../../scenery-phet/mipmaps/lightBulbBase_png.js';
+ import Circle from '../../../../scenery/js/nodes/Circle.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+diff --git a/js/faradays-law/view/CircuitDescriptionNode.js b/js/faradays-law/view/CircuitDescriptionNode.js
+index 26ef74d..c7875c3 100644
+--- a/js/faradays-law/view/CircuitDescriptionNode.js
++++ b/js/faradays-law/view/CircuitDescriptionNode.js
+@@ -9,20 +9,21 @@
+  */
+ 
+ // modules
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import MagnetDescriber from './MagnetDescriber.js';
+ 
+ // strings
+-const lightBulbCircuitLabelString = faradaysLawStrings.a11y.lightBulbCircuitLabel;
+-const lightBulbString = faradaysLawStrings.a11y.lightBulb;
+-const inTheCircuitString = faradaysLawStrings.a11y.inTheCircuit;
+-const fourLoopCoilString = faradaysLawStrings.a11y.fourLoopCoil;
+-const twoLoopCoilString = faradaysLawStrings.a11y.twoLoopCoil;
+-const voltmeterString = faradaysLawStrings.a11y.voltmeter;
++const lightBulbCircuitLabelString = FaradaysLawStrings.a11y.lightBulbCircuitLabel;
++const lightBulbString = FaradaysLawStrings.a11y.lightBulb;
++const inTheCircuitString = FaradaysLawStrings.a11y.inTheCircuit;
++const fourLoopCoilString = FaradaysLawStrings.a11y.fourLoopCoil;
++const twoLoopCoilString = FaradaysLawStrings.a11y.twoLoopCoil;
++const voltmeterString = FaradaysLawStrings.a11y.voltmeter;
+ 
+ class CircuitDescriptionNode extends Node {
+ 
+@@ -67,7 +68,7 @@ class CircuitDescriptionNode extends Node {
+     const twoLoopItem = createListItemNode( twoLoopCoilString );
+     const voltmeterItem = createListItemNode( voltmeterString );
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ model.topCoilVisibleProperty, model.voltmeterVisibleProperty ],
+       ( showTopCoil, showVoltmeter ) => {
+         if ( !showTopCoil ) {
+diff --git a/js/faradays-law/view/CoilTypeEnum.js b/js/faradays-law/view/CoilTypeEnum.js
+index 23da8ec..fb58655 100644
+--- a/js/faradays-law/view/CoilTypeEnum.js
++++ b/js/faradays-law/view/CoilTypeEnum.js
+@@ -7,10 +7,10 @@
+  * @author Sam Reid (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+ 
+-const CoilTypeEnum = Enumeration.byKeys( [ 'TWO_COIL', 'FOUR_COIL', 'NO_COIL' ] );
++const CoilTypeEnum = EnumerationDeprecated.byKeys( [ 'TWO_COIL', 'FOUR_COIL', 'NO_COIL' ] );
+ 
+ faradaysLaw.register( 'CoilTypeEnum', CoilTypeEnum );
+ export default CoilTypeEnum;
+\ No newline at end of file
+diff --git a/js/faradays-law/view/ControlPanelNode.js b/js/faradays-law/view/ControlPanelNode.js
+index 6c96c06..7dfcacc 100644
+--- a/js/faradays-law/view/ControlPanelNode.js
++++ b/js/faradays-law/view/ControlPanelNode.js
+@@ -13,11 +13,11 @@ import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.j
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+ import Checkbox from '../../../../sun/js/Checkbox.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import OrientationEnum from '../model/OrientationEnum.js';
+ import CoilNode from './CoilNode.js';
+ import CoilTypeEnum from './CoilTypeEnum.js';
+@@ -25,15 +25,15 @@ import FaradaysLawAlertManager from './FaradaysLawAlertManager.js';
+ import FlipMagnetButton from './FlipMagnetButton.js';
+ 
+ // constants
+-const faradaysLawShowFieldLinesString = faradaysLawStrings[ 'faradays-law' ].showFieldLines;
+-const faradaysLawVoltmeterString = faradaysLawStrings[ 'faradays-law' ].voltmeter;
+-const voltmeterString = faradaysLawStrings.a11y.voltmeter;
+-const voltmeterDescriptionString = faradaysLawStrings.a11y.voltmeterDescription;
+-const numberOneCoilString = faradaysLawStrings.a11y.numberOneCoil;
+-const numberTwoCoilString = faradaysLawStrings.a11y.numberTwoCoil;
+-const circuitModeString = faradaysLawStrings.a11y.circuitMode;
+-const fieldLinesString = faradaysLawStrings.a11y.fieldLines;
+-const fieldLinesDescriptionString = faradaysLawStrings.a11y.fieldLinesDescription;
++const faradaysLawShowFieldLinesString = FaradaysLawStrings[ 'faradays-law' ].showFieldLines;
++const faradaysLawVoltmeterString = FaradaysLawStrings[ 'faradays-law' ].voltmeter;
++const voltmeterString = FaradaysLawStrings.a11y.voltmeter;
++const voltmeterDescriptionString = FaradaysLawStrings.a11y.voltmeterDescription;
++const numberOneCoilString = FaradaysLawStrings.a11y.numberOneCoil;
++const numberTwoCoilString = FaradaysLawStrings.a11y.numberTwoCoil;
++const circuitModeString = FaradaysLawStrings.a11y.circuitMode;
++const fieldLinesString = FaradaysLawStrings.a11y.fieldLines;
++const fieldLinesDescriptionString = FaradaysLawStrings.a11y.fieldLinesDescription;
+ 
+ class ControlPanelNode extends Node {
+ 
+@@ -81,7 +81,7 @@ class ControlPanelNode extends Node {
+ 
+     const coilButtonGroupContents = [ {
+       value: false,
+-      node: new VBox( merge( {
++      createNode: () => new VBox( merge( {
+         children: [
+           new CoilNode( CoilTypeEnum.TWO_COIL, { visible: false } ),
+           new CoilNode( CoilTypeEnum.FOUR_COIL )
+@@ -93,7 +93,7 @@ class ControlPanelNode extends Node {
+       labelContent: numberOneCoilString
+     }, {
+       value: true,
+-      node: new VBox( merge( {
++      createNode: () => new VBox( merge( {
+         children: [
+           new CoilNode( CoilTypeEnum.TWO_COIL ),
+           new CoilNode( CoilTypeEnum.FOUR_COIL )
+@@ -127,7 +127,7 @@ class ControlPanelNode extends Node {
+     const showVoltmeterLabel = new Text( faradaysLawVoltmeterString, { font: new PhetFont( 16 ) } );
+     showVoltmeterLabel.scale( Math.min( 150 / showVoltmeterLabel.width, 1 ) );
+ 
+-    const voltmeterCheckbox = new Checkbox( showVoltmeterLabel, model.voltmeterVisibleProperty, {
++    const voltmeterCheckbox = new Checkbox( model.voltmeterVisibleProperty, showVoltmeterLabel, {
+       x: 174,
+       centerY: coilRadioButtonGroup.centerY - 20,
+       tandem: tandem.createTandem( 'voltmeterCheckbox' ),
+@@ -149,7 +149,7 @@ class ControlPanelNode extends Node {
+     showFieldLinesLabel.scale( Math.min( 150 / showFieldLinesLabel.width, 1 ) ); // max width empirically determined
+ 
+     // show field lines
+-    const fieldLinesCheckbox = new Checkbox( showFieldLinesLabel, model.magnet.fieldLinesVisibleProperty, {
++    const fieldLinesCheckbox = new Checkbox( model.magnet.fieldLinesVisibleProperty, showFieldLinesLabel, {
+       x: 174,
+       centerY: coilRadioButtonGroup.centerY + 20,
+       tandem: tandem.createTandem( 'fieldLinesCheckbox' ),
+diff --git a/js/faradays-law/view/FaradaysLawKeyboardDragListener.js b/js/faradays-law/view/FaradaysLawKeyboardDragListener.js
+index 7e4e3bd..185e1b5 100644
+--- a/js/faradays-law/view/FaradaysLawKeyboardDragListener.js
++++ b/js/faradays-law/view/FaradaysLawKeyboardDragListener.js
+@@ -27,7 +27,13 @@ class FaradaysLawKeyboardDragListener extends KeyboardDragListener {
+       alertManager.movementEndAlert();
+     };
+ 
+-    super( { drag: drag, end: end, dragBounds: model.bounds } );
++    // The release's common code moved 600 (300 with shift) view units per second by default.
++    super( {
++      dragSpeed: 600,
++      shiftDragSpeed: 300,
++      drag: ( event, listener ) => drag( listener.modelDelta ),
++      end: end
++    } );
+ 
+     this.regionManager = regionManager;
+     this.alertManager = alertManager;
+diff --git a/js/faradays-law/view/FaradaysLawKeyboardHelpContent.js b/js/faradays-law/view/FaradaysLawKeyboardHelpContent.js
+index 30d1efe..694e089 100644
+--- a/js/faradays-law/view/FaradaysLawKeyboardHelpContent.js
++++ b/js/faradays-law/view/FaradaysLawKeyboardHelpContent.js
+@@ -6,14 +6,16 @@
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+ 
+-import GeneralKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/GeneralKeyboardHelpSection.js';
++import BasicActionsKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/BasicActionsKeyboardHelpSection.js';
++import GrabReleaseKeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/GrabReleaseKeyboardHelpSection.js';
+ import KeyboardHelpIconFactory from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpIconFactory.js';
+ import KeyboardHelpSection from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSection.js';
++import KeyboardHelpSectionRow from '../../../../scenery-phet/js/keyboard/help/KeyboardHelpSectionRow.js';
+ import TwoColumnKeyboardHelpContent from '../../../../scenery-phet/js/keyboard/help/TwoColumnKeyboardHelpContent.js';
+ import LetterKeyNode from '../../../../scenery-phet/js/keyboard/LetterKeyNode.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ 
+ class FaradaysLawKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+@@ -21,19 +23,19 @@ class FaradaysLawKeyboardHelpContent extends TwoColumnKeyboardHelpContent {
+ 
+     // make all the KeyboardHelpSection consistent in layout
+     const maxWidth = 175; // empirically determined
+-    const grabReleaseHelpSection = KeyboardHelpSection.getGrabReleaseHelpSection(
+-      faradaysLawStrings.keyboardHelpDialog.barMagnet,
+-      faradaysLawStrings.keyboardHelpDialog.magnet,
+-      { labelMaxWidth: maxWidth }
++    const grabReleaseHelpSection = new GrabReleaseKeyboardHelpSection(
++      FaradaysLawStrings.keyboardHelpDialog.barMagnetStringProperty,
++      FaradaysLawStrings.keyboardHelpDialog.magnetStringProperty,
++      { textMaxWidth: maxWidth }
+     );
+-    const generalNavigationHelpSection = new GeneralKeyboardHelpSection( {
++    const generalNavigationHelpSection = new BasicActionsKeyboardHelpSection( {
+       withCheckboxContent: true
+     } );
+     const moveMagnetHelpSection = new MoveMagnetHelpSection( {
+-      labelMaxWidth: maxWidth
++      textMaxWidth: maxWidth
+     } );
+     const autoSlideMagnetHelpSection = new AutoSlideMagnetHelpSection( {
+-      labelMaxWidth: maxWidth
++      textMaxWidth: maxWidth
+     } );
+ 
+     KeyboardHelpSection.alignHelpSectionIcons( [ grabReleaseHelpSection, moveMagnetHelpSection, autoSlideMagnetHelpSection ] );
+@@ -59,22 +61,22 @@ class MoveMagnetHelpSection extends KeyboardHelpSection {
+ 
+     // move grabbed magnet row
+     const moveMagnetIcon = KeyboardHelpIconFactory.arrowOrWasdKeysRowIcon();
+-    const moveMagnetRow = KeyboardHelpSection.labelWithIcon(
+-      faradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnet,
++    const moveMagnetRow = KeyboardHelpSectionRow.labelWithIcon(
++      FaradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnet,
+       moveMagnetIcon,
+-      faradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetWith
++      { labelInnerContent: FaradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetWith }
+     );
+ 
+     // move magnet slower row
+     const shiftPlusArrowKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.arrowKeysRowIcon() );
+     const shiftPlusWASDKeys = KeyboardHelpIconFactory.shiftPlusIcon( KeyboardHelpIconFactory.wasdRowIcon() );
+-    const moveMagnetSlowerRow = KeyboardHelpSection.labelWithIconList(
+-      faradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetSlower,
++    const moveMagnetSlowerRow = KeyboardHelpSectionRow.labelWithIconList(
++      FaradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetSlower,
+       [ shiftPlusArrowKeys, shiftPlusWASDKeys ],
+-      faradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetSlowerWith
++      { labelInnerContent: FaradaysLawStrings.keyboardHelpDialog.moveGrabbedMagnetSlowerWith }
+     );
+ 
+-    super( faradaysLawStrings.keyboardHelpDialog.moveGrabbedBarMagnet, [ moveMagnetRow, moveMagnetSlowerRow ], options );
++    super( FaradaysLawStrings.keyboardHelpDialog.moveGrabbedBarMagnet, [ moveMagnetRow, moveMagnetSlowerRow ], options );
+   }
+ }
+ 
+@@ -98,13 +100,13 @@ class AutoSlideMagnetHelpSection extends KeyboardHelpSection {
+       ],
+       spacing: 1
+     } );
+-    const moveGrabbedMagnetRow = KeyboardHelpSection.labelWithIcon(
+-      faradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnetText,
++    const moveGrabbedMagnetRow = KeyboardHelpSectionRow.labelWithIcon(
++      FaradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnetText,
+       numberKeysIcon,
+-      faradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnetWith
++      { labelInnerContent: FaradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnetWith }
+     );
+ 
+-    super( faradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnet, [ moveGrabbedMagnetRow ], options );
++    super( FaradaysLawStrings.keyboardHelpDialog.autoSlideGrabbedBarMagnet, [ moveGrabbedMagnetRow ], options );
+   }
+ }
+ 
+diff --git a/js/faradays-law/view/FaradaysLawScreenView.js b/js/faradays-law/view/FaradaysLawScreenView.js
+index cd15a80..7e500d1 100644
+--- a/js/faradays-law/view/FaradaysLawScreenView.js
++++ b/js/faradays-law/view/FaradaysLawScreenView.js
+@@ -10,13 +10,13 @@
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import ScreenView from '../../../../joist/js/ScreenView.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+-import boundaryReachedSoundPlayer from '../../../../tambo/js/shared-sound-players/boundaryReachedSoundPlayer.js';
++import sharedSoundPlayers from '../../../../tambo/js/sharedSoundPlayers.js';
+ import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
+ import soundManager from '../../../../tambo/js/soundManager.js';
+ import upperCoilBumpSound from '../../../sounds/coil-bump-high_mp3.js';
+ import lowerCoilBumpSound from '../../../sounds/coil-bump-low_mp3.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import FaradaysLawConstants from '../FaradaysLawConstants.js';
+ import BulbNode from './BulbNode.js';
+ import CircuitDescriptionNode from './CircuitDescriptionNode.js';
+@@ -29,8 +29,8 @@ import VoltageSoundGenerator from './VoltageSoundGenerator.js';
+ import VoltmeterAndWiresNode from './VoltmeterAndWiresNode.js';
+ 
+ // constants
+-const summaryDescriptionString = faradaysLawStrings.a11y.summaryDescription;
+-const moveMagnetToPlayString = faradaysLawStrings.a11y.moveMagnetToPlay;
++const summaryDescriptionString = FaradaysLawStrings.a11y.summaryDescription;
++const moveMagnetToPlayString = FaradaysLawStrings.a11y.moveMagnetToPlay;
+ const COIL_BUMP_SOUND_LEVEL = 0.25;
+ 
+ class FaradaysLawScreenView extends ScreenView {
+@@ -139,7 +139,7 @@ class FaradaysLawScreenView extends ScreenView {
+       coilType === CoilTypeEnum.FOUR_COIL ? lowerCoilBumpSoundClip.play() : upperCoilBumpSoundClip.play();
+     } );
+     model.edgeBumpEmitter.addListener( () => {
+-      boundaryReachedSoundPlayer.play();
++      sharedSoundPlayers.get( 'boundaryReached' ).play();
+     } );
+ 
+     // sound generation for voltage
+diff --git a/js/faradays-law/view/FlipMagnetButton.js b/js/faradays-law/view/FlipMagnetButton.js
+index 28c85fd..8af6402 100644
+--- a/js/faradays-law/view/FlipMagnetButton.js
++++ b/js/faradays-law/view/FlipMagnetButton.js
+@@ -14,14 +14,14 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import PDOMPeer from '../../../../scenery/js/accessibility/pdom/PDOMPeer.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import RectangularPushButton from '../../../../sun/js/buttons/RectangularPushButton.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import MagnetNode from './MagnetNode.js';
+ 
+-const flipMagnetString = faradaysLawStrings.a11y.flipMagnet;
+-const flipPolesString = faradaysLawStrings.a11y.flipPoles;
++const flipMagnetString = FaradaysLawStrings.a11y.flipMagnet;
++const flipPolesString = FaradaysLawStrings.a11y.flipPoles;
+ 
+ class FlipMagnetButton extends RectangularPushButton {
+   /**
+diff --git a/js/faradays-law/view/JumpMagnitudeArrowNode.js b/js/faradays-law/view/JumpMagnitudeArrowNode.js
+index b86f7ce..a9acb2b 100644
+--- a/js/faradays-law/view/JumpMagnitudeArrowNode.js
++++ b/js/faradays-law/view/JumpMagnitudeArrowNode.js
+@@ -8,7 +8,7 @@
+  */
+ 
+ import Shape from '../../../../kite/js/Shape.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+diff --git a/js/faradays-law/view/MagnetAutoSlideKeyboardListener.js b/js/faradays-law/view/MagnetAutoSlideKeyboardListener.js
+index 737dc73..345d2c1 100644
+--- a/js/faradays-law/view/MagnetAutoSlideKeyboardListener.js
++++ b/js/faradays-law/view/MagnetAutoSlideKeyboardListener.js
+@@ -213,7 +213,7 @@ class MagnetAutoSlideKeyboardListener {
+       if ( keyToSpeedMap.has( releasedKeyCode ) ) {
+         this.autoSlideKeyIsDownMap.set( releasedKeyCode, false );
+ 
+-        const speedToTextValue = Utils.roundSymmetric( speedToText( this.translationSpeed ) );
++        const speedToTextValue = Utils.roundSymmetric( speedToText.evaluate( this.translationSpeed ) );
+         const direction = this.model.magnet.positionProperty.value.x < this.slideTargetPositionProperty.value.x ?
+                           RIGHT :
+                           LEFT;
+diff --git a/js/faradays-law/view/MagnetDescriber.js b/js/faradays-law/view/MagnetDescriber.js
+index 3ca1be5..556394d 100644
+--- a/js/faradays-law/view/MagnetDescriber.js
++++ b/js/faradays-law/view/MagnetDescriber.js
+@@ -10,92 +10,92 @@
+ 
+ import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import OrientationEnum from '../model/OrientationEnum.js';
+ import CoilTypeEnum from './CoilTypeEnum.js';
+ 
+ // strings
+-const topLeftString = faradaysLawStrings.a11y.topLeft;
+-const topCenterString = faradaysLawStrings.a11y.topCenter;
+-const topRightString = faradaysLawStrings.a11y.topRight;
+-const middleLeftString = faradaysLawStrings.a11y.middleLeft;
+-const centerString = faradaysLawStrings.a11y.center;
+-const middleRightString = faradaysLawStrings.a11y.middleRight;
+-const bottomLeftString = faradaysLawStrings.a11y.bottomLeft;
+-const bottomCenterString = faradaysLawStrings.a11y.bottomCenter;
+-const bottomRightString = faradaysLawStrings.a11y.bottomRight;
+-const edgeString = faradaysLawStrings.a11y.edge;
+-const twoWordsPatternString = faradaysLawStrings.a11y.twoWordsPattern;
+-
+-const barMagnetPositionPatternString = faradaysLawStrings.a11y.barMagnetPositionPattern;
+-const positionOfPlayAreaPatternString = faradaysLawStrings.a11y.positionOfPlayAreaPattern;
+-const barMagnetHelpTextString = faradaysLawStrings.a11y.barMagnetHelpText;
+-const inString = faradaysLawStrings.a11y.in;
+-const veryCloseToString = faradaysLawStrings.a11y.veryCloseTo;
+-const closeToString = faradaysLawStrings.a11y.closeTo;
+-const farFromString = faradaysLawStrings.a11y.farFrom;
+-const touchingSideOfCoilPatternString = faradaysLawStrings.a11y.touchingSideOfCoilPattern;
+-const magnetPositionProximityPatternString = faradaysLawStrings.a11y.magnetPositionProximityPattern;
++const topLeftString = FaradaysLawStrings.a11y.topLeft;
++const topCenterString = FaradaysLawStrings.a11y.topCenter;
++const topRightString = FaradaysLawStrings.a11y.topRight;
++const middleLeftString = FaradaysLawStrings.a11y.middleLeft;
++const centerString = FaradaysLawStrings.a11y.center;
++const middleRightString = FaradaysLawStrings.a11y.middleRight;
++const bottomLeftString = FaradaysLawStrings.a11y.bottomLeft;
++const bottomCenterString = FaradaysLawStrings.a11y.bottomCenter;
++const bottomRightString = FaradaysLawStrings.a11y.bottomRight;
++const edgeString = FaradaysLawStrings.a11y.edge;
++const twoWordsPatternString = FaradaysLawStrings.a11y.twoWordsPattern;
++
++const barMagnetPositionPatternString = FaradaysLawStrings.a11y.barMagnetPositionPattern;
++const positionOfPlayAreaPatternString = FaradaysLawStrings.a11y.positionOfPlayAreaPattern;
++const barMagnetHelpTextString = FaradaysLawStrings.a11y.barMagnetHelpText;
++const inString = FaradaysLawStrings.a11y.in;
++const veryCloseToString = FaradaysLawStrings.a11y.veryCloseTo;
++const closeToString = FaradaysLawStrings.a11y.closeTo;
++const farFromString = FaradaysLawStrings.a11y.farFrom;
++const touchingSideOfCoilPatternString = FaradaysLawStrings.a11y.touchingSideOfCoilPattern;
++const magnetPositionProximityPatternString = FaradaysLawStrings.a11y.magnetPositionProximityPattern;
+ 
+ // magnet alert patterns
+-const slidingAndPositionFourCoilPatternString = faradaysLawStrings.a11y.slidingAndPositionFourCoilPattern;
+-const slidingStoppedPositionPatternString = faradaysLawStrings.a11y.slidingStoppedPositionPattern;
+-const fourCoilTwoCoilFieldLinesPatternString = faradaysLawStrings.a11y.fourCoilTwoCoilFieldLinesPattern;
+-const twoCoilFieldLinesPatternString = faradaysLawStrings.a11y.twoCoilFieldLinesPattern;
+-const slidingStoppedPositionFourCoilTwoCoilFieldLinesPatternString = faradaysLawStrings.a11y.slidingStoppedPositionFourCoilTwoCoilFieldLinesPattern;
+-
+-const poleOnThePatternString = faradaysLawStrings.a11y.poleOnThePattern;
+-const northString = faradaysLawStrings.a11y.north;
+-const southString = faradaysLawStrings.a11y.south;
+-
+-const leftString = faradaysLawStrings.a11y.left;
+-const rightString = faradaysLawStrings.a11y.right;
+-
+-const minimalString = faradaysLawStrings.a11y.minimal;
+-const veryWeakString = faradaysLawStrings.a11y.veryWeak;
+-const weakString = faradaysLawStrings.a11y.weak;
+-const strongString = faradaysLawStrings.a11y.strong;
+-const veryStrongString = faradaysLawStrings.a11y.veryStrong;
+-
+-const fieldLinesDescriptionPatternString = faradaysLawStrings.a11y.fieldLinesDescriptionPattern;
+-const fourLoopOnlyFieldStrengthPatternString = faradaysLawStrings.a11y.fourLoopOnlyFieldStrengthPattern;
+-const fieldStrengthPatternString = faradaysLawStrings.a11y.fieldStrengthPattern;
+-
+-const fourLoopCoilString = faradaysLawStrings.a11y.fourLoopCoil;
+-const twoLoopCoilString = faradaysLawStrings.a11y.twoLoopCoil;
+-const theCoilPatternString = faradaysLawStrings.a11y.theCoilPattern;
++const slidingAndPositionFourCoilPatternString = FaradaysLawStrings.a11y.slidingAndPositionFourCoilPattern;
++const slidingStoppedPositionPatternString = FaradaysLawStrings.a11y.slidingStoppedPositionPattern;
++const fourCoilTwoCoilFieldLinesPatternString = FaradaysLawStrings.a11y.fourCoilTwoCoilFieldLinesPattern;
++const twoCoilFieldLinesPatternString = FaradaysLawStrings.a11y.twoCoilFieldLinesPattern;
++const slidingStoppedPositionFourCoilTwoCoilFieldLinesPatternString = FaradaysLawStrings.a11y.slidingStoppedPositionFourCoilTwoCoilFieldLinesPattern;
++
++const poleOnThePatternString = FaradaysLawStrings.a11y.poleOnThePattern;
++const northString = FaradaysLawStrings.a11y.north;
++const southString = FaradaysLawStrings.a11y.south;
++
++const leftString = FaradaysLawStrings.a11y.left;
++const rightString = FaradaysLawStrings.a11y.right;
++
++const minimalString = FaradaysLawStrings.a11y.minimal;
++const veryWeakString = FaradaysLawStrings.a11y.veryWeak;
++const weakString = FaradaysLawStrings.a11y.weak;
++const strongString = FaradaysLawStrings.a11y.strong;
++const veryStrongString = FaradaysLawStrings.a11y.veryStrong;
++
++const fieldLinesDescriptionPatternString = FaradaysLawStrings.a11y.fieldLinesDescriptionPattern;
++const fourLoopOnlyFieldStrengthPatternString = FaradaysLawStrings.a11y.fourLoopOnlyFieldStrengthPattern;
++const fieldStrengthPatternString = FaradaysLawStrings.a11y.fieldStrengthPattern;
++
++const fourLoopCoilString = FaradaysLawStrings.a11y.fourLoopCoil;
++const twoLoopCoilString = FaradaysLawStrings.a11y.twoLoopCoil;
++const theCoilPatternString = FaradaysLawStrings.a11y.theCoilPattern;
+ const theFourLoopCoilString = StringUtils.fillIn( theCoilPatternString, { coil: fourLoopCoilString } );
+ const theTwoLoopCoilString = StringUtils.fillIn( theCoilPatternString, { coil: twoLoopCoilString } );
+-const circuitNowHasPatternString = faradaysLawStrings.a11y.circuitNowHasPattern;
+-const oneCoilString = faradaysLawStrings.a11y.oneCoil;
+-const twoCoilsString = faradaysLawStrings.a11y.twoCoils;
+-
+-const magnetPositionAlertPatternString = faradaysLawStrings.a11y.magnetPositionAlertPattern;
+-const magnetPositionExtraAlertPatternString = faradaysLawStrings.a11y.magnetPositionExtraAlertPattern;
+-
+-const slidingStoppedString = faradaysLawStrings.a11y.slidingStopped;
+-const magnetSlidingAlertPatternString = faradaysLawStrings.a11y.magnetSlidingAlertPattern;
+-
+-const connectedString = faradaysLawStrings.a11y.connected;
+-const removedString = faradaysLawStrings.a11y.removed;
+-const voltmeterAlertPatternString = faradaysLawStrings.a11y.voltmeterAlertPattern;
+-const fieldStrengthPassingCoilPatternString = faradaysLawStrings.a11y.fieldStrengthPassingCoilPattern;
+-const fieldStrengthPassingBothCoilsPatternString = faradaysLawStrings.a11y.fieldStrengthPassingBothCoilsPattern;
+-const fieldLinesVisibilityPatternString = faradaysLawStrings.a11y.fieldLinesVisibilityPattern;
+-const hiddenString = faradaysLawStrings.a11y.hidden;
+-const visibleString = faradaysLawStrings.a11y.visible;
+-const fieldLinesDescriptionUpdatedString = faradaysLawStrings.a11y.fieldLinesDescriptionUpdated;
+-
+-const flippingMagnetPatternString = faradaysLawStrings.a11y.flippingMagnetPattern;
+-
+-const proximityToFourCoilPatternString = faradaysLawStrings.a11y.proximityToFourCoilPattern;
+-const proximityToTwoCoilPatternString = faradaysLawStrings.a11y.proximityToTwoCoilPattern;
+-
+-const singleCoilDescriptionString = faradaysLawStrings.a11y.singleCoilDescription;
+-const doubleCoilDescriptionString = faradaysLawStrings.a11y.doubleCoilDescription;
+-const circuitFourCoilOnlyString = faradaysLawStrings.a11y.circuitFourCoilOnly;
+-const circuitFourCoilAndVoltmeterString = faradaysLawStrings.a11y.circuitFourCoilAndVoltmeter;
+-const circuitDescriptionPatternString = faradaysLawStrings.a11y.circuitDescriptionPattern;
++const circuitNowHasPatternString = FaradaysLawStrings.a11y.circuitNowHasPattern;
++const oneCoilString = FaradaysLawStrings.a11y.oneCoil;
++const twoCoilsString = FaradaysLawStrings.a11y.twoCoils;
++
++const magnetPositionAlertPatternString = FaradaysLawStrings.a11y.magnetPositionAlertPattern;
++const magnetPositionExtraAlertPatternString = FaradaysLawStrings.a11y.magnetPositionExtraAlertPattern;
++
++const slidingStoppedString = FaradaysLawStrings.a11y.slidingStopped;
++const magnetSlidingAlertPatternString = FaradaysLawStrings.a11y.magnetSlidingAlertPattern;
++
++const connectedString = FaradaysLawStrings.a11y.connected;
++const removedString = FaradaysLawStrings.a11y.removed;
++const voltmeterAlertPatternString = FaradaysLawStrings.a11y.voltmeterAlertPattern;
++const fieldStrengthPassingCoilPatternString = FaradaysLawStrings.a11y.fieldStrengthPassingCoilPattern;
++const fieldStrengthPassingBothCoilsPatternString = FaradaysLawStrings.a11y.fieldStrengthPassingBothCoilsPattern;
++const fieldLinesVisibilityPatternString = FaradaysLawStrings.a11y.fieldLinesVisibilityPattern;
++const hiddenString = FaradaysLawStrings.a11y.hidden;
++const visibleString = FaradaysLawStrings.a11y.visible;
++const fieldLinesDescriptionUpdatedString = FaradaysLawStrings.a11y.fieldLinesDescriptionUpdated;
++
++const flippingMagnetPatternString = FaradaysLawStrings.a11y.flippingMagnetPattern;
++
++const proximityToFourCoilPatternString = FaradaysLawStrings.a11y.proximityToFourCoilPattern;
++const proximityToTwoCoilPatternString = FaradaysLawStrings.a11y.proximityToTwoCoilPattern;
++
++const singleCoilDescriptionString = FaradaysLawStrings.a11y.singleCoilDescription;
++const doubleCoilDescriptionString = FaradaysLawStrings.a11y.doubleCoilDescription;
++const circuitFourCoilOnlyString = FaradaysLawStrings.a11y.circuitFourCoilOnly;
++const circuitFourCoilAndVoltmeterString = FaradaysLawStrings.a11y.circuitFourCoilAndVoltmeter;
++const circuitDescriptionPatternString = FaradaysLawStrings.a11y.circuitDescriptionPattern;
+ 
+ // constants
+ const REGION_DESCRIPTIONS = [ topLeftString, topCenterString, topRightString,
+diff --git a/js/faradays-law/view/MagnetDescriptionNode.js b/js/faradays-law/view/MagnetDescriptionNode.js
+index bdf1eac..b187cab 100644
+--- a/js/faradays-law/view/MagnetDescriptionNode.js
++++ b/js/faradays-law/view/MagnetDescriptionNode.js
+@@ -3,11 +3,11 @@
+ 
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ 
+-const barMagnetIsString = faradaysLawStrings.a11y.barMagnetIs;
+-const fieldStrengthIsString = faradaysLawStrings.a11y.fieldStrengthIs;
+-const fieldLinesString = faradaysLawStrings.a11y.fieldLines;
++const barMagnetIsString = FaradaysLawStrings.a11y.barMagnetIs;
++const fieldStrengthIsString = FaradaysLawStrings.a11y.fieldStrengthIs;
++const fieldLinesString = FaradaysLawStrings.a11y.fieldLines;
+ 
+ class MagnetDescriptionNode extends Node {
+ 
+diff --git a/js/faradays-law/view/MagnetNode.js b/js/faradays-law/view/MagnetNode.js
+index 43cc486..ef3e953 100644
+--- a/js/faradays-law/view/MagnetNode.js
++++ b/js/faradays-law/view/MagnetNode.js
+@@ -16,11 +16,11 @@ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import OrientationEnum from '../model/OrientationEnum.js';
+ 
+-const faradaysLawNString = faradaysLawStrings[ 'faradays-law' ].n;
+-const faradaysLawSString = faradaysLawStrings[ 'faradays-law' ].s;
++const faradaysLawNString = FaradaysLawStrings[ 'faradays-law' ].n;
++const faradaysLawSString = FaradaysLawStrings[ 'faradays-law' ].s;
+ 
+ // constants
+ 
+diff --git a/js/faradays-law/view/MagnetNodeWithField.js b/js/faradays-law/view/MagnetNodeWithField.js
+index e3e8a2d..f8d1b6b 100644
+--- a/js/faradays-law/view/MagnetNodeWithField.js
++++ b/js/faradays-law/view/MagnetNodeWithField.js
+@@ -8,17 +8,19 @@
+  */
+ 
+ import Dimension2 from '../../../../dot/js/Dimension2.js';
+-import GrabDragInteraction from '../../../../scenery-phet/js/accessibility/GrabDragInteraction.js';
+-import FocusHighlightFromNode from '../../../../scenery/js/accessibility/FocusHighlightFromNode.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import GrabDragInteraction from '../../../../scenery-phet/js/accessibility/grab-drag/GrabDragInteraction.js';
++import HighlightFromNode from '../../../../scenery/js/accessibility/HighlightFromNode.js';
+ import KeyboardUtils from '../../../../scenery/js/accessibility/KeyboardUtils.js';
+ import DragListener from '../../../../scenery/js/listeners/DragListener.js';
++import animatedPanZoomSingleton from '../../../../scenery/js/listeners/animatedPanZoomSingleton.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
+ import soundManager from '../../../../tambo/js/soundManager.js';
+ import grabMagnetSound from '../../../sounds/grab-magnet_mp3.js';
+ import releaseMagnetSound from '../../../sounds/release-magnet_mp3.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import FaradaysLawAlertManager from './FaradaysLawAlertManager.js';
+ import FaradaysLawKeyboardDragListener from './FaradaysLawKeyboardDragListener.js';
+ import JumpMagnitudeArrowNode from './JumpMagnitudeArrowNode.js';
+@@ -31,7 +33,7 @@ import MagnetNode from './MagnetNode.js';
+ import MagnetRegionManager from './MagnetRegionManager.js';
+ 
+ // constants
+-const barMagnetString = faradaysLawStrings.a11y.barMagnet;
++const barMagnetString = FaradaysLawStrings.a11y.barMagnet;
+ const GRAB_RELEASE_SOUND_LEVEL = 0.2; // empirically determined
+ 
+ /**
+@@ -59,7 +61,7 @@ class MagnetNodeWithField extends Node {
+ 
+     // pdom
+     // create the focus highlight to pass as an option
+-    const draggableNodeFocusHighlight = new FocusHighlightFromNode( this.magnetNode ); // overridden once the draggableNode is fully constructed
++    const draggableNodeFocusHighlight = new HighlightFromNode( this.magnetNode ); // overridden once the draggableNode is fully constructed
+ 
+     // the draggable container for the magnet and arrows
+     const draggableNode = new Node( {
+@@ -164,7 +166,7 @@ class MagnetNodeWithField extends Node {
+ 
+         // event.key is the string value of the key pressed, e.g. 'a', '4', 'tab', etc...
+         // we want to ensure that we're only listening for the 1,2, and 3 keys
+-        if ( KeyboardUtils.isNumberKey( domEvent.keyCode ) && Number( domEvent.key ) > 0 &&
++        if ( KeyboardUtils.isNumberKey( domEvent ) && Number( domEvent.key ) > 0 &&
+              Number( domEvent.key ) <= 3 && !isKeyModified( domEvent ) ) {
+ 
+           self.magnetSlideTargetNode.visible = true;
+@@ -185,7 +187,7 @@ class MagnetNodeWithField extends Node {
+         }
+       },
+       onKeyUp( event ) {
+-        if ( KeyboardUtils.isNumberKey( event.domEvent.keyCode ) ) {
++        if ( KeyboardUtils.isNumberKey( event.domEvent ) ) {
+           self.magnetSlideTargetNode.visible = false;
+         }
+         rightJumpArrows.hideCue();
+@@ -213,16 +215,14 @@ class MagnetNodeWithField extends Node {
+     // Set up keyboard grab/drag interaction.  Note that, while GrabDragInteraction supports management of the drag cue,
+     // this capability is not used here, and the drag cue is managed elsewhere.  That's because the drag cue (the four
+     // arrows) needed to be visible at times that were not entirely under the control of GrabDragInteraction.
+-    const grabDragInteraction = new GrabDragInteraction( draggableNode, {
++    const grabDragInteraction = new GrabDragInteraction( draggableNode, keyboardDragListener, this, {
+       objectToGrabString: barMagnetString,
+-      listenersForDrag: [ keyboardDragListener, magnetJumpKeyboardListener ],
+-      listenersForGrab: [ focusListener ],
+-      grabCueOptions: {
++      listenersWhileGrabbed: [ magnetJumpKeyboardListener ],
++      listenersWhileIdle: [ focusListener ],
+ 
+-        // position the grab cue directly above the magnet and centered
+-        centerX: 0,
+-        bottom: -this.magnetNode.height * 0.7
+-      },
++      // position the grab cue directly above the magnet and centered
++      grabCuePosition: 'top',
++      grabCueOffset: new Vector2( 0, -this.magnetNode.height * 0.2 ),
+       onGrab: () => {
+         if ( !magnetDragged ) {
+           model.magnetArrowsVisibleProperty.set( true );
+@@ -277,8 +277,8 @@ class MagnetNodeWithField extends Node {
+     // make sure that it remains within the displayed bounds with the pan and zoom
+     // feature
+     model.magnet.positionProperty.link( position => {
+-      if ( magnetJumpKeyboardListener.isAnimatingProperty.get() ) {
+-        phet.joist.sim.panToNode( draggableNode );
++      if ( magnetJumpKeyboardListener.isAnimatingProperty.get() && animatedPanZoomSingleton.initialized ) {
++        animatedPanZoomSingleton.listener.panToNode( draggableNode, false );
+       }
+     } );
+ 
+diff --git a/js/faradays-law/view/MagnetPositionStringsEnum.js b/js/faradays-law/view/MagnetPositionStringsEnum.js
+index 8a83644..db20cc1 100644
+--- a/js/faradays-law/view/MagnetPositionStringsEnum.js
++++ b/js/faradays-law/view/MagnetPositionStringsEnum.js
+@@ -7,18 +7,18 @@
+  */
+ 
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ 
+ // strings
+-const topLeftString = faradaysLawStrings.a11y.topLeft;
+-const topCenterString = faradaysLawStrings.a11y.topCenter;
+-const topRightString = faradaysLawStrings.a11y.topRight;
+-const middleLeftString = faradaysLawStrings.a11y.middleLeft;
+-const centerString = faradaysLawStrings.a11y.center;
+-const middleRightString = faradaysLawStrings.a11y.middleRight;
+-const bottomLeftString = faradaysLawStrings.a11y.bottomLeft;
+-const bottomCenterString = faradaysLawStrings.a11y.bottomCenter;
+-const bottomRightString = faradaysLawStrings.a11y.bottomRight;
++const topLeftString = FaradaysLawStrings.a11y.topLeft;
++const topCenterString = FaradaysLawStrings.a11y.topCenter;
++const topRightString = FaradaysLawStrings.a11y.topRight;
++const middleLeftString = FaradaysLawStrings.a11y.middleLeft;
++const centerString = FaradaysLawStrings.a11y.center;
++const middleRightString = FaradaysLawStrings.a11y.middleRight;
++const bottomLeftString = FaradaysLawStrings.a11y.bottomLeft;
++const bottomCenterString = FaradaysLawStrings.a11y.bottomCenter;
++const bottomRightString = FaradaysLawStrings.a11y.bottomRight;
+ 
+ const MagnetPositionStringsEnum = [
+   topLeftString,
+diff --git a/js/faradays-law/view/MagnetRegionManager.js b/js/faradays-law/view/MagnetRegionManager.js
+index b19bdb8..9af4878 100644
+--- a/js/faradays-law/view/MagnetRegionManager.js
++++ b/js/faradays-law/view/MagnetRegionManager.js
+@@ -9,6 +9,7 @@
+  * @author Michael Barlow (PhET Interactive Simulations)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import LinearFunction from '../../../../dot/js/LinearFunction.js';
+@@ -99,7 +100,7 @@ class MagnetRegionManager {
+     this._topCoilFieldStrength = 0;
+     this._bottomCoilFiledStrength = 0;
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ model.topCoilVisibleProperty, model.magnet.positionProperty ],
+       ( showTopCoil, position ) => {
+         this._adjacentCoil = this.getCoilAdjacentToVector( position, showTopCoil );
+@@ -326,7 +327,7 @@ class MagnetRegionManager {
+ 
+     const distance = this.getDistanceToCoil( vector, coilType );
+ 
+-    return Utils.roundSymmetric( coilProximityToRegion( distance ) );
++    return Utils.roundSymmetric( coilProximityToRegion.evaluate( distance ) );
+   }
+ 
+   /**
+diff --git a/js/faradays-law/view/VoltageSoundGenerator.js b/js/faradays-law/view/VoltageSoundGenerator.js
+index d3710ec..43d6789 100644
+--- a/js/faradays-law/view/VoltageSoundGenerator.js
++++ b/js/faradays-law/view/VoltageSoundGenerator.js
+@@ -48,7 +48,7 @@ class VoltageSoundGenerator extends SoundGenerator {
+       new SoundClip( lightBulbTone3, TONE_OPTIONS )
+     ];
+     voltageSoundClips.forEach( voltageSoundClip => {
+-      voltageSoundClip.connect( this.masterGainNode );
++      voltageSoundClip.connect( this.mainGainNode );
+     } );
+ 
+     // high notes that are played or not based on the sign of the voltage
+diff --git a/js/faradays-law/view/VoltmeterNode.js b/js/faradays-law/view/VoltmeterNode.js
+index 332b1e4..eb0f3df 100644
+--- a/js/faradays-law/view/VoltmeterNode.js
++++ b/js/faradays-law/view/VoltmeterNode.js
+@@ -19,10 +19,10 @@ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import faradaysLaw from '../../faradaysLaw.js';
+-import faradaysLawStrings from '../../faradaysLawStrings.js';
++import FaradaysLawStrings from '../../FaradaysLawStrings.js';
+ import VoltmeterGauge from './VoltmeterGauge.js';
+ 
+-const faradaysLawVoltageString = faradaysLawStrings[ 'faradays-law' ].voltage;
++const faradaysLawVoltageString = FaradaysLawStrings[ 'faradays-law' ].voltage;
+ 
+ // constants
+ const TERMINAL_COLOR = '#C0C0C0';
+@@ -80,7 +80,7 @@ class VoltmeterNode extends Node {
+     label.centerY = ( readoutBackground.bottom + background.bottom ) * 0.48;
+ 
+     // When the text changes (via PhET-iO), re-center it
+-    label.textProperty.lazyLink( () => {
++    label.stringProperty.lazyLink( () => {
+       label.centerX = 0;
+     } );
+     this.addChild( label );
+diff --git a/js/faradaysLawStrings.js b/js/faradaysLawStrings.js
+deleted file mode 100644
+index 20bd300..0000000
+--- a/js/faradaysLawStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import faradaysLaw from './faradaysLaw.js';
+-
+-const faradaysLawStrings = getStringModule( 'FARADAYS_LAW' );
+-
+-faradaysLaw.register( 'faradaysLawStrings', faradaysLawStrings );
+-
+-export default faradaysLawStrings;
+diff --git a/package.json b/package.json
+index d9c99c5..e164279 100644
+--- a/package.json
++++ b/package.json
+@@ -18,11 +18,10 @@
+       "phet-io",
+       "adapted-from-phet"
+     ],
+-    "supportsSound": true,
+-    "supportsInteractiveDescriptions": true,
+-    "simulation": true
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
++    "simulation": true,
++    "simFeatures": {
++      "supportsSound": true,
++      "supportsInteractiveDescription": true
++    }
+   }
+-}
+\ No newline at end of file
++}

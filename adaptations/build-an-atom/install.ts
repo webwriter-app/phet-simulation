@@ -3,13 +3,11 @@ import type Sim from '../../../joist/js/Sim.js';
 import NumberAtom from '../../../shred/js/model/NumberAtom.js';
 import AtomScreenView from '../atom/view/AtomScreenView.js';
 import type BAAModel from '../common/model/BAAModel.js';
-import { MAX_ELECTRONS, MAX_NEUTRONS, MAX_PROTONS } from '../common/model/BAAModel.js';
-import BAAPreferences from '../common/model/BAAPreferences.js';
 import type BAAScreenView from '../common/view/BAAScreenView.js';
 import SymbolScreenView from '../symbol/view/SymbolScreenView.js';
 import AtomValuePool from '../game/model/AtomValuePool.js';
 import type BAAGameChallenge from '../game/model/BAAGameChallenge.js';
-import type { ChallengeDescriptor } from '../game/model/ChallengeDescriptorSetFactory.js';
+import type { ChallengeDescriptor } from '../game/model/ChallengeSetFactory.js';
 import GameModel, { GameStateValues } from '../game/model/GameModel.js';
 import type ChallengeView from '../game/view/ChallengeView.js';
 import CountsToChargeChallengeView from '../game/view/CountsToChargeChallengeView.js';
@@ -23,6 +21,11 @@ import ToElementChallengeView from '../game/view/ToElementChallengeView.js';
 import ToSymbolChallengeView from '../game/view/ToSymbolChallengeView.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, enumeration, number, object, prepareFields, readFields } from './stateFields.js';
+
+// The particle buckets of release 1.8.
+const MAX_PROTONS = 10;
+const MAX_NEUTRONS = 13;
+const MAX_ELECTRONS = 10;
 
 type Counts = [ number, number, number ];
 type Screen = Sim[ 'simScreens' ][ number ];
@@ -175,7 +178,7 @@ function gameScreen( screen: Screen ) {
     };
   };
   return {
-    isPlaying: () => model.timer.isRunning,
+    isPlaying: () => model.timer[ 'isRunningProperty' ].value,
     read: () => {
       const level = model.levelProperty.value;
       const challenge = model.challengeProperty.value;
@@ -193,7 +196,7 @@ function gameScreen( screen: Screen ) {
             answer: answers.get( challenge.challengeType )!.state.read()
           } : null,
           ...readFields( results ),
-          timerRunning: model.timer.isRunning
+          timerRunning: model.timer[ 'isRunningProperty' ].value
         } : null
       };
     },
@@ -269,17 +272,14 @@ function gameScreen( screen: Screen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => {
     const [ atom, symbol, game ] = sim.simScreens;
-    const preferences = { chargeNotation: enumeration( BAAPreferences.instance.chargeNotationProperty ) };
     return {
       bridge: 'webwriter-build-an-atom/v1',
-      build: 'build-an-atom@1.10.0-dev.0-webwriter.1',
+      build: 'build-an-atom@1.8.4-webwriter.1',
       screens: [
         { id: 'atom', screen: atom, ...atomScreen( atom ) },
         { id: 'symbol', screen: symbol, ...atomScreen( symbol ) },
         { id: 'game', screen: game, ...gameScreen( game ) }
-      ],
-      readPreferences: () => readFields( preferences ),
-      preparePreferences: input => prepareFields( preferences, input )
+      ]
     };
   } );
 }

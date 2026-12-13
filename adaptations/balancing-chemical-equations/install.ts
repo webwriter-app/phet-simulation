@@ -149,7 +149,8 @@ export default function installWebWriter( sim: Sim ): void {
 
     return {
       bridge: 'webwriter-balancing-chemical-equations/v1',
-      build: 'balancing-chemical-equations@2.2.0-dev.0-webwriter.1',
+      build: 'balancing-chemical-equations@2.0.2-webwriter.1',
+      compatibleBuilds: [ 'balancing-chemical-equations@2.2.0-dev.0-webwriter.1' ],
       screens: [
         { id: 'intro', screen: introScreen, ...equationScreen( introScreen, introEquations, introFields ) },
         { id: 'equations', screen: equationsScreen, ...equationScreen( equationsScreen, allEquations, equationFields ) },

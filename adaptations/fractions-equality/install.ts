@@ -48,7 +48,8 @@ function labState( screen: AnyScreen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-fractions-equality/v1',
-    build: 'fractions-equality@1.2.0-dev.0-webwriter.1',
+    build: 'fractions-equality@1.1.20-webwriter.1',
+    compatibleBuilds: [ 'fractions-equality@1.2.0-dev.0-webwriter.1' ],
     screens: [
       { id: 'equality-lab', screen: sim.simScreens[ 0 ], ...labState( sim.simScreens[ 0 ] ) },
       { id: 'game', screen: sim.simScreens[ 1 ], ...fractionMatchingState( sim.simScreens[ 1 ] ) }

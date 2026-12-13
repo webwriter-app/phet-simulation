@@ -1,0 +1,1236 @@
+diff --git a/js/AtomIdentifier.js b/js/AtomIdentifier.js
+index 40ad3bb..ca46742 100644
+--- a/js/AtomIdentifier.js
++++ b/js/AtomIdentifier.js
+@@ -8,10 +8,9 @@
+  * @author Jesse Greenberg
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-  var shred = require( 'SHRED/shred' );
+-  var Util = require( 'DOT/Util' );
++import shred from './shred.js';
++import Util from '../../dot/js/Utils.js';
++import ShredStrings from './ShredStrings.js';
+ 
+   // An arbitrary value used to signify a 'trace' abundance, meaning that a very small amount of this isotope is
+   // present on Earth.
+@@ -19,124 +18,124 @@ define( function( require ) {
+ 
+   var nameTable = [
+     '', // No element
+-    require( 'string!SHRED/hydrogen' ),
+-    require( 'string!SHRED/helium' ),
+-    require( 'string!SHRED/lithium' ),
+-    require( 'string!SHRED/beryllium' ),
+-    require( 'string!SHRED/boron' ),
+-    require( 'string!SHRED/carbon' ),
+-    require( 'string!SHRED/nitrogen' ),
+-    require( 'string!SHRED/oxygen' ),
+-    require( 'string!SHRED/fluorine' ),
+-    require( 'string!SHRED/neon' ),
+-    require( 'string!SHRED/sodium' ),
+-    require( 'string!SHRED/magnesium' ),
+-    require( 'string!SHRED/aluminum' ),
+-    require( 'string!SHRED/silicon' ),
+-    require( 'string!SHRED/phosphorus' ),
+-    require( 'string!SHRED/sulfur' ),
+-    require( 'string!SHRED/chlorine' ),
+-    require( 'string!SHRED/argon' ),
+-    require( 'string!SHRED/potassium' ),
+-    require( 'string!SHRED/calcium' ),
+-    require( 'string!SHRED/scandium' ),
+-    require( 'string!SHRED/titanium' ),
+-    require( 'string!SHRED/vanadium' ),
+-    require( 'string!SHRED/chromium' ),
+-    require( 'string!SHRED/manganese' ),
+-    require( 'string!SHRED/iron' ),
+-    require( 'string!SHRED/cobalt' ),
+-    require( 'string!SHRED/nickel' ),
+-    require( 'string!SHRED/copper' ),
+-    require( 'string!SHRED/zinc' ),
+-    require( 'string!SHRED/gallium' ),
+-    require( 'string!SHRED/germanium' ),
+-    require( 'string!SHRED/arsenic' ),
+-    require( 'string!SHRED/selenium' ),
+-    require( 'string!SHRED/bromine' ),
+-    require( 'string!SHRED/krypton' ),
+-    require( 'string!SHRED/rubidium' ),
+-    require( 'string!SHRED/strontium' ),
+-    require( 'string!SHRED/yttrium' ),
+-    require( 'string!SHRED/zirconium' ),
+-    require( 'string!SHRED/niobium' ),
+-    require( 'string!SHRED/molybdenum' ),
+-    require( 'string!SHRED/technetium' ),
+-    require( 'string!SHRED/ruthenium' ),
+-    require( 'string!SHRED/rhodium' ),
+-    require( 'string!SHRED/palladium' ),
+-    require( 'string!SHRED/silver' ),
+-    require( 'string!SHRED/cadmium' ),
+-    require( 'string!SHRED/indium' ),
+-    require( 'string!SHRED/tin' ),
+-    require( 'string!SHRED/antimony' ),
+-    require( 'string!SHRED/tellurium' ),
+-    require( 'string!SHRED/iodine' ),
+-    require( 'string!SHRED/xenon' ),
+-    require( 'string!SHRED/cesium' ),
+-    require( 'string!SHRED/barium' ),
+-    require( 'string!SHRED/lanthanum' ),
+-    require( 'string!SHRED/cerium' ),
+-    require( 'string!SHRED/praseodymium' ),
+-    require( 'string!SHRED/neodymium' ),
+-    require( 'string!SHRED/promethium' ),
+-    require( 'string!SHRED/samarium' ),
+-    require( 'string!SHRED/europium' ),
+-    require( 'string!SHRED/gadolinium' ),
+-    require( 'string!SHRED/terbium' ),
+-    require( 'string!SHRED/dysprosium' ),
+-    require( 'string!SHRED/holmium' ),
+-    require( 'string!SHRED/erbium' ),
+-    require( 'string!SHRED/thulium' ),
+-    require( 'string!SHRED/ytterbium' ),
+-    require( 'string!SHRED/lutetium' ),
+-    require( 'string!SHRED/hafnium' ),
+-    require( 'string!SHRED/tantalum' ),
+-    require( 'string!SHRED/tungsten' ),
+-    require( 'string!SHRED/rhenium' ),
+-    require( 'string!SHRED/osmium' ),
+-    require( 'string!SHRED/iridium' ),
+-    require( 'string!SHRED/platinum' ),
+-    require( 'string!SHRED/gold' ),
+-    require( 'string!SHRED/mercury' ),
+-    require( 'string!SHRED/thallium' ),
+-    require( 'string!SHRED/lead' ),
+-    require( 'string!SHRED/bismuth' ),
+-    require( 'string!SHRED/polonium' ),
+-    require( 'string!SHRED/astatine' ),
+-    require( 'string!SHRED/radon' ),
+-    require( 'string!SHRED/francium' ),
+-    require( 'string!SHRED/radium' ),
+-    require( 'string!SHRED/actinium' ),
+-    require( 'string!SHRED/thorium' ),
+-    require( 'string!SHRED/protactinium' ),
+-    require( 'string!SHRED/uranium' ),
+-    require( 'string!SHRED/neptunium' ),
+-    require( 'string!SHRED/plutonium' ),
+-    require( 'string!SHRED/americium' ),
+-    require( 'string!SHRED/curium' ),
+-    require( 'string!SHRED/berkelium' ),
+-    require( 'string!SHRED/californium' ),
+-    require( 'string!SHRED/einsteinium' ),
+-    require( 'string!SHRED/fermium' ),
+-    require( 'string!SHRED/mendelevium' ),
+-    require( 'string!SHRED/nobelium' ),
+-    require( 'string!SHRED/lawrencium' ),
+-    require( 'string!SHRED/rutherfordium' ),
+-    require( 'string!SHRED/dubnium' ),
+-    require( 'string!SHRED/seaborgium' ),
+-    require( 'string!SHRED/bohrium' ),
+-    require( 'string!SHRED/hassium' ),
+-    require( 'string!SHRED/meitnerium' ),
+-    require( 'string!SHRED/darmstadtium' ),
+-    require( 'string!SHRED/roentgenium' ),
+-    require( 'string!SHRED/ununbium' ),
+-    require( 'string!SHRED/ununtrium' ),
+-    require( 'string!SHRED/flerovium' ),
+-    require( 'string!SHRED/ununpentium' ),
+-    require( 'string!SHRED/livermorium' ),
+-    require( 'string!SHRED/ununseptium' ),
+-    require( 'string!SHRED/ununoctium' )
++    ShredStrings.hydrogen,
++    ShredStrings.helium,
++    ShredStrings.lithium,
++    ShredStrings.beryllium,
++    ShredStrings.boron,
++    ShredStrings.carbon,
++    ShredStrings.nitrogen,
++    ShredStrings.oxygen,
++    ShredStrings.fluorine,
++    ShredStrings.neon,
++    ShredStrings.sodium,
++    ShredStrings.magnesium,
++    ShredStrings.aluminum,
++    ShredStrings.silicon,
++    ShredStrings.phosphorus,
++    ShredStrings.sulfur,
++    ShredStrings.chlorine,
++    ShredStrings.argon,
++    ShredStrings.potassium,
++    ShredStrings.calcium,
++    ShredStrings.scandium,
++    ShredStrings.titanium,
++    ShredStrings.vanadium,
++    ShredStrings.chromium,
++    ShredStrings.manganese,
++    ShredStrings.iron,
++    ShredStrings.cobalt,
++    ShredStrings.nickel,
++    ShredStrings.copper,
++    ShredStrings.zinc,
++    ShredStrings.gallium,
++    ShredStrings.germanium,
++    ShredStrings.arsenic,
++    ShredStrings.selenium,
++    ShredStrings.bromine,
++    ShredStrings.krypton,
++    ShredStrings.rubidium,
++    ShredStrings.strontium,
++    ShredStrings.yttrium,
++    ShredStrings.zirconium,
++    ShredStrings.niobium,
++    ShredStrings.molybdenum,
++    ShredStrings.technetium,
++    ShredStrings.ruthenium,
++    ShredStrings.rhodium,
++    ShredStrings.palladium,
++    ShredStrings.silver,
++    ShredStrings.cadmium,
++    ShredStrings.indium,
++    ShredStrings.tin,
++    ShredStrings.antimony,
++    ShredStrings.tellurium,
++    ShredStrings.iodine,
++    ShredStrings.xenon,
++    ShredStrings.cesium,
++    ShredStrings.barium,
++    ShredStrings.lanthanum,
++    ShredStrings.cerium,
++    ShredStrings.praseodymium,
++    ShredStrings.neodymium,
++    ShredStrings.promethium,
++    ShredStrings.samarium,
++    ShredStrings.europium,
++    ShredStrings.gadolinium,
++    ShredStrings.terbium,
++    ShredStrings.dysprosium,
++    ShredStrings.holmium,
++    ShredStrings.erbium,
++    ShredStrings.thulium,
++    ShredStrings.ytterbium,
++    ShredStrings.lutetium,
++    ShredStrings.hafnium,
++    ShredStrings.tantalum,
++    ShredStrings.tungsten,
++    ShredStrings.rhenium,
++    ShredStrings.osmium,
++    ShredStrings.iridium,
++    ShredStrings.platinum,
++    ShredStrings.gold,
++    ShredStrings.mercury,
++    ShredStrings.thallium,
++    ShredStrings.lead,
++    ShredStrings.bismuth,
++    ShredStrings.polonium,
++    ShredStrings.astatine,
++    ShredStrings.radon,
++    ShredStrings.francium,
++    ShredStrings.radium,
++    ShredStrings.actinium,
++    ShredStrings.thorium,
++    ShredStrings.protactinium,
++    ShredStrings.uranium,
++    ShredStrings.neptunium,
++    ShredStrings.plutonium,
++    ShredStrings.americium,
++    ShredStrings.curium,
++    ShredStrings.berkelium,
++    ShredStrings.californium,
++    ShredStrings.einsteinium,
++    ShredStrings.fermium,
++    ShredStrings.mendelevium,
++    ShredStrings.nobelium,
++    ShredStrings.lawrencium,
++    ShredStrings.rutherfordium,
++    ShredStrings.dubnium,
++    ShredStrings.seaborgium,
++    ShredStrings.bohrium,
++    ShredStrings.hassium,
++    ShredStrings.meitnerium,
++    ShredStrings.darmstadtium,
++    ShredStrings.roentgenium,
++    ShredStrings.ununbium,
++    ShredStrings.ununtrium,
++    ShredStrings.flerovium,
++    ShredStrings.ununpentium,
++    ShredStrings.livermorium,
++    ShredStrings.ununseptium,
++    ShredStrings.ununoctium
+   ];
+ 
+   // Used in PhET-iO data streams
+@@ -890,7 +889,7 @@ define( function( require ) {
+       if ( typeof( tableEntry ) === 'undefined' ) {
+         return false;
+       }
+-      return $.inArray( numNeutrons, tableEntry ) > -1;
++      return tableEntry.includes( numNeutrons );
+     },
+ 
+     getNumNeutronsInMostCommonIsotope: function( atomicNumber ) {
+@@ -968,7 +967,6 @@ define( function( require ) {
+ 
+       }
+ 
+-
+       return isotopesList;
+ 
+     },
+@@ -995,7 +993,6 @@ define( function( require ) {
+ 
+       }
+ 
+-
+       return stableIsotopesList;
+ 
+     }
+@@ -1003,5 +1000,4 @@ define( function( require ) {
+   };
+ 
+   shred.register( 'AtomIdentifier', AtomIdentifier );
+-  return AtomIdentifier;
+-} );
++export default AtomIdentifier;
+diff --git a/js/ShredConstants.js b/js/ShredConstants.js
+index 30d5c55..2fcaa7d 100644
+--- a/js/ShredConstants.js
++++ b/js/ShredConstants.js
+@@ -5,14 +5,10 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Bounds2 = require( 'DOT/Bounds2' );
+-  var PhetColorScheme = require( 'SCENERY_PHET/PhetColorScheme' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var shred = require( 'SHRED/shred' );
++import Bounds2 from '../../dot/js/Bounds2.js';
++import PhetColorScheme from '../../scenery-phet/js/PhetColorScheme.js';
++import PhetFont from '../../scenery-phet/js/PhetFont.js';
++import shred from './shred.js';
+ 
+   var ShredConstants = {
+ 
+@@ -46,5 +42,4 @@ define( function( require ) {
+     MAP_LEVEL_NAME_TO_NUMBER: function( levelName ) { return this.LEVEL_NAMES.indexOf( levelName ); }
+   };
+   shred.register( 'ShredConstants', ShredConstants);
+-  return ShredConstants;
+-} );
++export default ShredConstants;
+diff --git a/js/ShredStrings.js b/js/ShredStrings.js
+new file mode 100644
+index 0000000..13f7937
+--- /dev/null
++++ b/js/ShredStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of shred, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import shred from './shred.js';
++
++const ShredStrings = getStringModule( 'SHRED' );
++
++shred.register( 'ShredStrings', ShredStrings );
++
++export default ShredStrings;
+diff --git a/js/Utils.js b/js/Utils.js
+index 571f638..96c961b 100644
+--- a/js/Utils.js
++++ b/js/Utils.js
+@@ -5,9 +5,7 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-  var shred = require( 'SHRED/shred' );
++import shred from './shred.js';
+ 
+   var Utils = {
+     /**
+@@ -23,5 +21,4 @@ define( function( require ) {
+     }
+   };
+   shred.register( 'Utils', Utils);
+-  return Utils;
+-} );
+\ No newline at end of file
++export default Utils;
+diff --git a/js/model/Particle.js b/js/model/Particle.js
+index 6a65d9c..a3d3d4a 100644
+--- a/js/model/Particle.js
++++ b/js/model/Particle.js
+@@ -5,26 +5,14 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var NumberProperty = require( 'AXON/NumberProperty' );
+-  var ParticleIO = require( 'SHRED/model/ParticleIO' );
+-  var PhetioObject = require( 'TANDEM/PhetioObject' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var Range = require( 'DOT/Range' );
+-  var shred = require( 'SHRED/shred' );
+-  var ShredConstants = require( 'SHRED/ShredConstants' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var Vector2IO = require( 'DOT/Vector2IO' );
+-
+-  // ifphetio
+-  var BooleanIO = require( 'ifphetio!PHET_IO/types/BooleanIO' );
+-  var NumberIO = require( 'ifphetio!PHET_IO/types/NumberIO' );
++import NumberProperty from '../../../axon/js/NumberProperty.js';
++import PhetioObject from '../../../tandem/js/PhetioObject.js';
++import Property from '../../../axon/js/Property.js';
++import Range from '../../../dot/js/Range.js';
++import shred from '../shred.js';
++import ShredConstants from '../ShredConstants.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Vector2 from '../../../dot/js/Vector2.js';
+ 
+   // constants
+   var DEFAULT_PARTICLE_VELOCITY = 200; // Basically in pixels/sec.
+@@ -34,63 +22,55 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function Particle( type, options ) {
+-
+-    options = _.extend( {
+-      tandem: Tandem.required,
+-      maxZLayer: Number.POSITIVE_INFINITY, // for phet-io, can take on values 0-maxZLayer (inclusive)
+-      phetioType: ParticleIO,
+-      phetioState: false
+-    }, options );
+-
+-    PhetioObject.call( this, options );
+-
+-    this.type = type; // @public (read-only)
+-
+-    // @public
+-    this.positionProperty = new Property( Vector2.ZERO, {
+-      useDeepEquality: true,
+-      tandem: options.tandem && options.tandem.createTandem( 'positionProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
+-    this.destinationProperty = new Property( Vector2.ZERO, {
+-      useDeepEquality: true,
+-      tandem: options.tandem && options.tandem.createTandem( 'destinationProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
+-    this.radiusProperty = new NumberProperty( type === 'electron' ? ShredConstants.ELECTRON_RADIUS : ShredConstants.NUCLEON_RADIUS, {
+-      tandem: options.tandem && options.tandem.createTandem( 'radiusProperty' ),
+-      phetioInstanceDocumentation: 'The radius of the particle.  Changes to radius may not be reflected in view.'
+-    } );
+-    this.animationVelocityProperty = new NumberProperty( DEFAULT_PARTICLE_VELOCITY, {
+-      tandem: options.tandem && options.tandem.createTandem( 'animationVelocityProperty' ),
+-      range: new Range( 0, 10 * DEFAULT_PARTICLE_VELOCITY ), // limited for the PhET-iO Studio wrapper, code can handle any value
+-      units: 'view-coordinates/second'
+-    } );
+-    this.userControlledProperty = new Property( false, {
+-      tandem: options.tandem && options.tandem.createTandem( 'userControlledProperty' ),
+-      phetioType: PropertyIO( BooleanIO )
+-    } );
+-    this.zLayerProperty = new Property( 0, {
+-      isValidValue: function( value ) {
+-        return value >= 0 && value <= options.maxZLayer;
+-      },
+-      tandem: options.tandem && options.tandem.createTandem( 'zLayerProperty' ),
+-      numberType: 'Integer',
+-      range: new Range( 0, options.maxZLayer ),
+-      phetioType: PropertyIO( NumberIO )
+-    } ); // Used in view, integer value, higher means further back.
+-  }
+-
+-  shred.register( 'Particle', Particle );
+-
+-  return inherit( PhetioObject, Particle, {
++  class Particle extends PhetioObject {
++    constructor( type, options ) {
++
++      options = _.extend( {
++        tandem: Tandem.REQUIRED,
++        maxZLayer: Number.POSITIVE_INFINITY,
++        phetioState: false
++      }, options );
++
++      super( options );
++
++      this.type = type; // @public (read-only)
++
++      // @public
++      this.positionProperty = new Property( Vector2.ZERO, {
++        useDeepEquality: true,
++        tandem: options.tandem && options.tandem.createTandem( 'positionProperty' )
++      } );
++      this.destinationProperty = new Property( Vector2.ZERO, {
++        useDeepEquality: true,
++        tandem: options.tandem && options.tandem.createTandem( 'destinationProperty' )
++      } );
++      this.radiusProperty = new NumberProperty( type === 'electron' ? ShredConstants.ELECTRON_RADIUS : ShredConstants.NUCLEON_RADIUS, {
++        tandem: options.tandem && options.tandem.createTandem( 'radiusProperty' ),
++        phetioInstanceDocumentation: 'The radius of the particle.  Changes to radius may not be reflected in view.'
++      } );
++      this.animationVelocityProperty = new NumberProperty( DEFAULT_PARTICLE_VELOCITY, {
++        tandem: options.tandem && options.tandem.createTandem( 'animationVelocityProperty' ),
++        range: new Range( 0, 10 * DEFAULT_PARTICLE_VELOCITY ), // limited for the PhET-iO Studio wrapper, code can handle any value
++        units: 'view-coordinates/second'
++      } );
++      this.userControlledProperty = new Property( false, {
++        tandem: options.tandem && options.tandem.createTandem( 'userControlledProperty' )
++      } );
++      this.zLayerProperty = new Property( 0, {
++        isValidValue: function( value ) {
++          return value >= 0 && value <= options.maxZLayer;
++        },
++        tandem: options.tandem && options.tandem.createTandem( 'zLayerProperty' ),
++        numberType: 'Integer',
++        range: new Range( 0, options.maxZLayer )
++      } ); // Used in view, integer value, higher means further back.
++    }
+ 
+     /**
+      * @param {number} dt
+      * @public
+      */
+-    step: function( dt ) {
++    step( dt ) {
+       if ( !this.userControlledProperty.get() ) {
+         var position = this.positionProperty.get();
+         var destination = this.destinationProperty.get();
+@@ -112,34 +92,38 @@ define( function( require ) {
+           this.moveImmediatelyToDestination();
+         }
+       }
+-    },
++    }
+ 
+     // @public
+-    moveImmediatelyToDestination: function() {
++    moveImmediatelyToDestination() {
+       this.positionProperty.set( this.destinationProperty.get() );
+-    },
++    }
+ 
+     /**
+      * @param {Vector2} newPosition
+      * @public
+      */
+-    setPositionAndDestination: function( newPosition ) {
++    setPositionAndDestination( newPosition ) {
+       assert && assert( newPosition instanceof Vector2, 'Attempt to set non-vector position.' );
+       if ( newPosition instanceof Vector2 ) {
+         this.destinationProperty.set( newPosition );
+         this.moveImmediatelyToDestination();
+       }
+-    },
+-    dispose: function() {
++    }
++
++    dispose() {
+       this.positionProperty.dispose();
+       this.destinationProperty.dispose();
+       this.radiusProperty.dispose();
+       this.animationVelocityProperty.dispose();
+       this.userControlledProperty.dispose();
+       this.zLayerProperty.dispose();
+-      PhetioObject.prototype.dispose.call( this );
++      super.dispose();
+     }
+-  }, {
+-    MAX_LAYERS: 5
+-  } );
+-} );
++  }
++
++  Particle.MAX_LAYERS = 5;
++
++  shred.register( 'Particle', Particle );
++
++export default Particle;
+diff --git a/js/model/ParticleAtom.js b/js/model/ParticleAtom.js
+index 06e906d..316d50e 100644
+--- a/js/model/ParticleAtom.js
++++ b/js/model/ParticleAtom.js
+@@ -6,31 +6,18 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var AtomIdentifier = require( 'SHRED/AtomIdentifier' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var ObservableArray = require( 'AXON/ObservableArray' );
+-  var ObservableArrayIO = require( 'AXON/ObservableArrayIO' );
+-  var ParticleAtomIO = require( 'SHRED/model/ParticleAtomIO' );
+-  var ParticleIO = require( 'SHRED/model/ParticleIO' );
+-  var PhetioObject = require( 'TANDEM/PhetioObject' );
+-  var Property = require( 'AXON/Property' );
+-  var PropertyIO = require( 'AXON/PropertyIO' );
+-  var shred = require( 'SHRED/shred' );
+-  var ShredConstants = require( 'SHRED/ShredConstants' );
+-  var Tandem = require( 'TANDEM/Tandem' );
+-  var Utils = require( 'SHRED/Utils' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var Vector2IO = require( 'DOT/Vector2IO' );
+-
+-  // ifphetio
+-  var NumberIO = require( 'ifphetio!PHET_IO/types/NumberIO' );
++import dotRandom from '../../../dot/js/dotRandom.js';
++import AtomIdentifier from '../AtomIdentifier.js';
++import DerivedProperty from '../../../axon/js/DerivedProperty.js';
++import LinearFunction from '../../../dot/js/LinearFunction.js';
++import createObservableArray from '../../../axon/js/createObservableArray.js';
++import PhetioObject from '../../../tandem/js/PhetioObject.js';
++import Property from '../../../axon/js/Property.js';
++import shred from '../shred.js';
++import ShredConstants from '../ShredConstants.js';
++import Tandem from '../../../tandem/js/Tandem.js';
++import Utils from '../Utils.js';
++import Vector2 from '../../../dot/js/Vector2.js';
+ 
+   // constants
+   var NUM_ELECTRON_POSITIONS = 10; // first two electron shells, i.e. 2 + 8
+@@ -39,224 +26,209 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ParticleAtom( options ) {
++  class ParticleAtom extends PhetioObject {
++    constructor( options ) {
+ 
+-    var self = this;
++      options = _.extend( {
++        innerElectronShellRadius: 85,
++        outerElectronShellRadius: 130,
++        nucleonRadius: ShredConstants.NUCLEON_RADIUS,
++        tandem: Tandem.REQUIRED
++      }, options );
+ 
+-    options = _.extend( {
+-      innerElectronShellRadius: 85,
+-      outerElectronShellRadius: 130,
+-      nucleonRadius: ShredConstants.NUCLEON_RADIUS,
+-      tandem: Tandem.required,
+-      phetioType: ParticleAtomIO
+-    }, options );
++      super( options );
+ 
+-    PhetioObject.call( this, options );
++      const self = this;
+ 
+-    this.nucleonRadius = options.nucleonRadius; // @private
++      this.nucleonRadius = options.nucleonRadius; // @private
+ 
+-    // @public (read-only) - radius of the nucleus in view coordinates, which is rougly pixels
+-    this.nucleusRadius = 0;
++      // @public (read-only) - radius of the nucleus in view coordinates, which is rougly pixels
++      this.nucleusRadius = 0;
+ 
+-    // @public
+-    this.positionProperty = new Property( Vector2.ZERO, {
+-      useDeepEquality: true,
+-      tandem: options.tandem.createTandem( 'positionProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
+-    this.nucleusOffsetProperty = new Property( Vector2.ZERO, {
+-      useDeepEquality: true,
+-      tandem: options.tandem.createTandem( 'nucleusOffsetProperty' ),
+-      phetioType: PropertyIO( Vector2IO )
+-    } );
+-
+-    // @private - particle collections
+-    this.protons = new ObservableArray( {
+-      tandem: options.tandem.createTandem( 'protons' ),
+-      phetioType: ObservableArrayIO( ParticleIO )
+-    } );
+-    this.neutrons = new ObservableArray( {
+-      tandem: options.tandem.createTandem( 'neutrons' ),
+-      phetioType: ObservableArrayIO( ParticleIO )
+-    } );
+-    this.electrons = new ObservableArray( {
+-      tandem: options.tandem.createTandem( 'electrons' ),
+-      phetioType: ObservableArrayIO( ParticleIO )
+-    } );
+-
+-    // @public (read-only) - derived properties based on the number of particles present in the atom
+-    // These are DerivedProperties in support of phet-io. We need to have the lengthProperty of ObservableArray instrumented.
+-    // TODO: follow https://github.com/phetsims/axon/issues/149 and implement this correctly with the solution to that issue.
+-    // NOTE: Changing these will most certainly break some wrapper code, like in the sonification wrapper.
+-    this.protonCountProperty = new DerivedProperty(
+-      [ this.protons.lengthProperty ],
+-      function( length ) {
+-        return length;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'protonCountProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-    this.neutronCountProperty = new DerivedProperty(
+-      [ this.neutrons.lengthProperty ],
+-      function( length ) {
+-        return length;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'neutronCountProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-    this.electronCountProperty = new DerivedProperty(
+-      [ this.electrons.lengthProperty ],
+-      function( length ) {
+-        return length;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'electronCountProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-    this.chargeProperty = new DerivedProperty(
+-      [ this.protonCountProperty, this.electronCountProperty ],
+-      function( protonCount, electronCount ) {
+-        return protonCount - electronCount;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'chargeProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-    this.massNumberProperty = new DerivedProperty(
+-      [ this.protonCountProperty, this.neutronCountProperty ],
+-      function( protonCount, neutronCount ) {
+-        return protonCount + neutronCount;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'massNumberProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-    this.particleCountProperty = new DerivedProperty(
+-      [ this.protonCountProperty, this.neutronCountProperty, this.electronCountProperty ],
+-      function( protonCount, neutronCount, electronCount ) {
+-        return protonCount + neutronCount + electronCount;
+-      },
+-      {
+-        tandem: options.tandem.createTandem( 'particleCountProperty' ),
+-        numberType: 'Integer',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
+-
+-    // Make shell radii publicly accessible.
+-    this.innerElectronShellRadius = options.innerElectronShellRadius; // @public
+-    this.outerElectronShellRadius = options.outerElectronShellRadius; // @public
+-
+-    // Set the default electron add/remove mode.  Valid values are 'proximal' and 'random'.
+-    this.electronAddMode = 'proximal'; // @private
+-
+-    // Initialize the positions where an electron can be placed.
+-    this.electronShellPositions = new Array( NUM_ELECTRON_POSITIONS ); // @private
+-    this.electronShellPositions[ 0 ] = {
+-      electron: null,
+-      position: new Vector2( self.innerElectronShellRadius, 0 )
+-    };
+-    this.electronShellPositions[ 1 ] = {
+-      electron: null,
+-      position: new Vector2( -self.innerElectronShellRadius, 0 )
+-    };
+-    var numSlotsInOuterShell = 8;
+-
+-    // Stagger inner and outer electron shell positions, tweaked a bit for better interaction with labels.
+-    var angle = Math.PI / numSlotsInOuterShell * 1.2;
+-    for ( var i = 0; i < numSlotsInOuterShell; i++ ) {
+-      this.electronShellPositions[ i + 2 ] = {
++      // @public
++      this.positionProperty = new Property( Vector2.ZERO, {
++        useDeepEquality: true,
++        tandem: options.tandem.createTandem( 'positionProperty' )
++      } );
++      this.nucleusOffsetProperty = new Property( Vector2.ZERO, {
++        useDeepEquality: true,
++        tandem: options.tandem.createTandem( 'nucleusOffsetProperty' )
++      } );
++
++      // @private - particle collections
++      this.protons = createObservableArray( {
++        tandem: options.tandem.createTandem( 'protons' )
++      } );
++      this.neutrons = createObservableArray( {
++        tandem: options.tandem.createTandem( 'neutrons' )
++      } );
++      this.electrons = createObservableArray( {
++        tandem: options.tandem.createTandem( 'electrons' )
++      } );
++
++      // @public (read-only) - derived properties based on the number of particles present in the atom
++      // These are DerivedProperties in support of phet-io. We need to have the lengthProperty of ObservableArray instrumented.
++      // TODO: follow https://github.com/phetsims/axon/issues/149 and implement this correctly with the solution to that issue.
++      // NOTE: Changing these will most certainly break some wrapper code, like in the sonification wrapper.
++      this.protonCountProperty = new DerivedProperty(
++        [ this.protons.lengthProperty ],
++        function( length ) {
++          return length;
++        },
++        {
++          tandem: options.tandem.createTandem( 'protonCountProperty' ),
++          numberType: 'Integer'
++        }
++      );
++      this.neutronCountProperty = new DerivedProperty(
++        [ this.neutrons.lengthProperty ],
++        function( length ) {
++          return length;
++        },
++        {
++          tandem: options.tandem.createTandem( 'neutronCountProperty' ),
++          numberType: 'Integer'
++        }
++      );
++      this.electronCountProperty = new DerivedProperty(
++        [ this.electrons.lengthProperty ],
++        function( length ) {
++          return length;
++        },
++        {
++          tandem: options.tandem.createTandem( 'electronCountProperty' ),
++          numberType: 'Integer'
++        }
++      );
++      this.chargeProperty = new DerivedProperty(
++        [ this.protonCountProperty, this.electronCountProperty ],
++        function( protonCount, electronCount ) {
++          return protonCount - electronCount;
++        },
++        {
++          tandem: options.tandem.createTandem( 'chargeProperty' ),
++          numberType: 'Integer'
++        }
++      );
++      this.massNumberProperty = new DerivedProperty(
++        [ this.protonCountProperty, this.neutronCountProperty ],
++        function( protonCount, neutronCount ) {
++          return protonCount + neutronCount;
++        },
++        {
++          tandem: options.tandem.createTandem( 'massNumberProperty' ),
++          numberType: 'Integer'
++        }
++      );
++      this.particleCountProperty = new DerivedProperty(
++        [ this.protonCountProperty, this.neutronCountProperty, this.electronCountProperty ],
++        function( protonCount, neutronCount, electronCount ) {
++          return protonCount + neutronCount + electronCount;
++        },
++        {
++          tandem: options.tandem.createTandem( 'particleCountProperty' ),
++          numberType: 'Integer'
++        }
++      );
++
++      // Make shell radii publicly accessible.
++      this.innerElectronShellRadius = options.innerElectronShellRadius; // @public
++      this.outerElectronShellRadius = options.outerElectronShellRadius; // @public
++
++      // Set the default electron add/remove mode.  Valid values are 'proximal' and 'random'.
++      this.electronAddMode = 'proximal'; // @private
++
++      // Initialize the positions where an electron can be placed.
++      this.electronShellPositions = new Array( NUM_ELECTRON_POSITIONS ); // @private
++      this.electronShellPositions[ 0 ] = {
+         electron: null,
+-        position: new Vector2(
+-          Math.cos( angle ) * self.outerElectronShellRadius,
+-          Math.sin( angle ) * self.outerElectronShellRadius
+-        )
++        position: new Vector2( self.innerElectronShellRadius, 0 )
+       };
+-      angle += 2 * Math.PI / numSlotsInOuterShell;
+-    }
++      this.electronShellPositions[ 1 ] = {
++        electron: null,
++        position: new Vector2( -self.innerElectronShellRadius, 0 )
++      };
++      var numSlotsInOuterShell = 8;
++
++      // Stagger inner and outer electron shell positions, tweaked a bit for better interaction with labels.
++      var angle = Math.PI / numSlotsInOuterShell * 1.2;
++      for ( var i = 0; i < numSlotsInOuterShell; i++ ) {
++        this.electronShellPositions[ i + 2 ] = {
++          electron: null,
++          position: new Vector2(
++            Math.cos( angle ) * self.outerElectronShellRadius,
++            Math.sin( angle ) * self.outerElectronShellRadius
++          )
++        };
++        angle += 2 * Math.PI / numSlotsInOuterShell;
++      }
+ 
+-    // When an electron is removed, clear the corresponding shell position.
+-    this.electrons.addItemRemovedListener( function( electron ) {
+-      self.electronShellPositions.forEach( function( electronShellPosition ) {
+-        if ( electronShellPosition.electron === electron ) {
+-          electronShellPosition.electron = null;
+-          if ( Math.abs( electronShellPosition.position.magnitude() - self.innerElectronShellRadius ) < 1E-5 ) {
+-
+-            // An inner-shell electron was removed.  If there are electrons in the outer shell, move one of them in.
+-            var occupiedOuterShellPositions = _.filter( self.electronShellPositions, function( electronShellPosition ) {
+-              return ( electronShellPosition.electron !== null &&
+-                       Utils.roughlyEqual( electronShellPosition.position.magnitude(),
+-                         self.outerElectronShellRadius,
+-                         1E-5
+-                       )
+-              );
+-            } );
+-            occupiedOuterShellPositions = _.sortBy( occupiedOuterShellPositions, function( occupiedShellPosition ) {
+-              return occupiedShellPosition.position.distance( electronShellPosition.position );
+-            } );
+-            if ( occupiedOuterShellPositions.length > 0 ) {
+-              // Move outer electron to inner spot.
+-              electronShellPosition.electron = occupiedOuterShellPositions[ 0 ].electron;
+-              occupiedOuterShellPositions[ 0 ].electron = null;
+-              electronShellPosition.electron.destinationProperty.set( electronShellPosition.position );
++      // When an electron is removed, clear the corresponding shell position.
++      this.electrons.addItemRemovedListener( function( electron ) {
++        self.electronShellPositions.forEach( function( electronShellPosition ) {
++          if ( electronShellPosition.electron === electron ) {
++            electronShellPosition.electron = null;
++            if ( Math.abs( electronShellPosition.position.getMagnitude() - self.innerElectronShellRadius ) < 1E-5 ) {
++
++              // An inner-shell electron was removed.  If there are electrons in the outer shell, move one of them in.
++              var occupiedOuterShellPositions = _.filter( self.electronShellPositions, function( electronShellPosition ) {
++                return ( electronShellPosition.electron !== null &&
++                         Utils.roughlyEqual( electronShellPosition.position.getMagnitude(),
++                           self.outerElectronShellRadius,
++                           1E-5
++                         )
++                );
++              } );
++              occupiedOuterShellPositions = _.sortBy( occupiedOuterShellPositions, function( occupiedShellPosition ) {
++                return occupiedShellPosition.position.distance( electronShellPosition.position );
++              } );
++              if ( occupiedOuterShellPositions.length > 0 ) {
++                // Move outer electron to inner spot.
++                electronShellPosition.electron = occupiedOuterShellPositions[ 0 ].electron;
++                occupiedOuterShellPositions[ 0 ].electron = null;
++                electronShellPosition.electron.destinationProperty.set( electronShellPosition.position );
++              }
+             }
+           }
+-        }
++        } );
+       } );
+-    } );
+ 
+-    // Utility function to translate all particles.
+-    var translateParticle = function( particle, translation ) {
+-      if ( particle.positionProperty.get().equals( particle.destinationProperty.get() ) ) {
+-        particle.setPositionAndDestination( particle.positionProperty.get().plus( translation ) );
+-      }
+-      else {
+-        // Particle is moving, only change the destination.
+-        particle.destinationProperty.set( particle.destinationProperty.get().plus( translation ) );
+-      }
+-    };
++      // Utility function to translate all particles.
++      var translateParticle = function( particle, translation ) {
++        if ( particle.positionProperty.get().equals( particle.destinationProperty.get() ) ) {
++          particle.setPositionAndDestination( particle.positionProperty.get().plus( translation ) );
++        }
++        else {
++          // Particle is moving, only change the destination.
++          particle.destinationProperty.set( particle.destinationProperty.get().plus( translation ) );
++        }
++      };
+ 
+-    // When the nucleus offset changes, update all nucleon positions.
+-    this.nucleusOffsetProperty.link( function( newOffset, oldOffset ) {
+-      var translation = oldOffset === null ? Vector2.ZERO : newOffset.minus( oldOffset );
+-      self.protons.forEach( function( particle ) {
+-        translateParticle( particle, translation );
+-      } );
+-      self.neutrons.forEach( function( particle ) {
+-        translateParticle( particle, translation );
+-      } );
+-    } );
+-
+-    // When the particle position changes, update all nucleon positions.  This is to be used in Isotopes and Atomic
+-    // Mass when a particle gets moved to sit at the correct spot on the scale.
+-    this.positionProperty.link( function( newOffset, oldOffset ) {
+-      var translation = oldOffset === null ? Vector2.ZERO : newOffset.minus( oldOffset );
+-      self.protons.forEach( function( particle ) {
+-        translateParticle( particle, translation );
+-      } );
+-      self.neutrons.forEach( function( particle ) {
+-        translateParticle( particle, translation );
++      // When the nucleus offset changes, update all nucleon positions.
++      this.nucleusOffsetProperty.link( function( newOffset, oldOffset ) {
++        var translation = oldOffset === null ? Vector2.ZERO : newOffset.minus( oldOffset );
++        self.protons.forEach( function( particle ) {
++          translateParticle( particle, translation );
++        } );
++        self.neutrons.forEach( function( particle ) {
++          translateParticle( particle, translation );
++        } );
+       } );
+-    } );
+-  }
+-
+-  shred.register( 'ParticleAtom', ParticleAtom );
+ 
+-  return inherit( PhetioObject, ParticleAtom, {
++      // When the particle position changes, update all nucleon positions.  This is to be used in Isotopes and Atomic
++      // Mass when a particle gets moved to sit at the correct spot on the scale.
++      this.positionProperty.link( function( newOffset, oldOffset ) {
++        var translation = oldOffset === null ? Vector2.ZERO : newOffset.minus( oldOffset );
++        self.protons.forEach( function( particle ) {
++          translateParticle( particle, translation );
++        } );
++        self.neutrons.forEach( function( particle ) {
++          translateParticle( particle, translation );
++        } );
++      } );
++    }
+ 
+-    dispose: function() {
++    dispose() {
+ 
+       this.particleCountProperty.dispose();
+       this.massNumberProperty.dispose();
+@@ -275,8 +247,8 @@ define( function( require ) {
+       this.neutrons.dispose();
+       this.electrons.dispose();
+ 
+-      PhetioObject.prototype.dispose.call( this );
+-    },
++      super.dispose();
++    }
+ 
+     /**
+      * test this this particle atom contains a particular particle
+@@ -284,18 +256,18 @@ define( function( require ) {
+      * @returns {boolean}
+      * @private
+      */
+-    containsParticle: function( particle ) {
+-      return this.protons.contains( particle ) ||
+-             this.neutrons.contains( particle ) ||
+-             this.electrons.contains( particle );
+-    },
++    containsParticle( particle ) {
++      return this.protons.includes( particle ) ||
++             this.neutrons.includes( particle ) ||
++             this.electrons.includes( particle );
++    }
+ 
+     /**
+      * Add a particle to the atom.
+      * @param {Particle} particle
+      * @public
+      */
+-    addParticle: function( particle ) {
++    addParticle( particle ) {
+ 
+       // in phet-io mode, we can end up with attempts being made to add the same particle twice when state is being
+       // set, so test for that case and bail if needed
+@@ -309,7 +281,7 @@ define( function( require ) {
+ 
+         // create a listener that will be called when this particle is removed
+         var nucleonRemovedListener = function( userControlled ) {
+-          if ( userControlled && particleArray.contains( particle ) ) {
++          if ( userControlled && particleArray.includes( particle ) ) {
+             particleArray.remove( particle );
+             self.reconfigureNucleus();
+             particle.zLayerProperty.set( 0 );
+@@ -343,7 +315,7 @@ define( function( require ) {
+           } );
+         }
+         else {
+-          sortedOpenPositions = phet.joist.random.shuffle( openPositions );
++          sortedOpenPositions = dotRandom.shuffle( openPositions );
+         }
+ 
+         // Put the inner shell positions in front.
+@@ -358,7 +330,7 @@ define( function( require ) {
+ 
+         // Listen for removal of the electron and handle it.
+         var electronRemovedListener = function( userControlled ) {
+-          if ( userControlled && self.electrons.contains( particle ) ) {
++          if ( userControlled && self.electrons.includes( particle ) ) {
+             self.electrons.remove( particle );
+             particle.zLayerProperty.set( 0 );
+             particle.userControlledProperty.unlink( electronRemovedListener );
+@@ -374,22 +346,22 @@ define( function( require ) {
+       else {
+         throw new Error( 'Unexpected particle type.' );
+       }
+-    },
++    }
+ 
+     /**
+      * Remove the specified particle from this particle atom.
+      * @param {Particle} particle
+      * @public
+      */
+-    removeParticle: function( particle ) {
++    removeParticle( particle ) {
+ 
+-      if ( this.protons.contains( particle ) ) {
++      if ( this.protons.includes( particle ) ) {
+         this.protons.remove( particle );
+       }
+-      else if ( this.neutrons.contains( particle ) ) {
++      else if ( this.neutrons.includes( particle ) ) {
+         this.neutrons.remove( particle );
+       }
+-      else if ( this.electrons.contains( particle ) ) {
++      else if ( this.electrons.includes( particle ) ) {
+         this.electrons.remove( particle );
+       }
+       else {
+@@ -400,7 +372,7 @@ define( function( require ) {
+       particle.userControlledProperty.unlink( particle.particleAtomRemovalListener );
+ 
+       delete particle.particleAtomRemovalListener;
+-    },
++    }
+ 
+     /**
+      * Extract an arbitrary instance of the specified particle, assuming one exists.
+@@ -408,7 +380,7 @@ define( function( require ) {
+      * @returns {Particle} particle
+      * @public
+      */
+-    extractParticle: function( particleType ) {
++    extractParticle( particleType ) {
+       var particle = null;
+       switch( particleType ) {
+         case 'proton':
+@@ -438,46 +410,48 @@ define( function( require ) {
+       }
+ 
+       return particle;
+-    },
++    }
+ 
+     /**
+      * Remove all the particles but don't reconfigure the nucleus as they go. This makes it a quicker operation.
+      * @public
+      */
+-    clear: function() {
++    clear() {
+       var self = this;
+-      this.protons.forEach( function( particle ) { self.removeParticle( particle ); } );
+-      this.neutrons.forEach( function( particle ) { self.removeParticle( particle ); } );
+-      this.electrons.forEach( function( particle ) { self.removeParticle( particle ); } );
+-    },
++
++      // The release's observable arrays iterated over a copy, which removing the particles needs.
++      this.protons.slice().forEach( function( particle ) { self.removeParticle( particle ); } );
++      this.neutrons.slice().forEach( function( particle ) { self.removeParticle( particle ); } );
++      this.electrons.slice().forEach( function( particle ) { self.removeParticle( particle ); } );
++    }
+ 
+     /**
+      * Move all the particles to their destinations. This is generally used when animation is not desired.
+      * @public
+      */
+-    moveAllParticlesToDestination: function() {
++    moveAllParticlesToDestination() {
+       this.protons.forEach( function( p ) { p.moveImmediatelyToDestination(); } );
+       this.neutrons.forEach( function( p ) { p.moveImmediatelyToDestination(); } );
+       this.electrons.forEach( function( p ) { p.moveImmediatelyToDestination(); } );
+-    },
++    }
+ 
+     // @public
+-    getWeight: function() {
++    getWeight() {
+       return this.protonCountProperty.get() + this.neutronCountProperty.get();
+-    },
++    }
+ 
+     // @public
+-    getCharge: function() {
++    getCharge() {
+       return this.protonCountProperty.get() - this.electronCountProperty.get();
+-    },
++    }
+ 
+     // @public
+-    getIsotopeAtomicMass: function() {
++    getIsotopeAtomicMass() {
+       return AtomIdentifier.getIsotopeAtomicMass( this.protonCountProperty.get(), this.neutronCountProperty.get() );
+-    },
++    }
+ 
+     // @public
+-    reconfigureNucleus: function() {
++    reconfigureNucleus() {
+ 
+       // Convenience variables.
+       var centerX = this.positionProperty.get().x + this.nucleusOffsetProperty.get().x;
+@@ -577,8 +551,8 @@ define( function( require ) {
+         var radiusB = 10;
+         var scaleFactorA = 2.4;
+         var scaleFactorB = 1.35;
+-        var scaleFunction = LinearFunction( radiusA, radiusB, scaleFactorA, scaleFactorB, this.nucleonRadius );
+-        var scaleFactor = scaleFunction( this.nucleonRadius );
++        var scaleFunction = new LinearFunction( radiusA, radiusB, scaleFactorA, scaleFactorB, this.nucleonRadius );
++        var scaleFactor = scaleFunction.evaluate( this.nucleonRadius );
+ 
+         for ( var i = 0; i < nucleons.length; i++ ) {
+           nucleons[ i ].destinationProperty.set( new Vector2( centerX + placementRadius * Math.cos( placementAngle ),
+@@ -607,5 +581,8 @@ define( function( require ) {
+ 
+       this.nucleusRadius = nucleusRadius;
+     }
+-  } );
+-} );
++  }
++
++  shred.register( 'ParticleAtom', ParticleAtom );
++
++export default ParticleAtom;
+diff --git a/js/shred.js b/js/shred.js
+index 6249f31..b94f32a 100644
+--- a/js/shred.js
++++ b/js/shred.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Aadish Gupta
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  var Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'shred' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'shred' );

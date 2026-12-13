@@ -6,6 +6,7 @@ import type Node from '../../../scenery/js/nodes/Node.js';
 import AquaRadioButton from '../../../sun/js/AquaRadioButton.js';
 import AquaRadioButtonGroup from '../../../sun/js/AquaRadioButtonGroup.js';
 import Checkbox from '../../../sun/js/Checkbox.js';
+import checkboxState from './checkboxState.js';
 import RectangularRadioButton from '../../../sun/js/buttons/RectangularRadioButton.js';
 import RectangularRadioButtonGroup from '../../../sun/js/buttons/RectangularRadioButtonGroup.js';
 import EnergyModel from '../energy/model/EnergyModel.js';
@@ -33,7 +34,7 @@ function viewFields( view: Node ): Parameters<typeof readFields>[ 0 ] {
     const name = node.tandem.name;
     const checkbox = checkboxNames.get( name );
     if ( checkbox && node instanceof Checkbox ) {
-      fields[ checkbox ] = boolean( node.property );
+      fields[ checkbox ] = boolean( checkboxState( node ) );
     }
     else if ( node instanceof RectangularRadioButtonGroup &&
               ( name === 'numberOfSystemsRadioButtonGroup' || name === 'systemTypeRadioButtonGroup' ) ) {
@@ -102,7 +103,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'intro', 'systems', 'energy' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-hookes-law/v1',
-    build: 'hookes-law@1.3.0-dev.0-webwriter.1',
+    build: 'hookes-law@1.2.2-webwriter.1',
+    compatibleBuilds: [ 'hookes-law@1.3.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, i ) => ( { id: ids[ i ], screen, ...screenState( screen ) } ) )
   } ) );
 }

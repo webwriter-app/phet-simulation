@@ -4,7 +4,7 @@ import Vector2 from '../../../dot/js/Vector2.js';
 import Vector3 from '../../../dot/js/Vector3.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import type Sim from '../../../joist/js/Sim.js';
-import { writableIsSettingPhetioStateProperty } from '../../../tandem/js/isSettingPhetioStateProperty.js';
+import writableIsSettingPhetioStateProperty from '../../../tandem/js/isSettingPhetioStateProperty.js';
 import NaturalSelectionQueryParameters from '../common/NaturalSelectionQueryParameters.js';
 import type Bunny from '../common/model/Bunny.js';
 import BunnyCounts from '../common/model/BunnyCounts.js';
@@ -255,7 +255,8 @@ function bindScreen( screen: AnyScreen, id: string ) {
 export default function install( sim: Sim ) {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-natural-selection/v1',
-    build: 'natural-selection@1.6.0-dev.2-webwriter.1',
+    build: 'natural-selection@1.5.13-webwriter.1',
+    compatibleBuilds: [ 'natural-selection@1.6.0-dev.2-webwriter.1' ],
     screens: [ bindScreen( sim.simScreens[ 0 ], 'intro' ), bindScreen( sim.simScreens[ 1 ], 'lab' ) ]
   } ) );
 }

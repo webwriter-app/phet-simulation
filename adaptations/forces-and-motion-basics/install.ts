@@ -158,7 +158,8 @@ export default function installWebWriter( sim: Sim ): void {
   const preferences = { pullerColors: enumeration( ForcesAndMotionBasicsPreferences.netForcePullerColorsProperty ) };
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-forces-and-motion-basics/v1',
-    build: 'forces-and-motion-basics@2.7.0-dev.0-webwriter.1',
+    build: 'forces-and-motion-basics@2.6.2-webwriter.1',
+    compatibleBuilds: [ 'forces-and-motion-basics@2.7.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const model = screen.model as NetForceModel | MotionModel;
       return {

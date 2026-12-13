@@ -1,4 +1,4 @@
-// John Travoltage WebWriter adapter. Distributed under GPL-3.0.
+// John Travoltage WebWriter adapter for release 1.6.22, ported to newer common code. Distributed under GPL-3.0.
 import type Sim from '../../../joist/js/Sim.js';
 import Vector2 from '../../../dot/js/Vector2.js';
 import { writableIsSettingPhetioStateProperty } from '../../../tandem/js/isSettingPhetioStateProperty.js';
@@ -35,7 +35,8 @@ export default function installWebWriter( sim: Sim ): void {
     };
     return {
       bridge: 'webwriter-john-travoltage/v1',
-      build: 'john-travoltage@1.7.0-dev.1-webwriter.1',
+      build: 'john-travoltage@1.6.22-webwriter.1',
+      compatibleBuilds: [ 'john-travoltage@1.7.0-dev.1-webwriter.1' ],
       screens: [ {
         id: 'john-travoltage',
         screen,

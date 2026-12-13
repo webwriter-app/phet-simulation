@@ -19,7 +19,8 @@ function finite( value: unknown, min: number, max = Number.MAX_SAFE_INTEGER ): v
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-sound-waves/v1',
-    build: 'sound-waves@1.2.0-dev.0-webwriter.1',
+    build: 'sound-waves@1.1.9-webwriter.1',
+    compatibleBuilds: [ 'sound-waves@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const model = screen.model as SoundWavesModel;
       const timer = model[ 'eventTimer' ];

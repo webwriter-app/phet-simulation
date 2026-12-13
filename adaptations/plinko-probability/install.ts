@@ -1,4 +1,4 @@
-// Plinko Probability WebWriter adapter. Distributed under GPL-3.0.
+// Plinko Probability WebWriter adapter for release 1.1.34, ported to newer common code. Distributed under GPL-3.0.
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import type Sim from '../../../joist/js/Sim.js';
 import QueryParameters from '../common/PlinkoProbabilityQueryParameters.js';
@@ -10,7 +10,12 @@ import IntroModel from '../intro/model/IntroModel.js';
 import LabBall from '../lab/model/LabBall.js';
 import type LabModel from '../lab/model/LabModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
-import { boolean, enumeration, number, object, prepareFields, readFields } from './stateFields.js';
+import { boolean, field, number, object, prepareFields, readFields } from './stateFields.js';
+
+// The release's modes are strings without a list of valid values; each screen offers some of them.
+function choice( property: { value: string }, values: string[] ) {
+  return field( property, value => value, value => typeof value === 'string' && values.includes( value ) ? value : undefined );
+}
 
 function finite( value: unknown ): number {
   if ( typeof value !== 'number' || !Number.isFinite( value ) ) { throw new Error( 'Invalid Plinko number.' ); }
@@ -111,12 +116,13 @@ function prepareBall( model: IntroModel | LabModel, rows: number, input: unknown
 function screenState( screen: AnyScreen ) {
   const model = screen.model as IntroModel | LabModel;
   const view = ( screen.view as PlinkoProbabilityCommonView ).viewProperties;
+  const intro = model instanceof IntroModel;
   const fields: Parameters<typeof readFields>[ 0 ] = {
     rows: number( model.numberOfRowsProperty, true ),
     probability: number( model.probabilityProperty ),
-    ballMode: enumeration( model.ballModeProperty ),
-    hopperMode: enumeration( model.hopperModeProperty ),
-    histogramMode: enumeration( view.histogramModeProperty ),
+    ballMode: choice( model.ballModeProperty, intro ? [ 'oneBall', 'tenBalls', 'allBalls' ] : [ 'oneBall', 'continuous' ] ),
+    hopperMode: choice( model.hopperModeProperty, [ 'ball', 'path', 'none' ] ),
+    histogramMode: choice( view.histogramModeProperty, intro ? [ 'counter', 'cylinder' ] : [ 'counter', 'fraction' ] ),
     showTheoretical: boolean( view.isTheoreticalHistogramVisibleProperty ),
     histogramExpanded: boolean( view.expandedAccordionBoxProperty ),
     sound: boolean( view.isSoundEnabledProperty ),
@@ -186,7 +192,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'intro', 'lab' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-plinko-probability/v1',
-    build: 'plinko-probability@1.2.0-dev.6-webwriter.1',
+    build: 'plinko-probability@1.1.34-webwriter.1',
+    compatibleBuilds: [ 'plinko-probability@1.2.0-dev.6-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( { id: ids[ index ], screen, ...screenState( screen ) } ) )
   } ) );
 }

@@ -7,7 +7,7 @@ import { number, object, prepareFields, readFields } from './stateFields.js';
 type Fields = Parameters<typeof readFields>[ 0 ];
 
 export default function installGravityForceState<T extends ISLCModel>(
-  sim: Sim, id: string, version: string, extraFields: ( model: T ) => Fields
+  sim: Sim, id: string, version: string, extraFields: ( model: T ) => Fields, compatibleVersions: readonly string[] = []
 ): void {
   installSimulationBridge( sim, () => {
     const screen = sim.simScreens[ 0 ];
@@ -20,6 +20,7 @@ export default function installGravityForceState<T extends ISLCModel>(
     return {
       bridge: `webwriter-${id}/v1`,
       build: `${id}@${version}-webwriter.1`,
+      compatibleBuilds: compatibleVersions.map( compatible => `${id}@${compatible}-webwriter.1` ),
       screens: [ {
         id: 'gravity-force',
         screen,

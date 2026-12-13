@@ -160,7 +160,8 @@ export default function installWebWriter( sim: Sim ): void {
   const ids = [ 'chips', 'net-worth', 'operations', 'generic' ];
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-number-line-operations/v1',
-    build: 'number-line-operations@1.2.0-dev.0-webwriter.1',
+    build: 'number-line-operations@1.1.8-webwriter.1',
+    compatibleBuilds: [ 'number-line-operations@1.2.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const adapter = screenState( screen, index );
       return {

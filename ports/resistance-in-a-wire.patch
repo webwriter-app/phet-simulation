@@ -1,0 +1,2481 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index a03e4bd..a6f748c 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2016, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/ResistanceInAWireStrings.js b/js/ResistanceInAWireStrings.js
+new file mode 100644
+index 0000000..c7d6e90
+--- /dev/null
++++ b/js/ResistanceInAWireStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * The string module of resistance-in-a-wire, as modulify generates it for the newer common code.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import resistanceInAWire from './resistanceInAWire.js';
++
++const ResistanceInAWireStrings = getStringModule( 'RESISTANCE_IN_A_WIRE' );
++
++resistanceInAWire.register( 'ResistanceInAWireStrings', ResistanceInAWireStrings );
++
++export default ResistanceInAWireStrings;
+diff --git a/js/resistance-in-a-wire-main.js b/js/resistance-in-a-wire-main.js
+index be3f564..97ee2b6 100644
+--- a/js/resistance-in-a-wire-main.js
++++ b/js/resistance-in-a-wire-main.js
+@@ -5,24 +5,17 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author Anton Ulyanov (Mlearner)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var ResistanceInAWireKeyboardHelpContent = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/ResistanceInAWireKeyboardHelpContent' );
+-  var ResistanceInAWireScreen = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireScreen' );
+-  var Sim = require( 'JOIST/Sim' );
+-  var SimLauncher = require( 'JOIST/SimLauncher' );
+-  var Tandem = require( 'TANDEM/Tandem' );
++import ResistanceInAWireScreen from './resistance-in-a-wire/ResistanceInAWireScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import Tandem from '../../tandem/js/Tandem.js';
++import ResistanceInAWireStrings from './ResistanceInAWireStrings.js';
+ 
+   // constants
+-  var tandem = Tandem.rootTandem;
++  var tandem = Tandem.ROOT;
+ 
+   // strings
+-  var resistanceInAWireTitleString = require( 'string!RESISTANCE_IN_A_WIRE/resistance-in-a-wire.title' );
+-
+-  // help content to describe keyboard interactions
+-  var keyboardHelpContent = new ResistanceInAWireKeyboardHelpContent( Tandem.rootTandem.createTandem( 'keyboardHelpContent' ) );
++  const resistanceInAWireTitleStringProperty = ResistanceInAWireStrings[ 'resistance-in-a-wire' ].titleStringProperty;
+ 
+   var simOptions = {
+     credits: {
+@@ -35,19 +28,13 @@ define( function( require ) {
+       thanks: 'Thanks to Mobile Learner Labs for working with the PhET development team to convert this ' +
+               'simulation to HTML5.',
+       soundDesign: 'Ashton Morris, Mike Winters'
+-    },
+-
+-    // a11y enabled
+-    keyboardHelpNode: keyboardHelpContent,
+-    accessibility: true,
+-    supportsSound: true
++    }
+   };
+ 
+-  SimLauncher.launch( function() {
++  simLauncher.launch( function() {
+ 
+     // Create and start the sim
+-    var sim = new Sim( resistanceInAWireTitleString,
++    var sim = new Sim( resistanceInAWireTitleStringProperty,
+       [ new ResistanceInAWireScreen( tandem.createTandem( 'resistanceInAWireScreen' ) ) ], simOptions );
+     sim.start();
+   } );
+-} );
+diff --git a/js/resistance-in-a-wire/ResistanceInAWireA11yStrings.js b/js/resistance-in-a-wire/ResistanceInAWireA11yStrings.js
+index 6df5722..f5fc2fd 100644
+--- a/js/resistance-in-a-wire/ResistanceInAWireA11yStrings.js
++++ b/js/resistance-in-a-wire/ResistanceInAWireA11yStrings.js
+@@ -7,11 +7,7 @@
+  *
+  * @author Jesse Greenberg
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
++import resistanceInAWire from '../resistanceInAWire.js';
+ 
+   var ResistanceInAWireA11yStrings = {
+     summarySimString: { 
+@@ -200,5 +196,4 @@ define( function( require ) {
+ 
+   resistanceInAWire.register( 'ResistanceInAWireA11yStrings', ResistanceInAWireA11yStrings );
+ 
+-  return ResistanceInAWireA11yStrings;
+-} );
+\ No newline at end of file
++export default ResistanceInAWireA11yStrings;
+diff --git a/js/resistance-in-a-wire/ResistanceInAWireConstants.js b/js/resistance-in-a-wire/ResistanceInAWireConstants.js
+index 621fcfb..71b5931 100644
+--- a/js/resistance-in-a-wire/ResistanceInAWireConstants.js
++++ b/js/resistance-in-a-wire/ResistanceInAWireConstants.js
+@@ -5,16 +5,12 @@
+  *
+  * @author Martin Veillette (Berea College)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var Range = require( 'DOT/Range' );
+-  var RangeWithValue = require( 'DOT/RangeWithValue' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireA11yStrings = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireA11yStrings' );
+-  var Util = require( 'DOT/Util' );
++import PhetFont from '../../../scenery-phet/js/PhetFont.js';
++import Range from '../../../dot/js/Range.js';
++import RangeWithValue from '../../../dot/js/RangeWithValue.js';
++import resistanceInAWire from '../resistanceInAWire.js';
++import ResistanceInAWireA11yStrings from './ResistanceInAWireA11yStrings.js';
++import Util from '../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var muchMuchSmallerThanString = ResistanceInAWireA11yStrings.muchMuchSmallerThanString.value;
+@@ -46,7 +42,6 @@ define( function( require ) {
+   var aVeryLargeAmountOfImpuritiesString = ResistanceInAWireA11yStrings.aVeryLargeAmountOfImpuritiesString.value;
+   var aHugeAmountOfImpuritiesString = ResistanceInAWireA11yStrings.aHugeAmountOfImpuritiesString.value;
+ 
+-
+   // constants
+   var RESISTIVITY_RANGE = new RangeWithValue( 0.01, 1.00, 0.5 ); // in Ohm * cm
+   var LENGTH_RANGE = new RangeWithValue( 0.1, 20, 10 ); // in cm
+@@ -150,7 +145,6 @@ define( function( require ) {
+ 
+     RELATIVE_SIZE_STRINGS: RELATIVE_SIZE_STRINGS,
+ 
+-
+     // a11y - used to map relative scale magnitudes of the letters to relative size description
+     RELATIVE_SIZE_MAP: {
+       muchMuchSmaller: {
+@@ -225,5 +219,4 @@ define( function( require ) {
+ 
+   resistanceInAWire.register( 'ResistanceInAWireConstants', ResistanceInAWireConstants );
+ 
+-  return ResistanceInAWireConstants;
+-} );
+\ No newline at end of file
++export default ResistanceInAWireConstants;
+diff --git a/js/resistance-in-a-wire/ResistanceInAWireScreen.js b/js/resistance-in-a-wire/ResistanceInAWireScreen.js
+index be3f8d7..7922c13 100644
+--- a/js/resistance-in-a-wire/ResistanceInAWireScreen.js
++++ b/js/resistance-in-a-wire/ResistanceInAWireScreen.js
+@@ -6,32 +6,32 @@
+  *
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Property = require( 'AXON/Property' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireModel = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/model/ResistanceInAWireModel' );
+-  var ResistanceInAWireScreenView = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/ResistanceInAWireScreenView' );
+-  var Screen = require( 'JOIST/Screen' );
++import Property from '../../../axon/js/Property.js';
++import resistanceInAWire from '../resistanceInAWire.js';
++import ResistanceInAWireKeyboardHelpContent from './view/ResistanceInAWireKeyboardHelpContent.js';
++import ResistanceInAWireModel from './model/ResistanceInAWireModel.js';
++import ResistanceInAWireScreenView from './view/ResistanceInAWireScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import Tandem from '../../../tandem/js/Tandem.js';
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function ResistanceInAWireScreen( tandem ) {
+-    Screen.call( this,
+-      function() { return new ResistanceInAWireModel( tandem.createTandem( 'model' ) ); },
+-      function( model ) { return new ResistanceInAWireScreenView( model, tandem.createTandem( 'view' ) ); }, {
+-        backgroundColorProperty: new Property( '#ffffdf' ),
+-        tandem: tandem
+-      }
+-    );
++  class ResistanceInAWireScreen extends Screen {
++    constructor( tandem ) {
++      super( function() { return new ResistanceInAWireModel( tandem.createTandem( 'model' ) ); },
++        function( model ) { return new ResistanceInAWireScreenView( model, tandem.createTandem( 'view' ) ); }, {
++          backgroundColorProperty: new Property( '#ffffdf' ),
++
++          // help content to describe keyboard interactions
++          createKeyboardHelpNode: () => new ResistanceInAWireKeyboardHelpContent( Tandem.ROOT.createTandem( 'keyboardHelpContent' ) ),
++          tandem: tandem
++        }
++      );
++    }
+   }
+ 
+   resistanceInAWire.register( 'ResistanceInAWireScreen', ResistanceInAWireScreen );
+ 
+-  return inherit( Screen, ResistanceInAWireScreen );
+-} );
++export default ResistanceInAWireScreen;
+diff --git a/js/resistance-in-a-wire/model/ResistanceInAWireModel.js b/js/resistance-in-a-wire/model/ResistanceInAWireModel.js
+index 0d5d989..11e0627 100644
+--- a/js/resistance-in-a-wire/model/ResistanceInAWireModel.js
++++ b/js/resistance-in-a-wire/model/ResistanceInAWireModel.js
+@@ -6,89 +6,80 @@
+  * @author Vasily Shakhov (Mlearner)
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var BooleanProperty = require( 'AXON/BooleanProperty' );
+-  var DerivedProperty = require( 'AXON/DerivedProperty' );
+-  var DerivedPropertyIO = require( 'AXON/DerivedPropertyIO' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var NumberIO = require( 'TANDEM/types/NumberIO' );
+-  var NumberProperty = require( 'AXON/NumberProperty' );
+-  var Range = require( 'DOT/Range' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
++import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
++import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
++import NumberProperty from '../../../../axon/js/NumberProperty.js';
++import Range from '../../../../dot/js/Range.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
+ 
+   /**
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function ResistanceInAWireModel( tandem ) {
+-
+-    // @public {Property.<number>} in Ohm*cm
+-    this.resistivityProperty = new NumberProperty( ResistanceInAWireConstants.RESISTIVITY_RANGE.defaultValue, {
+-      tandem: tandem.createTandem( 'resistivityProperty' ),
+-      units: 'ohm-centimeters',
+-      range: ResistanceInAWireConstants.RESISTIVITY_RANGE
+-    } );
++  class ResistanceInAWireModel {
++    constructor( tandem ) {
+ 
+-    // @public {Property.<number>} in cm
+-    this.lengthProperty = new NumberProperty( ResistanceInAWireConstants.LENGTH_RANGE.defaultValue, {
+-      tandem: tandem.createTandem( 'lengthProperty' ),
+-      units: 'centimeters',
+-      range: ResistanceInAWireConstants.LENGTH_RANGE
+-    } );
++      // @public {Property.<number>} in Ohm*cm
++      this.resistivityProperty = new NumberProperty( ResistanceInAWireConstants.RESISTIVITY_RANGE.defaultValue, {
++        tandem: tandem.createTandem( 'resistivityProperty' ),
++        units: 'ohm-centimeters',
++        range: ResistanceInAWireConstants.RESISTIVITY_RANGE
++      } );
+ 
+-    // @public {Property.<number>} in cm^2
+-    this.areaProperty = new NumberProperty( ResistanceInAWireConstants.AREA_RANGE.defaultValue, {
+-      tandem: tandem.createTandem( 'areaProperty' ),
+-      units: 'centimeters-squared',
+-      range: ResistanceInAWireConstants.AREA_RANGE
+-    } );
++      // @public {Property.<number>} in cm
++      this.lengthProperty = new NumberProperty( ResistanceInAWireConstants.LENGTH_RANGE.defaultValue, {
++        tandem: tandem.createTandem( 'lengthProperty' ),
++        units: 'centimeters',
++        range: ResistanceInAWireConstants.LENGTH_RANGE
++      } );
+ 
+-    // Derived property that tracks the resistance of the wire
+-    // @public {Property.<number>} in Ohms
+-    this.resistanceProperty = new DerivedProperty( [ this.resistivityProperty, this.lengthProperty, this.areaProperty ],
+-      function( resistivity, length, area ) {
+-        return resistivity * length / area;
+-      }, {
+-        tandem: tandem.createTandem( 'resistanceProperty' ),
+-        units: 'ohms',
+-        phetioType: DerivedPropertyIO( NumberIO )
+-      }
+-    );
++      // @public {Property.<number>} in cm^2
++      this.areaProperty = new NumberProperty( ResistanceInAWireConstants.AREA_RANGE.defaultValue, {
++        tandem: tandem.createTandem( 'areaProperty' ),
++        units: 'centimeters-squared',
++        range: ResistanceInAWireConstants.AREA_RANGE
++      } );
+ 
+-    // @public {BooleanProperty} - indicates when a reset is in progress
+-    this.resetInProgressProperty = new BooleanProperty( false );
+-  }
+-
+-  resistanceInAWire.register( 'ResistanceInAWireModel', ResistanceInAWireModel );
++      // Derived property that tracks the resistance of the wire
++      // @public {Property.<number>} in Ohms
++      this.resistanceProperty = new DerivedProperty( [ this.resistivityProperty, this.lengthProperty, this.areaProperty ],
++        function( resistivity, length, area ) {
++          return resistivity * length / area;
++        }, {
++          tandem: tandem.createTandem( 'resistanceProperty' ),
++          units: 'ohms'
++        }
++      );
+ 
+-  return inherit( Object, ResistanceInAWireModel, {
++      // @public {BooleanProperty} - indicates when a reset is in progress
++      this.resetInProgressProperty = new BooleanProperty( false );
++    }
+ 
+     /**
+      * resets the properties of the model
+      * @public
+      */
+-    reset: function() {
++    reset() {
+       this.resetInProgressProperty.set( true );
+       this.resistivityProperty.reset();
+       this.lengthProperty.reset();
+       this.areaProperty.reset();
+       this.resetInProgressProperty.set( false );
+     }
+-  }, {
+ 
+     /**
+      * Get the total range of the derived resistance from the independent Properties of this model.
+      *
+      * @return {Range}
+      */
+-    getResistanceRange: function() {
++    static getResistanceRange() {
+       var minResistance = ResistanceInAWireConstants.RESISTIVITY_RANGE.min * ResistanceInAWireConstants.LENGTH_RANGE.min / ResistanceInAWireConstants.AREA_RANGE.min;
+       var maxResistance = ResistanceInAWireConstants.RESISTIVITY_RANGE.max * ResistanceInAWireConstants.LENGTH_RANGE.max / ResistanceInAWireConstants.AREA_RANGE.max;
+       return new Range( minResistance, maxResistance );
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  resistanceInAWire.register( 'ResistanceInAWireModel', ResistanceInAWireModel );
++
++export default ResistanceInAWireModel;
+diff --git a/js/resistance-in-a-wire/view/AccessibleSummaryNode.js b/js/resistance-in-a-wire/view/AccessibleSummaryNode.js
+index 937f4a1..dd0592b 100644
+--- a/js/resistance-in-a-wire/view/AccessibleSummaryNode.js
++++ b/js/resistance-in-a-wire/view/AccessibleSummaryNode.js
+@@ -8,18 +8,12 @@
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var AccessibleSectionNode = require( 'SCENERY_PHET/accessibility/AccessibleSectionNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireA11yStrings = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireA11yStrings' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
++import Node from '../../../../scenery/js/nodes/Node.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireA11yStrings from '../ResistanceInAWireA11yStrings.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
+ 
+   // a11y strings
+   var summarySimString = ResistanceInAWireA11yStrings.summarySimString.value;
+@@ -31,74 +25,75 @@ define( function( require ) {
+   var summaryInteractionHintString = ResistanceInAWireA11yStrings.summaryInteractionHintString.value;
+ 
+   // constants
+-  function AccessibleSummaryNode( model ) {
+-    Node.call( this );
++  class AccessibleSummaryNode extends Node {
++    constructor( model ) {
++      super();
+ 
+-    // main summary for this sim - this content never changes
+-    this.addChild( new Node( {
+-      tagName: 'p',
+-      innerContent: summarySimString
+-    } ) );
++      // main summary for this sim - this content never changes
++      this.addChild( new Node( {
++        tagName: 'p',
++        innerContent: summarySimString
++      } ) );
+ 
+-    // indicates that the summary updates with model changes
+-    this.addChild( new Node( { tagName: 'p', innerContent: currentlyString } ) );
++      // indicates that the summary updates with model changes
++      this.addChild( new Node( { tagName: 'p', innerContent: currentlyString } ) );
+ 
+-    // list that updates according to model Properties
+-    var listNode = new Node( { tagName: 'ul' } );
+-    var resistanceItemNode = new Node( { tagName: 'li' } );
+-    var resistivityItemNode = new Node( { tagName: 'li' } );
+-    var lengthItemNode = new Node( { tagName: 'li' } );
+-    var areaItemNode = new Node( { tagName: 'li' } );
+-    this.addChild( listNode );
+-    listNode.children = [ resistanceItemNode, resistivityItemNode, lengthItemNode, areaItemNode ];
++      // list that updates according to model Properties
++      var listNode = new Node( { tagName: 'ul' } );
++      var resistanceItemNode = new Node( { tagName: 'li' } );
++      var resistivityItemNode = new Node( { tagName: 'li' } );
++      var lengthItemNode = new Node( { tagName: 'li' } );
++      var areaItemNode = new Node( { tagName: 'li' } );
++      this.addChild( listNode );
++      listNode.children = [ resistanceItemNode, resistivityItemNode, lengthItemNode, areaItemNode ];
+ 
+-    // hint to look for other elements in the UI
+-    this.addChild( new Node( { tagName: 'p', innerContent: summaryInteractionHintString } ) );
++      // hint to look for other elements in the UI
++      this.addChild( new Node( { tagName: 'p', innerContent: summaryInteractionHintString } ) );
+ 
+-    // add listeners - add all values to a list so we can easily iterate and add listeners to update descriptions
+-    // with each property
+-    var valueItemList = [
+-      {
+-        property: model.resistivityProperty,
+-        patternString: summaryResistivityPatternString,
+-        node: resistivityItemNode,
+-        precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
+-      },
+-      {
+-        property: model.lengthProperty,
+-        patternString: summaryLengthPatternString,
+-        node: lengthItemNode,
+-        precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
+-      },
+-      {
+-        property: model.areaProperty,
+-        patternString: summaryAreaPatternString,
+-        node: areaItemNode,
+-        precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
+-      },
+-      {
+-        property: model.resistanceProperty,
+-        patternString: summaryResistancePatternString,
+-        node: resistanceItemNode,
+-        precision: ResistanceInAWireConstants.getResistanceDecimals // TODO: get dynamically, it will update
+-      }
+-    ];
++      // add listeners - add all values to a list so we can easily iterate and add listeners to update descriptions
++      // with each property
++      var valueItemList = [
++        {
++          property: model.resistivityProperty,
++          patternString: summaryResistivityPatternString,
++          node: resistivityItemNode,
++          precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
++        },
++        {
++          property: model.lengthProperty,
++          patternString: summaryLengthPatternString,
++          node: lengthItemNode,
++          precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
++        },
++        {
++          property: model.areaProperty,
++          patternString: summaryAreaPatternString,
++          node: areaItemNode,
++          precision: ResistanceInAWireConstants.SLIDER_READOUT_DECIMALS
++        },
++        {
++          property: model.resistanceProperty,
++          patternString: summaryResistancePatternString,
++          node: resistanceItemNode,
++          precision: ResistanceInAWireConstants.getResistanceDecimals // TODO: get dynamically, it will update
++        }
++      ];
+ 
+-    // register listeners that update the labels in the screen summary - this summary exists for life of sim,
+-    // no need to dispose
+-    valueItemList.forEach( function( item ) {
+-      item.property.link( function( value ) {
++      // register listeners that update the labels in the screen summary - this summary exists for life of sim,
++      // no need to dispose
++      valueItemList.forEach( function( item ) {
++        item.property.link( function( value ) {
+ 
+-        // the precision might change during interaction, get precision if property is a function
+-        var precision = typeof item.precision === 'number' ? item.precision : item.precision( value );
+-        item.node.innerContent = StringUtils.fillIn( item.patternString, {
+-          value: Util.toFixed( value, precision )
++          // the precision might change during interaction, get precision if property is a function
++          var precision = typeof item.precision === 'number' ? item.precision : item.precision( value );
++          item.node.innerContent = StringUtils.fillIn( item.patternString, {
++            value: Util.toFixed( value, precision )
++          } );
+         } );
+       } );
+-    } );
++    }
+   }
+ 
+   resistanceInAWire.register( 'AccessibleSummaryNode', AccessibleSummaryNode );
+ 
+-  return inherit( AccessibleSectionNode, AccessibleSummaryNode, {} );
+-} );
+\ No newline at end of file
++export default AccessibleSummaryNode;
+diff --git a/js/resistance-in-a-wire/view/ControlPanel.js b/js/resistance-in-a-wire/view/ControlPanel.js
+index 79bd915..2af6f8f 100644
+--- a/js/resistance-in-a-wire/view/ControlPanel.js
++++ b/js/resistance-in-a-wire/view/ControlPanel.js
+@@ -6,39 +6,35 @@
+  * @author Anton Ulyanov (Mlearner)
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Panel = require( 'SUN/Panel' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireA11yStrings = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireA11yStrings' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var ResistanceInAWireModel = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/model/ResistanceInAWireModel' );
+-  var ResistanceSoundGenerator = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/ResistanceSoundGenerator' );
+-  var SliderUnit = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/SliderUnit' );
+-  var soundManager = require( 'TAMBO/soundManager' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Util = require( 'DOT/Util' );
+-  var Utterance = require( 'SCENERY_PHET/accessibility/Utterance' );
+-  var utteranceQueue = require( 'SCENERY_PHET/accessibility/utteranceQueue' );
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Panel from '../../../../sun/js/Panel.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireA11yStrings from '../ResistanceInAWireA11yStrings.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import ResistanceInAWireModel from '../model/ResistanceInAWireModel.js';
++import ResistanceSoundGenerator from './ResistanceSoundGenerator.js';
++import SliderUnit from './SliderUnit.js';
++import soundManager from '../../../../tambo/js/soundManager.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import Utterance from '../../../../utterance-queue/js/Utterance.js';
++import ResistanceInAWireStrings from '../../ResistanceInAWireStrings.js';
++import SceneryPhetStrings from '../../../../scenery-phet/js/SceneryPhetStrings.js';
+ 
+   // strings
+-  var areaString = require( 'string!RESISTANCE_IN_A_WIRE/area' );
+-  var areaSymbolString = require( 'string!RESISTANCE_IN_A_WIRE/areaSymbol' );
+-  var cmString = require( 'string!RESISTANCE_IN_A_WIRE/cm' );
+-  var lengthString = require( 'string!RESISTANCE_IN_A_WIRE/length' );
+-  var lengthSymbolString = require( 'string!RESISTANCE_IN_A_WIRE/lengthSymbol' );
+-  var symbolOhmsString = require( 'string!SCENERY_PHET/symbol.ohms' );
+-  var ohmString = require( 'string!RESISTANCE_IN_A_WIRE/ohm' );
+-  var pattern0Label1Value2UnitsString = require( 'string!RESISTANCE_IN_A_WIRE/pattern.0label.1value.2units' );
+-  var pattern0ResistanceUnits1LengthUnitsString = require( 'string!RESISTANCE_IN_A_WIRE/pattern.0resistanceUnits.1lengthUnits' );
+-  var resistanceString = require( 'string!RESISTANCE_IN_A_WIRE/resistance' );
+-  var resistivityString = require( 'string!RESISTANCE_IN_A_WIRE/resistivity' );
+-  var symbolResistivityString = require( 'string!SCENERY_PHET/symbol.resistivity' );
++  const areaString = ResistanceInAWireStrings.area;
++  const areaSymbolString = ResistanceInAWireStrings.areaSymbol;
++  const cmString = ResistanceInAWireStrings.cm;
++  const lengthString = ResistanceInAWireStrings.length;
++  const lengthSymbolString = ResistanceInAWireStrings.lengthSymbol;
++  const symbolOhmsString = SceneryPhetStrings.symbol.ohms;
++  const ohmString = ResistanceInAWireStrings.ohm;
++  const pattern0Label1Value2UnitsString = ResistanceInAWireStrings.pattern[ '0label' ][ '1value' ][ '2units' ];
++  const pattern0ResistanceUnits1LengthUnitsString = ResistanceInAWireStrings.pattern[ '0resistanceUnits' ][ '1lengthUnits' ];
++  const resistanceString = ResistanceInAWireStrings.resistance;
++  const resistivityString = ResistanceInAWireStrings.resistivity;
++  const symbolResistivityString = SceneryPhetStrings.symbol.resistivity;
+ 
+   // a11y strings (not ready for i18n)
+   var resistivityUnitsPatternString = ResistanceInAWireA11yStrings.resistivityUnitsPatternString.value;
+@@ -75,182 +71,178 @@ define( function( require ) {
+    * @param {Object} options
+    * @constructor
+    */
+-  function ControlPanel( model, tandem, options ) {
+-
+-    options = _.extend( {
+-      xMargin: 30,
+-      yMargin: 20,
+-      lineWidth: 3,
+-      resize: false,
+-      tandem: tandem,
+-      preventFit: true,
+-
+-      // a11y
+-      tagName: 'ul',
+-      labelTagName: 'h3',
+-      labelContent: sliderControlsString,
+-      descriptionContent: slidersDescriptionString
+-    }, options );
+-
+-    // Add the dynamic title that indicates the resistance.
+-    var resistanceReadout = new Text( '', {
+-      font: ResistanceInAWireConstants.READOUT_FONT,
+-      fill: ResistanceInAWireConstants.RED_COLOR,
+-      maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH * 4.7,
+-      tandem: tandem.createTandem( 'resistanceReadout' )
+-    } );
+-
+-    // Set the resistance readout to its initial value, then set the position.  Previously, the readout position was
+-    // re-centered every time the resistance changed, but it was decided that this looked too jumpy, so now it's
+-    // positioned only once, see https://github.com/phetsims/resistance-in-a-wire/issues/181.
+-    resistanceReadout.text = getResistanceReadoutText( model.resistanceProperty.value );
+-    resistanceReadout.centerX = 0;
+-
+-    // Update the resistance readout when the resistance changes.
+-    model.resistanceProperty.link( function( resistance ) {
+-      resistanceReadout.text = getResistanceReadoutText( resistance );
+-    } );
+-
+-    // a11y - when using a slider, we store the initial value on start drag so that we can describe size change after
+-    // interaction
+-    var resistanceOnStart = model.resistanceProperty.get();
+-
+-    // Create and add the resistivity slider with readout and labels.
+-    var rhoOnStart = model.resistivityProperty.get();
+-    var resistivitySlider = new SliderUnit(
+-      model.resistivityProperty,
+-      ResistanceInAWireConstants.RESISTIVITY_RANGE,
+-      symbolResistivityString,
+-      resistivityString,
+-      StringUtils.format( pattern0ResistanceUnits1LengthUnitsString, symbolOhmsString, cmString ),
+-      resistivitySliderLabelString,
+-      tandem.createTandem( 'resistivitySlider' ), {
+-        keyboardStep: 0.05, // ohm-cm
+-        shiftKeyStep: 0.01, // ohms-cm
+-        accessibleValuePattern: resistivityUnitsPatternString,
+-        startDrag: function() {
+-          rhoOnStart = model.resistivityProperty.get();
+-          resistanceOnStart = model.resistanceProperty.get();
+-        },
+-        endDrag: function() {
+-          var resistance = model.resistanceProperty.get();
+-          var deltaRho = model.resistivityProperty.get() - rhoOnStart;
+-          var deltaResistance = resistance - resistanceOnStart;
+-
+-          // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
+-          // rapidly
+-          if ( deltaRho && deltaResistance ) {
+-            utteranceQueue.addToBack( new Utterance( {
+-              alert: getSizeChangeAlert( resistance, deltaResistance, deltaRho, letterRhoString ),
+-              uniqueGroupId: 'rhoChangeAlert',
+-              delayTime: ALERT_DELAY
+-            } ) );
++  class ControlPanel extends Panel {
++    constructor( model, tandem, options ) {
++
++      options = _.extend( {
++        xMargin: 30,
++        yMargin: 20,
++        lineWidth: 3,
++        resize: false,
++        tandem: tandem,
++        preventFit: true,
++
++        // a11y
++        tagName: 'ul',
++        labelTagName: 'h3',
++        labelContent: sliderControlsString,
++        descriptionContent: slidersDescriptionString
++      }, options );
++
++      // Add the dynamic title that indicates the resistance.
++      var resistanceReadout = new Text( '', {
++        font: ResistanceInAWireConstants.READOUT_FONT,
++        fill: ResistanceInAWireConstants.RED_COLOR,
++        maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH * 4.7,
++        tandem: tandem.createTandem( 'resistanceReadout' )
++      } );
++
++      // Set the resistance readout to its initial value, then set the position.  Previously, the readout position was
++      // re-centered every time the resistance changed, but it was decided that this looked too jumpy, so now it's
++      // positioned only once, see https://github.com/phetsims/resistance-in-a-wire/issues/181.
++      resistanceReadout.string = getResistanceReadoutText( model.resistanceProperty.value );
++      resistanceReadout.centerX = 0;
++
++      // Update the resistance readout when the resistance changes.
++      model.resistanceProperty.link( function( resistance ) {
++        resistanceReadout.string = getResistanceReadoutText( resistance );
++      } );
++
++      // a11y - when using a slider, we store the initial value on start drag so that we can describe size change after
++      // interaction
++      var resistanceOnStart = model.resistanceProperty.get();
++
++      // a11y - the alerts of the three sliders share one utterance, so a newer alert replaces a queued one
++      var sizeChangeUtterance = new Utterance( { alertStableDelay: ALERT_DELAY } );
++
++      // Create and add the resistivity slider with readout and labels.
++      var rhoOnStart = model.resistivityProperty.get();
++      var resistivitySlider = new SliderUnit(
++        model.resistivityProperty,
++        ResistanceInAWireConstants.RESISTIVITY_RANGE,
++        symbolResistivityString,
++        resistivityString,
++        StringUtils.format( pattern0ResistanceUnits1LengthUnitsString, symbolOhmsString, cmString ),
++        resistivitySliderLabelString,
++        tandem.createTandem( 'resistivitySlider' ), {
++          keyboardStep: 0.05, // ohm-cm
++          shiftKeyStep: 0.01, // ohms-cm
++          accessibleValuePattern: resistivityUnitsPatternString,
++          startDrag: function() {
++            rhoOnStart = model.resistivityProperty.get();
++            resistanceOnStart = model.resistanceProperty.get();
++          },
++          endDrag: function() {
++            var resistance = model.resistanceProperty.get();
++            var deltaRho = model.resistivityProperty.get() - rhoOnStart;
++            var deltaResistance = resistance - resistanceOnStart;
++
++            // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
++            // rapidly
++            if ( deltaRho && deltaResistance ) {
++              sizeChangeUtterance.alert = getSizeChangeAlert( resistance, deltaResistance, deltaRho, letterRhoString );
++              phet.joist.sim.display.descriptionUtteranceQueue.addToBack( sizeChangeUtterance );
++            }
+           }
+         }
+-      }
+-    );
+-
+-    // Create and add the length slider with readout and labels.
+-    var lengthOnStart = model.lengthProperty.get();
+-    var lengthSlider = new SliderUnit(
+-      model.lengthProperty,
+-      ResistanceInAWireConstants.LENGTH_RANGE,
+-      lengthSymbolString,
+-      lengthString,
+-      cmString,
+-      lengthSliderLabelString,
+-      tandem.createTandem( 'lengthSlider' ), {
+-        keyboardStep: 1.0, // cm
+-        shiftKeyboardStep: 0.01, // cm
+-        accessibleValuePattern: lengthUnitsPatternString,
+-        startDrag: function() {
+-          lengthOnStart = model.lengthProperty.get();
+-          resistanceOnStart = model.resistanceProperty.get();
+-        },
+-        endDrag: function() {
+-          var resistance = model.resistanceProperty.get();
+-          var deltaLength = model.lengthProperty.get() - lengthOnStart;
+-          var deltaResistance = resistance - resistanceOnStart;
+-
+-          // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
+-          // rapidly
+-          if ( deltaLength && deltaResistance ) {
+-            utteranceQueue.addToBack( new Utterance( {
+-              alert: getSizeChangeAlert( resistance, deltaResistance, deltaLength, letterLString ),
+-              uniqueGroupId: 'rhoChangeAlert',
+-              delayTime: ALERT_DELAY
+-            } ) );
++      );
++
++      // Create and add the length slider with readout and labels.
++      var lengthOnStart = model.lengthProperty.get();
++      var lengthSlider = new SliderUnit(
++        model.lengthProperty,
++        ResistanceInAWireConstants.LENGTH_RANGE,
++        lengthSymbolString,
++        lengthString,
++        cmString,
++        lengthSliderLabelString,
++        tandem.createTandem( 'lengthSlider' ), {
++          keyboardStep: 1.0, // cm
++          shiftKeyboardStep: 0.01, // cm
++          accessibleValuePattern: lengthUnitsPatternString,
++          startDrag: function() {
++            lengthOnStart = model.lengthProperty.get();
++            resistanceOnStart = model.resistanceProperty.get();
++          },
++          endDrag: function() {
++            var resistance = model.resistanceProperty.get();
++            var deltaLength = model.lengthProperty.get() - lengthOnStart;
++            var deltaResistance = resistance - resistanceOnStart;
++
++            // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
++            // rapidly
++            if ( deltaLength && deltaResistance ) {
++              sizeChangeUtterance.alert = getSizeChangeAlert( resistance, deltaResistance, deltaLength, letterLString );
++              phet.joist.sim.display.descriptionUtteranceQueue.addToBack( sizeChangeUtterance );
++            }
+           }
+         }
+-      }
+-    );
+-
+-    // Create and add the area slider with readout and labels. For keyboard dragging, the range ranges doesn't split into even steps,
+-    // so we calculate a keyboard step by breaking the range into 100.
+-    var areaOnStart = model.areaProperty.get();
+-    var areaSlider = new SliderUnit(
+-      model.areaProperty,
+-      ResistanceInAWireConstants.AREA_RANGE,
+-      areaSymbolString,
+-      areaString,
+-      cmString + '<sup>2</sup>',
+-      areaSliderLabelString,
+-      tandem.createTandem( 'areaSlider' ), {
+-        keyboardStep: 1.0, // cm^2
+-        shiftKeyboardStep: 0.01, // cm^2
+-        accessibleValuePattern: areaUnitsPatternString,
+-        startDrag: function() {
+-          areaOnStart = model.areaProperty.get();
+-          resistanceOnStart = model.resistanceProperty.get();
+-        },
+-        endDrag: function() {
+-          var resistance = model.resistanceProperty.get();
+-          var deltaArea = model.areaProperty.get() - areaOnStart;
+-          var deltaResistance = resistance - resistanceOnStart;
+-
+-          // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
+-          // rapidly
+-          if ( deltaArea && deltaResistance ) {
+-            utteranceQueue.addToBack( new Utterance( {
+-              alert: getSizeChangeAlert( resistance, deltaResistance, deltaArea, letterAString ),
+-              uniqueGroupId: 'rhoChangeAlert',
+-              delayTime: ALERT_DELAY
+-            } ) );
++      );
++
++      // Create and add the area slider with readout and labels. For keyboard dragging, the range ranges doesn't split into even steps,
++      // so we calculate a keyboard step by breaking the range into 100.
++      var areaOnStart = model.areaProperty.get();
++      var areaSlider = new SliderUnit(
++        model.areaProperty,
++        ResistanceInAWireConstants.AREA_RANGE,
++        areaSymbolString,
++        areaString,
++        cmString + '<sup>2</sup>',
++        areaSliderLabelString,
++        tandem.createTandem( 'areaSlider' ), {
++          keyboardStep: 1.0, // cm^2
++          shiftKeyboardStep: 0.01, // cm^2
++          accessibleValuePattern: areaUnitsPatternString,
++          startDrag: function() {
++            areaOnStart = model.areaProperty.get();
++            resistanceOnStart = model.resistanceProperty.get();
++          },
++          endDrag: function() {
++            var resistance = model.resistanceProperty.get();
++            var deltaArea = model.areaProperty.get() - areaOnStart;
++            var deltaResistance = resistance - resistanceOnStart;
++
++            // announce to assistive technology if there is a change - no need to queue many alerts when pressing keys
++            // rapidly
++            if ( deltaArea && deltaResistance ) {
++              sizeChangeUtterance.alert = getSizeChangeAlert( resistance, deltaResistance, deltaArea, letterAString );
++              phet.joist.sim.display.descriptionUtteranceQueue.addToBack( sizeChangeUtterance );
++            }
+           }
+         }
+-      }
+-    );
+-
+-    var sliders = new Node( {
+-      children: [ resistivitySlider, lengthSlider, areaSlider ]
+-    } );
+-
+-    // add the sound generator for the resistance level
+-    soundManager.addSoundGenerator( new ResistanceSoundGenerator( {
+-      resistanceProperty: model.resistanceProperty,
+-      resistivityProperty: model.resistivityProperty,
+-      resistivitySlider: resistivitySlider,
+-      lengthProperty: model.lengthProperty,
+-      lengthSlider: lengthSlider,
+-      areaProperty: model.areaProperty,
+-      areaSlider: areaSlider,
+-      resetInProgressProperty: model.resetInProgressProperty
+-    } ) );
+-
+-    // layout for the panel, HBox cannot be used because 'bottom' alignment cannot align RichText in SliderUnit
+-    lengthSlider.left = resistivitySlider.right + SLIDER_SPACING;
+-    areaSlider.left = lengthSlider.right + SLIDER_SPACING;
+-    sliders.centerX = 0;
+-    resistanceReadout.bottom = sliders.top - 12;
+-
+-    // Because ControlPanel extends Panel, it needs pass a content node into its constructor to surround.
+-    // Add everything to the content node, then pass content to the Panel.call().
+-    var content = new Node( {
+-      children: [ resistanceReadout, sliders ],
+-      tandem: tandem.createTandem( 'content' )
+-    } );
+-
+-    Panel.call( this, content, options );
++      );
++
++      var sliders = new Node( {
++        children: [ resistivitySlider, lengthSlider, areaSlider ]
++      } );
++
++      // add the sound generator for the resistance level
++      soundManager.addSoundGenerator( new ResistanceSoundGenerator( {
++        resistanceProperty: model.resistanceProperty,
++        resistivityProperty: model.resistivityProperty,
++        resistivitySlider: resistivitySlider,
++        lengthProperty: model.lengthProperty,
++        lengthSlider: lengthSlider,
++        areaProperty: model.areaProperty,
++        areaSlider: areaSlider,
++        resetInProgressProperty: model.resetInProgressProperty
++      } ) );
++
++      // layout for the panel, HBox cannot be used because 'bottom' alignment cannot align RichText in SliderUnit
++      lengthSlider.left = resistivitySlider.right + SLIDER_SPACING;
++      areaSlider.left = lengthSlider.right + SLIDER_SPACING;
++      sliders.centerX = 0;
++      resistanceReadout.bottom = sliders.top - 12;
++
++      // Because ControlPanel extends Panel, it needs pass a content node into its constructor to surround.
++      // Add everything to the content node, then pass content to the Panel.call().
++      var content = new Node( {
++        children: [ resistanceReadout, sliders ],
++        tandem: tandem.createTandem( 'content' )
++      } );
++
++      super( content, options );
++    }
+   }
+ 
+   resistanceInAWire.register( 'ControlPanel', ControlPanel );
+@@ -330,5 +322,4 @@ define( function( require ) {
+     );
+   }
+ 
+-  return inherit( Panel, ControlPanel );
+-} );
+\ No newline at end of file
++export default ControlPanel;
+diff --git a/js/resistance-in-a-wire/view/DotsCanvasNode.js b/js/resistance-in-a-wire/view/DotsCanvasNode.js
+index f078afa..157263a 100644
+--- a/js/resistance-in-a-wire/view/DotsCanvasNode.js
++++ b/js/resistance-in-a-wire/view/DotsCanvasNode.js
+@@ -7,18 +7,14 @@
+  * 
+  * @author Jesse Greenberg
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Bounds2 = require( 'DOT/Bounds2' );
+-  var CanvasNode = require( 'SCENERY/nodes/CanvasNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var Vector2 = require( 'DOT/Vector2' );
+-  var WireShapeConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/WireShapeConstants' );
++import dotRandom from '../../../../dot/js/dotRandom.js';
++import Bounds2 from '../../../../dot/js/Bounds2.js';
++import CanvasNode from '../../../../scenery/js/nodes/CanvasNode.js';
++import LinearFunction from '../../../../dot/js/LinearFunction.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import WireShapeConstants from './WireShapeConstants.js';
+ 
+   // constants
+   // to calculate the number of dots
+@@ -40,38 +36,36 @@ define( function( require ) {
+    * @param {Bounds2} bounds - total bounds for the canvas
+    * @param {Object} [options]
+    */
+-  function DotsCanvasNode( model, options ) {
+-
+-    options = _.extend( {
+-      preventFit: true // don't recompute bounds as a performance enhancement
+-    }, options );
+-
+-    // @private - Locations for dots randomly on the wire. Density is based on AREA_PER_DOT.
+-    this.dotCenters = [];
+-    for ( var i = 0; i < NUMBER_OF_DOTS; i++ ) {
+-      var centerX = ( phet.joist.random.nextDouble() - .5 ) * MAX_WIDTH_INCLUDING_ROUNDED_ENDS;
+-      var centerY = ( phet.joist.random.nextDouble() - .5 ) * WireShapeConstants.WIRE_VIEW_HEIGHT_RANGE.max;
+-      this.dotCenters.push( new Vector2( centerX, centerY ) );
+-    }
++  class DotsCanvasNode extends CanvasNode {
++    constructor( model, options ) {
+ 
+-    // @private - just for use in paintCanvas
+-    this.resistivityProperty = model.resistivityProperty;
+-    this.areaProperty = model.areaProperty;
+-    this.lengthProperty = model.lengthProperty;
++      options = _.extend( {
++        preventFit: true // don't recompute bounds as a performance enhancement
++      }, options );
+ 
+-    // calculate bounds for the canvas - wire center is at (0, 0)
+-    var height = WireShapeConstants.areaToHeight( ResistanceInAWireConstants.AREA_RANGE.max );
+-    var width = WireShapeConstants.lengthToWidth( ResistanceInAWireConstants.LENGTH_RANGE.max );
+-    var dotsBounds = new Bounds2( -width / 2 - WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, -height / 2, width / 2 + WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, height / 2 );
++      super( options );
+ 
+-    CanvasNode.call( this, options );
+-    this.setCanvasBounds( dotsBounds );
+-    this.invalidatePaint();
+-  }
++      // @private - Locations for dots randomly on the wire. Density is based on AREA_PER_DOT.
++      this.dotCenters = [];
++      for ( var i = 0; i < NUMBER_OF_DOTS; i++ ) {
++        var centerX = ( dotRandom.nextDouble() - .5 ) * MAX_WIDTH_INCLUDING_ROUNDED_ENDS;
++        var centerY = ( dotRandom.nextDouble() - .5 ) * WireShapeConstants.WIRE_VIEW_HEIGHT_RANGE.max;
++        this.dotCenters.push( new Vector2( centerX, centerY ) );
++      }
+ 
+-  resistanceInAWire.register( 'DotsCanvasNode', DotsCanvasNode );
++      // @private - just for use in paintCanvas
++      this.resistivityProperty = model.resistivityProperty;
++      this.areaProperty = model.areaProperty;
++      this.lengthProperty = model.lengthProperty;
+ 
+-  inherit( CanvasNode, DotsCanvasNode, {
++      // calculate bounds for the canvas - wire center is at (0, 0)
++      var height = WireShapeConstants.areaToHeight( ResistanceInAWireConstants.AREA_RANGE.max );
++      var width = WireShapeConstants.lengthToWidth.evaluate( ResistanceInAWireConstants.LENGTH_RANGE.max );
++      var dotsBounds = new Bounds2( -width / 2 - WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, -height / 2, width / 2 + WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, height / 2 );
++
++      this.setCanvasBounds( dotsBounds );
++      this.invalidatePaint();
++    }
+ 
+     /**
+      * Draw the required dots.
+@@ -80,13 +74,13 @@ define( function( require ) {
+      * @override
+      * @public
+      */
+-    paintCanvas: function( context ) {
++    paintCanvas( context ) {
+ 
+       // Height of the wire in view coordinates
+       var height = WireShapeConstants.areaToHeight( this.areaProperty.get() );
+ 
+       // Width of the wire (as measured from the top of the wire, that is excluding the rounding bits in the middle).
+-      var width = WireShapeConstants.lengthToWidth( this.lengthProperty.get() );
++      var width = WireShapeConstants.lengthToWidth.evaluate( this.lengthProperty.get() );
+ 
+       // for readability, these are relative to the rectangular body
+       var top = -height / 2;
+@@ -117,7 +111,7 @@ define( function( require ) {
+       context.fillStyle = 'black';
+ 
+       // draw the dots, number depending on the resistivity Property
+-      var numDotsToShow = resistivityToNumberOfDots( this.resistivityProperty.get() );
++      var numDotsToShow = resistivityToNumberOfDots.evaluate( this.resistivityProperty.get() );
+       for ( var i = 0; i < this.dotCenters.length; i++ ) {
+         if ( i < numDotsToShow ) {
+           context.beginPath();
+@@ -126,7 +120,9 @@ define( function( require ) {
+         }
+       }
+     }
+-  } );
++  }
++
++  resistanceInAWire.register( 'DotsCanvasNode', DotsCanvasNode );
+ 
+   /**
+    * Using Shape.ellipticalArc for the clip area is too slow, so we approximate ellipcitcal arcs with segments.
+@@ -158,5 +154,4 @@ define( function( require ) {
+     }
+   }
+ 
+-  return DotsCanvasNode;
+-} );
++export default DotsCanvasNode;
+diff --git a/js/resistance-in-a-wire/view/FormulaNode.js b/js/resistance-in-a-wire/view/FormulaNode.js
+index 68f6ce3..53da280 100644
+--- a/js/resistance-in-a-wire/view/FormulaNode.js
++++ b/js/resistance-in-a-wire/view/FormulaNode.js
+@@ -9,29 +9,26 @@
+  * @author John Blanco (PhET Interactive Simulations)
+  * @author Michael Kauzmann (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var PhetFont = require( 'SCENERY_PHET/PhetFont' );
+-  var platform = require( 'PHET_CORE/platform' );
+-  var Rectangle = require( 'SCENERY/nodes/Rectangle' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireA11yStrings = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireA11yStrings' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var Shape = require( 'KITE/Shape' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Vector2 = require( 'DOT/Vector2' );
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
++import platform from '../../../../phet-core/js/platform.js';
++import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireA11yStrings from '../ResistanceInAWireA11yStrings.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import Shape from '../../../../kite/js/Shape.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Vector2 from '../../../../dot/js/Vector2.js';
++import ResistanceInAWireStrings from '../../ResistanceInAWireStrings.js';
++import SceneryPhetStrings from '../../../../scenery-phet/js/SceneryPhetStrings.js';
+ 
+   // strings
+-  var areaSymbolString = require( 'string!RESISTANCE_IN_A_WIRE/areaSymbol' );
+-  var lengthSymbolString = require( 'string!RESISTANCE_IN_A_WIRE/lengthSymbol' );
+-  var resistanceSymbolString = require( 'string!RESISTANCE_IN_A_WIRE/resistanceSymbol' );
+-  var symbolResistivityString = require( 'string!SCENERY_PHET/symbol.resistivity' );
++  const areaSymbolString = ResistanceInAWireStrings.areaSymbol;
++  const lengthSymbolString = ResistanceInAWireStrings.lengthSymbol;
++  const resistanceSymbolString = ResistanceInAWireStrings.resistanceSymbol;
++  const symbolResistivityString = SceneryPhetStrings.symbol.resistivity;
+ 
+   // a11y strings
+   var resistanceEquationString = ResistanceInAWireA11yStrings.resistanceEquationString.value;
+@@ -53,135 +50,132 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function FormulaNode( model, tandem, options ) {
+-
+-    Node.call( this, {
+-      tandem: tandem,
+-
+-      // a11y
+-      tagName: 'div',
+-      labelTagName: 'h3',
+-      labelContent: resistanceEquationString,
+-      descriptionContent: resistanceEquationDescriptionString
+-    } );
+-
+-    // equals sign, hard coded
+-    var equalsSignText = new Text( '=', { // we never internationalize the '=' sign
+-      font: new PhetFont( { family: ResistanceInAWireConstants.FONT_FAMILY, size: 90 } ),
+-      fill: ResistanceInAWireConstants.BLACK_COLOR,
+-      center: new Vector2( 100, 0 ),
+-      tandem: tandem.createTandem( 'equalsSign' )
+-    } );
+-
+-    // maps identifier to scale magnitude
+-    this.a11yScaleMap = {};
+-    this.a11yScaleMap[ RESISTANCE_KEY ] = 0;
+-    this.a11yScaleMap[ RESISTIVITY_KEY ] = 0;
+-    this.a11yScaleMap[ AREA_KEY ] = 0;
+-    this.a11yScaleMap[ LENGTH_KEY ] = 0;
+-
+-    // An array of attributes related to text
+-    var symbolTexts = [ {
+-      label: resistanceSymbolString,
+-      center: new Vector2( equalsSignText.centerX - 100, 0 ),
+-      property: model.resistanceProperty,
+-      color: ResistanceInAWireConstants.RED_COLOR,
+-      cappedSize: true, // To make sure that the 'R' doesn't get too big, see https://github.com/phetsims/resistance-in-a-wire/issues/28
+-      tandem: tandem.createTandem( 'resistanceSymbol' ),
+-      scaleKey: RESISTANCE_KEY
+-    }, {
+-      label: symbolResistivityString,
+-      center: new Vector2( equalsSignText.centerX + 120, -90 ),
+-      property: model.resistivityProperty,
+-      color: ResistanceInAWireConstants.BLUE_COLOR,
+-      tandem: tandem.createTandem( 'resistivitySymbol' ),
+-      scaleKey: RESISTIVITY_KEY
+-    }, {
+-      label: lengthSymbolString,
+-      center: new Vector2( equalsSignText.centerX + 220, -90 ),
+-      property: model.lengthProperty,
+-      color: ResistanceInAWireConstants.BLUE_COLOR,
+-      tandem: tandem.createTandem( 'lengthSymbol' ),
+-      scaleKey: LENGTH_KEY
+-    }, {
+-      label: areaSymbolString,
+-      center: new Vector2( equalsSignText.centerX + 170, 90 ),
+-      property: model.areaProperty,
+-      color: ResistanceInAWireConstants.BLUE_COLOR,
+-      tandem: tandem.createTandem( 'areaSymbol' ),
+-      scaleKey: AREA_KEY
+-    } ];
+-
+-    // parent for all letters in the equation - given a 'p' tag for a11y because this node will hold the relative
+-    // size description, see getRelativeSizeDescription()
+-    var lettersNode = new Node( { tagName: 'p' } );
+-
+-    // if we are on a safari platform render with canvas to prevent these issues, but only on safari because
+-    // canvas doesn't perform as well on other browsers
+-    // https://github.com/phetsims/resistance-in-a-wire/issues/108 and
+-    // https://github.com/phetsims/resistance-in-a-wire/issues/112
+-    if ( platform.safari ) { lettersNode.renderer = 'canvas'; }
+-
+-    // dynamically sized text
+-    var self = this;
+-    symbolTexts.forEach( function( entry ) {
+-
+-      var text = new Text( entry.label, {
+-        font: new PhetFont( { family: ResistanceInAWireConstants.FONT_FAMILY, size: 15 } ),
+-        fill: entry.color,
+-        center: entry.center,
+-        tandem: entry.tandem
++  class FormulaNode extends Node {
++    constructor( model, tandem, options ) {
++
++      super( {
++        tandem: tandem,
++
++        // a11y
++        tagName: 'div',
++        labelTagName: 'h3',
++        labelContent: resistanceEquationString,
++        descriptionContent: resistanceEquationDescriptionString
+       } );
+ 
+-      // Add an invisible rectangle with bounds slightly larger than the text so that artifacts aren't left on the
+-      // screen, see https://github.com/phetsims/ohms-law/issues/26.
+-      // This also serves as the rectangle surrounding the 'R' that 'caps' the scaling when it gets too big.
+-      var antiArtifactRectangle = Rectangle.bounds( text.bounds.dilated( 1 ) );
++      // equals sign, hard coded
++      var equalsSignText = new Text( '=', { // we never internationalize the '=' sign
++        font: new PhetFont( { family: ResistanceInAWireConstants.FONT_FAMILY, size: 90 } ),
++        fill: ResistanceInAWireConstants.BLACK_COLOR,
++        center: new Vector2( 100, 0 ),
++        tandem: tandem.createTandem( 'equalsSign' )
++      } );
+ 
+-      var letterNode = new Node( { children: [ antiArtifactRectangle, text ] } );
+-      lettersNode.addChild( letterNode );
++      // maps identifier to scale magnitude
++      this.a11yScaleMap = {};
++      this.a11yScaleMap[ RESISTANCE_KEY ] = 0;
++      this.a11yScaleMap[ RESISTIVITY_KEY ] = 0;
++      this.a11yScaleMap[ AREA_KEY ] = 0;
++      this.a11yScaleMap[ LENGTH_KEY ] = 0;
++
++      // An array of attributes related to text
++      var symbolTexts = [ {
++        label: resistanceSymbolString,
++        center: new Vector2( equalsSignText.centerX - 100, 0 ),
++        property: model.resistanceProperty,
++        color: ResistanceInAWireConstants.RED_COLOR,
++        cappedSize: true, // To make sure that the 'R' doesn't get too big, see https://github.com/phetsims/resistance-in-a-wire/issues/28
++        tandem: tandem.createTandem( 'resistanceSymbol' ),
++        scaleKey: RESISTANCE_KEY
++      }, {
++        label: symbolResistivityString,
++        center: new Vector2( equalsSignText.centerX + 120, -90 ),
++        property: model.resistivityProperty,
++        color: ResistanceInAWireConstants.BLUE_COLOR,
++        tandem: tandem.createTandem( 'resistivitySymbol' ),
++        scaleKey: RESISTIVITY_KEY
++      }, {
++        label: lengthSymbolString,
++        center: new Vector2( equalsSignText.centerX + 220, -90 ),
++        property: model.lengthProperty,
++        color: ResistanceInAWireConstants.BLUE_COLOR,
++        tandem: tandem.createTandem( 'lengthSymbol' ),
++        scaleKey: LENGTH_KEY
++      }, {
++        label: areaSymbolString,
++        center: new Vector2( equalsSignText.centerX + 170, 90 ),
++        property: model.areaProperty,
++        color: ResistanceInAWireConstants.BLUE_COLOR,
++        tandem: tandem.createTandem( 'areaSymbol' ),
++        scaleKey: AREA_KEY
++      } ];
++
++      // parent for all letters in the equation - given a 'p' tag for a11y because this node will hold the relative
++      // size description, see getRelativeSizeDescription()
++      var lettersNode = new Node( { tagName: 'p' } );
++
++      // if we are on a safari platform render with canvas to prevent these issues, but only on safari because
++      // canvas doesn't perform as well on other browsers
++      // https://github.com/phetsims/resistance-in-a-wire/issues/108 and
++      // https://github.com/phetsims/resistance-in-a-wire/issues/112
++      if ( platform.safari ) { lettersNode.renderer = 'canvas'; }
++
++      // dynamically sized text
++      var self = this;
++      symbolTexts.forEach( function( entry ) {
++
++        var text = new Text( entry.label, {
++          font: new PhetFont( { family: ResistanceInAWireConstants.FONT_FAMILY, size: 15 } ),
++          fill: entry.color,
++          center: entry.center,
++          tandem: entry.tandem
++        } );
+ 
+-      // Set the scale based on the default value of the property; normalize the scale for all letters.
+-      var scale = 7 / entry.property.value; // empirically determined '7'
++        // Add an invisible rectangle with bounds slightly larger than the text so that artifacts aren't left on the
++        // screen, see https://github.com/phetsims/ohms-law/issues/26.
++        // This also serves as the rectangle surrounding the 'R' that 'caps' the scaling when it gets too big.
++        var antiArtifactRectangle = Rectangle.bounds( text.bounds.dilated( 1 ) );
+ 
+-      // The size of the formula letter will scale with the value the letter represents. The accessible description for
+-      // the equation will also update. This does not need an unlink because it exists for the life of the sim.
+-      entry.property.link( function( value ) {
+-        var scaleMagnitude = scale * value + 1;
+-        letterNode.setScaleMagnitude( scaleMagnitude );
+-        letterNode.center = entry.center;
++        var letterNode = new Node( { children: [ antiArtifactRectangle, text ] } );
++        lettersNode.addChild( letterNode );
+ 
+-        // for lookup when describing relative letter sizes
+-        self.a11yScaleMap[ entry.scaleKey ] = scaleMagnitude;
+-      } );
++        // Set the scale based on the default value of the property; normalize the scale for all letters.
++        var scale = 7 / entry.property.value; // empirically determined '7'
+ 
+-      // linked lazily so that relative scales are defined
+-      entry.property.lazyLink( function() {
+-        lettersNode.setDescriptionContent( self.getRelativeSizeDescription() );
+-      } );
+-    } );
++        // The size of the formula letter will scale with the value the letter represents. The accessible description for
++        // the equation will also update. This does not need an unlink because it exists for the life of the sim.
++        entry.property.link( function( value ) {
++          var scaleMagnitude = scale * value + 1;
++          letterNode.setScaleMagnitude( scaleMagnitude );
++          letterNode.center = entry.center;
+ 
+-    this.addChild( lettersNode );
++          // for lookup when describing relative letter sizes
++          self.a11yScaleMap[ entry.scaleKey ] = scaleMagnitude;
++        } );
+ 
+-    // Add the dividing line and equals sign after the letters so that they are on top when resistance is too large
+-    this.addChild( equalsSignText );
++        // linked lazily so that relative scales are defined
++        entry.property.lazyLink( function() {
++          lettersNode.setDescriptionContent( self.getRelativeSizeDescription() );
++        } );
++      } );
+ 
+-    // dividing line, hard coded
+-    this.addChild( new Path( Shape.lineSegment( 150, 8, 400, 8 ), {
+-      stroke: 'black',
+-      lineWidth: 6,
+-      tandem: tandem.createTandem( 'dividingLine' )
+-    } ) );
++      this.addChild( lettersNode );
+ 
+-    this.mutate( options );
++      // Add the dividing line and equals sign after the letters so that they are on top when resistance is too large
++      this.addChild( equalsSignText );
+ 
+-    // a11y - set the initial description
+-    lettersNode.setDescriptionContent( self.getRelativeSizeDescription() );
+-  }
++      // dividing line, hard coded
++      this.addChild( new Path( Shape.lineSegment( 150, 8, 400, 8 ), {
++        stroke: 'black',
++        lineWidth: 6,
++        tandem: tandem.createTandem( 'dividingLine' )
++      } ) );
+ 
+-  resistanceInAWire.register( 'FormulaNode', FormulaNode );
++      this.mutate( options );
+ 
+-  inherit( Node, FormulaNode, {
++      // a11y - set the initial description
++      lettersNode.setDescriptionContent( self.getRelativeSizeDescription() );
++    }
+ 
+     /**
+      * Get a description of the relative size of various letters. Size of each letter is described relative to
+@@ -195,7 +189,7 @@ define( function( require ) {
+      * @return {string}
+      * @a11y
+      */
+-    getRelativeSizeDescription: function() {
++    getRelativeSizeDescription() {
+       var resistanceScale = this.a11yScaleMap[ RESISTANCE_KEY ];
+       var resistivityScale = this.a11yScaleMap[ RESISTIVITY_KEY ];
+       var areaScale = this.a11yScaleMap[ AREA_KEY ];
+@@ -258,7 +252,9 @@ define( function( require ) {
+ 
+       return description;
+     }
+-  } );
++  }
++
++  resistanceInAWire.register( 'FormulaNode', FormulaNode );
+ 
+   /**
+    * Get a relative size description from a relative scale, used to describe letters relative to each other. Will return
+@@ -283,5 +279,4 @@ define( function( require ) {
+     }
+   };
+ 
+-  return FormulaNode;
+-} );
+\ No newline at end of file
++export default FormulaNode;
+diff --git a/js/resistance-in-a-wire/view/ResistanceInAWireKeyboardHelpContent.js b/js/resistance-in-a-wire/view/ResistanceInAWireKeyboardHelpContent.js
+index b1b6a76..d26dad7 100644
+--- a/js/resistance-in-a-wire/view/ResistanceInAWireKeyboardHelpContent.js
++++ b/js/resistance-in-a-wire/view/ResistanceInAWireKeyboardHelpContent.js
+@@ -5,15 +5,8 @@
+  *
+  * @author Jesse Greenberg (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var GeneralNavigationHelpContent = require( 'SCENERY_PHET/keyboard/help/GeneralNavigationHelpContent' );
+-  var HBox = require( 'SCENERY/nodes/HBox' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var SliderControlsHelpContent = require( 'SCENERY_PHET/keyboard/help/SliderControlsHelpContent' );
++import resistanceInAWire from '../../resistanceInAWire.js';
++import SliderControlsAndBasicActionsKeyboardHelpContent from '../../../../scenery-phet/js/keyboard/help/SliderControlsAndBasicActionsKeyboardHelpContent.js';
+ 
+   /**
+    * Constructor.
+@@ -21,21 +14,16 @@ define( function( require ) {
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function ResistanceInAWireKeyboardHelpContent( tandem ) {
+-
+-    var sliderControlsHelpContent = new SliderControlsHelpContent();
+-    var generalNavigationHelpContent = new GeneralNavigationHelpContent();
++  class ResistanceInAWireKeyboardHelpContent extends SliderControlsAndBasicActionsKeyboardHelpContent {
++    constructor( tandem ) {
+ 
+-    HBox.call( this, {
+-      children: [ sliderControlsHelpContent, generalNavigationHelpContent ],
+-      align: 'top',
+-      spacing: 35,
+-      maxWidth: 650, // empirically determined to have some margin relative to max width
+-      tandem: tandem
+-    } );
++      // the slider controls and the general navigation, side by side
++      super( {
++        tandem: tandem
++      } );
++    }
+   }
+ 
+   resistanceInAWire.register( 'ResistanceInAWireKeyboardHelpContent', ResistanceInAWireKeyboardHelpContent );
+ 
+-  return inherit( HBox, ResistanceInAWireKeyboardHelpContent );
+-} );
+\ No newline at end of file
++export default ResistanceInAWireKeyboardHelpContent;
+diff --git a/js/resistance-in-a-wire/view/ResistanceInAWireScreenView.js b/js/resistance-in-a-wire/view/ResistanceInAWireScreenView.js
+index a3a61c2..3f3980b 100644
+--- a/js/resistance-in-a-wire/view/ResistanceInAWireScreenView.js
++++ b/js/resistance-in-a-wire/view/ResistanceInAWireScreenView.js
+@@ -6,117 +6,100 @@
+  * @author Anton Ulyanov (Mlearner)
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var AccessibleSectionNode = require( 'SCENERY_PHET/accessibility/AccessibleSectionNode' );
+-  var AccessibleSummaryNode = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/AccessibleSummaryNode' );
+-  var ArrowNode = require( 'SCENERY_PHET/ArrowNode' );
+-  var ControlPanel = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/ControlPanel' );
+-  var FocusHighlightPath = require( 'SCENERY/accessibility/FocusHighlightPath' );
+-  var FormulaNode = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/FormulaNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var JoistA11yStrings = require( 'JOIST/JoistA11yStrings' );
+-  var ResetAllButton = require( 'SCENERY_PHET/buttons/ResetAllButton' );
+-  var ResetAllSoundGenerator = require( 'TAMBO/sound-generators/ResetAllSoundGenerator' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var ScreenView = require( 'JOIST/ScreenView' );
+-  var Shape = require( 'KITE/Shape' );
+-  var soundManager = require( 'TAMBO/soundManager' );
+-  var WireNode = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/WireNode' );
+-
+-  // a11y strings
+-  var playAreaString = JoistA11yStrings.playArea.value;
+-  var controlPanelString = JoistA11yStrings.controlPanel.value;
++import AccessibleSummaryNode from './AccessibleSummaryNode.js';
++import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
++import ControlPanel from './ControlPanel.js';
++import HighlightPath from '../../../../scenery/js/accessibility/HighlightPath.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import FormulaNode from './FormulaNode.js';
++import ResetAllButton from '../../../../scenery-phet/js/buttons/ResetAllButton.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import ScreenView from '../../../../joist/js/ScreenView.js';
++import Shape from '../../../../kite/js/Shape.js';
++import WireNode from './WireNode.js';
+ 
+   /**
+    * @param {ResistanceInAWireModel} model
+    * @param {Tandem} tandem
+    * @constructor
+    */
+-  function ResistanceInAWireScreenView( model, tandem ) {
+-
+-    ScreenView.call( this, {
+-      tandem: tandem,
+-
+-      // a11y - TODO: Remove this option once https://github.com/phetsims/scenery-phet/issues/393 is complete
+-      addScreenSummaryNode: true
+-    } );
+-
+-    // a11y - Create and add the summary for this simulation, the first thing screen reader users encounter
+-    var a11ySummaryNode = new AccessibleSummaryNode( model );
+-    this.screenSummaryNode.addChild( a11ySummaryNode );
+-
+-    // a11y - the play area for this sim, containing elements that are significant to the pedagogy of the sim
+-    var a11yPlayAreaNode = new AccessibleSectionNode( playAreaString );
+-    this.addChild( a11yPlayAreaNode );
+-
+-    // a11y - the control panel for this sim, containing supplemental controls
+-    var a11yControlPanelNode = new AccessibleSectionNode( controlPanelString );
+-    this.addChild( a11yControlPanelNode );
+-
+-    // Create the control panel with sliders that change the values of the equation's variables. Hard coded
+-    var controlPanel = new ControlPanel( model, tandem.createTandem( 'controlPanel' ), {
+-      right: this.layoutBounds.right - 30,
+-      top: 40
+-    } );
+-
+-    // Create the formula node that holds the equation with size changing variables.
+-    var formulaNode = new FormulaNode( model, tandem.createTandem( 'formulaNode' ), {
+-      centerX: controlPanel.left / 2,
+-      centerY: 190
+-    } );
+-    a11yPlayAreaNode.addChild( formulaNode );
+-
+-    // Create the wire display to represent the formula
+-    var wireNode = new WireNode( model, tandem.createTandem( 'wireNode' ), {
+-      centerX: formulaNode.centerX,
+-      centerY: formulaNode.centerY + 270
+-    } );
+-    a11yPlayAreaNode.addChild( wireNode );
+-
+-    var tailX = wireNode.centerX - ResistanceInAWireConstants.TAIL_LENGTH / 2;
+-    var tipX = wireNode.centerX + ResistanceInAWireConstants.TAIL_LENGTH / 2;
+-    var arrowHeight = this.layoutBounds.bottom - 47;
+-
+-    // create static arrow below the wire
+-    var arrowNode = new ArrowNode( tailX, arrowHeight, tipX, arrowHeight, {
+-      headHeight: ResistanceInAWireConstants.HEAD_HEIGHT,
+-      headWidth: ResistanceInAWireConstants.HEAD_WIDTH,
+-      tailWidth: ResistanceInAWireConstants.TAIL_WIDTH,
+-      fill: ResistanceInAWireConstants.WHITE_COLOR,
+-      stroke: ResistanceInAWireConstants.BLACK_COLOR,
+-      lineWidth: 1,
+-      tandem: tandem.createTandem( 'arrowNode' )
+-    } );
+-    a11yPlayAreaNode.addChild( arrowNode );
+-
+-    var resetAllButton = new ResetAllButton( {
+-      listener: function() { model.reset(); },
+-      radius: 30,
+-      right: controlPanel.right,
+-      bottom: this.layoutBounds.bottom - 20,
+-      touchAreaDilation: 12,
+-      tandem: tandem.createTandem( 'resetAllButton' )
+-    } );
+-    a11yControlPanelNode.addChild( resetAllButton );
+-    soundManager.addSoundGenerator( new ResetAllSoundGenerator( model.resetInProgressProperty, {
+-      initialOutputLevel: 0.7
+-    } ) );
+-
+-    // the outer stroke of the ResetAllButton focus highlight is black so that it is visible when the equation
+-    // resistance letter grows too large
+-    var highlightShape = resetAllButton.focusHighlight;
+-    assert && assert( highlightShape instanceof Shape, 'highlightShape must be a Shape' );
+-    resetAllButton.focusHighlight = new FocusHighlightPath( highlightShape , { outerStroke: 'black' } );
+-
+-    // add the control panel last so it is always on top.
+-    a11yPlayAreaNode.addChild( controlPanel );
++  class ResistanceInAWireScreenView extends ScreenView {
++    constructor( model, tandem ) {
++
++      super( {
++        tandem: tandem,
++
++        // a11y - the summary for this simulation, the first thing screen reader users encounter
++        screenSummaryContent: new AccessibleSummaryNode( model )
++      } );
++
++      // a11y - the play area for this sim, containing elements that are significant to the pedagogy of the sim, and
++      // the control area, containing supplemental controls, are the ScreenView's own sections
++      var a11yPlayAreaNode = new Node();
++      this.addChild( a11yPlayAreaNode );
++      var a11yControlPanelNode = new Node();
++      this.addChild( a11yControlPanelNode );
++      this.pdomPlayAreaNode.pdomOrder = [ a11yPlayAreaNode ];
++      this.pdomControlAreaNode.pdomOrder = [ a11yControlPanelNode ];
++
++      // Create the control panel with sliders that change the values of the equation's variables. Hard coded
++      var controlPanel = new ControlPanel( model, tandem.createTandem( 'controlPanel' ), {
++        right: this.layoutBounds.right - 30,
++        top: 40
++      } );
++
++      // Create the formula node that holds the equation with size changing variables.
++      var formulaNode = new FormulaNode( model, tandem.createTandem( 'formulaNode' ), {
++        centerX: controlPanel.left / 2,
++        centerY: 190
++      } );
++      a11yPlayAreaNode.addChild( formulaNode );
++
++      // Create the wire display to represent the formula
++      var wireNode = new WireNode( model, tandem.createTandem( 'wireNode' ), {
++        centerX: formulaNode.centerX,
++        centerY: formulaNode.centerY + 270
++      } );
++      a11yPlayAreaNode.addChild( wireNode );
++
++      var tailX = wireNode.centerX - ResistanceInAWireConstants.TAIL_LENGTH / 2;
++      var tipX = wireNode.centerX + ResistanceInAWireConstants.TAIL_LENGTH / 2;
++      var arrowHeight = this.layoutBounds.bottom - 47;
++
++      // create static arrow below the wire
++      var arrowNode = new ArrowNode( tailX, arrowHeight, tipX, arrowHeight, {
++        headHeight: ResistanceInAWireConstants.HEAD_HEIGHT,
++        headWidth: ResistanceInAWireConstants.HEAD_WIDTH,
++        tailWidth: ResistanceInAWireConstants.TAIL_WIDTH,
++        fill: ResistanceInAWireConstants.WHITE_COLOR,
++        stroke: ResistanceInAWireConstants.BLACK_COLOR,
++        lineWidth: 1,
++        tandem: tandem.createTandem( 'arrowNode' )
++      } );
++      a11yPlayAreaNode.addChild( arrowNode );
++
++      var resetAllButton = new ResetAllButton( {
++        listener: function() { model.reset(); },
++        radius: 30,
++        right: controlPanel.right,
++        bottom: this.layoutBounds.bottom - 20,
++        touchAreaDilation: 12,
++        tandem: tandem.createTandem( 'resetAllButton' )
++      } );
++      a11yControlPanelNode.addChild( resetAllButton );
++
++      // the outer stroke of the ResetAllButton focus highlight is black so that it is visible when the equation
++      // resistance letter grows too large
++      var highlightShape = resetAllButton.focusHighlight;
++      assert && assert( highlightShape instanceof Shape, 'highlightShape must be a Shape' );
++      resetAllButton.focusHighlight = new HighlightPath( highlightShape , { outerStroke: 'black' } );
++
++      // add the control panel last so it is always on top.
++      a11yPlayAreaNode.addChild( controlPanel );
++    }
+   }
+ 
+   resistanceInAWire.register( 'ResistanceInAWireScreenView', ResistanceInAWireScreenView );
+ 
+-  return inherit( ScreenView, ResistanceInAWireScreenView );
+-} );
+\ No newline at end of file
++export default ResistanceInAWireScreenView;
+diff --git a/js/resistance-in-a-wire/view/ResistanceSoundGenerator.js b/js/resistance-in-a-wire/view/ResistanceSoundGenerator.js
+index dc17d95..952d6ac 100644
+--- a/js/resistance-in-a-wire/view/ResistanceSoundGenerator.js
++++ b/js/resistance-in-a-wire/view/ResistanceSoundGenerator.js
+@@ -5,14 +5,10 @@
+  *
+  * @author John Blanco
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var SoundClip = require( 'TAMBO/sound-generators/SoundClip' );
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import SoundClip from '../../../../tambo/js/sound-generators/SoundClip.js';
++import brightMarimbaSound from '../../../../tambo/sounds/brightMarimbaShort_mp3.js';
+ 
+   // constants
+   var BINS_PER_SLIDER = 9; // odd numbers generally work best because a bin then spans the middle initial value
+@@ -25,80 +21,79 @@ define( function( require ) {
+   var MIN_LENGTH = ResistanceInAWireConstants.LENGTH_RANGE.min;
+   var MAX_LENGTH = ResistanceInAWireConstants.LENGTH_RANGE.max;
+ 
+-  // sounds
+-  var brightMarimbaSound = require( 'sound!TAMBO/bright-marimba-short.mp3' );
+-
+   /**
+    * @constructor
+    * {Object} config
+    */
+-  function ResistanceSoundGenerator( config ) {
++  class ResistanceSoundGenerator extends SoundClip {
++    constructor( config ) {
+ 
+-    var self = this;
+-    SoundClip.call( this, brightMarimbaSound, { initialOutputLevel: 0.5 } );
++      super( brightMarimbaSound, { initialOutputLevel: 0.5 } );
+ 
+-    // function to map the resistance to a playback speed and play the sound
+-    function playResistanceSound() {
++      const self = this;
+ 
+-      if ( !config.resetInProgressProperty.value ) {
++      // function to map the resistance to a playback speed and play the sound
++      function playResistanceSound() {
+ 
+-        // normalize the resistance value between 0 and 1, taking into account several orders of magnitude
+-        var normalizedResistance = Math.log( config.resistanceProperty.value / MIN_RESISTANCE ) /
+-                                   Math.log( MAX_RESISTANCE / MIN_RESISTANCE );
++        if ( !config.resetInProgressProperty.value ) {
+ 
+-        // map the normalized resistance value to a playback rate for the sound clip
+-        var playbackRate = Math.pow( 2, ( 1 - normalizedResistance ) * 3 ) / 3;
++          // normalize the resistance value between 0 and 1, taking into account several orders of magnitude
++          var normalizedResistance = Math.log( config.resistanceProperty.value / MIN_RESISTANCE ) /
++                                     Math.log( MAX_RESISTANCE / MIN_RESISTANCE );
+ 
+-        self.setPlaybackRate( playbackRate );
+-        self.play();
+-      }
+-    }
++          // map the normalized resistance value to a playback rate for the sound clip
++          var playbackRate = Math.pow( 2, ( 1 - normalizedResistance ) * 3 ) / 3;
+ 
+-    // add sound for the resistivity slider
+-    var resistivityBinSelector = new BinSelector( MIN_RESISTIVITY, MAX_RESISTIVITY, BINS_PER_SLIDER );
+-    var resistivityBin = resistivityBinSelector.selectBin( config.resistivityProperty.value );
+-    config.resistivityProperty.lazyLink( function( resistivity ) {
+-      var bin = resistivityBinSelector.selectBin( resistivity );
+-      var changedViaKeyboard = !config.resistivitySlider.thumbDragging && !config.resistivitySlider.trackDragging;
+-
+-      // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
+-      // or if a min or max has been reached.
+-      if ( changedViaKeyboard || bin !== resistivityBin || resistivity === MIN_RESISTIVITY || resistivity === MAX_RESISTIVITY ) {
+-        playResistanceSound();
++          self.setPlaybackRate( playbackRate );
++          self.play();
++        }
+       }
+-      resistivityBin = bin;
+-    } );
+-
+-    // add sound for the length slider
+-    var lengthBinSelector = new BinSelector( MIN_LENGTH, MAX_LENGTH, BINS_PER_SLIDER );
+-    var lengthBin = lengthBinSelector.selectBin( config.lengthProperty.value );
+-    config.lengthProperty.lazyLink( function( length ) {
+-      var bin = lengthBinSelector.selectBin( length );
+-      var changedViaKeyboard = !config.lengthSlider.thumbDragging && !config.lengthSlider.trackDragging;
+-
+-      // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
+-      // or if a min or max has been reached.
+-      if ( changedViaKeyboard || bin !== lengthBin || length === MIN_LENGTH || length === MAX_LENGTH ) {
+-        playResistanceSound();
+-      }
+-      lengthBin = bin;
+-    } );
+-
+-    // add sound for the area slider
+-    var areaBinSelector = new BinSelector( MIN_AREA, MAX_AREA, BINS_PER_SLIDER );
+-    var areaBin = areaBinSelector.selectBin( config.areaProperty.value );
+-    config.areaProperty.lazyLink( function( area ) {
+-      var bin = areaBinSelector.selectBin( area );
+-      var changedViaKeyboard = !config.areaSlider.thumbDragging && !config.areaSlider.trackDragging;
+-
+-      // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
+-      // or if a min or max has been reached.
+-      if ( changedViaKeyboard || bin !== areaBin || area === MIN_AREA || area === MAX_AREA ) {
+-        playResistanceSound();
+-      }
+-      areaBin = bin;
+-    } );
+ 
++      // add sound for the resistivity slider
++      var resistivityBinSelector = new BinSelector( MIN_RESISTIVITY, MAX_RESISTIVITY, BINS_PER_SLIDER );
++      var resistivityBin = resistivityBinSelector.selectBin( config.resistivityProperty.value );
++      config.resistivityProperty.lazyLink( function( resistivity ) {
++        var bin = resistivityBinSelector.selectBin( resistivity );
++        var changedViaKeyboard = !config.resistivitySlider.thumbDragging && !config.resistivitySlider.trackDragging;
++
++        // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
++        // or if a min or max has been reached.
++        if ( changedViaKeyboard || bin !== resistivityBin || resistivity === MIN_RESISTIVITY || resistivity === MAX_RESISTIVITY ) {
++          playResistanceSound();
++        }
++        resistivityBin = bin;
++      } );
++
++      // add sound for the length slider
++      var lengthBinSelector = new BinSelector( MIN_LENGTH, MAX_LENGTH, BINS_PER_SLIDER );
++      var lengthBin = lengthBinSelector.selectBin( config.lengthProperty.value );
++      config.lengthProperty.lazyLink( function( length ) {
++        var bin = lengthBinSelector.selectBin( length );
++        var changedViaKeyboard = !config.lengthSlider.thumbDragging && !config.lengthSlider.trackDragging;
++
++        // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
++        // or if a min or max has been reached.
++        if ( changedViaKeyboard || bin !== lengthBin || length === MIN_LENGTH || length === MAX_LENGTH ) {
++          playResistanceSound();
++        }
++        lengthBin = bin;
++      } );
++
++      // add sound for the area slider
++      var areaBinSelector = new BinSelector( MIN_AREA, MAX_AREA, BINS_PER_SLIDER );
++      var areaBin = areaBinSelector.selectBin( config.areaProperty.value );
++      config.areaProperty.lazyLink( function( area ) {
++        var bin = areaBinSelector.selectBin( area );
++        var changedViaKeyboard = !config.areaSlider.thumbDragging && !config.areaSlider.trackDragging;
++
++        // Play the sound if a change has occurred due to keyboard interaction, if the area value has moved to a new bin,
++        // or if a min or max has been reached.
++        if ( changedViaKeyboard || bin !== areaBin || area === MIN_AREA || area === MAX_AREA ) {
++          playResistanceSound();
++        }
++        areaBin = bin;
++      } );
++    }
+   }
+ 
+   /**
+@@ -108,28 +103,26 @@ define( function( require ) {
+    * @param {number} numBins
+    * @constructor
+    */
+-  function BinSelector( minValue, maxValue, numBins ) {
+-
+-    // parameter checking
+-    assert && assert( maxValue > minValue );
+-    assert && assert( numBins > 0 );
+-
+-    // @private
+-    this.minValue = minValue;
+-    this.maxValue = maxValue;
+-    this.span = this.maxValue - this.minValue;
+-    this.numBins = numBins;
+-
+-  }
+-
+-  inherit( Object, BinSelector, {
++  class BinSelector {
++    constructor( minValue, maxValue, numBins ) {
++
++      // parameter checking
++      assert && assert( maxValue > minValue );
++      assert && assert( numBins > 0 );
++
++      // @private
++      this.minValue = minValue;
++      this.maxValue = maxValue;
++      this.span = this.maxValue - this.minValue;
++      this.numBins = numBins;
++    }
+ 
+     /**
+      * put the provided value in a bin
+      * @param value
+      * @return {number}
+      */
+-    selectBin: function( value ) {
++    selectBin( value ) {
+       assert && assert( value <= this.maxValue );
+       assert && assert( value >= this.minValue );
+ 
+@@ -137,9 +130,8 @@ define( function( require ) {
+       var proportion = ( value - this.minValue ) / ( this.span );
+       return Math.min( Math.floor( proportion * this.numBins ), this.numBins - 1 );
+     }
+-  } );
++  }
+ 
+   resistanceInAWire.register( 'ResistanceSoundGenerator', ResistanceSoundGenerator );
+ 
+-  return inherit( SoundClip, ResistanceSoundGenerator );
+-} );
++export default ResistanceSoundGenerator;
+diff --git a/js/resistance-in-a-wire/view/SliderUnit.js b/js/resistance-in-a-wire/view/SliderUnit.js
+index 0da4a28..46f3069 100644
+--- a/js/resistance-in-a-wire/view/SliderUnit.js
++++ b/js/resistance-in-a-wire/view/SliderUnit.js
+@@ -5,19 +5,15 @@
+  * based on the center of the slider.
+  * @author Martin Veillette (Berea College)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var Dimension2 = require( 'DOT/Dimension2' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var RichText = require( 'SCENERY/nodes/RichText' );
+-  var Text = require( 'SCENERY/nodes/Text' );
+-  var Util = require( 'DOT/Util' );
+-  var VSlider = require( 'SUN/VSlider' );
++import Dimension2 from '../../../../dot/js/Dimension2.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import RichText from '../../../../scenery/js/nodes/RichText.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
++import Util from '../../../../dot/js/Utils.js';
++import VSlider from '../../../../sun/js/VSlider.js';
+ 
+   /**
+    * @param {Property.<number>} property
+@@ -30,116 +26,116 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function SliderUnit( property, range, symbolString, nameString, unitString, labelContent, tandem, options ) {
+-
+-    Node.call( this );
+-
+-    options = _.extend( {
+-      accessibleDecimalPlaces: 2,
+-      keyboardStep: 1,
+-      shiftKeyboardStep: 0.01,
+-      accessibleValuePattern: '{{value}}', // string pattern used for formatting the value read by the screen reader
+-      endDrag: function() {}, // called at end of drag by HSlider
+-      startDrag: function() {}
+-    }, options );
+-
+-    // text for the symbol, text bounds must be accurate for correct layou
+-    var symbolText = new Text( symbolString, {
+-      font: ResistanceInAWireConstants.SYMBOL_FONT,
+-      fill: ResistanceInAWireConstants.BLUE_COLOR,
+-      maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
+-      boundsMethod: 'accurate',
+-      tandem: tandem.createTandem( 'symbolText' )
+-    } );
+-
+-    var nameText = new Text( nameString, {
+-      font: ResistanceInAWireConstants.NAME_FONT,
+-      fill: ResistanceInAWireConstants.BLUE_COLOR,
+-      maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
+-      tandem: tandem.createTandem( 'nameText' )
+-    } );
+-
+-    // @private
+-    this.slider = new VSlider( property, range, {
+-      trackFillEnabled: 'black',
+-      trackSize: new Dimension2( ResistanceInAWireConstants.SLIDER_HEIGHT - 30, 4 ),
+-      thumbFillEnabled: '#c3c4c5',
+-      thumbFillHighlighted: '#dedede',
+-      tandem: tandem.createTandem( 'slider' ),
+-
+-      // physical values in this sim can have up to 2 decimals
+-      constrainValue: function( value ) {
+-        return Util.toFixedNumber( value, 2 );
+-      },
+-
+-      // a11y
+-      keyboardStep: options.keyboardStep, // delta for keyboard step
+-      shiftKeyboardStep: options.shiftKeyboardStep, // delta when holding shift
+-      accessibleValuePattern: options.accessibleValuePattern,
+-      accessibleDecimalPlaces: options.accessibleDecimalPlaces, // demimal places for readout
+-      ariaOrientation: 'vertical',
+-      startDrag: options.startDrag,
+-      endDrag: options.endDrag,
+-
+-      // a11y
+-      containerTagName: 'li',
+-      labelContent: labelContent,
+-      labelTagName: 'label'
+-    } );
+-
+-    var valueText = new Text( Util.toFixed( range.max, 2 ), {
+-      font: ResistanceInAWireConstants.READOUT_FONT,
+-      fill: ResistanceInAWireConstants.BLACK_COLOR,
+-      maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
+-      tandem: tandem.createTandem( 'valueText' )
+-    } );
+-
+-    var unitText = new RichText( unitString, {
+-      font: ResistanceInAWireConstants.UNIT_FONT,
+-      fill: ResistanceInAWireConstants.BLUE_COLOR,
+-      maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
+-      boundsMethod: 'accurate',
+-      tandem: tandem.createTandem( 'unitText' )
+-    } );
+-
+-    // units text at the bottom, everything stacked on top of it
+-    unitText.y = 0;
+-    valueText.centerX = unitText.centerX;
+-
+-    // value text above unitText
+-    valueText.y = unitText.y - 35;
+-
+-    // sliders along the top of values
+-    this.slider.bottom = valueText.y - 30;
+-    this.slider.centerX = unitText.centerX;
+-
+-    // names along the top of the slider
+-    nameText.y = this.slider.top - 5;
+-    nameText.centerX = this.slider.centerX;
+-
+-    // symbol texts along the top
+-    symbolText.bottom = nameText.y - 20;
+-    symbolText.centerX = nameText.centerX;
+-
+-    // Add children, from top to bottom of the slider unit
+-    this.addChild( symbolText );
+-    this.addChild( nameText );
+-    this.addChild( this.slider );
+-    this.addChild( valueText );
+-    this.addChild( unitText );
+-
+-    // Update value of the readout. No need to unlink, present for the lifetime of the simulation.
+-    property.link( function( value ) {
+-      valueText.text = Util.toFixed( value, 2 );
++  class SliderUnit extends Node {
++    constructor( property, range, symbolString, nameString, unitString, labelContent, tandem, options ) {
++
++      super();
++
++      options = _.extend( {
++        accessibleDecimalPlaces: 2,
++        keyboardStep: 1,
++        shiftKeyboardStep: 0.01,
++        accessibleValuePattern: '{{value}}', // string pattern used for formatting the value read by the screen reader
++        endDrag: function() {}, // called at end of drag by HSlider
++        startDrag: function() {}
++      }, options );
++
++      // text for the symbol, text bounds must be accurate for correct layou
++      var symbolText = new Text( symbolString, {
++        font: ResistanceInAWireConstants.SYMBOL_FONT,
++        fill: ResistanceInAWireConstants.BLUE_COLOR,
++        maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
++        boundsMethod: 'accurate',
++        tandem: tandem.createTandem( 'symbolText' )
++      } );
++
++      var nameText = new Text( nameString, {
++        font: ResistanceInAWireConstants.NAME_FONT,
++        fill: ResistanceInAWireConstants.BLUE_COLOR,
++        maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
++        tandem: tandem.createTandem( 'nameText' )
++      } );
++
++      // @private
++      this.slider = new VSlider( property, range, {
++        trackFillEnabled: 'black',
++        trackSize: new Dimension2( 4, ResistanceInAWireConstants.SLIDER_HEIGHT - 30 ), // dimensions for the vertical slider
++        thumbFill: '#c3c4c5',
++        thumbFillHighlighted: '#dedede',
++        tandem: tandem.createTandem( 'slider' ),
++
++        // physical values in this sim can have up to 2 decimals
++        constrainValue: function( value ) {
++          return Util.toFixedNumber( value, 2 );
++        },
++
++        // a11y
++        keyboardStep: options.keyboardStep, // delta for keyboard step
++        shiftKeyboardStep: options.shiftKeyboardStep, // delta when holding shift
++        createAriaValueText: function( formattedValue, value ) {
++          return StringUtils.fillIn( options.accessibleValuePattern, {
++            value: Util.toFixedNumber( value, options.accessibleDecimalPlaces ) // demimal places for readout
++          } );
++        },
++        ariaOrientation: 'vertical',
++        startDrag: options.startDrag,
++        endDrag: options.endDrag,
++
++        // a11y
++        containerTagName: 'li',
++        labelContent: labelContent,
++        labelTagName: 'label'
++      } );
++
++      var valueText = new Text( Util.toFixed( range.max, 2 ), {
++        font: ResistanceInAWireConstants.READOUT_FONT,
++        fill: ResistanceInAWireConstants.BLACK_COLOR,
++        maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
++        tandem: tandem.createTandem( 'valueText' )
++      } );
++
++      var unitText = new RichText( unitString, {
++        font: ResistanceInAWireConstants.UNIT_FONT,
++        fill: ResistanceInAWireConstants.BLUE_COLOR,
++        maxWidth: ResistanceInAWireConstants.SLIDER_WIDTH,
++        boundsMethod: 'accurate',
++        tandem: tandem.createTandem( 'unitText' )
++      } );
++
++      // units text at the bottom, everything stacked on top of it
++      unitText.y = 0;
+       valueText.centerX = unitText.centerX;
+-    } );
+ 
+-    this.mutate( options );
+-  }
++      // value text above unitText
++      valueText.y = unitText.y - 35;
+ 
+-  resistanceInAWire.register( 'SliderUnit', SliderUnit );
++      // sliders along the top of values
++      this.slider.bottom = valueText.y - 30;
++      this.slider.centerX = unitText.centerX;
++
++      // names along the top of the slider
++      nameText.y = this.slider.top - 5;
++      nameText.centerX = this.slider.centerX;
+ 
+-  return inherit( Node, SliderUnit, {
++      // symbol texts along the top
++      symbolText.bottom = nameText.y - 20;
++      symbolText.centerX = nameText.centerX;
++
++      // Add children, from top to bottom of the slider unit
++      this.addChild( symbolText );
++      this.addChild( nameText );
++      this.addChild( this.slider );
++      this.addChild( valueText );
++      this.addChild( unitText );
++
++      // Update value of the readout. No need to unlink, present for the lifetime of the simulation.
++      property.link( function( value ) {
++        valueText.string = Util.toFixed( value, 2 );
++        valueText.centerX = unitText.centerX;
++      } );
++
++      this.mutate( options );
++    }
+ 
+     /**
+      * flag indicating whether the slider thumb is being dragged
+@@ -148,8 +144,8 @@ define( function( require ) {
+     get thumbDragging() {
+ 
+       // pass the value through from the actual slider component
+-      return this.slider.thumbDragging;
+-    },
++      return this.slider.thumbDragListener.isPressed;
++    }
+ 
+     /**
+      * flag indicating whether the slider thumb is being dragged
+@@ -158,8 +154,10 @@ define( function( require ) {
+     get trackDragging() {
+ 
+       // pass the value through from the actual slider component
+-      return this.slider.track.trackDragging;
++      return this.slider.trackDragListener.isPressed;
+     }
++  }
++
++  resistanceInAWire.register( 'SliderUnit', SliderUnit );
+ 
+-  } );
+-} );
+\ No newline at end of file
++export default SliderUnit;
+diff --git a/js/resistance-in-a-wire/view/WireNode.js b/js/resistance-in-a-wire/view/WireNode.js
+index d0fb540..162d506 100644
+--- a/js/resistance-in-a-wire/view/WireNode.js
++++ b/js/resistance-in-a-wire/view/WireNode.js
+@@ -7,24 +7,20 @@
+  * @author Anton Ulyanov (Mlearner)
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var DotsCanvasNode = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/DotsCanvasNode' );
+-  var inherit = require( 'PHET_CORE/inherit' );
+-  var LinearGradient = require( 'SCENERY/util/LinearGradient' );
+-  var Node = require( 'SCENERY/nodes/Node' );
+-  var Path = require( 'SCENERY/nodes/Path' );
+-  var platform = require( 'PHET_CORE/platform' );
+-  var Property = require( 'AXON/Property' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireA11yStrings = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireA11yStrings' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
+-  var Shape = require( 'KITE/Shape' );
+-  var StringUtils = require( 'PHETCOMMON/util/StringUtils' );
+-  var Util = require( 'DOT/Util' );
+-  var WireShapeConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/view/WireShapeConstants' );
++import Multilink from '../../../../axon/js/Multilink.js';
++import DotsCanvasNode from './DotsCanvasNode.js';
++import LinearGradient from '../../../../scenery/js/util/LinearGradient.js';
++import Node from '../../../../scenery/js/nodes/Node.js';
++import Path from '../../../../scenery/js/nodes/Path.js';
++import platform from '../../../../phet-core/js/platform.js';
++import Property from '../../../../axon/js/Property.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireA11yStrings from '../ResistanceInAWireA11yStrings.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
++import Shape from '../../../../kite/js/Shape.js';
++import StringUtils from '../../../../phetcommon/js/util/StringUtils.js';
++import Util from '../../../../dot/js/Utils.js';
++import WireShapeConstants from './WireShapeConstants.js';
+ 
+   // a11y strings
+   var wireDescriptionPatternString = ResistanceInAWireA11yStrings.wireDescriptionPatternString.value;
+@@ -38,90 +34,87 @@ define( function( require ) {
+    * @param {Object} [options]
+    * @constructor
+    */
+-  function WireNode( model, tandem, options ) {
+-
+-    // @private {ResistanceInAWireModel}
+-    this.model = model;
+-
+-    Node.call( this, {
+-      tandem: tandem,
+-
+-      // a11y
+-      tagName: 'div',
+-      labelTagName: 'h3',
+-      descriptionTagName: 'p',
+-      labelContent: 'The Wire'
+-    } );
+-
+-    // See https://github.com/phetsims/resistance-in-a-wire/issues/158
+-    var wireBodyRenderer = platform.android ? 'canvas' : null;
+-
+-    // Body of the wire
+-    var wireBody = new Path( null, {
+-      stroke: 'black',
+-      tandem: tandem.createTandem( 'wireBody' ),
+-      renderer: wireBodyRenderer
+-    } );
+-
+-    // Cap/end of the wire
+-    var wireEnd = new Path( null, {
+-      stroke: 'black',
+-      fill: '#E8B282',
+-      tandem: tandem.createTandem( 'wireEnd' ),
+-      renderer: wireBodyRenderer
+-    } );
+-
+-    this.addChild( wireBody );
+-    this.addChild( wireEnd );
+-
+-    // all dots representing resistivity
+-    var dotsNode = new DotsCanvasNode( model );
+-    this.addChild( dotsNode );
+-
+-    // Update the resistor on change. No need to unlink, as it is present for the lifetime of the sim.
+-    var self = this;
+-    Property.multilink( [ model.areaProperty, model.lengthProperty, model.resistivityProperty ],
+-      function( area, length, resistivity ) {
+-
+-        // Height of the wire in view coordinates
+-        var height = WireShapeConstants.areaToHeight( area );
+-
+-        // Width of the wire (as measured from the top of the wire, that is excluding the rounding bits in the middle).
+-        var width = WireShapeConstants.lengthToWidth( length );
+-
+-        // Set the (face) body shape of the wire.
+-        // Recall that (zero,zero) is defined as the center of the wire.
+-        wireBody.shape = new Shape().moveTo( -width / 2, height / 2 )
+-          .horizontalLineToRelative( width )
+-          .ellipticalArc( width / 2, 0, WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, height / 2, 0, Math.PI / 2, 3 * Math.PI / 2, true )
+-          .horizontalLineToRelative( -width );
+-
+-        // Set the cap end of the wire
+-        wireEnd.shape = Shape.ellipse( -width / 2, 0, height * WireShapeConstants.PERSPECTIVE_FACTOR / 2, height / 2 );
+-
+-        // Set the gradient on the wire to make it look more 3D.
+-        wireBody.fill = new LinearGradient( 0, height / 2, 0, -height / 2 )
+-          .addColorStop( 0, '#8C4828' )
+-          .addColorStop( 0.5, '#E8B282' )
+-          .addColorStop( 0.65, '#FCF5EE' )
+-          .addColorStop( 0.8, '#F8E8D9' )
+-          .addColorStop( 1, '#8C4828' );
+-
+-        // redraw the dots representing resistivity
+-        dotsNode.invalidatePaint();
+-
+-        self.descriptionContent = self.getWireDescription();
+-      }
+-    );
+-
+-    this.mutate( options );
+-  }
++  class WireNode extends Node {
++    constructor( model, tandem, options ) {
+ 
+-  resistanceInAWire.register( 'WireNode', WireNode );
++      super( {
++        tandem: tandem,
++
++        // a11y
++        tagName: 'div',
++        labelTagName: 'h3',
++        descriptionTagName: 'p',
++        labelContent: 'The Wire'
++      } );
++
++      // @private {ResistanceInAWireModel}
++      this.model = model;
++
++      // See https://github.com/phetsims/resistance-in-a-wire/issues/158
++      var wireBodyRenderer = platform.android ? 'canvas' : null;
++
++      // Body of the wire
++      var wireBody = new Path( null, {
++        stroke: 'black',
++        tandem: tandem.createTandem( 'wireBody' ),
++        renderer: wireBodyRenderer
++      } );
++
++      // Cap/end of the wire
++      var wireEnd = new Path( null, {
++        stroke: 'black',
++        fill: '#E8B282',
++        tandem: tandem.createTandem( 'wireEnd' ),
++        renderer: wireBodyRenderer
++      } );
++
++      this.addChild( wireBody );
++      this.addChild( wireEnd );
++
++      // all dots representing resistivity
++      var dotsNode = new DotsCanvasNode( model );
++      this.addChild( dotsNode );
++
++      // Update the resistor on change. No need to unlink, as it is present for the lifetime of the sim.
++      var self = this;
++      Multilink.multilink( [ model.areaProperty, model.lengthProperty, model.resistivityProperty ],
++        function( area, length, resistivity ) {
+ 
+-  return inherit( Node, WireNode, {
++          // Height of the wire in view coordinates
++          var height = WireShapeConstants.areaToHeight( area );
+ 
+-    getWireDescription: function() {
++          // Width of the wire (as measured from the top of the wire, that is excluding the rounding bits in the middle).
++          var width = WireShapeConstants.lengthToWidth.evaluate( length );
++
++          // Set the (face) body shape of the wire.
++          // Recall that (zero,zero) is defined as the center of the wire.
++          wireBody.shape = new Shape().moveTo( -width / 2, height / 2 )
++            .horizontalLineToRelative( width )
++            .ellipticalArc( width / 2, 0, WireShapeConstants.PERSPECTIVE_FACTOR * height / 2, height / 2, 0, Math.PI / 2, 3 * Math.PI / 2, true )
++            .horizontalLineToRelative( -width );
++
++          // Set the cap end of the wire
++          wireEnd.shape = Shape.ellipse( -width / 2, 0, height * WireShapeConstants.PERSPECTIVE_FACTOR / 2, height / 2 );
++
++          // Set the gradient on the wire to make it look more 3D.
++          wireBody.fill = new LinearGradient( 0, height / 2, 0, -height / 2 )
++            .addColorStop( 0, '#8C4828' )
++            .addColorStop( 0.5, '#E8B282' )
++            .addColorStop( 0.65, '#FCF5EE' )
++            .addColorStop( 0.8, '#F8E8D9' )
++            .addColorStop( 1, '#8C4828' );
++
++          // redraw the dots representing resistivity
++          dotsNode.invalidatePaint();
++
++          self.descriptionContent = self.getWireDescription();
++        }
++      );
++
++      this.mutate( options );
++    }
++
++    getWireDescription() {
+       var lengthValue = this.model.lengthProperty.get();
+       var areaValue = this.model.areaProperty.get();
+       var resistivityValue = this.model.resistivityProperty.get();
+@@ -137,5 +130,8 @@ define( function( require ) {
+         resistance: Util.toFixed( this.model.resistanceProperty.get(), ResistanceInAWireConstants.getResistanceDecimals( this.model.resistanceProperty.get() ) )
+       } );
+     }
+-  } );
+-} );
+\ No newline at end of file
++  }
++
++  resistanceInAWire.register( 'WireNode', WireNode );
++
++export default WireNode;
+diff --git a/js/resistance-in-a-wire/view/WireShapeConstants.js b/js/resistance-in-a-wire/view/WireShapeConstants.js
+index 14026c1..a7c1dc0 100644
+--- a/js/resistance-in-a-wire/view/WireShapeConstants.js
++++ b/js/resistance-in-a-wire/view/WireShapeConstants.js
+@@ -6,14 +6,10 @@
+  * @author Jesse Greenberg
+  */
+ 
+-define( function( require ) {
+-  'use strict';
+-
+-  // modules
+-  var LinearFunction = require( 'DOT/LinearFunction' );
+-  var Range = require( 'DOT/Range' );
+-  var resistanceInAWire = require( 'RESISTANCE_IN_A_WIRE/resistanceInAWire' );
+-  var ResistanceInAWireConstants = require( 'RESISTANCE_IN_A_WIRE/resistance-in-a-wire/ResistanceInAWireConstants' );
++import LinearFunction from '../../../../dot/js/LinearFunction.js';
++import Range from '../../../../dot/js/Range.js';
++import resistanceInAWire from '../../resistanceInAWire.js';
++import ResistanceInAWireConstants from '../ResistanceInAWireConstants.js';
+ 
+   // constants
+   var WIRE_VIEW_WIDTH_RANGE = new Range( 15, 500 ); // in screen coordinates
+@@ -56,5 +52,4 @@ define( function( require ) {
+ 
+   resistanceInAWire.register( 'WireShapeConstants', WireShapeConstants );
+ 
+-  return WireShapeConstants;
+-} );
+\ No newline at end of file
++export default WireShapeConstants;
+diff --git a/js/resistanceInAWire.js b/js/resistanceInAWire.js
+index 6b707c6..2651de5 100644
+--- a/js/resistanceInAWire.js
++++ b/js/resistanceInAWire.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Chris Malley (PixelZoom, Inc.)
+  */
+-define( function( require ) {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  var Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'resistanceInAWire' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'resistanceInAWire' );
+diff --git a/package.json b/package.json
+index 3a5429e..3912091 100644
+--- a/package.json
++++ b/package.json
+@@ -17,7 +17,10 @@
+       "phet-io",
+       "adapted-from-phet"
+     ],
+-    "accessible": true,
+-    "simulation": true
++    "simulation": true,
++    "simFeatures": {
++      "supportsInteractiveDescription": true,
++      "supportsSound": true
++    }
+   }
+-}
+\ No newline at end of file
++}

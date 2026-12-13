@@ -57,7 +57,8 @@ export default function installWebWriter( sim: Sim ): void {
     } );
     return {
       bridge: 'webwriter-under-pressure/v1',
-      build: 'under-pressure@1.2.0-dev.0-webwriter.1',
+      build: 'under-pressure@1.1.34-webwriter.1',
+      compatibleBuilds: [ 'under-pressure@1.2.0-dev.0-webwriter.1' ],
       screens: [ {
         id: 'under-pressure',
         screen,
@@ -122,7 +123,9 @@ export default function installWebWriter( sim: Sim ): void {
             stack.forEach( index => chamber.stack.push( chamber.masses[ index ] ) );
             applyMasses.forEach( apply => apply() );
             model.currentSceneProperty.value = scene;
-            model.currentVolumeProperty.value = model.currentSceneModelProperty.value.volumeProperty.value;
+            if ( scene !== 'chamber' ) {
+              model.currentVolumeProperty.value = model.currentSceneModelProperty.value.volumeProperty.value;
+            }
             applySensors.forEach( apply => apply() );
           };
         }

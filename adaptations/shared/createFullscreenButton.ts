@@ -6,8 +6,8 @@ import Color from '../../../scenery/js/util/Color.js';
 import FullScreen from '../../../scenery/js/util/FullScreen.js';
 import Tandem from '../../../tandem/js/Tandem.js';
 import JoistButton from '../JoistButton.js';
-import JoistFluent from '../JoistFluent.js';
 import type Sim from '../Sim.js';
+import { joistStrings } from './joistCompat.js';
 
 export default function createFullscreenButton( sim: Sim, background: TReadOnlyProperty<Color> ): JoistButton | null {
   if ( window.parent === window || !FullScreen.isFullScreenEnabled() || phet.chipper.queryParameters.preventFullScreen ) {
@@ -20,8 +20,8 @@ export default function createFullscreenButton( sim: Sim, background: TReadOnlyP
   background.link( color => { icon.stroke = color.equals( Color.BLACK ) ? Color.WHITE : Color.BLACK; } );
 
   const button = new JoistButton( icon, background, {
-    accessibleName: JoistFluent.menuItem.fullscreenStringProperty,
-    voicingNameResponse: JoistFluent.menuItem.fullscreenStringProperty,
+    accessibleName: joistStrings.menuItem.fullscreenStringProperty,
+    voicingNameResponse: joistStrings.menuItem.fullscreenStringProperty,
     listener: () => FullScreen.toggleFullScreen( sim.display ),
     tandem: Tandem.OPT_OUT,
     highlightExtensionWidth: 8,

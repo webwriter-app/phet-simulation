@@ -1,0 +1,2002 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 59%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 5a8b1d0..9fbc929 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/StatesOfMatterStrings.js b/js/StatesOfMatterStrings.js
+new file mode 100644
+index 0000000..072b4c3
+--- /dev/null
++++ b/js/StatesOfMatterStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import statesOfMatter from './statesOfMatter.js';
++
++const StatesOfMatterStrings = getStringModule( 'STATES_OF_MATTER' );
++
++statesOfMatter.register( 'StatesOfMatterStrings', StatesOfMatterStrings );
++
++export default StatesOfMatterStrings;
+diff --git a/js/atomic-interactions/AtomicInteractionsScreen.js b/js/atomic-interactions/AtomicInteractionsScreen.js
+index 0721d35..6889d9d 100644
+--- a/js/atomic-interactions/AtomicInteractionsScreen.js
++++ b/js/atomic-interactions/AtomicInteractionsScreen.js
+@@ -18,7 +18,7 @@ class AtomicInteractionsScreen extends Screen {
+ 
+   /**
+    * @param {boolean} enableHeterogeneousMolecules
+-   * @param {string} screenTitle
++   * @param {TReadOnlyProperty<string>} screenTitle
+    * @param {Tandem} tandem
+    */
+   constructor( enableHeterogeneousMolecules, screenTitle, tandem ) {
+diff --git a/js/atomic-interactions/model/AtomPair.js b/js/atomic-interactions/model/AtomPair.js
+index 7ca6273..8784e26 100644
+--- a/js/atomic-interactions/model/AtomPair.js
++++ b/js/atomic-interactions/model/AtomPair.js
+@@ -5,11 +5,11 @@
+  * @author John Blanco (PhET Interactive Simulations)
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import AtomType from '../../common/model/AtomType.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ 
+-const AtomPair = Enumeration.byMap( {
++const AtomPair = EnumerationDeprecated.byMap( {
+     NEON_NEON: { fixedAtomType: AtomType.NEON, movableAtomType: AtomType.NEON },
+     ARGON_ARGON: { fixedAtomType: AtomType.ARGON, movableAtomType: AtomType.ARGON },
+     OXYGEN_OXYGEN: { fixedAtomType: AtomType.OXYGEN, movableAtomType: AtomType.OXYGEN },
+diff --git a/js/atomic-interactions/model/DualAtomModel.js b/js/atomic-interactions/model/DualAtomModel.js
+index 4121142..e4204dc 100644
+--- a/js/atomic-interactions/model/DualAtomModel.js
++++ b/js/atomic-interactions/model/DualAtomModel.js
+@@ -1,7 +1,9 @@
+ // Copyright 2015-2020, University of Colorado Boulder
+ 
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
++import Multilink from '../../../../axon/js/Multilink.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+@@ -64,7 +66,7 @@ class DualAtomModel {
+     this.motionPausedProperty = new BooleanProperty( false );
+ 
+     // @public (read-write)
+-    this.atomPairProperty = new EnumerationProperty( AtomPair, AtomPair.NEON_NEON, {
++    this.atomPairProperty = new EnumerationDeprecatedProperty( AtomPair, AtomPair.NEON_NEON, {
+       validValues: enableHeterogeneousMolecules ? AtomPair.VALUES : VALID_ATOM_PAIRS_FOR_REDUCED,
+       tandem: tandem.createTandem( 'atomPairProperty' )
+     } );
+@@ -75,7 +77,7 @@ class DualAtomModel {
+     } );
+ 
+     // @public (read-write) - speed at which the model is running
+-    this.timeSpeedProperty = new EnumerationProperty( TimeSpeed, TimeSpeed.NORMAL, {
++    this.timeSpeedProperty = new EnumerationDeprecatedProperty( TimeSpeed, TimeSpeed.NORMAL, {
+       validValues: [TimeSpeed.NORMAL, TimeSpeed.SLOW],
+       tandem: tandem.createTandem( 'timeSpeedProperty' )
+     } );
+@@ -89,7 +91,7 @@ class DualAtomModel {
+     } );
+ 
+     // @public (read-write)
+-    this.forcesDisplayModeProperty = new EnumerationProperty( ForceDisplayMode, ForceDisplayMode.HIDDEN, {
++    this.forcesDisplayModeProperty = new EnumerationDeprecatedProperty( ForceDisplayMode, ForceDisplayMode.HIDDEN, {
+       tandem: tandem.createTandem( 'forcesDisplayModeProperty' )
+     } );
+ 
+@@ -135,7 +137,7 @@ class DualAtomModel {
+       );
+ 
+       // reset other initial state variables
+-      if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( !isSettingPhetioStateProperty.value ) {
+ 
+         // only reset position if this is not a phet-io state update, otherwise this overwrites particle position
+         this.resetMovableAtomPos();
+@@ -144,7 +146,7 @@ class DualAtomModel {
+     } );
+ 
+     // update the LJ potential parameters when the adjustable attraction atom is in use
+-    Property.multilink(
++    Multilink.multilink(
+       [this.atomPairProperty, this.adjustableAtomInteractionStrengthProperty, this.adjustableAtomDiameterProperty],
+       ( atomPair, interactionStrength, atomDiameter ) => {
+         if ( atomPair === AtomPair.ADJUSTABLE ) {
+@@ -182,7 +184,7 @@ class DualAtomModel {
+       this.movableAtom.radiusProperty.set( sigma / 2 );
+ 
+       // move the atom to the minimum force distance from the fixed atom (but not if this is a phet-io state update)
+-      if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( !isSettingPhetioStateProperty.value ) {
+         this.movableAtom.setPosition( this.ljPotentialCalculator.getMinimumForceDistance(), 0 );
+       }
+     }
+diff --git a/js/atomic-interactions/model/ForceDisplayMode.js b/js/atomic-interactions/model/ForceDisplayMode.js
+index 8d69f2a..f72f8fb 100644
+--- a/js/atomic-interactions/model/ForceDisplayMode.js
++++ b/js/atomic-interactions/model/ForceDisplayMode.js
+@@ -4,9 +4,9 @@
+  * enumeration for the ways in which the forces can be depicted
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ 
+-const ForceDisplayMode = Enumeration.byKeys( ['COMPONENTS', 'TOTAL', 'HIDDEN'] );
++const ForceDisplayMode = EnumerationDeprecated.byKeys( ['COMPONENTS', 'TOTAL', 'HIDDEN'] );
+ statesOfMatter.register( 'ForceDisplayMode', ForceDisplayMode );
+ export default ForceDisplayMode;
+\ No newline at end of file
+diff --git a/js/atomic-interactions/model/MotionAtom.js b/js/atomic-interactions/model/MotionAtom.js
+index a164370..638284f 100644
+--- a/js/atomic-interactions/model/MotionAtom.js
++++ b/js/atomic-interactions/model/MotionAtom.js
+@@ -7,8 +7,9 @@
+  * @author John Blanco
+  */
+ 
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ import Emitter from '../../../../axon/js/Emitter.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+ import Vector2Property from '../../../../dot/js/Vector2Property.js';
+@@ -26,8 +27,8 @@ class MotionAtom {
+    */
+   constructor( initialAtomType, initialXPosition, initialYPosition, tandem ) {
+ 
+-    // @public (read-write) {EnumerationProperty<AtomType>} - the type of atom being modeled, e.g. Argon, Neon, etc.
+-    this.atomTypeProperty = new EnumerationProperty( AtomType, initialAtomType, {
++    // @public (read-write) {EnumerationDeprecatedProperty<AtomType>} - the type of atom being modeled, e.g. Argon, Neon, etc.
++    this.atomTypeProperty = new EnumerationDeprecatedProperty( AtomType, initialAtomType, {
+       tandem: tandem.createTandem( 'atomTypeProperty' ),
+       phetioReadOnly: true
+     } );
+@@ -77,7 +78,7 @@ class MotionAtom {
+ 
+       // Generally the radius is set here too, but not when this is an adjustable atom and state is being set via
+       // phet-io, because the radius needs to come from the atom diameter setting.
+-      if ( !( phet.joist.sim.isSettingPhetioStateProperty.value && atomType === AtomType.ADJUSTABLE ) ) {
++      if ( !( isSettingPhetioStateProperty.value && atomType === AtomType.ADJUSTABLE ) ) {
+         this.radiusProperty.set( atomAttributes.radius );
+       }
+ 
+diff --git a/js/atomic-interactions/view/AtomicInteractionsControlPanel.js b/js/atomic-interactions/view/AtomicInteractionsControlPanel.js
+index 82077a0..4b08430 100644
+--- a/js/atomic-interactions/view/AtomicInteractionsControlPanel.js
++++ b/js/atomic-interactions/view/AtomicInteractionsControlPanel.js
+@@ -13,14 +13,14 @@ import Utils from '../../../../dot/js/Utils.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import BackgroundNode from '../../../../scenery-phet/js/BackgroundNode.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import AquaRadioButtonGroup from '../../../../sun/js/AquaRadioButtonGroup.js';
+-import RadioButtonGroup from '../../../../sun/js/buttons/RadioButtonGroup.js';
++import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import pushPinImg from '../../../images/push-pin_png.js';
+@@ -30,23 +30,23 @@ import AtomAndMoleculeIconFactory from '../../common/view/AtomAndMoleculeIconFac
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import TitledSlider from '../../common/view/TitledSlider.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import AtomPair from '../model/AtomPair.js';
+ 
+-const adjustableAttractionString = statesOfMatterStrings.adjustableAttraction;
+-const argonString = statesOfMatterStrings.argon;
+-const atomDiameterString = statesOfMatterStrings.atomDiameter;
+-const atomsString = statesOfMatterStrings.Atoms;
+-const customAttractionString = statesOfMatterStrings.customAttraction;
+-const interactionStrengthString = statesOfMatterStrings.interactionStrength;
+-const largeString = statesOfMatterStrings.large;
+-const movingString = statesOfMatterStrings.moving;
+-const neonString = statesOfMatterStrings.neon;
+-const oxygenString = statesOfMatterStrings.oxygen;
+-const pinnedString = statesOfMatterStrings.pinned;
+-const smallString = statesOfMatterStrings.small;
+-const strongString = statesOfMatterStrings.strong;
+-const weakString = statesOfMatterStrings.weak;
++const adjustableAttractionString = StatesOfMatterStrings.adjustableAttraction;
++const argonString = StatesOfMatterStrings.argon;
++const atomDiameterString = StatesOfMatterStrings.atomDiameter;
++const atomsString = StatesOfMatterStrings.Atoms;
++const customAttractionString = StatesOfMatterStrings.customAttraction;
++const interactionStrengthString = StatesOfMatterStrings.interactionStrength;
++const largeString = StatesOfMatterStrings.large;
++const movingString = StatesOfMatterStrings.moving;
++const neonString = StatesOfMatterStrings.neon;
++const oxygenString = StatesOfMatterStrings.oxygen;
++const pinnedString = StatesOfMatterStrings.pinned;
++const smallString = StatesOfMatterStrings.small;
++const strongString = StatesOfMatterStrings.strong;
++const weakString = StatesOfMatterStrings.weak;
+ 
+ // constants
+ const NORMAL_TEXT_FONT = new PhetFont( 12 );
+@@ -188,37 +188,37 @@ class AtomicInteractionsControlPanel extends Node {
+         dualAtomModel.atomPairProperty,
+         [
+           {
+-            node: createLabelNode( neonAndNeonLabelItems ),
++            createNode: () => createLabelNode( neonAndNeonLabelItems ),
+             value: AtomPair.NEON_NEON,
+             tandemName: 'neonAndNeonRadioButton'
+           },
+           {
+-            node: createLabelNode( argonAndArgonLabelItems ),
++            createNode: () => createLabelNode( argonAndArgonLabelItems ),
+             value: AtomPair.ARGON_ARGON,
+             tandemName: 'argonAndArgonRadioButton'
+           },
+           {
+-            node: createLabelNode( oxygenAndOxygenLabelItems ),
++            createNode: () => createLabelNode( oxygenAndOxygenLabelItems ),
+             value: AtomPair.OXYGEN_OXYGEN,
+             tandemName: 'oxygenAndOxygenRadioButton'
+           },
+           {
+-            node: createLabelNode( neonAndArgonLabelItems ),
++            createNode: () => createLabelNode( neonAndArgonLabelItems ),
+             value: AtomPair.NEON_ARGON,
+             tandemName: 'neonAndArgonRadioButton'
+           },
+           {
+-            node: createLabelNode( neonAndOxygenLabelItems ),
++            createNode: () => createLabelNode( neonAndOxygenLabelItems ),
+             value: AtomPair.NEON_OXYGEN,
+             tandemName: 'neonAndOxygenRadioButton'
+           },
+           {
+-            node: createLabelNode( argonAndOxygenLabelItems ),
++            createNode: () => createLabelNode( argonAndOxygenLabelItems ),
+             value: AtomPair.ARGON_OXYGEN,
+             tandemName: 'argonAndOxygenRadioButton'
+           },
+           {
+-            node: customAttractionLabel,
++            createNode: () => customAttractionLabel,
+             value: AtomPair.ADJUSTABLE,
+             tandemName: 'adjustableRadioButton'
+           }
+@@ -256,7 +256,6 @@ class AtomicInteractionsControlPanel extends Node {
+         align: 'left',
+         spacing: 5
+       } );
+-      titleNode.align = this.width / 2;
+     }
+     else {
+ 
+@@ -315,36 +314,42 @@ class AtomicInteractionsControlPanel extends Node {
+       const radioButtonContent = [
+         {
+           value: AtomPair.NEON_NEON,
+-          node: createLabelNode( neon ),
++          createNode: () => createLabelNode( neon ),
+           tandemName: 'neonRadioButton'
+         },
+         {
+           value: AtomPair.ARGON_ARGON,
+-          node: createLabelNode( argon ),
++          createNode: () => createLabelNode( argon ),
+           tandemName: 'argonRadioButton'
+         },
+         {
+           value: AtomPair.ADJUSTABLE,
+-          node: createLabelNode( adjustableAttraction ),
++          createNode: () => createLabelNode( adjustableAttraction ),
+           tandemName: 'adjustableAttractionRadioButton'
+         }
+       ];
+-      const radioButtonGroup = new RadioButtonGroup( dualAtomModel.atomPairProperty, radioButtonContent, {
++      const radioButtonGroup = new RectangularRadioButtonGroup( dualAtomModel.atomPairProperty, radioButtonContent, {
+         orientation: 'vertical',
+-        cornerRadius: 5,
+-        baseColor: 'black',
+-        disabledBaseColor: 'black',
+-        selectedLineWidth: 1,
+-        selectedStroke: 'white',
+-        deselectedLineWidth: 0,
+-        deselectedContentOpacity: 1,
+-        tandem: options.tandem.createTandem( 'radioButtonGroup' )
++        tandem: options.tandem.createTandem( 'radioButtonGroup' ),
++        radioButtonOptions: {
++          cornerRadius: 5,
++          baseColor: 'black',
++          disabledColor: 'black',
++          buttonAppearanceStrategyOptions: {
++            selectedLineWidth: 1,
++            selectedStroke: 'white',
++            deselectedLineWidth: 0
++          },
++          contentAppearanceStrategyOptions: {
++            deselectedContentOpacity: 1
++          }
++        }
+       } );
+       atomPairSelector = radioButtonGroup;
+ 
+       titleNode = new BackgroundNode( labelNodes.label, {
+         yMargin: 1,
+-        backgroundOptions: {
++        rectangleOptions: {
+           fill: SOMColorProfile.backgroundProperty,
+           opacity: 1
+         }
+diff --git a/js/atomic-interactions/view/AtomicInteractionsScreenView.js b/js/atomic-interactions/view/AtomicInteractionsScreenView.js
+index f7d413a..3394fa2 100644
+--- a/js/atomic-interactions/view/AtomicInteractionsScreenView.js
++++ b/js/atomic-interactions/view/AtomicInteractionsScreenView.js
+@@ -18,7 +18,7 @@ import TextPushButton from '../../../../sun/js/buttons/TextPushButton.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import DualAtomModel from '../model/DualAtomModel.js';
+ import ForceDisplayMode from '../model/ForceDisplayMode.js';
+ import AtomicInteractionsControlPanel from './AtomicInteractionsControlPanel.js';
+@@ -29,7 +29,7 @@ import InteractivePotentialGraph from './InteractivePotentialGraph.js';
+ import ParticleForceNode from './ParticleForceNode.js';
+ import PushPinNode from './PushPinNode.js';
+ 
+-const returnAtomString = statesOfMatterStrings.returnAtom;
++const returnAtomString = StatesOfMatterStrings.returnAtom;
+ 
+ // Constant used to control size of push pin, empirically determined.
+ const PUSH_PIN_WIDTH = 20;
+diff --git a/js/atomic-interactions/view/ForcesAccordionBox.js b/js/atomic-interactions/view/ForcesAccordionBox.js
+index 8680e7f..c8492b6 100644
+--- a/js/atomic-interactions/view/ForcesAccordionBox.js
++++ b/js/atomic-interactions/view/ForcesAccordionBox.js
+@@ -11,28 +11,28 @@ import merge from '../../../../phet-core/js/merge.js';
+ import ArrowNode from '../../../../scenery-phet/js/ArrowNode.js';
+ import BracketNode from '../../../../scenery-phet/js/BracketNode.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import VStrut from '../../../../scenery/js/nodes/VStrut.js';
+ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import AquaRadioButtonGroup from '../../../../sun/js/AquaRadioButtonGroup.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import ForceDisplayMode from '../model/ForceDisplayMode.js';
+ 
+ //strings
+-const attractiveString = statesOfMatterStrings.attractive;
+-const electronOverlapString = statesOfMatterStrings.electronOverlap;
+-const forcesString = statesOfMatterStrings.forces;
+-const hideForcesString = statesOfMatterStrings.hideForces;
+-const repulsiveString = statesOfMatterStrings.repulsive;
+-const totalForceString = statesOfMatterStrings.totalForce;
+-const vanderwaalsString = statesOfMatterStrings.vanderwaals;
++const attractiveString = StatesOfMatterStrings.attractive;
++const electronOverlapString = StatesOfMatterStrings.electronOverlap;
++const forcesString = StatesOfMatterStrings.forces;
++const hideForcesString = StatesOfMatterStrings.hideForces;
++const repulsiveString = StatesOfMatterStrings.repulsive;
++const totalForceString = StatesOfMatterStrings.totalForce;
++const vanderwaalsString = StatesOfMatterStrings.vanderwaals;
+ 
+ // constants
+ const TEXT_LABEL_MAX_WIDTH = 175; // max width of text label in the panel
+@@ -194,17 +194,17 @@ class ForcesAccordionBox extends AccordionBox {
+       forcesProperty,
+       [
+         {
+-          node: hideForce,
++          createNode: () => hideForce,
+           value: ForceDisplayMode.HIDDEN,
+           tandemName: 'hideForceRadioButton'
+         },
+         {
+-          node: totalForce,
++          createNode: () => totalForce,
+           value: ForceDisplayMode.TOTAL,
+           tandemName: 'totalForceRadioButton'
+         },
+         {
+-          node: componentForce,
++          createNode: () => componentForce,
+           value: ForceDisplayMode.COMPONENTS,
+           tandemName: 'componentForceRadioButton'
+         }
+diff --git a/js/atomic-interactions/view/HandNode.js b/js/atomic-interactions/view/HandNode.js
+index 62450dd..609a257 100644
+--- a/js/atomic-interactions/view/HandNode.js
++++ b/js/atomic-interactions/view/HandNode.js
+@@ -102,7 +102,7 @@ class HandNode extends Node {
+     this.disposeHandNode = () => {
+       this.removeInputListener( inputListener );
+       particle.positionProperty.unlink( positionListener );
+-      dualAtomModel.movementHintVisibleProperty.unlinkAttribute( visibilityListener );
++      dualAtomModel.movementHintVisibleProperty.unlink( visibilityListener );
+     };
+   }
+ 
+diff --git a/js/atomic-interactions/view/InteractivePotentialGraph.js b/js/atomic-interactions/view/InteractivePotentialGraph.js
+index 4b15821..ac46661 100644
+--- a/js/atomic-interactions/view/InteractivePotentialGraph.js
++++ b/js/atomic-interactions/view/InteractivePotentialGraph.js
+@@ -7,6 +7,7 @@
+  * @author John Blanco
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Shape from '../../../../kite/js/Shape.js';
+@@ -237,7 +238,7 @@ class InteractivePotentialGraph extends PotentialGraphNode {
+       this.positionMarker.changeColor( dualAtomModel.movableAtom.color );
+     } );
+ 
+-    Property.multilink(
++    Multilink.multilink(
+       [ dualAtomModel.atomPairProperty, dualAtomModel.adjustableAtomInteractionStrengthProperty, dualAtomModel.adjustableAtomDiameterProperty ],
+       () => {
+         this.setLjPotentialParameters( dualAtomModel.getSigma(), dualAtomModel.getEpsilon() );
+diff --git a/js/atomic-interactions/view/ZoomableGridNode.js b/js/atomic-interactions/view/ZoomableGridNode.js
+index 5f0e1b9..64b68cf 100644
+--- a/js/atomic-interactions/view/ZoomableGridNode.js
++++ b/js/atomic-interactions/view/ZoomableGridNode.js
+@@ -12,7 +12,7 @@ import merge from '../../../../phet-core/js/merge.js';
+ import ZoomButton from '../../../../scenery-phet/js/buttons/ZoomButton.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Path from '../../../../scenery/js/nodes/Path.js';
+-import RectangularButtonView from '../../../../sun/js/buttons/RectangularButtonView.js';
++import ButtonNode from '../../../../sun/js/buttons/ButtonNode.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ 
+@@ -66,11 +66,11 @@ class ZoomableGridNode extends Node {
+           atomsView.drawPotentialCurve();
+         },
+         baseColor: '#FFD333',
+-        radius: 8,
++        magnifyingGlassOptions: { glassRadius: 8 },
+         xMargin: 3,
+         yMargin: 3,
+-        disabledBaseColor: '#EDEDED',
+-        buttonAppearanceStrategy: RectangularButtonView.FlatAppearanceStrategy,
++        disabledColor: '#EDEDED',
++        buttonAppearanceStrategy: ButtonNode.FlatAppearanceStrategy,
+         touchAreaXDilation: 10,
+         touchAreaYDilation: 8,
+         touchAreaYShift: -7,
+@@ -87,11 +87,11 @@ class ZoomableGridNode extends Node {
+           atomsView.drawPotentialCurve();
+         },
+         baseColor: '#FFD333',
+-        radius: 8,
++        magnifyingGlassOptions: { glassRadius: 8 },
+         xMargin: 3,
+         yMargin: 3,
+-        disabledBaseColor: '#EDEDED',
+-        buttonAppearanceStrategy: RectangularButtonView.FlatAppearanceStrategy,
++        disabledColor: '#EDEDED',
++        buttonAppearanceStrategy: ButtonNode.FlatAppearanceStrategy,
+         in: false,
+         touchAreaXDilation: 10,
+         touchAreaYDilation: 8,
+diff --git a/js/common/PhaseStateEnum.js b/js/common/PhaseStateEnum.js
+index 71418c8..2651421 100644
+--- a/js/common/PhaseStateEnum.js
++++ b/js/common/PhaseStateEnum.js
+@@ -4,9 +4,9 @@
+  * enumeration of the various possible phases of matter
+  */
+ 
+-import Enumeration from '../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
+ import statesOfMatter from '../statesOfMatter.js';
+ 
+-const PhaseStateEnum = Enumeration.byKeys( ['SOLID', 'LIQUID', 'GAS', 'UNKNOWN'] );
++const PhaseStateEnum = EnumerationDeprecated.byKeys( ['SOLID', 'LIQUID', 'GAS', 'UNKNOWN'] );
+ statesOfMatter.register( 'PhaseStateEnum', PhaseStateEnum );
+ export default PhaseStateEnum;
+\ No newline at end of file
+diff --git a/js/common/SubstanceType.js b/js/common/SubstanceType.js
+index 37504e3..048a231 100644
+--- a/js/common/SubstanceType.js
++++ b/js/common/SubstanceType.js
+@@ -4,9 +4,9 @@
+  * enumeration of the different substances that can be selected to be in the container
+  */
+ 
+-import Enumeration from '../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../phet-core/js/EnumerationDeprecated.js';
+ import statesOfMatter from '../statesOfMatter.js';
+ 
+-const SubstanceType = Enumeration.byKeys( ['NEON', 'ARGON', 'DIATOMIC_OXYGEN', 'WATER', 'ADJUSTABLE_ATOM'] );
++const SubstanceType = EnumerationDeprecated.byKeys( ['NEON', 'ARGON', 'DIATOMIC_OXYGEN', 'WATER', 'ADJUSTABLE_ATOM'] );
+ statesOfMatter.register( 'SubstanceType', SubstanceType );
+ export default SubstanceType;
+\ No newline at end of file
+diff --git a/js/common/model/AtomType.js b/js/common/model/AtomType.js
+index 4565eca..3a829ec 100644
+--- a/js/common/model/AtomType.js
++++ b/js/common/model/AtomType.js
+@@ -6,10 +6,10 @@
+  * @author Aaron Davis
+  */
+ 
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ 
+-const AtomType = Enumeration.byKeys( ['NEON', 'ARGON', 'OXYGEN', 'HYDROGEN', 'ADJUSTABLE'] );
++const AtomType = EnumerationDeprecated.byKeys( ['NEON', 'ARGON', 'OXYGEN', 'HYDROGEN', 'ADJUSTABLE'] );
+ 
+ statesOfMatter.register( 'AtomType', AtomType );
+ export default AtomType;
+\ No newline at end of file
+diff --git a/js/common/model/MoleculeForceAndMotionDataSet.js b/js/common/model/MoleculeForceAndMotionDataSet.js
+index 421b07c..7cf1da6 100644
+--- a/js/common/model/MoleculeForceAndMotionDataSet.js
++++ b/js/common/model/MoleculeForceAndMotionDataSet.js
+@@ -12,20 +12,14 @@
+  */
+ 
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import Vector2IO from '../../../../dot/js/Vector2IO.js';
+-import ArrayIO from '../../../../tandem/js/types/ArrayIO.js';
+-import BooleanIO from '../../../../tandem/js/types/BooleanIO.js';
+-import Float64ArrayIO from '../../../../tandem/js/types/Float64ArrayIO.js';
+-import NullableIO from '../../../../tandem/js/types/NullableIO.js';
+-import NumberIO from '../../../../tandem/js/types/NumberIO.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ import SOMConstants from '../SOMConstants.js';
+ import WaterMoleculeStructure from './engine/WaterMoleculeStructure.js';
+ import required from '../../../../phet-core/js/required.js';
+ 
+ // constants
+-const ArrayIONullableIOVector2IO = ArrayIO( NullableIO( Vector2IO ) );
+-const ArrayIOBooleanIO = ArrayIO( BooleanIO );
++const vectorsToStateObject = vectors => vectors.map( vector => vector === null ? null : vector.toStateObject() );
++const vectorsFromStateObject = stateObject => stateObject.map( vector => vector === null ? null : Vector2.fromStateObject( vector ) );
+ 
+ class MoleculeForceAndMotionDataSet {
+ 
+@@ -374,23 +368,23 @@ class MoleculeForceAndMotionDataSet {
+    */
+   toStateObject() {
+     return {
+-      atomsPerMolecule: NumberIO.toStateObject( this.atomsPerMolecule ),
+-      numberOfAtoms: NumberIO.toStateObject( this.numberOfAtoms ),
+-      numberOfMolecules: NumberIO.toStateObject( this.numberOfMolecules ),
+-      moleculeMass: NumberIO.toStateObject( this.moleculeMass ),
+-      moleculeRotationalInertia: NumberIO.toStateObject( this.moleculeRotationalInertia ),
++      atomsPerMolecule: this.atomsPerMolecule,
++      numberOfAtoms: this.numberOfAtoms,
++      numberOfMolecules: this.numberOfMolecules,
++      moleculeMass: this.moleculeMass,
++      moleculeRotationalInertia: this.moleculeRotationalInertia,
+ 
+       // arrays
+-      atomPositions: ArrayIONullableIOVector2IO.toStateObject( this.atomPositions ),
+-      moleculeCenterOfMassPositions: ArrayIONullableIOVector2IO.toStateObject( this.moleculeCenterOfMassPositions ),
+-      moleculeVelocities: ArrayIONullableIOVector2IO.toStateObject( this.moleculeVelocities ),
+-      moleculeForces: ArrayIONullableIOVector2IO.toStateObject( this.moleculeForces ),
+-      nextMoleculeForces: ArrayIONullableIOVector2IO.toStateObject( this.nextMoleculeForces ),
+-      insideContainer: ArrayIOBooleanIO.toStateObject( this.insideContainer ),
+-      moleculeRotationAngles: Float64ArrayIO.toStateObject( this.moleculeRotationAngles ),
+-      moleculeRotationRates: Float64ArrayIO.toStateObject( this.moleculeRotationRates ),
+-      moleculeTorques: Float64ArrayIO.toStateObject( this.moleculeTorques ),
+-      nextMoleculeTorques: Float64ArrayIO.toStateObject( this.nextMoleculeTorques )
++      atomPositions: vectorsToStateObject( this.atomPositions ),
++      moleculeCenterOfMassPositions: vectorsToStateObject( this.moleculeCenterOfMassPositions ),
++      moleculeVelocities: vectorsToStateObject( this.moleculeVelocities ),
++      moleculeForces: vectorsToStateObject( this.moleculeForces ),
++      nextMoleculeForces: vectorsToStateObject( this.nextMoleculeForces ),
++      insideContainer: this.insideContainer.slice(),
++      moleculeRotationAngles: Array.from( this.moleculeRotationAngles ),
++      moleculeRotationRates: Array.from( this.moleculeRotationRates ),
++      moleculeTorques: Array.from( this.moleculeTorques ),
++      nextMoleculeTorques: Array.from( this.nextMoleculeTorques )
+     };
+   }
+ 
+@@ -411,19 +405,19 @@ class MoleculeForceAndMotionDataSet {
+     this.atomsPerMolecule = stateObject.atomsPerMolecule;
+ 
+     // arrays - copy the values rather than overwriting any references
+-    const atomPositions = ArrayIONullableIOVector2IO.fromStateObject( stateObject.atomPositions );
++    const atomPositions = vectorsFromStateObject( stateObject.atomPositions );
+     for ( let i = 0; i < this.numberOfAtoms; i++ ) {
+       this.atomPositions[ i ] = atomPositions[ i ];
+     }
+ 
+-    const moleculeCenterOfMassPositions = ArrayIONullableIOVector2IO.fromStateObject( stateObject.moleculeCenterOfMassPositions );
+-    const moleculeVelocities = ArrayIONullableIOVector2IO.fromStateObject( stateObject.moleculeVelocities );
+-    const moleculeForces = ArrayIONullableIOVector2IO.fromStateObject( stateObject.moleculeForces );
+-    const nextMoleculeForces = ArrayIONullableIOVector2IO.fromStateObject( stateObject.nextMoleculeForces );
+-    const moleculeRotationAngles = Float64ArrayIO.fromStateObject( stateObject.moleculeRotationAngles );
+-    const moleculeRotationRates = Float64ArrayIO.fromStateObject( stateObject.moleculeRotationRates );
+-    const moleculeTorques = Float64ArrayIO.fromStateObject( stateObject.moleculeTorques );
+-    const insideContainer = ArrayIOBooleanIO.fromStateObject( stateObject.insideContainer );
++    const moleculeCenterOfMassPositions = vectorsFromStateObject( stateObject.moleculeCenterOfMassPositions );
++    const moleculeVelocities = vectorsFromStateObject( stateObject.moleculeVelocities );
++    const moleculeForces = vectorsFromStateObject( stateObject.moleculeForces );
++    const nextMoleculeForces = vectorsFromStateObject( stateObject.nextMoleculeForces );
++    const moleculeRotationAngles = stateObject.moleculeRotationAngles;
++    const moleculeRotationRates = stateObject.moleculeRotationRates;
++    const moleculeTorques = stateObject.moleculeTorques;
++    const insideContainer = stateObject.insideContainer;
+     for ( let i = 0; i < this.numberOfMolecules; i++ ) {
+       this.moleculeCenterOfMassPositions[ i ] = moleculeCenterOfMassPositions[ i ];
+       this.moleculeVelocities[ i ] = moleculeVelocities[ i ];
+diff --git a/js/common/model/MoleculeForceAndMotionDataSetIO.js b/js/common/model/MoleculeForceAndMotionDataSetIO.js
+deleted file mode 100644
+index 8a4cfee..0000000
+--- a/js/common/model/MoleculeForceAndMotionDataSetIO.js
++++ /dev/null
+@@ -1,37 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * IO type for MoleculeForceAndMotionDataSet, uses "data type" serialization where `fromStateObject returns a new
+- * instance.
+- *
+- * @author John Blanco (PhET Interactive Simulations)
+- * @author Michael Kauzmann (PhET Interactive Simulations)
+- */
+-
+-import validate from '../../../../axon/js/validate.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import statesOfMatter from '../../statesOfMatter.js';
+-import MoleculeForceAndMotionDataSet from './MoleculeForceAndMotionDataSet.js';
+-
+-class MoleculeForceAndMotionDataSetIO extends ObjectIO {
+-
+-  /**
+-   * Encodes a MoleculeForceAndMotionDataSet instance to a state.
+-   * @param {MoleculeForceAndMotionDataSet} moleculeForceAndMotionDataSet
+-   * @returns {Object}
+-   * @public
+-   * @override
+-   */
+-  static toStateObject( moleculeForceAndMotionDataSet ) {
+-    validate( moleculeForceAndMotionDataSet, this.validator );
+-    return moleculeForceAndMotionDataSet.toStateObject();
+-  }
+-}
+-
+-MoleculeForceAndMotionDataSetIO.documentation = 'particle data set';
+-MoleculeForceAndMotionDataSetIO.validator = { valueType: MoleculeForceAndMotionDataSet };
+-MoleculeForceAndMotionDataSetIO.typeName = 'MoleculeForceAndMotionDataSetIO';
+-ObjectIO.validateSubtype( MoleculeForceAndMotionDataSetIO );
+-
+-statesOfMatter.register( 'MoleculeForceAndMotionDataSetIO', MoleculeForceAndMotionDataSetIO );
+-export default MoleculeForceAndMotionDataSetIO;
+\ No newline at end of file
+diff --git a/js/common/model/MultipleParticleModel.js b/js/common/model/MultipleParticleModel.js
+index d166292..6ebc927 100644
+--- a/js/common/model/MultipleParticleModel.js
++++ b/js/common/model/MultipleParticleModel.js
+@@ -19,24 +19,20 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
++import dotRandom from '../../../../dot/js/dotRandom.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+-import DerivedPropertyIO from '../../../../axon/js/DerivedPropertyIO.js';
+ import Emitter from '../../../../axon/js/Emitter.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import NumberProperty from '../../../../axon/js/NumberProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Vector2 from '../../../../dot/js/Vector2.js';
+-import EnumerationIO from '../../../../phet-core/js/EnumerationIO.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import required from '../../../../phet-core/js/required.js';
+ import PhetioObject from '../../../../tandem/js/PhetioObject.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+-import BooleanIO from '../../../../tandem/js/types/BooleanIO.js';
+-import NullableIO from '../../../../tandem/js/types/NullableIO.js';
+-import NumberIO from '../../../../tandem/js/types/NumberIO.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ import PhaseStateEnum from '../PhaseStateEnum.js';
+ import SOMConstants from '../SOMConstants.js';
+@@ -54,9 +50,7 @@ import WaterAtomPositionUpdater from './engine/WaterAtomPositionUpdater.js';
+ import WaterPhaseStateChanger from './engine/WaterPhaseStateChanger.js';
+ import WaterVerletAlgorithm from './engine/WaterVerletAlgorithm.js';
+ import MoleculeForceAndMotionDataSet from './MoleculeForceAndMotionDataSet.js';
+-import MoleculeForceAndMotionDataSetIO from './MoleculeForceAndMotionDataSetIO.js';
+ import MovingAverage from './MovingAverage.js';
+-import MultipleParticleModelIO from './MultipleParticleModelIO.js';
+ import HydrogenAtom from './particle/HydrogenAtom.js';
+ import ScaledAtom from './particle/ScaledAtom.js';
+ 
+@@ -130,8 +124,7 @@ class MultipleParticleModel extends PhetioObject {
+     }, options );
+ 
+     super( {
+-      tandem: tandem,
+-      phetioType: MultipleParticleModelIO
++      tandem: tandem
+     } );
+ 
+     //-----------------------------------------------------------------------------------------------------------------
+@@ -139,7 +132,7 @@ class MultipleParticleModel extends PhetioObject {
+     //-----------------------------------------------------------------------------------------------------------------
+ 
+     // @public (read-write)
+-    this.substanceProperty = new EnumerationProperty( SubstanceType, DEFAULT_SUBSTANCE, {
++    this.substanceProperty = new EnumerationDeprecatedProperty( SubstanceType, DEFAULT_SUBSTANCE, {
+       validValues: options.validSubstances,
+       tandem: tandem.createTandem( 'substanceProperty' ),
+       phetioState: false
+@@ -227,7 +220,7 @@ class MultipleParticleModel extends PhetioObject {
+     //-----------------------------------------------------------------------------------------------------------------
+ 
+     // @public (read-only) {ObservableArray<ScaledAtom>} - array of scaled (i.e. non-normalized) atoms
+-    this.scaledAtoms = new ObservableArray();
++    this.scaledAtoms = createObservableArray();
+ 
+     // @public {MoleculeForceAndMotionDataSet} - data set containing information about the position, motion, and force
+     // for the normalized atoms
+@@ -307,7 +300,6 @@ class MultipleParticleModel extends PhetioObject {
+       () => this.getTemperatureInKelvin(),
+       {
+         units: 'K',
+-        phetioType: DerivedPropertyIO( NullableIO( NumberIO ) ),
+         tandem: tandem.createTandem( 'temperatureInKelvinProperty' ),
+         phetReadOnly: true
+       }
+@@ -644,14 +636,14 @@ class MultipleParticleModel extends PhetioObject {
+     );
+ 
+     // Choose an injection angle with some amount of randomness.
+-    const injectionAngle = ( phet.joist.random.nextDouble() - 0.5 ) * INJECTED_MOLECULE_ANGLE_SPREAD;
++    const injectionAngle = ( dotRandom.nextDouble() - 0.5 ) * INJECTED_MOLECULE_ANGLE_SPREAD;
+ 
+     // Set the molecule's velocity.
+     const xVel = Math.cos( injectionAngle ) * INJECTED_MOLECULE_SPEED;
+     const yVel = Math.sin( injectionAngle ) * INJECTED_MOLECULE_SPEED;
+ 
+     // Set the rotational velocity to a random value within a range (will be ignored for single atom cases).
+-    const moleculeRotationRate = ( phet.joist.random.nextDouble() - 0.5 ) * ( Math.PI / 4 );
++    const moleculeRotationRate = ( dotRandom.nextDouble() - 0.5 ) * ( Math.PI / 4 );
+ 
+     // Set the position(s) of the atom(s).
+     const atomsPerMolecule = this.moleculeDataSet.atomsPerMolecule;
+@@ -675,7 +667,7 @@ class MultipleParticleModel extends PhetioObject {
+ 
+       // randomize the rotational angle of multi-atom molecules
+       this.moleculeDataSet.moleculeRotationAngles[ this.moleculeDataSet.getNumberOfMolecules() - 1 ] =
+-        phet.joist.random.nextDouble() * 2 * Math.PI;
++        dotRandom.nextDouble() * 2 * Math.PI;
+     }
+ 
+     // Position the atoms that comprise the molecules.
+@@ -722,7 +714,7 @@ class MultipleParticleModel extends PhetioObject {
+         case SubstanceType.WATER:
+           this.scaledAtoms.push( new ScaledAtom( AtomType.OXYGEN, 0, 0 ) );
+           this.scaledAtoms.push( new HydrogenAtom( 0, 0, true ) );
+-          this.scaledAtoms.push( new HydrogenAtom( 0, 0, phet.joist.random.nextDouble() > 0.5 ) );
++          this.scaledAtoms.push( new HydrogenAtom( 0, 0, dotRandom.nextDouble() > 0.5 ) );
+           break;
+ 
+         default:
+@@ -1392,13 +1384,13 @@ class MultipleParticleModel extends PhetioObject {
+   toStateObject() {
+     return {
+       private: { // to indicate that it is needed for state, but shouldn't be shown in Studio
+-        substance: EnumerationIO( SubstanceType ).toStateObject( this.substanceProperty.value ),
+-        isExploded: BooleanIO.toStateObject( this.isExplodedProperty.value ),
++        substance: this.substanceProperty.value.name,
++        isExploded: this.isExplodedProperty.value,
+         containerHeight: this.containerHeightProperty.value,
+         gravitationalAcceleration: this.gravitationalAcceleration,
+         normalizedLidVelocityY: this.normalizedLidVelocityY,
+         heatingCoolingAmount: this.heatingCoolingAmountProperty.value,
+-        moleculeDataSet: MoleculeForceAndMotionDataSetIO.toStateObject( this.moleculeDataSet ),
++        moleculeDataSet: this.moleculeDataSet.toStateObject(),
+         isoKineticThermostatState: this.isoKineticThermostat.toStateObject(),
+         andersenThermostatState: this.andersenThermostat.toStateObject(),
+         moleculeForcesAndMotionCalculatorPressure: this.moleculeForceAndMotionCalculator.pressureProperty.value
+@@ -1410,26 +1402,25 @@ class MultipleParticleModel extends PhetioObject {
+    * Set the state of this instance for phet-io
+    * @param {Object} stateObject
+    * @public
+-   * @override
+    */
+   applyState( stateObject ) {
+     required( stateObject );
+ 
+     // Setting the substance initializes a bunch of model parameters, so this is done first, then other items that may
+     // have been affected are set.
+-    this.substanceProperty.set( EnumerationIO( SubstanceType ).fromStateObject( stateObject.private.substance ) );
++    this.substanceProperty.set( SubstanceType[ stateObject.private.substance ] );
+ 
+     // Set properties that may have been updated by setting the substance.
+-    this.isExplodedProperty.set( BooleanIO.fromStateObject( stateObject.private.isExploded ) );
++    this.isExplodedProperty.set( stateObject.private.isExploded );
+     this.containerHeightProperty.set( stateObject.private.containerHeight );
+     this.heatingCoolingAmountProperty.set( stateObject.private.heatingCoolingAmount );
+     this.gravitationalAcceleration = stateObject.private.gravitationalAcceleration;
+     this.normalizedLidVelocityY = stateObject.private.normalizedLidVelocityY;
+-    this.isoKineticThermostat.setState( stateObject.private.isoKineticThermostatState ),
+-      this.andersenThermostat.setState( stateObject.private.andersenThermostatState ),
++    this.isoKineticThermostat.setState( stateObject.private.isoKineticThermostatState );
++    this.andersenThermostat.setState( stateObject.private.andersenThermostatState );
+ 
+-      // Set the molecule data set.  This includes all the positions, velocities, etc. for the particles.
+-      this.moleculeDataSet.setState( stateObject.private.moleculeDataSet );
++    // Set the molecule data set.  This includes all the positions, velocities, etc. for the particles.
++    this.moleculeDataSet.setState( stateObject.private.moleculeDataSet );
+ 
+     // Preset the pressure in the accumulator that tracks it so that it doesn't have to start from zero.
+     this.moleculeForceAndMotionCalculator.presetPressure( stateObject.private.moleculeForcesAndMotionCalculatorPressure );
+diff --git a/js/common/model/MultipleParticleModelIO.js b/js/common/model/MultipleParticleModelIO.js
+deleted file mode 100644
+index a2f4a62..0000000
+--- a/js/common/model/MultipleParticleModelIO.js
++++ /dev/null
+@@ -1,57 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-import validate from '../../../../axon/js/validate.js';
+-import ObjectIO from '../../../../tandem/js/types/ObjectIO.js';
+-import statesOfMatter from '../../statesOfMatter.js';
+-import MultipleParticleModel from './MultipleParticleModel.js';
+-
+-/**
+- * IO type for MultipleParticleModel
+- *
+- * @author John Blanco (PhET Interactive Simulations)
+- * @author Michael Kauzmann (PhET Interactive Simulations)
+- */
+-class MultipleParticleModelIO extends ObjectIO {
+-
+-  /**
+-   * serialized a MultipleParticleModel instance
+-   * @param {MultipleParticleModel} multipleParticleModel
+-   * @returns {Object}
+-   * @public
+-   * @override
+-   */
+-  static toStateObject( multipleParticleModel ) {
+-    validate( multipleParticleModel, this.validator );
+-    return multipleParticleModel.toStateObject();
+-  }
+-
+-  /**
+-   * Deserialize component parts into an intermediate object that can be set in applyState.
+-   * @param {Object} stateObject
+-   * @returns {Object}
+-   * @public
+-   * @override
+-   */
+-  static fromStateObject( stateObject ) {
+-    return MultipleParticleModel.fromStateObject( stateObject );
+-  }
+-
+-  /**
+-   * set the state of a MultipleParticleModel instance
+-   * @param {MultipleParticleModel} multipleParticleModel
+-   * @param {Object} state
+-   * @public
+-   * @override
+-   */
+-  static applyState( multipleParticleModel, state ) {
+-    multipleParticleModel.applyState( state );
+-  }
+-}
+-
+-MultipleParticleModelIO.documentation = 'multiple particle model that simulates interactions that lead to phase-like behavior';
+-MultipleParticleModelIO.validator = { isValidValue: v => v instanceof MultipleParticleModel };
+-MultipleParticleModelIO.typeName = 'MultipleParticleModelIO';
+-ObjectIO.validateSubtype( MultipleParticleModelIO );
+-
+-statesOfMatter.register( 'MultipleParticleModelIO', MultipleParticleModelIO );
+-export default MultipleParticleModelIO;
+\ No newline at end of file
+diff --git a/js/common/model/engine/AbstractPhaseStateChanger.js b/js/common/model/engine/AbstractPhaseStateChanger.js
+index 5d49333..535905d 100644
+--- a/js/common/model/engine/AbstractPhaseStateChanger.js
++++ b/js/common/model/engine/AbstractPhaseStateChanger.js
+@@ -8,6 +8,7 @@
+  * @author Aaron Davis
+  */
+ 
++import dotRandom from '../../../../../dot/js/dotRandom.js';
+ import Vector2 from '../../../../../dot/js/Vector2.js';
+ import statesOfMatter from '../../../statesOfMatter.js';
+ import PhaseStateEnum from '../../PhaseStateEnum.js';
+@@ -29,7 +30,7 @@ class AbstractPhaseStateChanger {
+     // @private
+     this.multipleParticleModel = multipleParticleModel;
+     this.moleculePosition = new Vector2( 0, 0 );
+-    this.random = phet.joist.random;
++    this.random = dotRandom;
+     this.reusableVector = new Vector2( 0, 0 );
+   }
+ 
+diff --git a/js/common/model/engine/AbstractVerletAlgorithm.js b/js/common/model/engine/AbstractVerletAlgorithm.js
+index c1933ef..cebf95b 100644
+--- a/js/common/model/engine/AbstractVerletAlgorithm.js
++++ b/js/common/model/engine/AbstractVerletAlgorithm.js
+@@ -8,6 +8,7 @@
+  * @author Aaron Davis
+  */
+ 
++import isSettingPhetioStateProperty from '../../../../../tandem/js/isSettingPhetioStateProperty.js';
+ import NumberProperty from '../../../../../axon/js/NumberProperty.js';
+ import statesOfMatter from '../../../statesOfMatter.js';
+ import SOMConstants from '../../SOMConstants.js';
+@@ -315,7 +316,7 @@ class AbstractVerletAlgorithm {
+   presetPressure( pressure ) {
+ 
+     assert && assert(
+-      phet.joist.sim.isSettingPhetioStateProperty.value,
++      isSettingPhetioStateProperty.value,
+       'this method is intended for use during state setting only'
+     );
+ 
+diff --git a/js/common/model/engine/MonatomicPhaseStateChanger.js b/js/common/model/engine/MonatomicPhaseStateChanger.js
+index 6f712ee..07e07e8 100644
+--- a/js/common/model/engine/MonatomicPhaseStateChanger.js
++++ b/js/common/model/engine/MonatomicPhaseStateChanger.js
+@@ -7,6 +7,7 @@
+  * @author Aaron Davis
+  */
+ 
++import dotRandom from '../../../../../dot/js/dotRandom.js';
+ import Utils from '../../../../../dot/js/Utils.js';
+ import statesOfMatter from '../../../statesOfMatter.js';
+ import SOMConstants from '../../SOMConstants.js';
+@@ -25,7 +26,7 @@ class MonatomicPhaseStateChanger extends AbstractPhaseStateChanger {
+   constructor( multipleParticleModel ) {
+     super( multipleParticleModel );
+     this.positionUpdater = MonatomicAtomPositionUpdater;
+-    this.random = phet.joist.random;
++    this.random = dotRandom;
+   }
+ 
+   /**
+diff --git a/js/common/model/engine/kinetic/AndersenThermostat.js b/js/common/model/engine/kinetic/AndersenThermostat.js
+index 99d3a02..eff96e7 100644
+--- a/js/common/model/engine/kinetic/AndersenThermostat.js
++++ b/js/common/model/engine/kinetic/AndersenThermostat.js
+@@ -10,6 +10,7 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
++import dotRandom from '../../../../../../dot/js/dotRandom.js';
+ import Vector2 from '../../../../../../dot/js/Vector2.js';
+ import statesOfMatter from '../../../../statesOfMatter.js';
+ import SOMConstants from '../../../SOMConstants.js';
+@@ -37,7 +38,7 @@ class AndersenThermostat {
+     this.moleculeDataSet = moleculeDataSet;
+ 
+     // @private - pseudo-random number generator
+-    this.random = phet.joist.random;
++    this.random = dotRandom;
+ 
+     // @private {Vector2} - reusable vector used for calculating velocity changes
+     this.previousParticleVelocity = new Vector2( 0, 0 );
+diff --git a/js/common/model/engine/kinetic/IsokineticThermostat.js b/js/common/model/engine/kinetic/IsokineticThermostat.js
+index 967a4c0..eea4d69 100644
+--- a/js/common/model/engine/kinetic/IsokineticThermostat.js
++++ b/js/common/model/engine/kinetic/IsokineticThermostat.js
+@@ -9,6 +9,7 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
++import dotRandom from '../../../../../../dot/js/dotRandom.js';
+ import Vector2 from '../../../../../../dot/js/Vector2.js';
+ import statesOfMatter from '../../../../statesOfMatter.js';
+ import SOMConstants from '../../../SOMConstants.js';
+@@ -123,7 +124,7 @@ class IsokineticThermostat {
+       // get stuck on the bottom of the container since they have no energy to scale.  Only linear kinetic energy is
+       // adjusted here, since it is simpler and seems to work.
+       for ( i = 0; i < numberOfParticles; i++ ) {
+-        let angle = phet.joist.random.nextDouble() * Math.PI;
++        let angle = dotRandom.nextDouble() * Math.PI;
+         if ( angle < 0 ) {
+           angle += Math.PI;
+         }
+diff --git a/js/common/view/CompositeThermometerNode.js b/js/common/view/CompositeThermometerNode.js
+index 18fb150..bd0ec9c 100644
+--- a/js/common/view/CompositeThermometerNode.js
++++ b/js/common/view/CompositeThermometerNode.js
+@@ -9,24 +9,24 @@
+  */
+ 
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+-import Enumeration from '../../../../phet-core/js/Enumeration.js';
++import EnumerationDeprecated from '../../../../phet-core/js/EnumerationDeprecated.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import ComboBoxDisplay from '../../../../scenery-phet/js/ComboBoxDisplay.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import ThermometerNode from '../../../../scenery-phet/js/ThermometerNode.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import SOMQueryParameters from '../SOMQueryParameters.js';
+ 
+ // strings
+-const celsiusUnitsString = statesOfMatterStrings.celsiusUnits;
+-const kelvinUnitsString = statesOfMatterStrings.kelvinUnits;
++const celsiusUnitsString = StatesOfMatterStrings.celsiusUnits;
++const kelvinUnitsString = StatesOfMatterStrings.kelvinUnits;
+ 
+ // helper function
+ const kelvinToCelsius = temperatureInKelvin => Utils.roundSymmetric( temperatureInKelvin - 273.15 );
+@@ -40,7 +40,7 @@ const CELSIUS_TEMPERATURE_RANGE = new Range(
+ const TEMPERATURE_READOUT_FONT = new PhetFont( 11 );
+ 
+ // local enum
+-const TemperatureUnits = Enumeration.byKeys( ['KELVIN', 'CELSIUS'] );
++const TemperatureUnits = EnumerationDeprecated.byKeys( ['KELVIN', 'CELSIUS'] );
+ 
+ // clamping the red mercury display at 1000
+ const MAX_TEMPERATURE_TO_CLAMP_RED_MERCURY = 1000;
+@@ -61,9 +61,9 @@ class CompositeThermometerNode extends Node {
+ 
+     // add thermometer node
+     const thermometerNode = new ThermometerNode(
++      multipleParticleModel.temperatureInKelvinProperty,
+       0,
+       MAX_TEMPERATURE_TO_CLAMP_RED_MERCURY,
+-      multipleParticleModel.temperatureInKelvinProperty,
+       {
+         outlineStroke: 'black',
+         backgroundFill: 'white',
+@@ -80,7 +80,7 @@ class CompositeThermometerNode extends Node {
+     );
+ 
+     // @private
+-    this.temperatureUnitsProperty = new EnumerationProperty(
++    this.temperatureUnitsProperty = new EnumerationDeprecatedProperty(
+       TemperatureUnits,
+       SOMQueryParameters.defaultCelsius ? TemperatureUnits.CELSIUS : TemperatureUnits.KELVIN,
+       { tandem: options.tandem.createTandem( 'temperatureUnitsProperty' ) }
+@@ -112,8 +112,8 @@ class CompositeThermometerNode extends Node {
+ 
+     // Create the combo box that will display the temperature in either Kelvin or Celsius.
+     const temperatureComboBoxDisplay = new ComboBoxDisplay(
+-      comboBoxDisplayItems,
+       this.temperatureUnitsProperty,
++      comboBoxDisplayItems,
+       comboBoxListParent,
+       {
+         xMargin: 6,
+diff --git a/js/common/view/DialGaugeNode.js b/js/common/view/DialGaugeNode.js
+index b44bc61..f7d0ba2 100644
+--- a/js/common/view/DialGaugeNode.js
++++ b/js/common/view/DialGaugeNode.js
+@@ -8,7 +8,8 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
+-import timer from '../../../../axon/js/timer.js';
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
++import stepTimer from '../../../../axon/js/stepTimer.js';
+ import Range from '../../../../dot/js/Range.js';
+ import Utils from '../../../../dot/js/Utils.js';
+ import Shape from '../../../../kite/js/Shape.js';
+@@ -21,12 +22,12 @@ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import LinearGradient from '../../../../scenery/js/util/LinearGradient.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ 
+ // strings
+-const pressureOverloadString = statesOfMatterStrings.pressureOverload;
+-const pressureString = statesOfMatterStrings.pressure;
+-const pressureUnitsInAtmString = statesOfMatterStrings.pressureUnitsInAtm;
++const pressureOverloadString = StatesOfMatterStrings.pressureOverload;
++const pressureString = StatesOfMatterStrings.pressure;
++const pressureUnitsInAtmString = StatesOfMatterStrings.pressureUnitsInAtm;
+ 
+ // constants
+ const CONNECTOR_LENGTH_PROPORTION = 1; // Length of non-elbowed connector wrt overall diameter.
+@@ -124,11 +125,11 @@ class DialGaugeNode extends Node {
+       const pressure = multipleParticleModel.pressureProperty.get();
+       if ( pressure !== previousPressure ) {
+         if ( pressure < MAX_PRESSURE ) {
+-          readoutText.setText( Utils.toFixed( pressure, 1 ) + ' ' + pressureUnitsInAtmString );
++          readoutText.setString( Utils.toFixed( pressure, 1 ) + ' ' + pressureUnitsInAtmString );
+           readoutText.fill = 'black';
+         }
+         else {
+-          readoutText.setText( pressureOverloadString );
++          readoutText.setString( pressureOverloadString );
+           readoutText.fill = PhetColorScheme.RED_COLORBLIND;
+         }
+         previousPressure = pressure;
+@@ -141,12 +142,12 @@ class DialGaugeNode extends Node {
+ 
+     // Update the pressure readout at regular intervals.  This was done rather than listening to the pressure property
+     // because the readout changes too quickly in that case.
+-    timer.setInterval( updateReadoutText, PRESSURE_UPDATE_PERIOD );
++    stepTimer.setInterval( updateReadoutText, PRESSURE_UPDATE_PERIOD );
+ 
+     // If state is being set via phet-io, then it is necessary to update the readout when  pressureProperty changes since
+     // the timer may not be running.
+     multipleParticleModel.pressureProperty.link( () => {
+-      if ( phet.joist.sim.isSettingPhetioStateProperty.value ) {
++      if ( isSettingPhetioStateProperty.value ) {
+         updateReadoutText();
+       }
+     } );
+diff --git a/js/common/view/GlobalOptionsNode.js b/js/common/view/GlobalOptionsNode.js
+deleted file mode 100644
+index a4bbf64..0000000
+--- a/js/common/view/GlobalOptionsNode.js
++++ /dev/null
+@@ -1,52 +0,0 @@
+-// Copyright 2015-2020, University of Colorado Boulder
+-
+-/**
+- * Global options shown in the "Options" dialog from the PhET Menu
+- *
+- * @author Jonathan Olson <jonathan.olson@colorado.edu>
+- * @author Siddhartha Chinthapally (Actual Concepts)
+- */
+-
+-import OptionsDialog from '../../../../joist/js/OptionsDialog.js';
+-import ProjectorModeCheckbox from '../../../../joist/js/ProjectorModeCheckbox.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
+-import statesOfMatter from '../../statesOfMatter.js';
+-import SOMColorProfile from './SOMColorProfile.js';
+-
+-class GlobalOptionsNode extends VBox {
+-
+-  /**
+-   * @param {Tandem} tandem
+-   */
+-  constructor( tandem ) {
+-
+-    // add support for setting projector mode
+-    const projectorModeCheckbox = new ProjectorModeCheckbox( SOMColorProfile, {
+-      tandem: tandem.createTandem( 'projectorModeCheckbox' )
+-    } );
+-
+-    // VBox is used to make it easy to add additional options
+-    super( {
+-      children: [projectorModeCheckbox],
+-      spacing: OptionsDialog.DEFAULT_SPACING,
+-      align: 'left'
+-    } );
+-
+-    // @private
+-    this.disposeGlobalOptionsNode = () => {
+-      projectorModeCheckbox.dispose();
+-    };
+-  }
+-
+-  /**
+-   * @public
+-   * @override
+-   */
+-  dispose() {
+-    this.disposeGlobalOptionsNode();
+-    super.dispose();
+-  }
+-}
+-
+-statesOfMatter.register( 'GlobalOptionsNode', GlobalOptionsNode );
+-export default GlobalOptionsNode;
+\ No newline at end of file
+diff --git a/js/common/view/PotentialGraphNode.js b/js/common/view/PotentialGraphNode.js
+index 63e9fd8..e4023d6 100644
+--- a/js/common/view/PotentialGraphNode.js
++++ b/js/common/view/PotentialGraphNode.js
+@@ -15,18 +15,18 @@ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import PositionMarker from '../../atomic-interactions/view/PositionMarker.js';
+ import ZoomableGridNode from '../../atomic-interactions/view/ZoomableGridNode.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ import LjPotentialCalculator from '../model/LjPotentialCalculator.js';
+ import SOMConstants from '../SOMConstants.js';
+ import SOMColorProfile from './SOMColorProfile.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ 
+-const distanceBetweenAtomsString = statesOfMatterStrings.distanceBetweenAtoms;
+-const distanceBetweenMoleculesString = statesOfMatterStrings.distanceBetweenMolecules;
+-const epsilonString = statesOfMatterStrings.epsilon;
+-const potentialEnergyString = statesOfMatterStrings.potentialEnergy;
+-const sigmaString = statesOfMatterStrings.sigma;
++const distanceBetweenAtomsString = StatesOfMatterStrings.distanceBetweenAtoms;
++const distanceBetweenMoleculesString = StatesOfMatterStrings.distanceBetweenMolecules;
++const epsilonString = StatesOfMatterStrings.epsilon;
++const potentialEnergyString = StatesOfMatterStrings.potentialEnergy;
++const sigmaString = StatesOfMatterStrings.sigma;
+ 
+ // constant that controls the range of data that is graphed
+ const X_RANGE = 1300; // in picometers
+@@ -378,10 +378,10 @@ class PotentialGraphNode extends Node {
+    */
+   setMolecular( molecular ) {
+     if ( molecular ) {
+-      this.horizontalAxisLabel.setText( distanceBetweenMoleculesString );
++      this.horizontalAxisLabel.setString( distanceBetweenMoleculesString );
+     }
+     else {
+-      this.horizontalAxisLabel.setText( distanceBetweenAtomsString );
++      this.horizontalAxisLabel.setString( distanceBetweenAtomsString );
+     }
+     this.horizontalAxisLabel.centerX = this.graphXOrigin + ( this.graphWidth / 2 );
+     this.horizontalAxisLabel.top = this.graphYOrigin + 5;
+diff --git a/js/common/view/SOMColorProfile.js b/js/common/view/SOMColorProfile.js
+index fc85fa6..f503288 100644
+--- a/js/common/view/SOMColorProfile.js
++++ b/js/common/view/SOMColorProfile.js
+@@ -9,46 +9,46 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
+-import ColorProfile from '../../../../scenery-phet/js/ColorProfile.js';
+ import Color from '../../../../scenery/js/util/Color.js';
++import ProfileColorProperty from '../../../../scenery/js/util/ProfileColorProperty.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ 
+ // constants
+ const GRAY = new Color( 230, 230, 230 );
+ 
+-const SOMColorProfile = new ColorProfile( ['default', 'projector'], {
+-  background: {
++const SOMColorProfile = {
++  backgroundProperty: new ProfileColorProperty( statesOfMatter, 'background', {
+     default: 'black',
+     projector: 'white'
+-  },
+-  controlPanelBackground: {
++  } ),
++  controlPanelBackgroundProperty: new ProfileColorProperty( statesOfMatter, 'controlPanelBackground', {
+     default: 'black',
+     projector: 'white'
+-  },
+-  controlPanelStroke: {
++  } ),
++  controlPanelStrokeProperty: new ProfileColorProperty( statesOfMatter, 'controlPanelStroke', {
+     default: 'white',
+     projector: 'black'
+-  },
+-  controlPanelText: {
++  } ),
++  controlPanelTextProperty: new ProfileColorProperty( statesOfMatter, 'controlPanelText', {
+     default: GRAY,
+     projector: 'black'
+-  },
+-  navigationBarIconBackground: {
++  } ),
++  navigationBarIconBackgroundProperty: new ProfileColorProperty( statesOfMatter, 'navigationBarIconBackground', {
+     default: 'black',
+     projector: 'white'
+-  },
+-  ljGraphAxesAndGridColor: {
++  } ),
++  ljGraphAxesAndGridColorProperty: new ProfileColorProperty( statesOfMatter, 'ljGraphAxesAndGridColor', {
+     default: GRAY,
+     projector: 'black'
+-  },
+-  particleStroke: {
++  } ),
++  particleStrokeProperty: new ProfileColorProperty( statesOfMatter, 'particleStroke', {
+     default: 'white',
+     projector: 'black'
+-  },
+-  removePairGroup: {
++  } ),
++  removePairGroupProperty: new ProfileColorProperty( statesOfMatter, 'removePairGroup', {
+     default: new Color( '#d00' )
+-  }
+-} );
++  } )
++};
+ 
+ statesOfMatter.register( 'SOMColorProfile', SOMColorProfile );
+ 
+diff --git a/js/common/view/SubstanceSelectorNode.js b/js/common/view/SubstanceSelectorNode.js
+index 08940a0..09f37a8 100644
+--- a/js/common/view/SubstanceSelectorNode.js
++++ b/js/common/view/SubstanceSelectorNode.js
+@@ -5,7 +5,7 @@
+  * or molecule - on the right.  It maintains its initial width if the width of the label changes.
+  */
+ 
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Line from '../../../../scenery/js/nodes/Line.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+diff --git a/js/common/view/TitledSlider.js b/js/common/view/TitledSlider.js
+index ab4c475..08255e3 100644
+--- a/js/common/view/TitledSlider.js
++++ b/js/common/view/TitledSlider.js
+@@ -10,7 +10,7 @@ import Dimension2 from '../../../../dot/js/Dimension2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import Color from '../../../../scenery/js/util/Color.js';
+ import HSlider from '../../../../sun/js/HSlider.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+diff --git a/js/phase-changes/PhaseChangesIcon.js b/js/phase-changes/PhaseChangesIcon.js
+index a2f3cd3..49a9430 100644
+--- a/js/phase-changes/PhaseChangesIcon.js
++++ b/js/phase-changes/PhaseChangesIcon.js
+@@ -8,6 +8,7 @@
+ 
+ 
+ // modules
++import { rasterizeNode } from '../../../scenery/js/util/rasterizeNode.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import ScreenIcon from '../../../joist/js/ScreenIcon.js';
+ import merge from '../../../phet-core/js/merge.js';
+@@ -118,7 +119,7 @@ class PhaseChangesIcon extends ScreenIcon {
+     particlesAndArrowNode.addChild( gasCloudNode );
+ 
+     // for faster rendering, turn the collection of particles and the arrow into an image node
+-    iconRootNode.addChild( particlesAndArrowNode.rasterized() );
++    iconRootNode.addChild( rasterizeNode( particlesAndArrowNode ) );
+ 
+     super( iconRootNode, options );
+   }
+diff --git a/js/phase-changes/PhaseChangesScreen.js b/js/phase-changes/PhaseChangesScreen.js
+index 454fbeb..f4c7d08 100644
+--- a/js/phase-changes/PhaseChangesScreen.js
++++ b/js/phase-changes/PhaseChangesScreen.js
+@@ -10,14 +10,14 @@
+ import Screen from '../../../joist/js/Screen.js';
+ import SOMConstants from '../common/SOMConstants.js';
+ import SOMColorProfile from '../common/view/SOMColorProfile.js';
+-import statesOfMatterStrings from '../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../StatesOfMatterStrings.js';
+ import statesOfMatter from '../statesOfMatter.js';
+ import PhaseChangesIcon from './PhaseChangesIcon.js';
+ import PhaseChangesModel from './PhaseChangesModel.js';
+ import PhaseChangesScreenView from './view/PhaseChangesScreenView.js';
+ 
+ // constants
+-const phaseChangesString = statesOfMatterStrings.phaseChanges;
++const phaseChangesStringProperty = StatesOfMatterStrings.phaseChangesStringProperty;
+ 
+ class PhaseChangesScreen extends Screen {
+ 
+@@ -28,7 +28,7 @@ class PhaseChangesScreen extends Screen {
+   constructor( isPotentialGraphEnabled, tandem ) {
+ 
+     const options = {
+-      name: phaseChangesString,
++      name: phaseChangesStringProperty,
+       backgroundColorProperty: SOMColorProfile.backgroundProperty,
+       homeScreenIcon: new PhaseChangesIcon(),
+       navigationBarIcon: new PhaseChangesIcon( {
+diff --git a/js/phase-changes/view/EpsilonControlPotentialGraph.js b/js/phase-changes/view/EpsilonControlPotentialGraph.js
+index 7d688d1..953a1c6 100644
+--- a/js/phase-changes/view/EpsilonControlPotentialGraph.js
++++ b/js/phase-changes/view/EpsilonControlPotentialGraph.js
+@@ -8,6 +8,7 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Utils from '../../../../dot/js/Utils.js';
+@@ -159,7 +160,7 @@ class EpsilonControlPotentialGraph extends PotentialGraphNode {
+     } );
+ 
+     // Update the graph when the substance or interaction strength changes.
+-    Property.multilink(
++    Multilink.multilink(
+       [ phaseChangesModel.substanceProperty, phaseChangesModel.adjustableAtomInteractionStrengthProperty ],
+       substance => {
+         this.interactionEnabled = substance === SubstanceType.ADJUSTABLE_ATOM;
+diff --git a/js/phase-changes/view/InteractionPotentialAccordionBox.js b/js/phase-changes/view/InteractionPotentialAccordionBox.js
+index e1ed092..0be5a6d 100644
+--- a/js/phase-changes/view/InteractionPotentialAccordionBox.js
++++ b/js/phase-changes/view/InteractionPotentialAccordionBox.js
+@@ -9,18 +9,18 @@
+ 
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+ import EpsilonControlPotentialGraph from './EpsilonControlPotentialGraph.js';
+ 
+-const interactionPotentialString = statesOfMatterStrings.interactionPotential;
++const interactionPotentialString = StatesOfMatterStrings.interactionPotential;
+ 
+ class InteractionPotentialAccordionBox extends AccordionBox {
+ 
+diff --git a/js/phase-changes/view/PhaseChangesMoleculesControlPanel.js b/js/phase-changes/view/PhaseChangesMoleculesControlPanel.js
+index 11279f0..6b14c27 100644
+--- a/js/phase-changes/view/PhaseChangesMoleculesControlPanel.js
++++ b/js/phase-changes/view/PhaseChangesMoleculesControlPanel.js
+@@ -15,8 +15,8 @@ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
+-import RadioButtonGroup from '../../../../sun/js/buttons/RadioButtonGroup.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
++import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+@@ -26,19 +26,19 @@ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import SubstanceSelectorNode from '../../common/view/SubstanceSelectorNode.js';
+ import TitledSlider from '../../common/view/TitledSlider.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import PhaseChangesModel from '../PhaseChangesModel.js';
+ 
+ // strings
+-const adjustableAttractionString = statesOfMatterStrings.adjustableAttraction;
+-const argonString = statesOfMatterStrings.argon;
+-const atomsAndMoleculesString = statesOfMatterStrings.AtomsAndMolecules;
+-const diatomicOxygenString = statesOfMatterStrings.diatomicOxygen;
+-const interactionStrengthWithSymbolString = statesOfMatterStrings.interactionStrengthWithSymbol;
+-const neonString = statesOfMatterStrings.neon;
+-const strongString = statesOfMatterStrings.strong;
+-const waterString = statesOfMatterStrings.water;
+-const weakString = statesOfMatterStrings.weak;
++const adjustableAttractionString = StatesOfMatterStrings.adjustableAttraction;
++const argonString = StatesOfMatterStrings.argon;
++const atomsAndMoleculesString = StatesOfMatterStrings.AtomsAndMolecules;
++const diatomicOxygenString = StatesOfMatterStrings.diatomicOxygen;
++const interactionStrengthWithSymbolString = StatesOfMatterStrings.interactionStrengthWithSymbol;
++const neonString = StatesOfMatterStrings.neon;
++const strongString = StatesOfMatterStrings.strong;
++const waterString = StatesOfMatterStrings.water;
++const weakString = StatesOfMatterStrings.weak;
+ 
+ // constants
+ const INSET = 10;
+@@ -147,22 +147,22 @@ class PhaseChangesMoleculesControlPanel extends Node {
+     const radioButtonContent = [
+       {
+         value: SubstanceType.NEON,
+-        node: new SubstanceSelectorNode( neonSelectorInfo.label, neonSelectorInfo.icon, selectorWidth ),
++        createNode: () => new SubstanceSelectorNode( neonSelectorInfo.label, neonSelectorInfo.icon, selectorWidth ),
+         tandemName: 'neonRadioButton'
+       },
+       {
+         value: SubstanceType.ARGON,
+-        node: new SubstanceSelectorNode( argonSelectorInfo.label, argonSelectorInfo.icon, selectorWidth ),
++        createNode: () => new SubstanceSelectorNode( argonSelectorInfo.label, argonSelectorInfo.icon, selectorWidth ),
+         tandemName: 'argonRadioButton'
+       },
+       {
+         value: SubstanceType.DIATOMIC_OXYGEN,
+-        node: new SubstanceSelectorNode( oxygenSelectorInfo.label, oxygenSelectorInfo.icon, selectorWidth ),
++        createNode: () => new SubstanceSelectorNode( oxygenSelectorInfo.label, oxygenSelectorInfo.icon, selectorWidth ),
+         tandemName: 'oxygenRadioButton'
+       },
+       {
+         value: SubstanceType.WATER,
+-        node: new SubstanceSelectorNode( waterSelectorInfo.label, waterSelectorInfo.icon, selectorWidth ),
++        createNode: () => new SubstanceSelectorNode( waterSelectorInfo.label, waterSelectorInfo.icon, selectorWidth ),
+         tandemName: 'waterRadioButton'
+       }
+     ];
+@@ -170,7 +170,7 @@ class PhaseChangesMoleculesControlPanel extends Node {
+     if ( options.showAdjustableAttraction ) {
+       radioButtonContent.push( {
+           value: SubstanceType.ADJUSTABLE_ATOM,
+-          node: new SubstanceSelectorNode(
++          createNode: () => new SubstanceSelectorNode(
+             adjustableAttractionSelectorInfo.label,
+             adjustableAttractionSelectorInfo.icon,
+             selectorWidth
+@@ -180,18 +180,24 @@ class PhaseChangesMoleculesControlPanel extends Node {
+       );
+     }
+ 
+-    const radioButtonGroup = new RadioButtonGroup( phaseChangesModel.substanceProperty, radioButtonContent, {
++    const radioButtonGroup = new RectangularRadioButtonGroup( phaseChangesModel.substanceProperty, radioButtonContent, {
+       orientation: 'vertical',
+       spacing: 3,
+-      cornerRadius: 5,
+-      baseColor: 'black',
+-      disabledBaseColor: 'black',
+-      selectedLineWidth: 1,
+-      selectedStroke: 'white',
+-      deselectedLineWidth: 0,
+-      deselectedContentOpacity: 1,
+       touchAreaYDilation: 0,
+-      tandem: radioButtonGroupTandem
++      tandem: radioButtonGroupTandem,
++      radioButtonOptions: {
++        cornerRadius: 5,
++        baseColor: 'black',
++        disabledColor: 'black',
++        buttonAppearanceStrategyOptions: {
++          selectedLineWidth: 1,
++          selectedStroke: 'white',
++          deselectedLineWidth: 0
++        },
++        contentAppearanceStrategyOptions: {
++          deselectedContentOpacity: 1
++        }
++      }
+     } );
+ 
+     phaseChangesModel.adjustableAtomInteractionStrengthProperty.link( value => {
+diff --git a/js/phase-changes/view/PhaseChangesScreenView.js b/js/phase-changes/view/PhaseChangesScreenView.js
+index 0c0f95c..3063e48 100644
+--- a/js/phase-changes/view/PhaseChangesScreenView.js
++++ b/js/phase-changes/view/PhaseChangesScreenView.js
+@@ -8,8 +8,9 @@
+  * @author Aaron Davis
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import DerivedProperty from '../../../../axon/js/DerivedProperty.js';
+-import ObservableArray from '../../../../axon/js/ObservableArray.js';
++import createObservableArray from '../../../../axon/js/createObservableArray.js';
+ import Property from '../../../../axon/js/Property.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import Range from '../../../../dot/js/Range.js';
+@@ -30,13 +31,13 @@ import SOMQueryParameters from '../../common/SOMQueryParameters.js';
+ import SubstanceType from '../../common/SubstanceType.js';
+ import ParticleContainerNode from '../../common/view/ParticleContainerNode.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import InteractionPotentialAccordionBox from './InteractionPotentialAccordionBox.js';
+ import PhaseChangesMoleculesControlPanel from './PhaseChangesMoleculesControlPanel.js';
+ import PhaseDiagramAccordionBox from './PhaseDiagramAccordionBox.js';
+ 
+ // strings
+-const returnLidString = statesOfMatterStrings.returnLid;
++const returnLidString = StatesOfMatterStrings.returnLid;
+ 
+ // constants
+ const PANEL_WIDTH = 170; // empirically determined to be wide enough for all contents using English strings with some margin
+@@ -63,7 +64,7 @@ class PhaseChangesScreenView extends ScreenView {
+ 
+     super( SOMConstants.SCREEN_VIEW_OPTIONS );
+     this.multipleParticleModel = model;
+-    this.modelTemperatureHistory = new ObservableArray( { allowDuplicates: true } );
++    this.modelTemperatureHistory = createObservableArray();
+ 
+     // Create the model-view transform. The multipliers for the 2nd parameter can be used to adjust where the point
+     // (0, 0) in the model, which is the lower left corner of the particle container, appears in the view.The final
+@@ -108,7 +109,7 @@ class PhaseChangesScreenView extends ScreenView {
+     this.addChild( heaterCoolerNode );
+ 
+     // control when the heater/cooler node is enabled for input
+-    Property.multilink(
++    Multilink.multilink(
+       [ model.isPlayingProperty, model.isExplodedProperty ],
+       ( isPlaying, isExploded ) => {
+         if ( !isPlaying || isExploded ) {
+@@ -203,9 +204,7 @@ class PhaseChangesScreenView extends ScreenView {
+         hoseCurviness: 1.5,
+         handleTouchAreaXDilation: 100,
+         handleTouchAreaYDilation: 100,
+-        dragListenerOptions: {
+-          numberOfParticlesPerPumpAction: 3
+-        },
++        numberOfParticlesPerPumpAction: 3,
+         tandem: tandem.createTandem( 'pumpNode' )
+       }
+     );
+@@ -341,7 +340,7 @@ class PhaseChangesScreenView extends ScreenView {
+     } );
+ 
+     // Update layout based on the visibility and bounds of the various control panels and accordion boxes.
+-    Property.multilink(
++    Multilink.multilink(
+       [ this.phaseDiagramAccordionBox.visibleProperty, moleculesControlPanel.boundsProperty ],
+       ( phaseDiagramVisible, moleculeControlPanelBounds ) => {
+         if ( isPotentialGraphEnabled ) {
+diff --git a/js/phase-changes/view/PhaseDiagram.js b/js/phase-changes/view/PhaseDiagram.js
+index aabb5c7..485a8d8 100644
+--- a/js/phase-changes/view/PhaseDiagram.js
++++ b/js/phase-changes/view/PhaseDiagram.js
+@@ -17,15 +17,15 @@ import RichText from '../../../../scenery/js/nodes/RichText.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
+-
+-const criticalPointString = statesOfMatterStrings.criticalPoint;
+-const gasString = statesOfMatterStrings.gas;
+-const liquidString = statesOfMatterStrings.liquid;
+-const pressureString = statesOfMatterStrings.pressure;
+-const solidString = statesOfMatterStrings.solid;
+-const temperatureString = statesOfMatterStrings.temperature;
+-const triplePointString = statesOfMatterStrings.triplePoint;
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
++
++const criticalPointString = StatesOfMatterStrings.criticalPoint;
++const gasString = StatesOfMatterStrings.gas;
++const liquidString = StatesOfMatterStrings.liquid;
++const pressureString = StatesOfMatterStrings.pressure;
++const solidString = StatesOfMatterStrings.solid;
++const temperatureString = StatesOfMatterStrings.temperature;
++const triplePointString = StatesOfMatterStrings.triplePoint;
+ 
+ // constants that control the size of the canvas, empirically determined to work well for the needs of the sim
+ const WIDTH = 148;
+diff --git a/js/phase-changes/view/PhaseDiagramAccordionBox.js b/js/phase-changes/view/PhaseDiagramAccordionBox.js
+index 18cd3d4..9efb13c 100644
+--- a/js/phase-changes/view/PhaseDiagramAccordionBox.js
++++ b/js/phase-changes/view/PhaseDiagramAccordionBox.js
+@@ -13,10 +13,10 @@ import AccordionBox from '../../../../sun/js/AccordionBox.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ import PhaseDiagram from './PhaseDiagram.js';
+ 
+-const phaseDiagramString = statesOfMatterStrings.phaseDiagram;
++const phaseDiagramString = StatesOfMatterStrings.phaseDiagram;
+ 
+ class PhaseDiagramAccordionBox extends AccordionBox {
+ 
+diff --git a/js/states-of-matter-main.js b/js/states-of-matter-main.js
+index 3979cee..25637de 100644
+--- a/js/states-of-matter-main.js
++++ b/js/states-of-matter-main.js
+@@ -10,13 +10,12 @@ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+ import AtomicInteractionsScreen from './atomic-interactions/AtomicInteractionsScreen.js';
+-import GlobalOptionsNode from './common/view/GlobalOptionsNode.js';
+ import PhaseChangesScreen from './phase-changes/PhaseChangesScreen.js';
+-import statesOfMatterStrings from './statesOfMatterStrings.js';
++import StatesOfMatterStrings from './StatesOfMatterStrings.js';
+ import StatesScreen from './states/StatesScreen.js';
+ 
+-const interactionString = statesOfMatterStrings.interaction;
+-const statesOfMatterTitleString = statesOfMatterStrings[ 'states-of-matter' ].title;
++const interactionStringProperty = StatesOfMatterStrings.interactionStringProperty;
++const statesOfMatterTitleStringProperty = StatesOfMatterStrings[ 'states-of-matter' ].titleStringProperty;
+ 
+ simLauncher.launch( () => {
+ 
+@@ -28,16 +27,13 @@ simLauncher.launch( () => {
+       qualityAssurance: 'Steele Dalton, Amanda Davis, Bryce Griebenow, Ethan Johnson, Liam Mulhall,<br>' +
+                         'Oliver Orejola, Laura Rea, Benjamin Roberts, Jacob Romero, Kathryn Woessner, Bryan Yoelin',
+       thanks: 'Thanks to Actual Concepts for working with the PhET development team to convert this simulation to HTML5.'
+-    },
+-
+-    // create content for the Options dialog
+-    createOptionsDialogContent: tandem => new GlobalOptionsNode( tandem )
++    }
+   };
+ 
+-  const sim = new Sim( statesOfMatterTitleString, [
++  const sim = new Sim( statesOfMatterTitleStringProperty, [
+     new StatesScreen( Tandem.ROOT.createTandem( 'statesScreen' ) ),
+     new PhaseChangesScreen( true, Tandem.ROOT.createTandem( 'phaseChangesScreen' ) ),
+-    new AtomicInteractionsScreen( false, interactionString, Tandem.ROOT.createTandem( 'interactionScreen' ) )
++    new AtomicInteractionsScreen( false, interactionStringProperty, Tandem.ROOT.createTandem( 'interactionScreen' ) )
+   ], simOptions );
+   sim.start();
+ } );
+\ No newline at end of file
+diff --git a/js/states/StatesIcon.js b/js/states/StatesIcon.js
+index 627e15a..fdd6f63 100644
+--- a/js/states/StatesIcon.js
++++ b/js/states/StatesIcon.js
+@@ -8,7 +8,7 @@
+ 
+ import Screen from '../../../joist/js/Screen.js';
+ import ScreenIcon from '../../../joist/js/ScreenIcon.js';
+-import HBox from '../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../scenery/js/layout/nodes/HBox.js';
+ import Image from '../../../scenery/js/nodes/Image.js';
+ import Rectangle from '../../../scenery/js/nodes/Rectangle.js';
+ import Color from '../../../scenery/js/util/Color.js';
+diff --git a/js/states/StatesScreen.js b/js/states/StatesScreen.js
+index cf17d15..9a9ad67 100644
+--- a/js/states/StatesScreen.js
++++ b/js/states/StatesScreen.js
+@@ -12,12 +12,12 @@ import MultipleParticleModel from '../common/model/MultipleParticleModel.js';
+ import SOMConstants from '../common/SOMConstants.js';
+ import SubstanceType from '../common/SubstanceType.js';
+ import SOMColorProfile from '../common/view/SOMColorProfile.js';
+-import statesOfMatterStrings from '../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../StatesOfMatterStrings.js';
+ import statesOfMatter from '../statesOfMatter.js';
+ import StatesIcon from './StatesIcon.js';
+ import StatesScreenView from './view/StatesScreenView.js';
+ 
+-const statesString = statesOfMatterStrings.states;
++const statesStringProperty = StatesOfMatterStrings.statesStringProperty;
+ 
+ class StatesScreen extends Screen {
+ 
+@@ -27,7 +27,7 @@ class StatesScreen extends Screen {
+   constructor( tandem ) {
+ 
+     const options = {
+-      name: statesString,
++      name: statesStringProperty,
+       backgroundColorProperty: SOMColorProfile.backgroundProperty,
+       homeScreenIcon: new StatesIcon(),
+       navigationBarIcon: new StatesIcon( {
+diff --git a/js/states/view/StatesMoleculesControlPanel.js b/js/states/view/StatesMoleculesControlPanel.js
+index abf5fe7..c20a15a 100644
+--- a/js/states/view/StatesMoleculesControlPanel.js
++++ b/js/states/view/StatesMoleculesControlPanel.js
+@@ -10,11 +10,11 @@
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Rectangle from '../../../../scenery/js/nodes/Rectangle.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import RadioButtonGroup from '../../../../sun/js/buttons/RadioButtonGroup.js';
++import RectangularRadioButtonGroup from '../../../../sun/js/buttons/RectangularRadioButtonGroup.js';
+ import Panel from '../../../../sun/js/Panel.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import SOMConstants from '../../common/SOMConstants.js';
+@@ -23,13 +23,13 @@ import AtomAndMoleculeIconFactory from '../../common/view/AtomAndMoleculeIconFac
+ import SOMColorProfile from '../../common/view/SOMColorProfile.js';
+ import SubstanceSelectorNode from '../../common/view/SubstanceSelectorNode.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ 
+-const argonString = statesOfMatterStrings.argon;
+-const atomsAndMoleculesString = statesOfMatterStrings.AtomsAndMolecules;
+-const diatomicOxygenString = statesOfMatterStrings.diatomicOxygen;
+-const neonString = statesOfMatterStrings.neon;
+-const waterString = statesOfMatterStrings.water;
++const argonString = StatesOfMatterStrings.argon;
++const atomsAndMoleculesString = StatesOfMatterStrings.AtomsAndMolecules;
++const diatomicOxygenString = StatesOfMatterStrings.diatomicOxygen;
++const neonString = StatesOfMatterStrings.neon;
++const waterString = StatesOfMatterStrings.water;
+ 
+ // constants
+ const DEFAULT_WIDTH = 160;
+@@ -121,26 +121,32 @@ class StatesMoleculesControlPanel extends Node {
+     };
+ 
+     const radioButtonContent = [
+-      { value: SubstanceType.NEON, node: createSelectionNode( neonSelectionNodeSpec ), tandemName: 'neonRadioButton' },
+-      { value: SubstanceType.ARGON, node: createSelectionNode( argonSelectionNodeSpec ), tandemName: 'argonRadioButton' },
++      { value: SubstanceType.NEON, createNode: () => createSelectionNode( neonSelectionNodeSpec ), tandemName: 'neonRadioButton' },
++      { value: SubstanceType.ARGON, createNode: () => createSelectionNode( argonSelectionNodeSpec ), tandemName: 'argonRadioButton' },
+       {
+         value: SubstanceType.DIATOMIC_OXYGEN,
+-        node: createSelectionNode( oxygenSelectionNodeSpec ),
++        createNode: () => createSelectionNode( oxygenSelectionNodeSpec ),
+         tandemName: 'oxygenRadioButton'
+       },
+-      { value: SubstanceType.WATER, node: createSelectionNode( waterSelectionNodeSpec ), tandemName: 'waterRadioButton' }
++      { value: SubstanceType.WATER, createNode: () => createSelectionNode( waterSelectionNodeSpec ), tandemName: 'waterRadioButton' }
+     ];
+ 
+-    const radioButtonGroup = new RadioButtonGroup( substanceProperty, radioButtonContent, {
++    const radioButtonGroup = new RectangularRadioButtonGroup( substanceProperty, radioButtonContent, {
+       orientation: 'vertical',
+-      cornerRadius: 5,
+-      baseColor: 'black',
+-      disabledBaseColor: 'black',
+-      selectedLineWidth: 1,
+-      selectedStroke: 'white',
+-      deselectedLineWidth: 0,
+-      deselectedContentOpacity: 1,
+-      tandem: radioButtonGroupTandem
++      tandem: radioButtonGroupTandem,
++      radioButtonOptions: {
++        cornerRadius: 5,
++        baseColor: 'black',
++        disabledColor: 'black',
++        buttonAppearanceStrategyOptions: {
++          selectedLineWidth: 1,
++          selectedStroke: 'white',
++          deselectedLineWidth: 0
++        },
++        contentAppearanceStrategyOptions: {
++          deselectedContentOpacity: 1
++        }
++      }
+     } );
+ 
+     SOMColorProfile.controlPanelBackgroundProperty.link( color => {
+diff --git a/js/states/view/StatesPhaseControlNode.js b/js/states/view/StatesPhaseControlNode.js
+index 2cd7d21..4b6b445 100644
+--- a/js/states/view/StatesPhaseControlNode.js
++++ b/js/states/view/StatesPhaseControlNode.js
+@@ -7,16 +7,17 @@
+  * @author John Blanco
+  */
+ 
++import isSettingPhetioStateProperty from '../../../../tandem/js/isSettingPhetioStateProperty.js';
+ import BooleanProperty from '../../../../axon/js/BooleanProperty.js';
+-import EnumerationProperty from '../../../../axon/js/EnumerationProperty.js';
++import EnumerationDeprecatedProperty from '../../../../axon/js/EnumerationDeprecatedProperty.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import HBox from '../../../../scenery/js/nodes/HBox.js';
++import HBox from '../../../../scenery/js/layout/nodes/HBox.js';
+ import HStrut from '../../../../scenery/js/nodes/HStrut.js';
+ import Image from '../../../../scenery/js/nodes/Image.js';
+ import Node from '../../../../scenery/js/nodes/Node.js';
+ import Text from '../../../../scenery/js/nodes/Text.js';
+-import VBox from '../../../../scenery/js/nodes/VBox.js';
++import VBox from '../../../../scenery/js/layout/nodes/VBox.js';
+ import BooleanRectangularStickyToggleButton from '../../../../sun/js/buttons/BooleanRectangularStickyToggleButton.js';
+ import Tandem from '../../../../tandem/js/Tandem.js';
+ import gasIconImage from '../../../mipmaps/gas-icon_png.js';
+@@ -24,11 +25,11 @@ import liquidIconImage from '../../../mipmaps/liquid-icon_png.js';
+ import solidIconImage from '../../../mipmaps/solid-icon_png.js';
+ import PhaseStateEnum from '../../common/PhaseStateEnum.js';
+ import statesOfMatter from '../../statesOfMatter.js';
+-import statesOfMatterStrings from '../../statesOfMatterStrings.js';
++import StatesOfMatterStrings from '../../StatesOfMatterStrings.js';
+ 
+-const gasString = statesOfMatterStrings.Gas;
+-const liquidString = statesOfMatterStrings.Liquid;
+-const solidString = statesOfMatterStrings.Solid;
++const gasString = StatesOfMatterStrings.Gas;
++const liquidString = StatesOfMatterStrings.Liquid;
++const solidString = StatesOfMatterStrings.Solid;
+ 
+ // constants
+ const DEFAULT_BUTTON_WIDTH = 160;
+@@ -58,7 +59,7 @@ class StatesPhaseControlNode extends Node {
+     super();
+ 
+     // state of the atoms/molecules
+-    const stateProperty = new EnumerationProperty( PhaseStateEnum, PhaseStateEnum.UNKNOWN, {
++    const stateProperty = new EnumerationDeprecatedProperty( PhaseStateEnum, PhaseStateEnum.UNKNOWN, {
+       tandem: options.tandem.createTandem( 'stateProperty' ),
+       phetioReadOnly: true
+     } );
+@@ -113,7 +114,7 @@ class StatesPhaseControlNode extends Node {
+         // Only set the phase in the model if this change comes directly from user interaction and not from PhET-iO state.
+         // If the change is from the state engine, then the phase will be set implicitly when the positions and velocities
+         // of the molecules are set.
+-        if ( !phet.joist.sim.isSettingPhetioStateProperty.value ) {
++        if ( !isSettingPhetioStateProperty.value ) {
+           model.setPhase( state );
+         }
+       }
+diff --git a/js/states/view/StatesScreenView.js b/js/states/view/StatesScreenView.js
+index a9c8e22..7280284 100644
+--- a/js/states/view/StatesScreenView.js
++++ b/js/states/view/StatesScreenView.js
+@@ -8,6 +8,7 @@
+  * @author Siddhartha Chinthapally (Actual Concepts)
+  */
+ 
++import Multilink from '../../../../axon/js/Multilink.js';
+ import Property from '../../../../axon/js/Property.js';
+ import merge from '../../../../phet-core/js/merge.js';
+ import Bounds2 from '../../../../dot/js/Bounds2.js';
+@@ -79,7 +80,7 @@ class StatesScreenView extends ScreenView {
+     this.addChild( heaterCoolerNode );
+ 
+     // control when the heater/cooler node is enabled for input
+-    Property.multilink(
++    Multilink.multilink(
+       [multipleParticleModel.isPlayingProperty, multipleParticleModel.isExplodedProperty],
+       ( isPlaying, isExploded ) => {
+         if ( !isPlaying || isExploded ) {
+diff --git a/js/statesOfMatterStrings.js b/js/statesOfMatterStrings.js
+deleted file mode 100644
+index 79c96b1..0000000
+--- a/js/statesOfMatterStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import statesOfMatter from './statesOfMatter.js';
+-
+-const statesOfMatterStrings = getStringModule( 'STATES_OF_MATTER' );
+-
+-statesOfMatter.register( 'statesOfMatterStrings', statesOfMatterStrings );
+-
+-export default statesOfMatterStrings;
+diff --git a/package.json b/package.json
+index 21399dc..07d7d94 100644
+--- a/package.json
++++ b/package.json
+@@ -10,7 +10,6 @@
+     "grunt": "~1.1.0"
+   },
+   "phet": {
+-    "colorProfile": true,
+     "requirejsNamespace": "STATES_OF_MATTER",
+     "phetLibs": [
+       "nitroglycerin"
+@@ -22,6 +21,12 @@
+       "adapted-from-phet"
+     ],
+     "simulation": true,
++    "simFeatures": {
++      "colorProfiles": [
++        "default",
++        "projector"
++      ]
++    },
+     "phet-io": {
+       "validation": true
+     },
+@@ -30,8 +35,5 @@
+       "STATES_OF_MATTER/phaseChanges",
+       "STATES_OF_MATTER/interaction"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+ }
+\ No newline at end of file

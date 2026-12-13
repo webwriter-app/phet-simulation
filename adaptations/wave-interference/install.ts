@@ -55,7 +55,8 @@ function diffractionState( screen: AnyScreen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-wave-interference/v1',
-    build: 'wave-interference@2.1.0-dev.2-webwriter.1',
+    build: 'wave-interference@2.0.20-webwriter.1',
+    compatibleBuilds: [ 'wave-interference@2.1.0-dev.2-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( {
       id: screenIds[ index ],
       screen,

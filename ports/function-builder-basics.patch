@@ -1,0 +1,164 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 58%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 7b49cf6..9269be7 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FunctionBuilderBasicsStrings.ts b/js/FunctionBuilderBasicsStrings.ts
+new file mode 100644
+index 0000000..e56216c
+--- /dev/null
++++ b/js/FunctionBuilderBasicsStrings.ts
+@@ -0,0 +1,22 @@
++// Copyright 2020-2022, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++/* eslint-disable */
++import type TReadOnlyProperty from '../../axon/js/TReadOnlyProperty.js';
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import functionBuilderBasics from './functionBuilderBasics.js';
++
++type StringsType = {
++  'function-builder-basics': {
++    'title': string;
++    'titleStringProperty': TReadOnlyProperty<string>;
++  }
++};
++
++const FunctionBuilderBasicsStrings = getStringModule( 'FUNCTION_BUILDER_BASICS' ) as StringsType;
++
++functionBuilderBasics.register( 'FunctionBuilderBasicsStrings', FunctionBuilderBasicsStrings );
++
++export default FunctionBuilderBasicsStrings;
+diff --git a/js/function-builder-basics-main.js b/js/function-builder-basics-main.js
+index 6826c31..8b76c98 100644
+--- a/js/function-builder-basics-main.js
++++ b/js/function-builder-basics-main.js
+@@ -13,7 +13,7 @@ import TestScreen from '../../function-builder/js/test/TestScreen.js';
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import functionBuilderBasicsStrings from './functionBuilderBasicsStrings.js';
++import FunctionBuilderBasicsStrings from './FunctionBuilderBasicsStrings.js';
+ import FBBMysteryScreen from './mystery/FBBMysteryScreen.js';
+ 
+ simLauncher.launch( () => {
+@@ -27,7 +27,7 @@ simLauncher.launch( () => {
+     screens.push( new TestScreen() );
+   }
+ 
+-  const sim = new Sim( functionBuilderBasicsStrings[ 'function-builder-basics' ].title, screens, {
++  const sim = new Sim( FunctionBuilderBasicsStrings[ 'function-builder-basics' ].titleStringProperty, screens, {
+     credits: FBConstants.CREDITS
+   } );
+   sim.start();
+diff --git a/js/functionBuilderBasicsStrings.ts b/js/functionBuilderBasicsStrings.ts
+deleted file mode 100644
+index 53e6eb5..0000000
+--- a/js/functionBuilderBasicsStrings.ts
++++ /dev/null
+@@ -1,20 +0,0 @@
+-// Copyright 2020-2022, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-/* eslint-disable */
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import functionBuilderBasics from './functionBuilderBasics.js';
+-
+-type StringsType = {
+-  'function-builder-basics': {
+-    'title': string;
+-  }
+-};
+-
+-const functionBuilderBasicsStrings = getStringModule( 'FUNCTION_BUILDER_BASICS' ) as StringsType;
+-
+-functionBuilderBasics.register( 'functionBuilderBasicsStrings', functionBuilderBasicsStrings );
+-
+-export default functionBuilderBasicsStrings;
+diff --git a/js/mystery/FBBMysteryScreen.js b/js/mystery/FBBMysteryScreen.js
+index 1ec0817..59a1772 100644
+--- a/js/mystery/FBBMysteryScreen.js
++++ b/js/mystery/FBBMysteryScreen.js
+@@ -11,7 +11,7 @@
+ import Property from '../../../axon/js/Property.js';
+ import FBColors from '../../../function-builder/js/common/FBColors.js';
+ import FBIconFactory from '../../../function-builder/js/common/view/FBIconFactory.js';
+-import functionBuilderStrings from '../../../function-builder/js/functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../function-builder/js/FunctionBuilderStrings.js';
+ import Screen from '../../../joist/js/Screen.js';
+ import functionBuilderBasics from '../functionBuilderBasics.js';
+ import FBBMysteryModel from './model/FBBMysteryModel.js';
+@@ -25,7 +25,7 @@ class FBBMysteryScreen extends Screen {
+   constructor( tandem ) {
+ 
+     const options = {
+-      name: functionBuilderStrings.screen.mystery,
++      name: FunctionBuilderStrings.screen.mysteryStringProperty,
+       backgroundColorProperty: new Property( FBColors.MYSTERY_SCREEN_BACKGROUND ),
+       homeScreenIcon: FBIconFactory.createMysteryScreenIcon( {
+         functionFill: 'white',
+diff --git a/js/mystery/view/FBBMysteryFunctionNode.js b/js/mystery/view/FBBMysteryFunctionNode.js
+index b21aa51..7ec05cb 100644
+--- a/js/mystery/view/FBBMysteryFunctionNode.js
++++ b/js/mystery/view/FBBMysteryFunctionNode.js
+@@ -8,9 +8,9 @@
+ 
+ import FBConstants from '../../../../function-builder/js/common/FBConstants.js';
+ import ImageFunctionNode from '../../../../function-builder/js/common/view/functions/ImageFunctionNode.js';
+-import functionBuilderStrings from '../../../../function-builder/js/functionBuilderStrings.js';
++import FunctionBuilderStrings from '../../../../function-builder/js/FunctionBuilderStrings.js';
+ import merge from '../../../../phet-core/js/merge.js';
+-import { Text } from '../../../../scenery/js/imports.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ import functionBuilderBasics from '../../functionBuilderBasics.js';
+ 
+ class FBBMysteryFunctionNode extends ImageFunctionNode {
+@@ -32,7 +32,7 @@ class FBBMysteryFunctionNode extends ImageFunctionNode {
+ 
+     // Node that is displayed when the function's identity is hidden
+     assert && assert( !options.hiddenNode );
+-    options.hiddenNode = new Text( functionBuilderStrings.mysteryCharacter, {
++    options.hiddenNode = new Text( FunctionBuilderStrings.mysteryCharacter, {
+       font: FBConstants.MYSTERY_FUNCTION_FONT,
+       maxWidth: 0.35 * options.size.width,
+       maxHeight: 0.9 * options.size.height
+diff --git a/js/mystery/view/FBBMysterySceneNode.js b/js/mystery/view/FBBMysterySceneNode.js
+index fe51ba9..00fa3f6 100644
+--- a/js/mystery/view/FBBMysterySceneNode.js
++++ b/js/mystery/view/FBBMysterySceneNode.js
+@@ -18,7 +18,7 @@ import merge from '../../../../phet-core/js/merge.js';
+ import EyeToggleButton from '../../../../scenery-phet/js/buttons/EyeToggleButton.js';
+ import RefreshButton from '../../../../scenery-phet/js/buttons/RefreshButton.js';
+ import PhetFont from '../../../../scenery-phet/js/PhetFont.js';
+-import { Text } from '../../../../scenery/js/imports.js';
++import Text from '../../../../scenery/js/nodes/Text.js';
+ import functionBuilderBasics from '../../functionBuilderBasics.js';
+ import FBBMysteryFunctionNode from './FBBMysteryFunctionNode.js';
+ 
+diff --git a/package.json b/package.json
+index 052c25b..dd82c49 100644
+--- a/package.json
++++ b/package.json
+@@ -30,8 +30,5 @@
+       "FUNCTION_BUILDER/screen.patterns",
+       "FUNCTION_BUILDER/screen.mystery"
+     ]
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

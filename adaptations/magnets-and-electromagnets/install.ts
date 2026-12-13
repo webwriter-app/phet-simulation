@@ -11,7 +11,8 @@ export default function installWebWriter( sim: Sim, preferences: FELPreferences 
   const fields = felPreferences( preferences );
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-magnets-and-electromagnets/v1',
-    build: 'magnets-and-electromagnets@1.1.0-dev.0-webwriter.1',
+    build: 'magnets-and-electromagnets@1.0.5-webwriter.1',
+    compatibleBuilds: [ 'magnets-and-electromagnets@1.1.0-dev.0-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( { id: screenIds[ index ], screen, ...felState( screen ) } ) ),
     readPreferences: () => readFields( fields ),
     preparePreferences: input => prepareFields( fields, input )

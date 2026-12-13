@@ -1,9 +1,9 @@
-// Pendulum Lab WebWriter adapter. Distributed under GPL-3.0.
-import Sim from '../../../joist/js/Sim.js';
+// Pendulum Lab WebWriter adapter for release 1.0.33, ported to newer common code. Distributed under GPL-3.0.
+import type Sim from '../../../joist/js/Sim.js';
 import type { AnyScreen } from '../../../joist/js/Screen.js';
 import Body from '../common/model/Body.js';
-import Pendulum from '../common/model/Pendulum.js';
-import PendulumLabModel from '../common/model/PendulumLabModel.js';
+import type Pendulum from '../common/model/Pendulum.js';
+import type PendulumLabModel from '../common/model/PendulumLabModel.js';
 import EnergyModel from '../energy/model/EnergyModel.js';
 import LabModel from '../lab/model/LabModel.js';
 import installSimulationBridge from './installSimulationBridge.js';
@@ -95,20 +95,22 @@ function screenState( screen: AnyScreen ) {
       accelerationVisible: boolean( model.isAccelerationVisibleProperty )
     } : {} )
   };
+
+  // The release calls the tools' positions locations, and the stopwatch's time its elapsed time.
   const ruler = {
     visible: boolean( model.ruler.isVisibleProperty ),
-    position: vector( model.ruler.positionProperty )
+    position: vector( model.ruler.locationProperty )
   };
   const stopwatch = {
     visible: boolean( model.stopwatch.isVisibleProperty ),
-    position: vector( model.stopwatch.positionProperty ),
-    time: number( model.stopwatch.timeProperty ),
+    position: vector( model.stopwatch.locationProperty ),
+    time: number( model.stopwatch.elapsedTimeProperty ),
     running: boolean( model.stopwatch.isRunningProperty )
   };
   const timer = model instanceof LabModel ? model.periodTimer : null;
   const timerFields = timer && {
     pendulum: number( timer.activePendulumIndexProperty, true, value => value === 0 || value === 1 ),
-    position: vector( timer.positionProperty ),
+    position: vector( timer.locationProperty ),
     running: boolean( timer.isRunningProperty )
   };
   const timerTime = timer && { time: number( timer.elapsedTimeProperty, false, value => value >= 0 ) };
@@ -166,7 +168,8 @@ function screenState( screen: AnyScreen ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-pendulum-lab/v1',
-    build: 'pendulum-lab@1.1.0-dev.5-webwriter.1',
+    build: 'pendulum-lab@1.0.33-webwriter.1',
+    compatibleBuilds: [ 'pendulum-lab@1.1.0-dev.5-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => ( {
       id: screenIds[ index ], screen, ...screenState( screen )
     } ) )

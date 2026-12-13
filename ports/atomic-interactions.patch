@@ -1,0 +1,114 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 59%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index 5a8b1d0..9fbc929 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -3,4 +3,4 @@
+ /* eslint-env node */
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/AtomicInteractionsStrings.js b/js/AtomicInteractionsStrings.js
+new file mode 100644
+index 0000000..10fb99d
+--- /dev/null
++++ b/js/AtomicInteractionsStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import atomicInteractions from './atomicInteractions.js';
++
++const AtomicInteractionsStrings = getStringModule( 'ATOMIC_INTERACTIONS' );
++
++atomicInteractions.register( 'AtomicInteractionsStrings', AtomicInteractionsStrings );
++
++export default AtomicInteractionsStrings;
+diff --git a/js/atomic-interactions-main.js b/js/atomic-interactions-main.js
+index cc614c6..d2d148b 100644
+--- a/js/atomic-interactions-main.js
++++ b/js/atomic-interactions-main.js
+@@ -9,11 +9,10 @@
+ import Sim from '../../joist/js/Sim.js';
+ import simLauncher from '../../joist/js/simLauncher.js';
+ import AtomicInteractionsScreen from '../../states-of-matter/js/atomic-interactions/AtomicInteractionsScreen.js';
+-import GlobalOptionsNode from '../../states-of-matter/js/common/view/GlobalOptionsNode.js';
+ import Tandem from '../../tandem/js/Tandem.js';
+-import atomicInteractionsStrings from './atomicInteractionsStrings.js';
++import AtomicInteractionsStrings from './AtomicInteractionsStrings.js';
+ 
+-const atomicInteractionsTitleString = atomicInteractionsStrings[ 'atomic-interactions' ].title;
++const atomicInteractionsTitleStringProperty = AtomicInteractionsStrings[ 'atomic-interactions' ].titleStringProperty;
+ 
+ simLauncher.launch( () => {
+ 
+@@ -25,15 +24,12 @@ simLauncher.launch( () => {
+       qualityAssurance: 'Steele Dalton, Amanda Davis, Bryce Griebenow, Ethan Johnson, Liam Mulhall,<br>' +
+                         'Oliver Orejola, Laura Rea, Benjamin Roberts, Jacob Romero, Kathryn Woessner, Bryan Yoelin',
+       thanks: 'Thanks to Actual Concepts for working with the PhET development team to convert this simulation to HTML5.'
+-    },
+-
+-    // create content for the Options dialog
+-    createOptionsDialogContent: tandem => new GlobalOptionsNode( tandem )
++    }
+   };
+ 
+   const sim = new Sim(
+-    atomicInteractionsTitleString,
+-    [ new AtomicInteractionsScreen( true, atomicInteractionsTitleString, Tandem.ROOT.createTandem( 'atomicInteractionsScreen' ) ) ],
++    atomicInteractionsTitleStringProperty,
++    [ new AtomicInteractionsScreen( true, atomicInteractionsTitleStringProperty, Tandem.ROOT.createTandem( 'atomicInteractionsScreen' ) ) ],
+     simOptions );
+   sim.start();
+ } );
+\ No newline at end of file
+diff --git a/js/atomicInteractionsStrings.js b/js/atomicInteractionsStrings.js
+deleted file mode 100644
+index fcdf8f2..0000000
+--- a/js/atomicInteractionsStrings.js
++++ /dev/null
+@@ -1,14 +0,0 @@
+-// Copyright 2020, University of Colorado Boulder
+-
+-/**
+- * Auto-generated from modulify, DO NOT manually modify.
+- */
+-
+-import getStringModule from '../../chipper/js/getStringModule.js';
+-import atomicInteractions from './atomicInteractions.js';
+-
+-const atomicInteractionsStrings = getStringModule( 'ATOMIC_INTERACTIONS' );
+-
+-atomicInteractions.register( 'atomicInteractionsStrings', atomicInteractionsStrings );
+-
+-export default atomicInteractionsStrings;
+diff --git a/package.json b/package.json
+index 3286753..c8abadd 100644
+--- a/package.json
++++ b/package.json
+@@ -22,11 +22,14 @@
+       "phet-io"
+     ],
+     "simulation": true,
++    "simFeatures": {
++      "colorProfiles": [
++        "default",
++        "projector"
++      ]
++    },
+     "phet-io": {
+       "validation": true
+     }
+-  },
+-  "eslintConfig": {
+-    "extends": "../chipper/eslint/sim_eslintrc.js"
+   }
+ }
+\ No newline at end of file

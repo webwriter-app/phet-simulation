@@ -3,6 +3,7 @@ import type { AnyScreen } from '../Screen.js';
 import type Node from '../../../scenery/js/nodes/Node.js';
 import MagnifyingGlassZoomButtonGroup from '../../../scenery-phet/js/MagnifyingGlassZoomButtonGroup.js';
 import Checkbox from '../../../sun/js/Checkbox.js';
+import checkboxState from './checkboxState.js';
 import type GOModel from '../../../geometric-optics/js/common/model/GOModel.js';
 import GOPreferences from '../../../geometric-optics/js/common/model/GOPreferences.js';
 import Lens from '../../../geometric-optics/js/lens/model/Lens.js';
@@ -30,10 +31,10 @@ export function geometricOpticsState( screen: AnyScreen ) {
     'virtualImage', 'labels', 'secondPoint',
     ...( optic instanceof Lens ? [ 'guides' ] : [] )
   ];
-  const checkboxes = visibility.children.filter( child => child instanceof Checkbox );
+  const checkboxes = visibility.children.filter( ( child ): child is Checkbox => child instanceof Checkbox );
   if ( checkboxes.length !== visibilityNames.length ) { throw new Error( 'Unexpected geometric optics visibility controls.' ); }
   const checkboxFields = Object.fromEntries( checkboxes.map( ( checkbox, index ) =>
-    [ visibilityNames[ index ], boolean( checkbox.property ) ] ) );
+    [ visibilityNames[ index ], boolean( checkboxState( checkbox ) ) ] ) );
   const ruler = model.horizontalRuler;
   const currentZoom = () => zoomScales.indexOf( ruler[ 'nominalLength' ] / ruler.length );
   const fields = {

@@ -283,6 +283,8 @@ function prepareChallenge( input: unknown, type: string ) {
 function gameState( screen: AnyScreen, model: BalanceGameModel ) {
   const view = screen.view as BalanceGameView;
   const plank = plankState( model );
+  // Release 1.3 sets the game timer and the best-time flag only once a level has started.
+  const timerRunning = () => ( model[ 'gameTimerId' ] ?? null ) !== null;
   const controls = {
     timer: boolean( model.timerEnabledProperty ),
     elapsedTime: number( model.elapsedTimeProperty, true, value => value >= 0 ),
@@ -293,15 +295,15 @@ function gameState( screen: AnyScreen, model: BalanceGameModel ) {
   };
   return {
     isPlaying: () => model.gameStateProperty.value !== 'choosingLevel' &&
-      ( plank.isPlaying() || model.timerEnabledProperty.value && model[ 'gameTimerId' ] !== null ),
+      ( plank.isPlaying() || model.timerEnabledProperty.value && timerRunning() ),
     read: () => ( {
       ...readFields( controls ),
       plank: plank.read(),
       level: model.levelProperty.value,
       challenge: model.challengeIndexProperty.value,
       incorrectGuesses: model.incorrectGuessesOnCurrentChallenge,
-      running: model[ 'gameTimerId' ] !== null,
-      newBestTime: model.newBestTime,
+      running: timerRunning(),
+      newBestTime: model.newBestTime ?? false,
       bestTimes: model.bestTimes.slice(),
       bestScores: model.bestScores.map( score => score.value ),
       challenges: model.challengeList?.map( readChallenge ) ?? null,
@@ -341,7 +343,7 @@ function gameState( screen: AnyScreen, model: BalanceGameModel ) {
       } );
       return () => {
         view.interruptSubtreeInput();
-        if ( model[ 'gameTimerId' ] !== null ) { model.stopGameTimer(); }
+        if ( timerRunning() ) { model.stopGameTimer(); }
         model.gameStateProperty.value = 'choosingLevel';
         model.plank.removeAllMasses();
         model.fixedMasses.clear();
@@ -375,7 +377,8 @@ function gameState( screen: AnyScreen, model: BalanceGameModel ) {
 export default function installWebWriter( sim: Sim ): void {
   installSimulationBridge( sim, () => ( {
     bridge: 'webwriter-balancing-act/v1',
-    build: 'balancing-act@1.4.0-dev.2-webwriter.1',
+    build: 'balancing-act@1.3.5-webwriter.1',
+    compatibleBuilds: [ 'balancing-act@1.4.0-dev.2-webwriter.1' ],
     screens: sim.simScreens.map( ( screen, index ) => {
       const model = screen.model as BalanceModel | BalanceGameModel;
       return {

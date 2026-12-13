@@ -29,7 +29,8 @@ export default function install( sim: Sim ) {
     };
     return {
       bridge: 'webwriter-quadrilateral/v1',
-      build: 'quadrilateral@1.2.0-dev.0-webwriter.1',
+      build: 'quadrilateral@1.1.12-webwriter.1',
+      compatibleBuilds: [ 'quadrilateral@1.2.0-dev.0-webwriter.1' ],
       readPreferences: () => readFields( preferences ),
       preparePreferences: input => prepareFields( preferences, input ),
       screens: [ {

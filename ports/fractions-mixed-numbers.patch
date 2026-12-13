@@ -1,0 +1,257 @@
+diff --git a/Gruntfile.js b/Gruntfile.cjs
+similarity index 51%
+rename from Gruntfile.js
+rename to Gruntfile.cjs
+index f04d6dc..a9b89ce 100644
+--- a/Gruntfile.js
++++ b/Gruntfile.cjs
+@@ -1,4 +1,4 @@
+ // Copyright 2018, University of Colorado Boulder
+ 
+ // use chipper's gruntfile
+-module.exports = require( '../chipper/js/grunt/Gruntfile.js' );
++module.exports = require( '../chipper/js/grunt/commonjs/gruntMain.js' );
+diff --git a/js/FractionsMixedNumbersStrings.js b/js/FractionsMixedNumbersStrings.js
+new file mode 100644
+index 0000000..336514c
+--- /dev/null
++++ b/js/FractionsMixedNumbersStrings.js
+@@ -0,0 +1,14 @@
++// Copyright 2020, University of Colorado Boulder
++
++/**
++ * Auto-generated from modulify, DO NOT manually modify.
++ */
++
++import getStringModule from '../../chipper/js/browser/getStringModule.js';
++import fractionsMixedNumbers from './fractionsMixedNumbers.js';
++
++const FractionsMixedNumbersStrings = getStringModule( 'FRACTIONS_MIXED_NUMBERS' );
++
++fractionsMixedNumbers.register( 'FractionsMixedNumbersStrings', FractionsMixedNumbersStrings );
++
++export default FractionsMixedNumbersStrings;
+diff --git a/js/fractions-mixed-numbers-main.js b/js/fractions-mixed-numbers-main.js
+index 965aa6a..7bdcaf9 100644
+--- a/js/fractions-mixed-numbers-main.js
++++ b/js/fractions-mixed-numbers-main.js
+@@ -5,18 +5,15 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const GameScreen = require( 'FRACTIONS_MIXED_NUMBERS/view/GameScreen' );
+-  const IntroScreen = require( 'FRACTIONS_MIXED_NUMBERS/view/IntroScreen' );
+-  const LabScreen = require( 'FRACTIONS_MIXED_NUMBERS/view/LabScreen' );
+-  const Sim = require( 'JOIST/Sim' );
+-  const SimLauncher = require( 'JOIST/SimLauncher' );
++import GameScreen from './view/GameScreen.js';
++import IntroScreen from './view/IntroScreen.js';
++import LabScreen from './view/LabScreen.js';
++import Sim from '../../joist/js/Sim.js';
++import simLauncher from '../../joist/js/simLauncher.js';
++import FractionsMixedNumbersStrings from './FractionsMixedNumbersStrings.js';
+ 
+   // strings
+-  const fractionsMixedNumbersTitleString = require( 'string!FRACTIONS_MIXED_NUMBERS/fractions-mixed-numbers.title' );
++  const fractionsMixedNumbersTitleStringProperty = FractionsMixedNumbersStrings[ 'fractions-mixed-numbers' ].titleStringProperty;
+ 
+   const simOptions = {
+     credits: {
+@@ -29,12 +26,11 @@ define( require => {
+     }
+   };
+ 
+-  SimLauncher.launch( () => {
+-    const sim = new Sim( fractionsMixedNumbersTitleString, [
++  simLauncher.launch( () => {
++    const sim = new Sim( fractionsMixedNumbersTitleStringProperty, [
+       new IntroScreen(),
+       new GameScreen(),
+       new LabScreen()
+     ], simOptions );
+     sim.start();
+   } );
+-} );
+\ No newline at end of file
+diff --git a/js/fractionsMixedNumbers.js b/js/fractionsMixedNumbers.js
+index 3b967bd..0eea7aa 100644
+--- a/js/fractionsMixedNumbers.js
++++ b/js/fractionsMixedNumbers.js
+@@ -5,11 +5,6 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
++import Namespace from '../../phet-core/js/Namespace.js';
+ 
+-  // modules
+-  const Namespace = require( 'PHET_CORE/Namespace' );
+-
+-  return new Namespace( 'fractionsMixedNumbers' );
+-} );
+\ No newline at end of file
++export default new Namespace( 'fractionsMixedNumbers' );
+diff --git a/js/view/GameScreen.js b/js/view/GameScreen.js
+index 3a8f467..ab167f4 100644
+--- a/js/view/GameScreen.js
++++ b/js/view/GameScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BuildingGameModel = require( 'FRACTIONS_COMMON/game/model/BuildingGameModel' );
+-  const BuildingGameScreenView = require( 'FRACTIONS_COMMON/game/view/BuildingGameScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsMixedNumbers = require( 'FRACTIONS_MIXED_NUMBERS/fractionsMixedNumbers' );
+-  const Screen = require( 'JOIST/Screen' );
++import BuildingGameModel from '../../../fractions-common/js/game/model/BuildingGameModel.js';
++import BuildingGameScreenView from '../../../fractions-common/js/game/view/BuildingGameScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsMixedNumbers from '../fractionsMixedNumbers.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsMixedNumbersStrings from '../FractionsMixedNumbersStrings.js';
+ 
+   // strings
+-  const screenGameString = require( 'string!FRACTIONS_MIXED_NUMBERS/screen.game' );
+ 
+   class GameScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingGameModel( true ),
+         model => new BuildingGameScreenView( model ),
+         {
+-          name: screenGameString,
++          name: FractionsMixedNumbersStrings.screen.gameStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingGameScreenView.createMixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsMixedNumbers.register( 'GameScreen', GameScreen );
+-} );
++  fractionsMixedNumbers.register( 'GameScreen', GameScreen );
++export default GameScreen;
+diff --git a/js/view/IntroScreen.js b/js/view/IntroScreen.js
+index b261e5e..81c1e3e 100644
+--- a/js/view/IntroScreen.js
++++ b/js/view/IntroScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsMixedNumbers = require( 'FRACTIONS_MIXED_NUMBERS/fractionsMixedNumbers' );
+-  const IntroModel = require( 'FRACTIONS_COMMON/intro/model/IntroModel' );
+-  const IntroScreenView = require( 'FRACTIONS_COMMON/intro/view/IntroScreenView' );
+-  const Screen = require( 'JOIST/Screen' );
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsMixedNumbers from '../fractionsMixedNumbers.js';
++import IntroModel from '../../../fractions-common/js/intro/model/IntroModel.js';
++import IntroScreenView from '../../../fractions-common/js/intro/view/IntroScreenView.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsMixedNumbersStrings from '../FractionsMixedNumbersStrings.js';
+ 
+   // strings
+-  const screenIntroString = require( 'string!FRACTIONS_MIXED_NUMBERS/screen.intro' );
+ 
+   class IntroScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new IntroModel( true ),
+         model => new IntroScreenView( model ),
+         {
+-          name: screenIntroString,
++          name: FractionsMixedNumbersStrings.screen.introStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.introScreenBackgroundProperty,
+           homeScreenIcon: IntroScreenView.createMixedScreenIcon(),
+           navigationBarIcon: IntroScreenView.createMixedScreenThumbnail()
+@@ -33,5 +29,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsMixedNumbers.register( 'IntroScreen', IntroScreen );
+-} );
++  fractionsMixedNumbers.register( 'IntroScreen', IntroScreen );
++export default IntroScreen;
+diff --git a/js/view/LabScreen.js b/js/view/LabScreen.js
+index b668e18..052a4e7 100644
+--- a/js/view/LabScreen.js
++++ b/js/view/LabScreen.js
+@@ -5,18 +5,14 @@
+  *
+  * @author Jonathan Olson <jonathan.olson@colorado.edu>
+  */
+-define( require => {
+-  'use strict';
+-
+-  // modules
+-  const BuildingLabModel = require( 'FRACTIONS_COMMON/lab/model/BuildingLabModel' );
+-  const BuildingLabScreenView = require( 'FRACTIONS_COMMON/lab/view/BuildingLabScreenView' );
+-  const FractionsCommonColorProfile = require( 'FRACTIONS_COMMON/common/view/FractionsCommonColorProfile' );
+-  const fractionsMixedNumbers = require( 'FRACTIONS_MIXED_NUMBERS/fractionsMixedNumbers' );
+-  const Screen = require( 'JOIST/Screen' );
++import BuildingLabModel from '../../../fractions-common/js/lab/model/BuildingLabModel.js';
++import BuildingLabScreenView from '../../../fractions-common/js/lab/view/BuildingLabScreenView.js';
++import FractionsCommonColorProfile from '../../../fractions-common/js/common/view/FractionsCommonColorProfile.js';
++import fractionsMixedNumbers from '../fractionsMixedNumbers.js';
++import Screen from '../../../joist/js/Screen.js';
++import FractionsMixedNumbersStrings from '../FractionsMixedNumbersStrings.js';
+ 
+   // strings
+-  const screenLabString = require( 'string!FRACTIONS_MIXED_NUMBERS/screen.lab' );
+ 
+   class LabScreen extends Screen {
+     constructor() {
+@@ -24,7 +20,7 @@ define( require => {
+         () => new BuildingLabModel( true ),
+         model => new BuildingLabScreenView( model ),
+         {
+-          name: screenLabString,
++          name: FractionsMixedNumbersStrings.screen.labStringProperty,
+           backgroundColorProperty: FractionsCommonColorProfile.otherScreenBackgroundProperty,
+           homeScreenIcon: BuildingLabScreenView.createMixedScreenIcon()
+         }
+@@ -32,5 +28,5 @@ define( require => {
+     }
+   }
+ 
+-  return fractionsMixedNumbers.register( 'LabScreen', LabScreen );
+-} );
++  fractionsMixedNumbers.register( 'LabScreen', LabScreen );
++export default LabScreen;
+diff --git a/package.json b/package.json
+index 6e04e01..dd03eda 100644
+--- a/package.json
++++ b/package.json
+@@ -15,8 +15,7 @@
+     "phetLibs": [
+       "fractions-common",
+       "twixt",
+-      "vegas",
+-      "vibe"
++      "vegas"
+     ],
+     "runnable": true,
+     "supportedBrands": [
+@@ -33,4 +32,4 @@
+   "eslintConfig": {
+     "extends": "../chipper/eslint/.eslintrc.js"
+   }
+-}
+\ No newline at end of file
++}

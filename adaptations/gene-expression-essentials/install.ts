@@ -21,7 +21,7 @@ import type MessengerRnaProductionScreenView from '../mrna-production/view/Messe
 import CellProteinSynthesisSimulator from '../multiple-cells/model/CellProteinSynthesisSimulator.js';
 import type MultipleCellsModel from '../multiple-cells/model/MultipleCellsModel.js';
 import type MultipleCellsScreenView from '../multiple-cells/view/MultipleCellsScreenView.js';
-import ParameterControlAccordionBox from '../multiple-cells/view/ParameterControlAccordionBox.js';
+import ControlPanelNode from '../multiple-cells/view/ControlPanelNode.js';
 import installSimulationBridge from './installSimulationBridge.js';
 import { boolean, field, number, object, prepareFields, readFields } from './stateFields.js';
 
@@ -294,7 +294,7 @@ function cellsState( screen: Screen ) {
   const model = screen.model as MultipleCellsModel;
   const view = screen.view as MultipleCellsScreenView;
   const chart = view.proteinLevelChartNode;
-  const panels = descendants( view ).filter( node => node instanceof ParameterControlAccordionBox );
+  const panels = descendants( view ).filter( node => node instanceof ControlPanelNode );
   const rate = ( property: { value: number }, range: { contains: ( value: number ) => boolean } ) =>
     number( property, false, value => range.contains( value ) );
   const fields = {
@@ -368,7 +368,8 @@ export default function installWebWriter( sim: Sim ): void {
     const [ manual, production, cells ] = sim.simScreens;
     return {
       bridge: 'webwriter-gene-expression-essentials/v1',
-      build: 'gene-expression-essentials@1.1.0-dev.0-webwriter.1',
+      build: 'gene-expression-essentials@1.0.34-webwriter.1',
+      compatibleBuilds: [ 'gene-expression-essentials@1.1.0-dev.0-webwriter.1' ],
       screens: [
         { id: 'gene-expression', screen: manual, ...moleculeState( manual.model as ManualGeneExpressionModel, manual ) },
         { id: 'mrna-production', screen: production, ...moleculeState( production.model as MessengerRnaProductionModel, production ) },
