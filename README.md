@@ -1,12 +1,14 @@
 <!-- webwriter:metadata:start -->
-# PhET Simulations (`@webwriter/phet-simulation@3.0.0`)
-[License: MIT AND GPL-3.0-only AND CC-BY-4.0](LICENSE) · Version 3.0.0 · `npm install @webwriter/phet-simulation`
+# PhET Simulations (`@webwriter/phet-simulation@3.1.0`)
+[License: MIT AND GPL-3.0-only AND CC-BY-4.0](LICENSE) · Version 3.1.0 · `npm install @webwriter/phet-simulation`
 
 Explore science and mathematics through interactive PhET simulations.
 <!-- webwriter:metadata:end -->
 
 <!-- webwriter:manual:start -->
-Simulations by [PhET Interactive Simulations](https://phet.colorado.edu/), University of Colorado Boulder, adapted for WebWriter. [USAGE.md](USAGE.md) covers editing and checkpoints.
+Simulations by [PhET Interactive Simulations](https://phet.colorado.edu/), University of Colorado Boulder, adapted for WebWriter. [USAGE.md](USAGE.md) covers editing, checkpoints and app bundles.
+
+WebWriter’s Offline HTML export embeds only the simulations selected in the document and their shared files. When bundling this widget into your own app, serve the unchanged `sims/` directory beside your page.
 
 ## Licences and provenance
 
@@ -453,11 +455,10 @@ The frame is 420px high and at least 460px wide; an inline style such as `style=
 **Properties:**
 - `type`: The simulation ID from the `type` attribute, or "keplers-laws" when it is missing. Setting it writes the attribute.
 - `enabledScreens`: Screen IDs that learners can open: the valid IDs of the screen attribute, or all screens when it is missing, empty or invalid. Empty until the simulation has loaded.
-- `optionGroups`: Groups of WebWriter's settings for the widget (simulation, screens, preferences), labeled in the document language.
 - `colorProfile`: "projector" when the `color-profile` attribute says so, otherwise "default".
 - `audio`: "muted" when the `audio` attribute says so, otherwise "enabled".
 - `regionAndCulture`: The region and culture in effect: the `region-and-culture` attribute when the loaded simulation supports that value, otherwise the simulation's default. Undefined until the simulation has loaded.
-- `options`: The settings WebWriter shows for the widget, keyed by name, each naming the attribute it writes: simulation, color profile and audio, plus region and culture, enabled screens and the simulation's own preferences when the loaded simulation offers them. Disabled while the widget is not editable.
+- `options`: WebWriter groups the settings by simulation, screens and preferences. Each control names the attribute it writes. The available controls depend on the loaded simulation and are disabled outside editing mode.
 
 **Events:**
 - `optionschange`: Bubbles when the settings WebWriter offers change, such as after the simulation loads or the language changes; WebWriter then reads `options` again.
@@ -1566,4 +1567,4 @@ Examples and templates that WebWriter inserts as they are: Center and Variabilit
 <!-- webwriter:reference:end -->
 
 ---
-*Generated with @webwriter/build@1.16.0*
+*Generated with @webwriter/build@2.0.0*

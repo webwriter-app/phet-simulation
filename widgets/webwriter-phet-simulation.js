@@ -1,4 +1,5 @@
 import {adapters, defaultType} from "../sims/adapters.js"
+import {loadSimulation, MissingSimulationAsset, simulationAssets} from "./simulation-assets.js"
 import catalog from "../sims/catalog.js"
 import {canonicalLocale, drawerText, matchSimulationLocale, simulationTitle} from "../localization/drawer.js"
 const interactionSaveDelay = 650
@@ -249,12 +250,6 @@ function frameSource(document, simulation, locale) {
 export class WebWriterPhetSimulation extends HTMLElement {
   static observedAttributes = ["type", "locale", "contenteditable", ...preferenceAttributes]
 
-  static optionGroups = {
-    simulation: {label: "Simulation"},
-    screens: {label: "Screens"},
-    preferences: {label: "Preferences"},
-  }
-
   static {
     const names = new Set([...adapters.values()].flatMap(adapter => Object.keys(adapter.preferences ?? {})))
     for (const name of names) {
@@ -268,6 +263,7 @@ export class WebWriterPhetSimulation extends HTMLElement {
   #window
   #port
   #readyTimer
+  #loading
   #capabilities
   #requests = new Map()
   #nextRequest = 0
@@ -290,9 +286,9 @@ export class WebWriterPhetSimulation extends HTMLElement {
     const shadow = this.attachShadow({mode: "open"})
     shadow.innerHTML = `
       <style>
-        :host { display: block; min-width: 460px; height: 420px; min-height: 300px; }
+        :host { display: block; min-width: min(460px, 100%); box-sizing: border-box; height: 420px; min-height: 300px; }
         div { display: flex; flex-direction: column; height: 100%; }
-        iframe { flex: 1 1 0; min-height: 0; border: 0; width: 100%; }
+        iframe { flex: 1 1 0; min-height: 0; min-width: 0; border: 0; width: 100%; }
         output { display: block; padding: .4em .65em; font: inherit; }
         output[hidden] { display: none; }
       </style>
@@ -340,13 +336,10 @@ export class WebWriterPhetSimulation extends HTMLElement {
     else this.#scheduleApply()
   }
 
-  /** For an offline export: of the simulations that `sims/bundled.js` loads, keep only the selected one. */
-  static offlineImports(element) {
-    const type = simulationType(element)
-    return [{
-      importer: "../sims/bundled.js",
-      keep: adapters.has(type) ? [`./${type}.js`] : [],
-    }]
+  /** Embed the selected simulation and its shared scripts in Offline HTML. */
+  static offlineAssets(element) {
+    const adapter = adapters.get(simulationType(element))
+    return adapter ? simulationAssets(adapter, element.ownerDocument) : []
   }
 
   /**
@@ -390,12 +383,6 @@ export class WebWriterPhetSimulation extends HTMLElement {
       this.parentElement?.closest("[lang]")?.getAttribute("lang") ?? "en"
   }
 
-  /** Groups of WebWriter's settings for the widget (simulation, screens, preferences), labeled in the document language. */
-  get optionGroups() {
-    return Object.fromEntries(Object.entries(WebWriterPhetSimulation.optionGroups).map(([key, {label}]) =>
-      [key, {label: drawerText(label, this.#language)}]))
-  }
-
   /**
    * "projector" when the `color-profile` attribute says so, otherwise "default".
    * @type {"default" | "projector"}
@@ -422,11 +409,7 @@ export class WebWriterPhetSimulation extends HTMLElement {
     return this.#capabilities?.regions?.includes(region) ? region : this.#capabilities?.defaults.regionAndCulture
   }
 
-  /**
-   * The settings WebWriter shows for the widget, keyed by name, each naming the attribute it writes: simulation,
-   * color profile and audio, plus region and culture, enabled screens and the simulation's own preferences
-   * when the loaded simulation offers them. Disabled while the widget is not editable.
-   */
+  /** WebWriter groups the settings by simulation, screens and preferences. Each control names the attribute it writes. The available controls depend on the loaded simulation and are disabled outside editing mode. */
   get options() {
     const language = this.#language
     const locale = canonicalLocale(language)
@@ -439,46 +422,53 @@ export class WebWriterPhetSimulation extends HTMLElement {
     const disabled = !this.isContentEditable
     const adapter = this.#adapter
     const projector = this.#capabilities?.colorProfiles.includes("projector")
-    const options = {
+    const simulation = {
       type: {
-        label: translate("Simulation"), attribute: "type", group: "simulation",
+        label: translate("Simulation"), attribute: "type",
         type: "select", options: this.#simulationChoices.options, disabled,
       },
+    }
+    const screenControls = {}
+    const preferences = {
       colorProfile: {
-        label: translate("Color profile"), attribute: "color-profile", group: "preferences",
+        label: translate("Color profile"), attribute: "color-profile",
         type: "select", disabled: disabled || !projector,
         options: choices([["default", translate("Default")], ["projector", translate("Projector")]]),
       },
       audio: {
-        label: translate("Audio"), attribute: "audio", group: "preferences", type: "select", disabled,
+        label: translate("Audio"), attribute: "audio", type: "select", disabled,
         options: choices([["enabled", translate("Enabled")], ["muted", translate("Muted")]]),
       },
     }
     const loading = disabled || !this.#capabilities
     const regions = this.#capabilities?.regions ?? []
     if (regions.length > 1) {
-      options.regionAndCulture = {
-        label: translate("Region and culture"), attribute: "region-and-culture", group: "preferences", type: "select", disabled,
+      preferences.regionAndCulture = {
+        label: translate("Region and culture"), attribute: "region-and-culture", type: "select", disabled,
         options: choices(regions.map(region => [region, translate(regionNames[region] ?? region)])),
       }
     }
     const screens = this.#capabilities?.screens ?? []
     if (adapter?.screenAttribute && screens.length > 1) {
-      options.enabledScreens = {
-        label: translate("Enabled screens"), attribute: adapter.screenAttribute, group: "screens",
-        type: "select", control: "tree", multiple: true, options: screens, disabled: loading,
+      screenControls.enabledScreens = {
+        label: translate("Enabled screens"), attribute: adapter.screenAttribute,
+        type: "tree", options: screens, disabled: loading,
         description: translate("Choose the screens learners can open. Clearing the selection enables all screens."),
       }
     }
     for (const [name, option] of Object.entries(adapter?.preferences ?? {})) {
       const optionChoices = option.runtimeLocales ? languageChoices(this.#capabilities?.locales ?? [], locale) :
         option.options?.map(choice => ({...choice, label: translate(choice.label)}))
-      options[name] = {
+      preferences[name] = {
         ...option, label: translate(option.label), ...(optionChoices ? {options: optionChoices} : {}),
-        group: "preferences", disabled: loading,
+        disabled: loading,
       }
     }
-    return options
+    return {
+      simulation: {label: translate("Simulation"), controls: simulation},
+      screens: {label: translate("Screens"), controls: screenControls},
+      preferences: {label: translate("Preferences"), controls: preferences},
+    }
   }
 
   /**
@@ -520,21 +510,24 @@ export class WebWriterPhetSimulation extends HTMLElement {
     this.#readyTimer = this.#window.setTimeout(() => {
       this.#setStatus(this.#statusText("{0} did not start. Reload the document to try again.", iframe.title))
     }, 20000)
-    adapter.load().then(({default: simulation}) => {
+    this.#loading = new AbortController()
+    loadSimulation(adapter, this.ownerDocument, this.#loading.signal).then(html => {
       if (iframe === this.#frame && type === this.type) {
-        const html = typeof simulation === "function" ? simulation() : simulation
         iframe.srcdoc = frameSource(this.ownerDocument, html, matchSimulationLocale(this.#language, frameLocales(html)))
       }
     }).catch(error => {
       if (iframe !== this.#frame) return
       this.#window.clearTimeout(this.#readyTimer)
-      this.#setStatus(error?.name === "OfflineImportError"
+      this.#loading.abort()
+      this.#setStatus(error instanceof MissingSimulationAsset
         ? this.#statusText("{0} is not included in this offline document.", iframe.title)
         : this.#statusText("{0} could not be loaded.", iframe.title))
     })
   }
 
   #unmountSimulation() {
+    this.#loading?.abort()
+    this.#loading = undefined
     this.#scheduleSave()
     this.#window.clearTimeout(this.#readyTimer)
     this.#closePort()
@@ -699,7 +692,7 @@ export class WebWriterPhetSimulation extends HTMLElement {
   #preferenceOptionValue(name) {
     const option = this.#adapter?.preferences?.[name]
     if (!option) return undefined
-    if (option.type === Boolean) return this.hasAttribute(option.attribute)
+    if (option.type === "checkbox") return this.hasAttribute(option.attribute)
     const attribute = this.getAttribute(option.attribute)
     const fallback = this.#capabilities?.defaults[name]
     if (option.type === "number") {

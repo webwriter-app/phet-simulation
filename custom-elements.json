@@ -12,24 +12,15 @@
           "name": "WebWriterPhetSimulation",
           "members": [
             {
-              "kind": "field",
-              "name": "optionGroups",
-              "type": {
-                "text": "object"
-              },
-              "static": true,
-              "default": "{ simulation: {label: \"Simulation\"}, screens: {label: \"Screens\"}, preferences: {label: \"Preferences\"}, }"
-            },
-            {
               "kind": "method",
-              "name": "offlineImports",
+              "name": "offlineAssets",
               "static": true,
               "parameters": [
                 {
                   "name": "element"
                 }
               ],
-              "description": "For an offline export: of the simulations that `sims/bundled.js` loads, keep only the selected one."
+              "description": "Embed the selected simulation and its shared scripts in Offline HTML."
             },
             {
               "kind": "field",
@@ -46,12 +37,6 @@
               "type": {
                 "text": "string[]"
               },
-              "readonly": true
-            },
-            {
-              "kind": "field",
-              "name": "optionGroups",
-              "description": "Groups of WebWriter's settings for the widget (simulation, screens, preferences), labeled in the document language.",
               "readonly": true
             },
             {
@@ -84,7 +69,7 @@
             {
               "kind": "field",
               "name": "options",
-              "description": "The settings WebWriter shows for the widget, keyed by name, each naming the attribute it writes: simulation,\ncolor profile and audio, plus region and culture, enabled screens and the simulation's own preferences\nwhen the loaded simulation offers them. Disabled while the widget is not editable.",
+              "description": "WebWriter groups the settings by simulation, screens and preferences. Each control names the attribute it writes. The available controls depend on the loaded simulation and are disabled outside editing mode.",
               "readonly": true
             },
             {
@@ -95,7 +80,7 @@
             {
               "kind": "field",
               "name": "innerHTML",
-              "default": "` <style> :host { display: block; min-width: 460px; height: 420px; min-height: 300px; } div { display: flex; flex-direction: column; height: 100%; } iframe { flex: 1 1 0; min-height: 0; border: 0; width: 100%; } output { display: block; padding: .4em .65em; font: inherit; } output[hidden] { display: none; } </style> <div><output role=\"status\" hidden></output></div> `"
+              "default": "` <style> :host { display: block; min-width: min(460px, 100%); box-sizing: border-box; height: 420px; min-height: 300px; } div { display: flex; flex-direction: column; height: 100%; } iframe { flex: 1 1 0; min-height: 0; min-width: 0; border: 0; width: 100%; } output { display: block; padding: .4em .65em; font: inherit; } output[hidden] { display: none; } </style> <div><output role=\"status\" hidden></output></div> `"
             }
           ],
           "events": [

@@ -1,4 +1,5 @@
 import "../widgets/webwriter-phet-simulation.js"
+import groups from "../sims/groups.js"
 
 function check(condition, message) {
   if (!condition) throw new Error(message)
@@ -43,10 +44,14 @@ async function run() {
   const savedWidget = document.createElement("template")
   savedWidget.innerHTML = "<webwriter-phet-simulation></webwriter-phet-simulation>"
   const savedElement = savedWidget.content.firstElementChild
-  const offlineImports = keep => [{importer: "../sims/bundled.js", keep}]
-  same(widgetClass.offlineImports(savedElement), offlineImports(["./keplers-laws.js"]), "Default offline simulation")
+  const files = type => [`${type}.js`, ...groups[type]].map(file => ({
+    url: new URL("/sims/" + file, location.href).href, mimeType: "text/plain",
+  }))
+  same(widgetClass.offlineAssets(savedElement), files("keplers-laws"), "Default offline simulation")
   savedElement.setAttribute("type", "hookes-law")
-  same(widgetClass.offlineImports(savedElement), offlineImports(["./hookes-law.js"]), "Selected offline simulation")
+  same(widgetClass.offlineAssets(savedElement), files("hookes-law"), "Selected offline simulation")
+  savedElement.setAttribute("type", "constructor")
+  same(widgetClass.offlineAssets(savedElement), [], "Unknown simulation adds no files")
 
   const widget = document.createElement("webwriter-phet-simulation")
   widget.setAttribute("contenteditable", "")
@@ -54,26 +59,26 @@ async function run() {
   const container = document.createElement("section")
   container.append(widget)
   document.body.append(container)
-  await waitFor(() => widget.options.enabledScreens?.disabled === false)
+  await waitFor(() => widget.options.screens.controls.enabledScreens?.disabled === false)
   const initial = await widget.getSimulationState()
   same(initial.preferences.enabledScreens, ["first-law", "second-law", "third-law", "all-laws"], "Default screens")
-  check(!widget.actions && !widget.options.locale && !widget.constructor.optionGroups.state, "Unexpected state or language controls")
+  check(!widget.options.preferences.controls.locale && !widget.options.state, "Unexpected state or language controls")
   container.lang = "de-Latn-AT"
   same((await widget.getSimulationState()).preferences.locale, "de", "Inherited language fallback")
-  same(widget.optionGroups.preferences.label, "Einstellungen", "Inherited language in the drawer")
-  same(widget.options.moreOrbitalData.label, "Mehr Orbitaldaten", "Localized simulation preference")
-  same(widget.options.type.options.find(choice => choice.value === "keplers-laws").label, "Keplersche Gesetze", "Localized simulation title")
+  same(widget.options.preferences.label, "Einstellungen", "Inherited language in the drawer")
+  same(widget.options.preferences.controls.moreOrbitalData.label, "Mehr Orbitaldaten", "Localized simulation preference")
+  same(widget.options.simulation.controls.type.options.find(choice => choice.value === "keplers-laws").label, "Keplersche Gesetze", "Localized simulation title")
   const english = document.createElement("webwriter-phet-simulation")
   english.lang = "en"
   container.append(english)
   await readSimulation(english)
-  same(english.optionGroups.preferences.label, "Preferences", "Independent English drawer")
-  check(english.options.enabledScreens.options[2].label.includes("Third Law"), "Independent English screen name")
+  same(english.options.preferences.label, "Preferences", "Independent English drawer")
+  check(english.options.screens.controls.enabledScreens.options[2].label.includes("Third Law"), "Independent English screen name")
   english.remove()
   widget.lang = "fr"
   same((await widget.getSimulationState()).preferences.locale, "fr", "Widget language override")
-  await waitFor(() => widget.options.enabledScreens.options[2].label.includes("Troisième loi"))
-  same(widget.options.enabledScreens.label, "Écrans activés", "Localized screen selection")
+  await waitFor(() => widget.options.screens.controls.enabledScreens.options[2].label.includes("Troisième loi"))
+  same(widget.options.screens.controls.enabledScreens.label, "Écrans activés", "Localized screen selection")
   widget.lang = "zh-Hant"
   same((await widget.getSimulationState()).preferences.locale, "zh_TW", "Traditional Chinese locale alias")
   widget.lang = "he"
@@ -100,6 +105,9 @@ async function run() {
   widget.style.maxWidth = "440px"
   same(dimensions(widget), [460, 300], "Widget minimum width")
   same(dimensions(frame), [460, 300], "Iframe fills the widget at its minimum width")
+  container.style.width = "300px"
+  same(dimensions(widget), [300, 300], "Widget fits a column narrower than its preferred minimum")
+  same(dimensions(frame), [300, 300], "Simulation stays within the column")
   widget.style.removeProperty("max-width")
   widget.style.removeProperty("height")
   container.style.removeProperty("width")
@@ -198,7 +206,7 @@ async function run() {
   const diffusion = await readSimulation(widget)
   same(diffusion.preferences, {enabledScreens: ["diffusion"], locale: "de", colorProfile: "projector", audio: "muted"},
     "General settings followed the type change")
-  check(!widget.options.enabledScreens && !widget.options.moreOrbitalData, "Kepler settings leaked into another simulation")
+  check(!widget.options.screens.controls.enabledScreens && !widget.options.preferences.controls.moreOrbitalData, "Kepler settings leaked into another simulation")
   same(savedText.data, checkpoint, "Switching simulations overwrote the Kepler checkpoint")
 
   widget.type = "trig-tour"
@@ -207,7 +215,7 @@ async function run() {
   same(widget.colorProfile, "projector", "Switching to a sim without projector mode lost the general setting")
 
   widget.removeAttribute("type")
-  await waitFor(() => widget.options.enabledScreens?.disabled === false)
+  await waitFor(() => widget.options.screens.controls.enabledScreens?.disabled === false)
   frame = widget.shadowRoot.querySelector("iframe")
   const switchedBack = await widget.getSimulationState()
   same(switchedBack.snapshot, JSON.parse(checkpoint), "Switching back restored the Kepler checkpoint")
@@ -257,7 +265,7 @@ async function run() {
   legacy.setAttribute("locale", "de")
   legacy.setAttribute("contenteditable", "")
   document.body.append(legacy)
-  await waitFor(() => legacy.options.enabledScreens?.disabled === false)
+  await waitFor(() => legacy.options.screens.controls.enabledScreens?.disabled === false)
   const legacyState = await legacy.getSimulationState()
   same(legacyState.preferences.locale, "de", "Legacy authored language")
   same(legacyState.snapshot.activeScreen, initial.snapshot.activeScreen, "Obsolete snapshot attribute affected the simulation")
@@ -289,7 +297,7 @@ async function runPilots() {
   same(resourceLoads("hookes-law.js"), 0, "Unselected simulation was not loaded")
   same(trig.preferences, {enabledScreens: ["trig-tour"], locale: "de", colorProfile: "default", audio: "muted"},
     "Trig Tour applied supported shared settings")
-  check(!widget.options.enabledScreens && widget.options.colorProfile.disabled, "Unsupported controls were available")
+  check(!widget.options.screens.controls.enabledScreens && widget.options.preferences.controls.colorProfile.disabled, "Unsupported controls were available")
   const trigState = structuredClone(trig.snapshot)
   trigState.screens["trig-tour"] = {
     graph: "sin", units: "radians", labels: true, grid: true, specialAngles: false,
@@ -340,6 +348,59 @@ async function runPilots() {
   same((await readSimulation(reopened)).snapshot, trigState, "Reader restored Trig Tour from document HTML")
   reopened.type = "hookes-law"
   same((await readSimulation(reopened)).snapshot, springState, "Reader restored Hooke's Law from document HTML")
+  await checkOffline(reopened, springState)
+}
+
+async function checkOffline(reopened, springState) {
+  const saved = reopened.cloneNode(true)
+  reopened.remove()
+  const assets = reopened.constructor.offlineAssets(saved)
+  const module = document.head.querySelector('script[type="module"][src]')
+  const entry = "https://offline.invalid/editor/__webwriter/local-packages/phet/widgets/webwriter-phet-simulation.js?revision=8"
+  const attribute = "data-webwriter-original-package-entries"
+  module.setAttribute(attribute, JSON.stringify(["https://offline.invalid/other.js", entry]))
+  const declarations = reopened.constructor.offlineAssets(saved)
+  check(declarations.every(({url}) => url.startsWith("https://offline.invalid/editor/__webwriter/local-packages/phet/sims/") &&
+    url.endsWith("?revision=8")), "Offline keys must retain local package revisions")
+  const manifest = document.createElement("script")
+  manifest.type = "application/json"
+  manifest.id = "webwriter-offline-assets"
+  const embedded = {}
+  for (const [index, {url, mimeType}] of assets.entries()) {
+    const response = await fetch(url)
+    check(response.ok, "Missing test asset")
+    const bytes = await response.arrayBuffer()
+    embedded[declarations[index].url] = await new Promise((resolve, reject) => {
+      const reader = new FileReader()
+      reader.onload = () => resolve(reader.result)
+      reader.onerror = reject
+      reader.readAsDataURL(new Blob([bytes], {type: mimeType}))
+    })
+  }
+  manifest.textContent = JSON.stringify(embedded)
+  document.head.append(manifest)
+  const onlineFetch = globalThis.fetch
+  const requests = []
+  globalThis.fetch = (url, options) => {
+    requests.push(url)
+    if (!url.startsWith("data:")) throw new Error("Unexpected network request")
+    return onlineFetch(url, options)
+  }
+  try {
+    document.body.append(saved)
+    same((await readSimulation(saved)).snapshot, springState, "Offline HTML restored the saved simulation")
+    same(requests.length, assets.length, "Offline load uses the declared assets only")
+    saved.lang = "en"
+    saved.type = "trig-tour"
+    await waitFor(() => saved.shadowRoot.querySelector("output")?.textContent.includes("offline"))
+    same(requests.length, assets.length, "Unavailable simulations never try the network")
+  }
+  finally {
+    globalThis.fetch = onlineFetch
+    saved.remove()
+    manifest.remove()
+    module.removeAttribute(attribute)
+  }
 }
 
 try {

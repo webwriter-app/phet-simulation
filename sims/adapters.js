@@ -1,8 +1,8 @@
-import bundled from "./bundled.js"
+import groups from "./groups.js"
 
 export const defaultType = "keplers-laws"
 
-const flag = (label, attribute) => ({label, attribute, type: Boolean})
+const flag = (label, attribute) => ({label, attribute, type: "checkbox"})
 const select = (label, attribute, entries) => ({
   label, attribute, type: "select",
   options: entries.map(([value, label]) => ({value: String(value), label})),
@@ -165,10 +165,10 @@ for (const type of ["projectile-data-lab", "projectile-sampling-distributions"])
   }
 }
 
-export const adapters = new Map(Object.entries(bundled).map(([type, load]) => [
+export const adapters = new Map(Object.entries(groups).map(([type, shared]) => [
   type, {
     bridge: `webwriter-${type}/v1`,
-    load,
+    files: [`${type}.js`, ...shared],
     screenAttribute: type === defaultType ? "enabled-screens" : `${type}-screens`,
     preferences: preferences[type],
   },

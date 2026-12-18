@@ -1,6 +1,7 @@
 import {writeFile} from "node:fs/promises"
 import {runInNewContext} from "node:vm"
 import {adapters} from "../sims/adapters.js"
+import bundled from "../sims/bundled.js"
 
 // Use PhET's own captions where the drawer exposes the same concept.
 const commonKeys = {
@@ -117,7 +118,7 @@ for (const [tag, translations] of Object.entries(shared)) {
 
 const simulations = {}
 for (const [id, adapter] of adapters) {
-  const {default: simulation} = await adapter.load()
+  const {default: simulation} = await bundled[id]()
   const strings = readStrings(typeof simulation === "function" ? simulation() : simulation)
   for (const [label, key] of Object.entries(commonKeys)) copyTranslations(common[label], strings, "JOIST/" + key, label)
   if (!adapter.preferences) continue
