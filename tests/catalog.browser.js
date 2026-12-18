@@ -148,9 +148,9 @@ async function verify(type) {
     }
     same(applied.preferences, preferences, "Restoring state preserves preferences")
 
-    for (const [key, option] of Object.entries(widget.options)) {
-      if (option.group !== "preferences" || key === "audio" || key === "colorProfile") continue
-      if (option.type === Boolean) widget.toggleAttribute(option.attribute, !preferences[key])
+    for (const [key, option] of Object.entries(widget.options.preferences.controls)) {
+      if (key === "audio" || key === "colorProfile") continue
+      if (option.type === "checkbox") widget.toggleAttribute(option.attribute, !preferences[key])
       else if (option.type === "number") widget.setAttribute(option.attribute, preferences[key] === option.min ? option.max : option.min)
       else {
         const choice = option.options.find(choice => choice.value !== String(preferences[key]))
@@ -164,7 +164,7 @@ async function verify(type) {
     }
 
     if (screens.length > 1) {
-      const screenOption = widget.options.enabledScreens
+      const screenOption = widget.options.screens.controls.enabledScreens
       same(screenOption.options.map(screen => screen.value), screens, "Published screen options")
       widget.setAttribute(screenOption.attribute, JSON.stringify([screens[0]]))
       const hidden = await widget.getSimulationState()

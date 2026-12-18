@@ -17,7 +17,13 @@ Checkpoints capture each screen’s experiment, including hidden screens. The mo
 
 Each checkpoint names the simulation build that saved it. Version 3 builds every simulation from a different PhET release than version 2 did. Where a version 2 checkpoint restores correctly, the new build accepts it. Otherwise the widget shows the simulation in its initial state with a note that the saved state comes from another version. The authored checkpoint stays in the document until the next save replaces it. The [README](README.md#checkpoints-from-version-2) lists which simulations accept version 2 checkpoints.
 
-The widget stores preferences in reflected attributes and the versioned checkpoint in a direct `<script type="application/json" slot="data">` block. Changes made during learner interaction remain local to the simulation. The selected simulation runs in a sandboxed frame. It loads the bundled shared runtime and its own code and assets on demand.
+The widget stores preferences in reflected attributes and the versioned checkpoint in a direct `<script type="application/json" slot="data">` block. Changes made during learner interaction remain local to the simulation. The selected simulation runs in a sandboxed frame.
+
+## Offline HTML and app bundles
+
+WebWriter embeds the shared runtime and the files required by each selected simulation. To include two different simulations offline, insert both widgets before exporting. A checkpoint saved for another simulation does not add that simulation to the export. Switching to an unavailable simulation in the offline document shows a message and leaves the checkpoint intact.
+
+When using a direct module script ending in `widgets/webwriter-phet-simulation.js`, keep the package directory structure intact. If your application bundles the widget into another script, serve the package’s unchanged `sims/` directory next to the HTML page. The widget requests each selected simulation’s files on demand. Allow requests to that location and to `data:` URLs in the page’s `connect-src` policy.
 
 The catalog lives in `simulations.json`. Model adapters in `adaptations/` supply screen identifiers and state readers and writers. The common bridge handles preferences and checkpoint exchange. A checkpoint’s `data-simulation` attribute identifies its simulation type; an unmarked block belongs to Kepler’s Laws for compatibility with older documents.
 
